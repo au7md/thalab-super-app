@@ -154,9 +154,6 @@ String sadaqahKindLabel(AppLocalizations l10n, int kind) => switch (kind) {
   _ => l10n.sadaqahKindWord,
 };
 
-String sadaqahIdeaCategory(AppLocalizations l10n, int index) =>
-    sadaqahKindLabel(l10n, sadaqahIdeaKind(index));
-
 /// بديلا بذرة اليوم: أول فكرتين تاليتين في الدوران من نوعين
 /// مختلفين عن بذرة اليوم وعن بعضهما، فالاختيار متنوع فعلًا
 /// لا نسخ من النوع نفسه. الإتمام يسجل رقم الفكرة المختارة.

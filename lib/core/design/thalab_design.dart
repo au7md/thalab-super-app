@@ -2,9 +2,9 @@
 //
 // قبل التوحيد كانت الهوية المشمسة نفسها مكررة في خمسة ملفات
 // (gallery_sunny / music_sunny / more_sunny / fox_brand ولوحة
-// RafiqV6) زائد sunny_tokens وdesign_tokens. كلها الآن هنا بنفس
-// القيم حرفيًا — لا إعادة تصميم ولا تغيير لون — والأسماء القديمة
-// باقية كأسماء مستعارة (typedef) حتى لا تتغير مواقع الاستعمال.
+// رفيق القديمة) زائد sunny_tokens وdesign_tokens. كلها الآن هنا
+// بنفس القيم حرفيًا — لا إعادة تصميم ولا تغيير لون — ومواقع
+// الاستعمال كلها على الاسم الموحّد ThalabPalette.
 //
 // المحتويات:
 //  1. [ThalabPalette] — اللوحة المشمسة المعتمدة (برتقالي/جمر/عاجي/
@@ -65,7 +65,7 @@ abstract final class ThalabPalette {
   /// خط بني صلب؛ مركّبًا فوق البطاقة يعطي نحو #342E29.
   static const borderDark = Color(0x1AFFEEDC);
 
-  // أسماء رفيق التاريخية (كانت لوحة RafiqV6): القيم مشمسة،
+  // أسماء رفيق التاريخية (من لوحته القديمة): القيم مشمسة،
   // والأسماء باقية حتى لا تتغير مواقع استعمالها.
   static const cream = ivory;
   static const purple = ember;
@@ -325,12 +325,6 @@ class ThalabSurfaces extends ThemeExtension<ThalabSurfaces> {
   }
 }
 
-/// أسماء الأقسام القديمة للوحة نفسها — قيم واحدة ومصدر واحد.
-typedef GallerySunny = ThalabPalette;
-typedef MusicSunny = ThalabPalette;
-typedef MoreSunny = ThalabPalette;
-typedef RafiqV6 = ThalabPalette;
-
 /// الدخول المتتابع المميز: تلاشي وصعود خفيف وتكبير طفيف
 /// (55ms بين العناصر كما في المواصفة)، ويتوقف كاملًا مع تقليل
 /// حركة النظام فلا يبقى أي إزاحة أو شفافية.
@@ -358,10 +352,6 @@ class ThalabEntrance extends StatelessWidget {
     );
   }
 }
-
-/// أسماء الدخول القديمة لكل قسم — نفس الويدجت ونفس التوقيت.
-typedef GallerySunnyEntrance = ThalabEntrance;
-typedef MusicSunnyEntrance = ThalabEntrance;
 
 // ---------------------------------------------------------------------------
 // هوية الثعلب: لوحات الأقسام الأربعة المستوحاة من الشعار نفسه.

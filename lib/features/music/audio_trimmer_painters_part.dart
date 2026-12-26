@@ -103,7 +103,7 @@ class _WavePainter extends CustomPainter {
     }
 
     // العلامات المرجعية
-    final flagPaint = Paint()..color = MusicSunny.gold;
+    final flagPaint = Paint()..color = ThalabPalette.gold;
     for (final s in bookmarks) {
       final x = trimWaveX(s.toDouble(), total: total, width: w);
       if (x < 0 || x > w) continue;
@@ -111,7 +111,7 @@ class _WavePainter extends CustomPainter {
         Offset(x, 0),
         Offset(x, 18),
         Paint()
-          ..color = MusicSunny.gold
+          ..color = ThalabPalette.gold
           ..strokeWidth = 1.5,
       );
       final flagDir = x > w - trimWaveInset - 12 ? -1.0 : 1.0;
@@ -125,11 +125,11 @@ class _WavePainter extends CustomPainter {
 
     // المقابض
     final linePaint = Paint()
-      ..color = MusicSunny.ivory
+      ..color = ThalabPalette.ivory
       ..strokeWidth = 3;
     canvas.drawLine(Offset(sx, 0), Offset(sx, h), linePaint);
     canvas.drawLine(Offset(ex, 0), Offset(ex, h), linePaint);
-    final knobFill = Paint()..color = MusicSunny.ivory;
+    final knobFill = Paint()..color = ThalabPalette.ivory;
     final knobRing = Paint()
       ..color = accentColor
       ..style = PaintingStyle.stroke
@@ -183,7 +183,7 @@ class _TimeBox extends StatelessWidget {
               fontWeight: FontWeight.w700,
               color: highlight
                   ? ThalabPalette.accent(context)
-                  : MusicSunny.muted(context),
+                  : ThalabPalette.muted(context),
             ),
           ),
           const SizedBox(height: 3),
@@ -244,7 +244,10 @@ class _ActionButton extends StatelessWidget {
             const SizedBox(height: 1),
             Text(
               hint,
-              style: TextStyle(color: MusicSunny.muted(context), fontSize: 10),
+              style: TextStyle(
+                color: ThalabPalette.muted(context),
+                fontSize: 10,
+              ),
             ),
           ],
         ),

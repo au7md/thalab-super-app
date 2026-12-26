@@ -8,7 +8,6 @@ import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import 'gallery_collage.dart';
 import 'media_events.dart';
-import '../../core/design/thalab_design.dart';
 
 /// شاشة «لوحاتي»: معاينة حية للشبكة والمسافة والزوايا والخلفية،
 /// وحفظ صورة جديدة في المعرض بإعادة ترميز بلا EXIF/GPS.
@@ -115,7 +114,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
     final layouts = collageLayoutsFor(widget.assets.length);
     final cells = collageCells(_layout);
     return Scaffold(
-      backgroundColor: GallerySunny.background(context),
+      backgroundColor: ThalabPalette.background(context),
       appBar: AppBar(
         title: Text(
           '${l10n.collageTitle} • ${l10n.collageCount(widget.assets.length)}',
@@ -151,7 +150,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                               ),
                               builder: (context, snap) => snap.data == null
                                   ? ColoredBox(
-                                      color: GallerySunny.border(context),
+                                      color: ThalabPalette.border(context),
                                     )
                                   : Image.memory(
                                       snap.data!,

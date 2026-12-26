@@ -21,90 +21,37 @@
   "commonSettings": "الإعدادات",
   "commonNext": "التالي",
   "commonSkip": "تخطي",
-  "commonEnable": "تفعيل",
   "themeLight": "☀️ فاتح",
   "themeDark": "🌙 ليلي",
-  "onboardingStartNow": "افتح الباب",
-  "onboardingWelcomeTitle": "أهلًا بك في بيتك الجديد",
-  "onboardingWelcomeSubtitle": "أنا الثعلب. هسلّمك مفاتيح بيتك خطوة خطوة: صلاتك وصورك وصوتياتك وأدواتك، بلا إزعاج وبلا حساب.",
-  "onboardingFeaturesTitle": "دي أبواب بيتك الأربعة",
   "onboardingFeatureRafiqTitle": "رفيق",
-  "onboardingFeatureRafiqDesc": "ستة أركان ورفيقي",
   "onboardingFeatureGalleryTitle": "المعرض",
-  "onboardingFeatureGalleryDesc": "صور وفيديو وتحرير",
   "onboardingFeatureAudioTitle": "الصوتيات",
-  "onboardingFeatureAudioDesc": "مشغل ومسجّل",
   "onboardingFeatureMoreTitle": "المزيد",
-  "onboardingFeatureMoreDesc": "أدواتك وخزنتك السرية",
-  "onboardingAboutTitle": "نناديك بإيه؟",
-  "onboardingNameQuestion": "اسمك (اختياري)",
-  "onboardingNameHint": "مثال: أحمد",
-  "onboardingAppearance": "مظهر التطبيق",
-  "onboardingPermissionsTitle": "أذونات بسبب واضح",
-  "onboardingPermissionsSubtitle": "فعّلها كلها مرة واحدة، أو اختار كل إذن لوحده. الرفض آمن وتكمل عادي.",
   "onboardingPermNotificationsTitle": "الإشعارات",
   "onboardingPermNotificationsWhy": "عشان يوصلك الأذان والأذكار وتنبيهاتك في وقتها.",
   "onboardingPermBatteryTitle": "استثناء البطارية",
   "onboardingPermBatteryWhy": "عشان النظام ما يوقفش التطبيق ويفوتك الأذان.",
-  "onboardingPermBatteryButton": "استثناء",
   "onboardingPermAutoStartTitle": "التشغيل التلقائي",
   "onboardingPermAutoStartWhy": "مهم في أوبو وشاومي وسامسونج: فعّل النشاط في الخلفية ثم ارجع.",
-  "onboardingPermAutoStartButton": "فتح",
   "onboardingPermLocationTitle": "الموقع لمواقيت الصلاة والقبلة",
   "onboardingPermLocationWhy": "اختار الطريقة الظاهرة قدامك، ومفيش إجبار على أي واحدة.",
-  "onboardingMicNote": "المايكروفون يُطلب فقط عند أول تسجيل، والصور عند فتح المعرض. تقدر تكمل أذوناتك لاحقًا من تشخيص الأذان والإشعارات في رفيق.",
   "onboardingLocationDeniedForever": "الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق",
   "onboardingAutoStartFallback": "افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية",
   "onboardingReadyDefaultName": "صديقي",
-  "onboardingAboutSubtitle": "اسمك يظهر في تحيتك وملفك بس، ومش بيطلع بره جهازك.",
-  "onboardingReadySummary": "دي مفاتيحك اللي اخترتها، وكلها قابلة للتغيير بعدين.",
-  "onboardingPromiseNoAccount": "بدون حساب",
   "onboardingPromiseOffline": "يعمل دون اتصال",
   "onboardingPromiseDataOnDevice": "بياناتك على جهازك",
-  "onboardingKeyDoors": "المفتاح الأول · جولة البيت",
-  "onboardingDoorsSubtitle": "المس أي باب تعرف جواه إيه بالظبط.",
-  "onboardingDoorRafiqDetail": "المصحف المصوّر، الأذكار، السبحة، القبلة، التقويم، رمضان — وبطاقة رفيقي ترتّب يومك حول صلاتك.",
-  "onboardingDoorGalleryDetail": "صورك وفيديوهاتك بتعديل وتنظيم ومشاركة، وصوت الجهاز في الفيديو بإيماءة.",
-  "onboardingDoorAudioDetail": "مشغل جهاز حقيقي من الإشعارات، ومسجّل صوت بقص وتحرير وموجات واضحة.",
-  "onboardingDoorMoreDetail": "خزنة الثعلب السرية، ملاحظات سريعة، منبّه، أدوات صغيرة، نسخ احتياطي ومشاركة وملف وإعدادات.",
-  "onboardingKeyName": "المفتاح الثاني · اسمك على الباب",
-  "onboardingKeyPerms": "المفتاح الثالث · بلا إزعاج",
-  "onboardingKeyReady": "بيتك جاهز",
-  "onboardingEnableAllSub": "الإشعارات واستثناء البطارية والموقع بطريقته المختارة تحت",
-  "onboardingEnableAllDone": "كل الأذونات مفعّلة ✓",
   "onboardingLocationManual": "تحديد يدوي",
   "onboardingLocationManualSub": "أختار مدينتي بنفسي",
   "onboardingLocationGps": "تحديد فعلي",
   "onboardingLocationGpsSub": "GPS من الجهاز",
   "onboardingLocationApply": "اعتمد طريقة الموقع",
   "onboardingCitySearchHint": "ابحث عن مدينتك",
-  "onboardingSummaryName": "اسمك",
-  "onboardingSummaryLanguageAppearance": "اللغة والمظهر",
-  "onboardingSummaryPerms": "الأذونات المفعّلة",
-  "onboardingSummaryLocation": "طريقة الموقع",
-  "onboardingSummaryNotSet": "غير محدد",
-  "onboardingGreetingSub": "رفيقك اليومي — صلاتك الجاية وذكر وقتك في انتظارك",
   "onboardingLocationApplied": "الموقع معتمد: {city}",
   "@onboardingLocationApplied": {
     "placeholders": {
       "city": {}
     }
   },
-  "onboardingPermsCount": "{done} من {total}",
-  "@onboardingPermsCount": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "onboardingGreetingPreview": "السلام عليكم يا {name}",
-  "@onboardingGreetingPreview": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsTitle": "الإعدادات والتخصيص",
-  "settingsAppearanceGroup": "المظهر والهوية اللونية",
   "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
@@ -113,11 +60,8 @@
   "settingsAllNotificationsSub": "الأذان والأذكار والورد والمناسبات",
   "settingsFollowRinger": "الأذان يحترم وضع الصامت",
   "settingsFollowRingerSub": "عند الصامت أو الاهتزاز: إشعار بدون صوت، ولو رجع عادي أثناء الأذان يكمل من موضعه التقديري",
-  "settingsNotificationsCenter": "مركز الإشعارات",
-  "settingsNotificationsCenterSub": "الأذان، المؤذن، الصوت، الأذكار والمناسبات",
   "settingsBackupTitle": "النسخ الاحتياطي والاستعادة",
   "settingsBackupSub": "تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي",
-  "settingsExperienceGroup": "التجربة",
   "settingsHaptics": "الاهتزاز التفاعلي",
   "settingsHapticsSub": "اهتزاز خفيف عند الضغط والتنقل والتبديل داخل التطبيق",
   "settingsUpdateCheck": "فحص التحديثات تلقائيًا",
@@ -127,22 +71,17 @@
   "settingsVaultHidden": "إخفاء الخزنة من «المزيد»",
   "settingsVaultHiddenSub": "تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي",
   "settingsSearchHint": "ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)",
-  "settingsSearchClear": "مسح البحث",
-  "settingsNoResultsTitle": "لا إعداد بهذا الاسم",
-  "settingsNoResultsSub": "جرّب كلمة أخرى أو جزءًا من الاسم، بالعربية أو الإنجليزية.",
   "settingsThemeModeTitle": "وضع المظهر",
-  "settingsThemeModeSub": "فاتح أو ليلي، بتأكيد قبل التفعيل",
   "settingsAccentTitle": "لون الثيم",
   "settingsFontTitle": "خط التطبيق",
   "settingsFontSub": "Cairo الرسمي، وخياران لراحة عينك",
-  "settingsFontOfficial": "الرسمي",
   "settingsFontPreview": "الثعلب رفيقك في الصلاة والذكر · 12:30",
   "settingsWidgetsTitle": "ويدجت الشاشة الرئيسية",
-  "settingsWidgetsSub": "الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين",
+  "settingsWidgetsSub": "الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين",
   "widgetCustomTitle": "قاعدة تخصيص الويدجت",
   "widgetCustomSub": "معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا",
   "widgetCustomPreview": "المعاينة",
-  "widgetCustomPreviewHint": "الصلاة والصوتيات ٤×٢ · الاختصارات ورمضان ٢×٢",
+  "widgetCustomPreviewHint": "الصلاة ٤×٢ · الاختصارات ٢×٢",
   "widgetCustomSurface": "السطح",
   "widgetCustomSurfaceNavy": "كحلي",
   "widgetCustomSurfaceLight": "فاتح",
@@ -189,8 +128,6 @@
   "widgetShortcutSadaqah": "صدقة جارية",
   "widgetShortcutAlarm": "المنبّه",
   "widgetShortcutNotes": "ملاحظات سريعة",
-  "widgetCustomRamadanSection": "ويدجت رمضان",
-  "widgetCustomShowRamadanDua": "سطر الدعاء",
   "widgetCustomReset": "الرجوع للكحلي المعتمد",
   "widgetCustomResetHint": "يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط",
   "widgetCustomApplied": "يُطبق فورًا على الويدجت الموجودة",
@@ -199,14 +136,10 @@
   "widgetPreviewHijri": "١٣ رجب ١٤٤٨ هـ",
   "widgetPreviewPrayerTimes": "٥:١٤|٦:٤٧|١١:٥٥|٢:٤١|٥:٠٠|٦:٢٣",
   "widgetHijriSuffix": "هـ",
-  "widgetPreviewRamadanDays": "٥٨",
-  "widgetPreviewRamadanLabel": "يومًا لرمضان",
-  "widgetPreviewRamadanDua": "اللهم بلّغنا رمضان",
   "onboardingPermsRequired": "فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.",
   "settingsAccentSub": "لون التمييز المستخدم في التطبيق كله",
   "settingsLanguageTitle": "اللغة",
   "settingsLanguageSub": "العربية أو الإنجليزية، بتأكيد قبل التفعيل",
-  "settingsDataPrivacyGroup": "البيانات والخصوصية",
   "settingsAboutGroup": "حول التطبيق",
   "settingsLicensesTitle": "التراخيص والإسناد",
   "settingsLicensesSub": "تراخيص الحزم وإسناد المحتوى ومصادره",
@@ -263,7 +196,6 @@
   "sourcesOpenLicenses": "التراخيص والإسناد الكاملة",
   "sourcesLinkCopied": "اتنسخ الرابط",
   "settingsVersionTitle": "إصدار التطبيق",
-  "settingsHereBadge": "في هذه الشاشة",
   "prayerFajr": "الفجر",
   "prayerSunrise": "الشروق",
   "prayerDhuhr": "الظهر",
@@ -285,14 +217,6 @@
   "accentEmerald": "الأخضر الزمردي",
   "accentAmethyst": "البنفسجي الفاخر",
   "accentCrimson": "الياقوتي الدافئ",
-  "onboardingReadyTitle": "جاهز يا {name}!",
-  "@onboardingReadyTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "gallerySearchHint": "ابحث بالاسم أو المجلد أو الشهر أو النوع…",
   "gallerySearchEnd": "إنهاء البحث",
   "gallerySearchClear": "مسح البحث",
@@ -1306,14 +1230,6 @@
   "notifEvening": "أذكار المساء",
   "notifSleep": "أذكار النوم",
   "notifWird": "الورد القرآني اليومي",
-  "notifDailyAt": "يومياً {time}",
-  "@notifDailyAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "notifHijriTitle": "المناسبات الهجرية والأيام البيض",
   "notifHijriSub": "عاشوراء، رمضان، عرفة، العيدين، والأيام البيض كل شهر",
   "notifChangeTimeTooltip": "تغيير موعد {title}",
@@ -1548,7 +1464,6 @@
   "vaultSearchNoResultsHint": "جرّب كلمة أخرى، أو امسح البحث لعرض كل الخزنة",
   "vaultKindPhoto": "صورة",
   "vaultKindFile": "ملف",
-  "vaultKindNote": "ملاحظة",
   "vaultKindCapsule": "كبسولة زمن",
   "vaultCapsuleLockedUntil": "مقفولة حتى {date}",
   "@vaultCapsuleLockedUntil": {
@@ -1582,11 +1497,9 @@
   "backupRestorePasswordBody": "أدخل كلمة المرور التي اخترتها عند إنشاء هذه النسخة. لن تُحفظ.",
   "backupWrongPassword": "كلمة المرور خاطئة أو الملف مُعدَّل — لم تُستعد أي بيانات",
   "backupUnsupportedEncrypted": "هذه النسخة المشفّرة من إصدار أحدث — حدّث التطبيق ثم حاول مجددًا",
-  "backupEncryptedNote": "النسخة المشفّرة تحمل نفس محتوى العادية (من غير الخزنة والأسرار)، لكن لا تُقرأ إلا بكلمة مرورك.",
   "commonCopy": "نسخ النتيجة",
   "commonShare": "مشاركة",
   "commonCopied": "تم النسخ ✓",
-  "quickAgeTitle": "حاسبة العمر الدقيق",
   "quickPasswordTitle": "مولد كلمات المرور",
   "passwordNotStored": "تُولَّد على جهازك فقط ولا تُحفظ ولا تُسجَّل ولا تدخل النسخة الاحتياطية.",
   "videoStudioTitle": "استوديو تحرير الفيديو",
@@ -2104,13 +2017,7 @@
       "total": {}
     }
   },
-  "splashWirdDone": "أتممت ورد اليوم ✓",
-  "splashDhikrDhuhrSource": "متفق عليه",
   "onboardingStepProgress": "الخطوة {current} من {total}",
-  "onboardingLanguageQuestion": "لغة التطبيق",
-  "onboardingChoicesNote": "تقدر تغيّر الاسم واللغة والمظهر أي وقت من الإعدادات وملفك الشخصي.",
-  "onboardingPermGranted": "مفعّل",
-  "onboardingPermActionLabel": "{action}: {title}",
   "@onboardingStepProgress": {
     "placeholders": {
       "current": {
@@ -2118,16 +2025,6 @@
       },
       "total": {
         "type": "int"
-      }
-    }
-  },
-  "@onboardingPermActionLabel": {
-    "placeholders": {
-      "action": {
-        "type": "String"
-      },
-      "title": {
-        "type": "String"
       }
     }
   },
@@ -2603,16 +2500,11 @@
   "hubFutureMessageTitle": "رسالة إلى المستقبل",
   "moreToolVaultTitle": "خزنة الثعلب السرية",
   "moreToolVaultSubtitle": "ملاحظات وصور وملفات وكبسولات — رقم سري واحد",
-  "moreToolAgeTitle": "حاسبة العمر",
-  "moreToolAgeSubtitle": "عمرك بالسنة والشهر واليوم",
-  "moreToolPasswordTitle": "كلمات المرور",
   "moreToolPasswordSubtitle": "مولّد كلمات قوية",
   "moreToolBackupTitle": "النسخ الاحتياطي",
   "moreToolBackupSubtitle": "تصدير واستعادة بياناتك (من غير الخزنة)",
   "moreHubThemeLightTooltip": "الوضع الفاتح",
   "moreHubThemeDarkTooltip": "الوضع الليلي",
-  "moreHubToolbox": "صندوق الأدوات",
-  "moreHubShareApp": "مشاركة التطبيق",
   "moreHubShareText": "الثعلب — تطبيق عربي متكامل: مواقيت الصلاة والأذان، المصحف كامل، الأذكار والقبلة، خزنة الثعلب السرية، المعرض والصوتيات، ملاحظات ومنبّه وأدوات صغيرة. معظم ميزاته تعمل بدون إنترنت.\nحمّله من هنا: https://au7md.github.io/thalab/",
   "moreHubShareSubject": "تطبيق الثعلب",
   "moreHubGreetingWithName": "{greeting}، {name}",
@@ -2631,8 +2523,6 @@
   "vaultBiometricReason": "افتح الخزنة",
   "vaultEnterPinToOpen": "اكتب الرقم السري لفتح الخزنة",
   "vaultPinReenter": "أعد إدخال الرقم للتأكيد",
-  "vaultPinWeakExplain": "هذا الرقم مكرر كله وسهل التخمين، فلا يُقبل. اختر 6 أرقام مختلفة لا تتكرر كلها.",
-  "vaultPinInvalidExplain": "الرقم السري يجب أن يكون 6 أرقام بالضبط.",
   "vaultAlreadyExistsExplain": "توجد خزنة مُنشأة أصلًا على هذا الجهاز. افتحها برقمها الحالي، أو امسحها من الإعدادات إن كنت متأكدًا.",
   "vaultCryptoVerifyFailed": "تعذّر التحقق من تشفير الخزنة قبل الحفظ، فلم يُحفظ شيء. حاول مرة أخرى.",
   "vaultIndexSaveFailedExplain": "تعذّر حفظ فهرس الخزنة على الجهاز، فلم تُنشأ الخزنة. تأكد من مساحة التخزين وحاول مرة أخرى.",
@@ -2646,15 +2536,6 @@
   "mushafActionShare": "مشاركة",
   "mushafTafsirTitle": "التفسير الميسر",
   "mushafTafsirRights": "المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.",
-  "quranAudioTitle": "التلاوة",
-  "quranAudioSurahLine": "سورة {name} — تنزيل للسورة كاملة",
-  "@quranAudioSurahLine": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "quranAudioReciterLine": "القارئ: {name}",
   "@quranAudioReciterLine": {
     "placeholders": {
@@ -2663,19 +2544,6 @@
       }
     }
   },
-  "quranAudioNote": "الصوت بيتنزّل من AlQuran Cloud أو MP3Quran ويُحفظ على جهازك، ومفيش صوت محزَّم في التطبيق.",
-  "quranAudioDownloadSurah": "تنزيل السورة",
-  "quranAudioDeleteSurah": "حذف تنزيل السورة",
-  "quranAudioDeleteAll": "حذف كل التنزيلات",
-  "quranAudioDownloadingPercent": "بينزّل… {percent}٪",
-  "@quranAudioDownloadingPercent": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioDownloadingUnknown": "بينزّل…",
   "quranAudioCachedTotal": "المحفوظ على الجهاز: {size}",
   "@quranAudioCachedTotal": {
     "placeholders": {
@@ -2686,70 +2554,16 @@
   },
   "quranAudioMegabyte": "ميجا",
   "quranAudioKilobyte": "كيلو",
-  "quranAudioDownloadFailed": "التنزيل ما كمّلش ({code})، جرّب تاني",
-  "@quranAudioDownloadFailed": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "quranAudioPlay": "تشغيل",
   "quranAudioPause": "إيقاف مؤقت",
   "quranAudioPlayFailed": "تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة",
   "quranAudioModeAyah": "آية بآية",
   "quranAudioModeSurah": "السورة كاملة",
-  "quranAudioSurahLineAyah": "سورة {name} — آية بآية مع التتبّع",
-  "@quranAudioSurahLineAyah": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioAyahLine": "آية {verse} من {total}",
-  "@quranAudioAyahLine": {
-    "placeholders": {
-      "verse": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "quranAudioAyahPrev": "الآية السابقة",
   "quranAudioAyahNext": "الآية اللي بعدها",
-  "quranAudioAyahCached": "منزّل {done} من {total} آية",
-  "@quranAudioAyahCached": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioAyahDownload": "تنزيل آيات السورة",
-  "quranAudioAyahDelete": "حذف آيات السورة",
-  "quranAudioAyahDownloading": "بينزّل… {done} من {total}",
-  "@quranAudioAyahDownloading": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "searchTitle": "البحث الشامل",
   "searchHint": "ابحث في رفيق…",
   "searchGroupAyahs": "الآيات",
   "searchGroupAdhkar": "الأذكار",
-  "searchGroupNotes": "الملاحظات",
-  "searchGroupTools": "الأدوات والأقسام",
   "searchSeeAll": "شوف الكل",
   "searchRecentTitle": "آخر ما بحثت",
   "searchRecentClear": "امسح آخر ما بحثت",
@@ -2775,12 +2589,8 @@
     }
   },
   "quranAudioOpen": "تلاوة",
-  "mushafTafsirCopy": "نسخ التفسير",
   "mushafTafsir": "تفسير",
-  "mushafTafsirShare": "كارت التفسير",
-  "mushafTafsirShareTitle": "تحرير كارت التفسير",
   "mushafTafsirRightsLink": "بيان حقوق المجمع",
-  "mushafTafsirRightsCopied": "اتنسخ رابط بيان الحقوق",
   "mushafTafsirLoadFailed": "تعذّر تحميل التفسير، جرّب تاني",
   "verseToolbarCopy": "نسخ",
   "verseCopiedToast": "نُسخت الآية",
@@ -2792,7 +2602,6 @@
   "vaultCreated": "تم إنشاء الخزنة ✓",
   "vaultSetupSubtitle": "إعداد الخزنة لأول مرة",
   "vaultChooseMethodTitle": "اختر طريقة قفل خزنتك",
-  "vaultChooseMethodSub": "اختر ما يناسبك، وتقدر تغيّره لاحقًا بعد فتح الخزنة.",
   "vaultMethodPin4": "٤ أرقام",
   "vaultMethodPin4Desc": "سريع وسهل التذكّر",
   "vaultMethodPin5": "٥ أرقام",
@@ -2818,7 +2627,6 @@
       }
     }
   },
-  "vaultNextEnterConfirm": "الخطوة التالية: إدخال الرمز ثم تأكيده مرة ثانية",
   "vaultEnterCodeTitle": "أدخل رمزك",
   "vaultConfirmCodeTitle": "أكّد رمزك",
   "vaultCodeInvalidExplain": "الرمز لا يطابق الطريقة المختارة: رقم بطوله المحدد، أو نمط من ٤ نقاط على الأقل، أو نص من ٨ أحرف على الأقل.",
@@ -2828,7 +2636,6 @@
   "vaultDrawPatternHint": "ارسم النمط بتمرير إصبعك على النقاط",
   "vaultTextCodeHint": "اكتب النص أو العبارة السرية",
   "vaultSearchInsideHint": "ابحث داخل الخزنة…",
-  "vaultEncryptedOnDevice": "مشفّرة على جهازك",
   "vaultItemsInDrawers": "{count} عنصرًا محفوظًا في ٤ أدراج",
   "@vaultItemsInDrawers": {
     "placeholders": {
@@ -2838,12 +2645,10 @@
     }
   },
   "vaultYourDrawers": "أدراجك الأربعة",
-  "vaultEachDrawerPlace": "كل درج له مكانه",
   "vaultDrawerAccountsDesc": "كلمات مرور وبيانات دخول",
   "vaultDrawerNotesDesc": "نصوص وأفكار خاصة",
   "vaultDrawerFilesDesc": "صور ومستندات مهمة",
   "vaultDrawerCapsulesDesc": "رسائل تفتح في موعدها",
-  "vaultNextCapsule": "الكبسولة القادمة",
   "vaultRecentItems": "أحدث ما حفظته",
   "vaultFilterPinned": "المثبتة",
   "vaultFilterLocked": "المقفولة",
@@ -3083,7 +2888,6 @@
   "mushafDownloadStartedBg": "بدأ تنزيل صفحات المصحف في الخلفية بنجاح",
   "mushafDownloadNow": "تنزيل الآن",
   "mushafPageAppearance": "مظهر الصفحة",
-  "mushafAppearanceAuto": "تلقائي",
   "mushafAppearanceLight": "فاتح",
   "mushafAppearanceDark": "ليلي",
   "mushafDownloadStartedOffline": "بدأ تنزيل صفحات المصحف المصور للعمل أوفلاين",
@@ -3110,19 +2914,7 @@
       }
     }
   },
-  "mushafBookmarkTooltip": "حفظ علامة مرجعية",
   "mushafSharePageTooltip": "مشاركة الصفحة",
-  "mushafSharePageText": "أقرأ الآن سورة {name} - صفحة {page} من تطبيق الثعلب.",
-  "@mushafSharePageText": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafPageOf": "صفحة ⁦{page} / 604⁩",
   "@mushafPageOf": {
     "placeholders": {
@@ -3202,14 +2994,6 @@
       }
     }
   },
-  "mushafDownloadingOffline": "جاري التنزيل للقراءة بدون إنترنت: {count} / 604",
-  "@mushafDownloadingOffline": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "mushafFilterFavorites": "المفضلة",
   "mushafJuzTitle": "الجزء {juz}",
   "@mushafJuzTitle": {
@@ -3242,7 +3026,6 @@
   },
   "mushafSavedPages": "الصفحات المحفوظة",
   "mushafSavedVerseBadge": "علامة محفوظة",
-  "mushafFavoritesTitle": "علاماتي والمفضلة",
   "mushafFavoritesEmptyTitle": "لا شيء في المفضلة بعد",
   "mushafFavoritesEmptyBody": "اضغط النجمة في القارئ لحفظ سورة، أو علامة الآية لحفظها هنا.",
   "mushafRemoveBookmark": "إزالة العلامة",
@@ -3261,7 +3044,6 @@
   "mushafKhatmaStartReading": "ابدأ القراءة",
   "mushafKhatmaCompleteWard": "أتمم الورد",
   "mushafKhatmaFinishedTitle": "ختمة مكتملة",
-  "mushafKhatmaFinishedBody": "أتممت قراءة القرآن كاملًا في هذه الختمة.",
   "mushafKhatmaEdit": "تعديل هذه الختمة",
   "mushafKhatmaDelete": "حذف هذه الختمة",
   "mushafKhatmaDeleteTitle": "حذف الختمة؟",
@@ -4398,23 +4180,6 @@
   },
   "musicSleepWillStopAtEnd": "سيتوقف التشغيل عند نهاية المقطع الحالي",
   "agePickHint": "اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.",
-  "ageSummary": "عمري {years} سنة و{months} شهر و{days} يوم (إجمالي {totalDays} يوم)",
-  "@ageSummary": {
-    "placeholders": {
-      "years": {
-        "type": "int"
-      },
-      "months": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      },
-      "totalDays": {
-        "type": "int"
-      }
-    }
-  },
   "ageNowTitle": "عمرك الآن",
   "ageValue": "{years} سنة  •  {months} شهر  •  {days} يوم",
   "@ageValue": {
@@ -4455,8 +4220,6 @@
     }
   },
   "ageBornOn": "وُلدت يوم",
-  "ageBirthDate": "تاريخ الميلاد",
-  "ageTapToPick": "اضغط للاختيار",
   "ageBirthdayReminder": "تذكير بيوم ميلادك",
   "ageBirthdayReminderSub": "إشعار احتفالي جميل في يوم ميلادك كل سنة، على جهازك فقط",
   "ageBirthdayReminderTime": "وقت التذكير",
@@ -4546,7 +4309,6 @@
   "profileAddName": "أضف اسمك",
   "profilePersonalName": "الاسم الشخصي",
   "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
-  "profileGender": "الجنس",
   "profileMale": "ذكر",
   "profileFemale": "أنثى",
   "profileSaveChanges": "حفظ التغييرات",
@@ -4566,21 +4328,9 @@
   "licensesAdhkarTitle": "الأذكار والأدعية",
   "licensesAdhkarBody": "مرجع كل ذكر مذكور معه داخل التطبيق.",
   "licensesLegalese": "جميع الحقوق محفوظة للمطوّر، عدا ما تخصّه تراخيص الطرف الثالث أدناه.",
-  "backupLastInfo": "آخر نسخة: {time}  •  {size} كيلوبايت",
-  "@backupLastInfo": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "backupShareSubject": "نسخة احتياطية - تطبيق الثعلب",
   "backupCopied": "تم نسخ البيانات للحافظة ✓ (تُمسح تلقائيًا بعد دقيقتين)",
   "backupCreateFailed": "تعذر إنشاء النسخة الاحتياطية",
-  "backupRestoreAction": "استعادة",
   "backupPasteFirst": "الصق محتوى ملف النسخة الاحتياطية أولاً",
   "backupImportTooLarge": "محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات",
   "backupNotThalab": "هذا الملف ليس نسخة احتياطية من تطبيق الثعلب",
@@ -4593,7 +4343,6 @@
       }
     }
   },
-  "backupRestored": "تمت استعادة البيانات ✓",
   "backupRestoreFailed": "فشلت الاستعادة، تأكد من محتوى الملف",
   "backupTitle": "النسخ الاحتياطي",
   "backupDataSafe": "بياناتك في أمان",
@@ -4604,7 +4353,6 @@
   "backupCopyToClipboard": "نسخ للحافظة",
   "backupRestoreSection": "استعادة نسخة",
   "backupRestoreHint": "افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.",
-  "backupRestoreData": "استعادة البيانات",
   "backupCryptoOutOfRange": "خارج الحدود",
   "releaseNote120Sky": "خلفية «تدرّج سماوي» هادئة ووضع داكن متناسق في كل الأقسام.",
   "releaseNote120Fajr": "منبّه قبل الفجر بثلاثة أصوات، وأذان يحترم الصامت وزر الصوت.",
@@ -4750,10 +4498,6 @@
   "rafiqBannerPhrase9": "مساؤك طمأنينة ورضا 🤎",
   "rafiqBannerPhrase10": "أستغفر الله العظيم ☘️",
   "rafiqBannerPhrase11": "ليلك هدوء وراحة بال 🌱",
-  "rafiqBannerKindTime": "جملة الوقت",
-  "rafiqBannerKindDhikr": "ذكر",
-  "rafiqBannerKindDua": "دعوة",
-  "rafiqBannerKindSalawat": "صلاة على النبي",
   "rafiqHomeArkanak": "أركانك",
   "rafiqHomeTimelyMiddayShort": "أذكار الظهيرة",
   "rafiqHomeMushafSurahSub": "{surah} • أكمل وردك",
@@ -4855,14 +4599,6 @@
   "notifSoundsDesignNote": "المؤذنون المدمجون يعملون أوفلاين، ومؤذنو الفجر للفجر فقط.",
   "notifAdhkarSection": "الأذكار",
   "notifAfterPrayer": "أذكار بعد الصلاة",
-  "notifAfterPrayerSub": "بعد كل صلاة بـ {minutes} دقائق",
-  "@notifAfterPrayerSub": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "notifDailyDhikr": "ذكر يومي من رفيقي",
   "notifDailyDhikrSub": "ذكر واحد كل صباح",
   "notifRamadan": "رمضان",
@@ -5321,17 +5057,6 @@
       }
     }
   },
-  "adhkarStatusDone": "أتممت {done} من {total} أذكار",
-  "@adhkarStatusDone": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "adhkarRepeatLine": "{count, plural, =1{يُقال مرة واحدة} =2{يُقال مرتين} few{يُقال {count} مرات} many{يُقال {count} مرة} other{يُقال {count} مرة}}",
   "@adhkarRepeatLine": {
     "placeholders": {
@@ -5510,20 +5235,9 @@
   "mushafSearchWordNoResultsHint": "جرّب كلمة واحدة من نص الآية بلا تشكيل، أو عبارة قصيرة منها.",
   "mushafSearchOfflineNote": "البحث دون إنترنت من نص الآيات المحفوظ لبطاقة الآية والمشاركة، والتظليل على مقتطف النتيجة فقط؛ والضغط عليها يفتح صفحتها المصوّرة مع بطاقة الآية.",
   "mushafSearchQuickPages": "صفحات سريعة",
-  "mushafSharePageCard": "مشاركة الصفحة كصورة",
   "mushafSettingsTitle": "إعدادات المصحف",
   "mushafKeepAwake": "إبقاء الشاشة مضيئة أثناء القراءة",
-  "mushafShowPageNumber": "إظهار رقم الصفحة",
   "mushafPageVersesStrip": "آيات الصفحة",
-  "mushafTapVerseNumber": "اضغط رقم الآية لعرضها",
-  "mushafVerseNumberTitle": "الآية {verse}",
-  "@mushafVerseNumberTitle": {
-    "placeholders": {
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
   "mushafCompletePage": "إتمام الصفحة ✓",
   "mushafCompleteWard": "إتمام الورد ✓",
   "mushafICompletedPage": "أكملت الصفحة",
@@ -5532,19 +5246,10 @@
   "mushafGoToPageLabel": "رقم الصفحة",
   "mushafGoToPageAction": "انتقال",
   "mushafGoToPageError": "اكتب رقمًا من ١ إلى ٦٠٤",
-  "mushafPageCompleted": "أتممت الصفحة {page} ✓",
-  "@mushafPageCompleted": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafWardCompletedToast": "اكتمل ورد اليوم، بارك الله فيك ✓",
   "mushafShareCardEdit": "تحرير كارت المشاركة",
   "mushafShareCardBrand": "الثعلب ـ رفيق",
   "mushafCardTemplate": "قالب الكارت",
-  "mushafCardSize": "مقاس الكارت",
   "mushafCardFontSize": "حجم خط الآية",
   "mushafCardLineHeight": "تباعد الأسطر",
   "mushafCardPadding": "حشوة الكارت",
@@ -5563,18 +5268,11 @@
   "mushafCardReset": "إعادة ضبط التحرير",
   "mushafCardSaved": "اتحفظ الكارت كصورة ✓",
   "mushafCardSaveFailed": "تعذّر حفظ الكارت، جرّب المشاركة بدلًا من الحفظ.",
-  "mushafTplGold": "ذهبي",
-  "mushafTplGreen": "أخضر",
-  "mushafTplNight": "ليلي",
-  "mushafTplWhite": "أبيض",
-  "mushafTplRose": "وردي",
-  "mushafTplMint": "نعناعي",
   "mushafSizeSquare": "مربع ١:١",
   "mushafSizePost": "منشور ٤:٥",
   "mushafSizeStory": "ستوري ٩:١٦",
   "mushafSizeWide": "عريض ١٦:٩",
   "mushafKhatmaAddNew": "＋ ختمة جديدة",
-  "mushafKhatmaOfTotal": "من الختمة",
   "mushafKhatmaWardRange": "ورد اليوم: الصفحات {start} – {end}",
   "@mushafKhatmaWardRange": {
     "placeholders": {
@@ -5582,23 +5280,6 @@
         "type": "int"
       },
       "end": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaWardSummary": "أتممت {done} من {total} صفحة اليوم • أنت في {juz} • باقي {days} يومًا على خطتك",
-  "@mushafKhatmaWardSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "juz": {
-        "type": "String"
-      },
-      "days": {
         "type": "int"
       }
     }
@@ -5611,7 +5292,6 @@
       }
     }
   },
-  "mushafKhatmaTasks": "مهام اليوم",
   "mushafKhatmaTasksCount": "{done} من {total}",
   "@mushafKhatmaTasksCount": {
     "placeholders": {
@@ -5619,83 +5299,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskFirstPages": "قراءة أول {count} صفحات من الورد",
-  "@mushafTaskFirstPages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskFirstPagesSub": "الصفحات {start} – {end}",
-  "@mushafTaskFirstPagesSub": {
-    "placeholders": {
-      "start": {
-        "type": "int"
-      },
-      "end": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskDoneSub": "تمت",
-  "mushafTaskRemaining": "إكمال {count} صفحة متبقية",
-  "@mushafTaskRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskRemainingSub": "الصفحات {start} – {end} • اضغط «إتمام الصفحة» في وضع الختمة",
-  "@mushafTaskRemainingSub": {
-    "placeholders": {
-      "start": {
-        "type": "int"
-      },
-      "end": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskBookmark": "وضع علامة عند موضع الوقوف",
-  "mushafTaskBookmarkSub": "حتى تكمل غدًا من نفس الموضع",
-  "mushafTaskFinishJuz": "إنهاء {juz}",
-  "@mushafTaskFinishJuz": {
-    "placeholders": {
-      "juz": {
-        "type": "String"
-      }
-    }
-  },
-  "mushafTaskFinishJuzSub": "ينتهي عند صفحة {page} • ضمن ورد اليوم",
-  "@mushafTaskFinishJuzSub": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaPlanDetails": "تفاصيل الخطة",
-  "mushafKhatmaDonePages": "{count} صفحة",
-  "@mushafKhatmaDonePages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaDoneOf": "منجزة من {total} ({percent}٪)",
-  "@mushafKhatmaDoneOf": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      },
-      "percent": {
         "type": "int"
       }
     }
@@ -5708,23 +5311,6 @@
       }
     }
   },
-  "mushafKhatmaRemainingOf": "متبقية على الإتمام",
-  "mushafKhatmaDailyWard": "{count} صفحة",
-  "@mushafKhatmaDailyWard": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaDailyWardSub": "وردك اليومي في خطة {days} يومًا",
-  "@mushafKhatmaDailyWardSub": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "mushafKhatmaDaysLeft": "{count} يومًا",
   "@mushafKhatmaDaysLeft": {
     "placeholders": {
@@ -5733,41 +5319,7 @@
       }
     }
   },
-  "mushafKhatmaDaysLeftSub": "باقية • بدأت قبل {age} يومًا",
-  "@mushafKhatmaDaysLeftSub": {
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaWardsRatio": "{done} من {total}",
-  "@mushafKhatmaWardsRatio": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaWardsRatioSub": "أيام مكتملة الورد",
-  "mushafKhatmaStreak": "{count} أيام",
-  "@mushafKhatmaStreak": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaStreakSub": "أطول سلسلة إتمام متتالية",
-  "mushafKhatmaLastSeven": "آخر ٧ أيام",
-  "mushafKhatmaCompensateNote": "أي ورد ناقص يتعوّض تلقائيًا بتوزيعه على الأيام التالية من غير ما يضيع تقدمك.",
   "mushafKhatmaDuration": "مدة الختمة",
-  "mushafKhatmaDurationNote": "تغيير المدة يعيد توزيع الورد ولا يمس تقدمك.",
-  "mushafKhatmaJuzGrid": "الأجزاء الثلاثون",
-  "mushafKhatmaJuzLegend": "الأخضر تمّ • البرتقالي الحالي • الأبيض قادم — اضغط أي جزء للقراءة منه.",
   "mushafKhatmaNewTitle": "ختمة جديدة",
   "mushafKhatmaNewNote": "ختمتك الحالية هتفضل زي ما هي بتقدمها ومهامها، والجديدة هتتضاف جنبها وتقدر تبدّل بينهم.",
   "mushafKhatmaName": "اسم الختمة",
@@ -5797,18 +5349,9 @@
       }
     }
   },
-  "mushafKhatmaDailyComputedSub": "٦٠٤ صفحات على {days} يومًا • تقدر تغيّر المدة بعدين من غير ما يضيع تقدمك.",
-  "@mushafKhatmaDailyComputedSub": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "mushafKhatmaReminderDaily": "ذكّرني كل يوم",
   "mushafKhatmaCreateStart": "إنشاء الختمة وبدء الورد",
   "mushafKhatmaSaveChanges": "حفظ التغييرات",
-  "mushafTodayLabel": "اليوم",
   "notifTabPrayers": "الصلوات",
   "notifTabAdhkar": "الأذكار",
   "notifTabQuiet": "المزيد",
@@ -6025,7 +5568,6 @@
   "rafiqiSubMaghrib": "المغرب قرب، خلينا نقفل اليوم على مهل.",
   "rafiqiSubNight": "اليوم بيخلص، آخر خطواتك بهدوء قبل النوم.",
   "rafiqiNextStepLabel": "خطوتك الجاية الآن",
-  "rafiqiHeroFajrTitle": "أذكار الصباح ووردك قبل الشروق",
   "rafiqiHeroFajrBody": "عشر دقائق دلوقتي تظبط يومك كله. ابدأ بالأذكار وبعدها صفحات من وردك.",
   "rafiqiHeroFajrGo": "ابدأ أذكار الصباح",
   "rafiqiHeroMorningTitle": "صفحات من وردك دلوقتي",
@@ -6044,14 +5586,9 @@
   "rafiqiHeroAsrTitle": "أذكار المساء بعد العصر",
   "rafiqiHeroAsrBody": "وقتها دلوقتي. خلصها وبعدها سبحتك، وتبقى قفلت عصرّك صح.",
   "rafiqiHeroAsrGo": "ابدأ أذكار المساء",
-  "rafiqiHeroMaghribTitle": "استعد للمغرب وكمّل وردك",
-  "rafiqiHeroMaghribBody": "باقي على الأذان وقت قصير. اقرأ من وردك وبعد الصلاة أذكارها على طول.",
-  "rafiqiHeroMaghribGo": "أكمل وردك",
   "rafiqiHeroNightTitle": "أذكار النوم ووترك",
   "rafiqiHeroNightBody": "اقرأ أذكار النوم، وصلِّ الوتر، وبكرة نكمل ختمتك من مكان ما وقفت.",
   "rafiqiHeroNightGo": "أذكار النوم",
-  "rafiqiLater": "بعدين",
-  "rafiqiLaterToast": "تمام، خليها بعد شوية",
   "rafiqiPrayerWhen": "أذان {name} {time} • {location}",
   "@rafiqiPrayerWhen": {
     "placeholders": {
@@ -6092,24 +5629,8 @@
   },
   "rafiqiStepSabahSub": "بعد الفجر",
   "rafiqiStepWirdTitle": "ورد المصحف",
-  "rafiqiStepWirdSub": "{total} صفحة على مدار اليوم",
-  "@rafiqiStepWirdSub": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqiStepMasaaSub": "بعد العصر",
   "rafiqiStepTasbihTitle": "السبحة",
-  "rafiqiStepTasbihSub": "{target} مرة",
-  "@rafiqiStepTasbihSub": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqiStepNightTitle": "أذكار النوم والوتر",
   "rafiqiStepNightSub": "قبل النوم",
   "rafiqiNowBadge": "الآن",
@@ -6149,8 +5670,6 @@
     }
   },
   "rafiqiDhikrDone": "اكتمل ذكرك، تقبل الله",
-  "rafiqiCardsTitle": "وردك وختمتك",
-  "rafiqiWirdCardTitle": "ورد اليوم",
   "rafiqiWirdCardValue": "{done} من {total} صفحة • سورة {surah}",
   "@rafiqiWirdCardValue": {
     "placeholders": {
@@ -6176,8 +5695,6 @@
       }
     }
   },
-  "rafiqiCompletePage": "أكمل صفحة",
-  "rafiqiKhatmaCardTitle": "ختمتك",
   "rafiqiKhatmaCardValue": "{juz} • {percent}٪",
   "@rafiqiKhatmaCardValue": {
     "placeholders": {
@@ -6190,7 +5707,6 @@
     }
   },
   "rafiqiKhatmaNone": "ابدأ ختمة جديدة",
-  "rafiqiOpenKhatma": "افتح الختمة",
   "rafiqiTasbihCardTitle": "سبحتك",
   "rafiqiTasbihCardValue": "{count} من {target} • {phrase}",
   "@rafiqiTasbihCardValue": {
@@ -6208,7 +5724,6 @@
   },
   "rafiqiTasbihOnce": "سبّح مرة",
   "rafiqiTasbihRoundDone": "اكتملت جولتك",
-  "rafiqiAdhkarCardTitle": "أذكار وقتك",
   "rafiqiAdhkarCardValue": "{category} • {done} من {total}",
   "@rafiqiAdhkarCardValue": {
     "placeholders": {
@@ -6223,7 +5738,6 @@
       }
     }
   },
-  "rafiqiCompleteAdhkar": "أكملها",
   "rafiqiNote": "رفيقي مش بيكرر الأركان، هو بيرتب يومك حواليها:\nيصحيك على وردك، يفكرك بذكر وقتك، ويتابع ختمتك وسبحتك.",
   "rafiqiTasbihPhrase1": "سبحان الله",
   "rafiqiTasbihPhrase2": "الحمد لله",
@@ -6233,13 +5747,10 @@
   "rafiqiTasbihPhrase6": "اللهم صلِّ وسلِّم على نبينا محمد",
   "rafiqiTasbihPhrase7": "سبحان الله وبحمده، سبحان الله العظيم",
   "rafiqiTasbihPhrase8": "لا حول ولا قوة إلا بالله",
-  "moreSmallToolsTitle": "أدوات صغيرة",
-  "ageDeleteBirthDate": "حذف تاريخ الميلاد المحفوظ",
   "passwordClipboardClears": "ستُمسح من الحافظة بعد دقيقة",
   "pocketExport": "تصدير مشفر للخزنة",
   "pocketImport": "استيراد خزنة مشفرة",
   "profileBio": "نبذة",
-  "profileMoodTitle": "تعبير الثعلب",
   "profileMoodLaughing": "ضاحك",
   "profileMoodSad": "حزين",
   "profileMoodTender": "حنون",
@@ -6248,19 +5759,9 @@
   "profileMoodSurprised": "مندهش",
   "profileMoodConfident": "واثق",
   "profileMoodShy": "خجول",
-  "profileMoodToday": "{mood} اليوم",
-  "@profileMoodToday": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileAddPhotoOptional": "إضافة صورة شخصية (اختياري)",
-  "profileKeepFox": "أو ابقَ بثعلبك التعبيري",
   "profileDetailsTitle": "تفاصيلك",
   "profileBirthdate": "يوم الميلاد (اختياري)",
-  "profileBirthdateAdd": "أضف يوم ميلادك",
   "profileBirthdateClear": "حذف يوم الميلاد",
   "profileIdCard": "كارت التعريف",
   "profileIdCardBrand": "الثعلب ـ كارت تعريف",
@@ -6279,9 +5780,6 @@
     }
   },
   "profileBirthdateOptionalHint": "اختياري — أضفه لو حابب",
-  "settingsAccentApply": "تفعيل اللون",
-  "settingsAccentActive": "اللون الحالي",
-  "moreHubShareSubtitle": "شارك الثعلب مع من تحب",
   "moreSadaqahTitle": "صدقة جارية",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",
   "moreSadaqahIdea1": "ابتسم في وجه من تقابله وسلّم عليه بحرارة",
@@ -6307,12 +5805,10 @@
   "moreNotesSubtitle": "أوراقك منظمة، صورة ورسم وصوت",
   "moreNotesEmpty": "دفترك فاضي لسه",
   "moreNotesEmptyHint": "أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك",
-  "moreNotesAdd": "ملاحظة جديدة",
   "moreNotesHint": "اكتب ملاحظتك...",
   "moreNotesSearchHint": "ابحث في ملاحظاتك",
   "moreNotesPin": "تثبيت",
   "moreNotesUnpin": "إلغاء التثبيت",
-  "moreNotesEdit": "تحرير",
   "moreNotesNoResults": "لا نتائج مطابقة لبحثك",
   "moreSadaqahStreakDays": "{count} يوم متتالٍ",
   "@moreSadaqahStreakDays": {
@@ -6349,28 +5845,11 @@
   "moreSadaqahSuggestion4": "تعليم معلومة نافعة",
   "moreSadaqahSuggestion5": "إطعام أو سقي",
   "moreSadaqahSuggestion6": "صلة رحم أو سؤال عن غائب",
-  "moreSadaqahReminderSection": "التذكير اليومي",
   "moreSadaqahReminderDaily": "ذكّرني كل يوم",
-  "moreSadaqahReminderAt": "يصل التذكير الساعة {time}",
-  "@moreSadaqahReminderAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "moreSadaqahReminderOptional": "موقوف — فعّله ليصلك كل يوم",
   "moreSadaqahReminderMasterOff": "إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا",
   "moreSadaqahReminderNoPermission": "لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح",
   "moreNotesComposerHint": "ورقة جديدة…",
-  "moreNotesCount": "ملاحظاتك ({count})",
-  "@moreNotesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "moreNotesDeleted": "حُذفت الملاحظة",
   "moreNotesUndo": "تراجع",
   "moreNotesLimit": "وصلت لحد {count} ملاحظة — احذف القديم أولًا",
@@ -6394,18 +5873,7 @@
   "licensesFoxTitle": "رسوم الثعلب وأيقونته",
   "licensesFoxBody": "أيقونة التطبيق ورسوم الثعلب وتعبيراته أعمال خاصة بالتطبيق، جميع حقوقها محفوظة للمطوّر، ولا مصدر خارجي لها.",
   "adhanScreenBrand": "الثعلب ـ رفيق",
-  "adhanScreenKicker": "حان الآن وقت صلاة",
-  "adhanScreenPhraseFajr": "الصلاة خيرٌ من النوم",
   "adhanScreenPhrase": "حيّ على الصلاة، حيّ على الفلاح",
-  "adhanScreenMuezzin": "بصوت المؤذن {name}",
-  "@adhanScreenMuezzin": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "adhanScreenRunning": "الأذان جارٍ الآن",
   "adhanScreenRemains": "يتبقّى {time}",
   "@adhanScreenRemains": {
     "placeholders": {
@@ -6417,29 +5885,19 @@
   "adhanScreenSilent": "الهاتف صامت — الأذان مستمر بلا صوت",
   "adhanScreenAudioMuted": "الصوت مكتوم — الأذان مستمر",
   "adhanScreenCallMuted": "مكالمة جارية — الصوت يرجع بعدها",
-  "adhanScreenFinished": "انتهى الأذان — تقبّل الله صلاتك",
   "adhanScreenStop": "إيقاف الأذان",
   "adhanScreenStoppedToast": "توقف الأذان",
   "adhanScreenPlayingToast": "جارٍ تشغيل الأذان",
   "adhanScreenDefaultLocation": "القاهرة، مصر",
   "adhanScreenClose": "إغلاق شاشة الأذان",
   "adhanScreenCompleted": "اكتمل الأذان",
-  "adhanScreenVerseLabel": "من القرآن الكريم",
   "adhanScreenVerseFajr": "﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾",
-  "adhanScreenVerseFajrSource": "سورة الإسراء · الآية ٧٨",
   "adhanScreenVerseDhuhr": "﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾",
-  "adhanScreenVerseDhuhrSource": "سورة الروم · الآية ١٧",
   "adhanScreenVerseAsr": "﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾",
-  "adhanScreenVerseAsrSource": "سورة العصر · الآيتان ١-٢",
   "adhanScreenVerseMaghrib": "﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾",
-  "adhanScreenVerseMaghribSource": "سورة طه · الآية ١٣٠",
   "adhanScreenVerseIsha": "﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾",
-  "adhanScreenVerseIshaSource": "سورة الإسراء · الآية ٧٩",
-  "adhanScreenAfterDuaLabel": "دعاء بعد الأذان",
   "adhanScreenAfterDua": "اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه",
-  "adhanScreenAfterDuaSource": "رواه البخاري",
   "adhanScreenAdhkarAfter": "أذكار بعد الصلاة",
-  "adhanScreenCloseShort": "إغلاق",
   "adhanPeriodMorning": "صباحًا",
   "adhanPeriodMidday": "ظهرًا",
   "adhanPeriodAfternoon": "عصرًا",
@@ -6475,45 +5933,14 @@
       }
     }
   },
-  "mushafNextPage": "الصفحة التالية",
-  "mushafPreviousPage": "الصفحة السابقة",
-  "mushafKhatmaCompleteInReader": "الإتمام صفحةً صفحة من شاشة القراءة: إتمام الصفحة ينقلك للتالية، وآخر صفحة في الورد إتمام الورد",
-  "mushafKhatmaWardPage": "صفحة {page}",
-  "@mushafKhatmaWardPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaPageDone": "تمّت",
-  "mushafKhatmaPageCurrent": "الحالية",
-  "mushafKhatmaPageNext": "بعدها",
   "mushafCardCopyText": "نسخ النص",
-  "mushafCardFontSmaller": "تصغير الخط",
-  "mushafCardFontBigger": "تكبير الخط",
   "quranAudioSpeed": "سرعة التلاوة",
   "quranAudioRepeat": "التكرار",
   "quranAudioRepeatNone": "بلا تكرار",
   "quranAudioRepeatAyah": "تكرار الآية",
   "quranAudioRepeatSurah": "تكرار السورة",
-  "quranAudioRepeatTimes": "عدد مرات تكرار الآية",
-  "quranAudioRepeatForever": "بلا حدّ",
-  "quranAudioPauseBetween": "وقفة بعد كل آية",
-  "quranAudioPauseSeconds": "{seconds} ث",
-  "@quranAudioPauseSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "quranAudioShowText": "إظهار نص الآية أثناء التلاوة",
   "quranAudioBack": "تأخير ١٠ ثوانٍ",
   "quranAudioForward": "تقديم ١٠ ثوانٍ",
-  "quranAudioStopDownload": "إيقاف التنزيل",
-  "quranAudioAyahDownloadCurrent": "تنزيل الآية الحالية",
-  "quranAudioAyahDeleteCurrent": "حذف الآية الحالية المحفوظة",
   "mushafKhatmaActive": "نشطة",
   "mushafKhatmaCompletedSection": "مكتملة",
   "mushafKhatmaLate": "متأخرة",
@@ -6609,14 +6036,12 @@
   "settingsConfirmApply": "تأكيد وتفعيل",
   "settingsCurrentChoice": "الحالي",
   "settingsPendingHint": "اختر ثم أكّد، ولن يتغير شيء قبل التأكيد",
-  "settingsSubtitle": "ست مجموعات مرتبة، بهدوء",
   "settingsResetDefaults": "إعادة ضبط الإعدادات",
   "settingsResetDefaultsSub": "المظهر والتنبيهات والتجربة للافتراضي، بلا مساس ببياناتك أو لغتك",
   "settingsResetConfirmTitle": "إعادة الضبط للافتراضي؟",
   "settingsResetConfirmBody": "يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.",
   "settingsResetDone": "رجعت الإعدادات للافتراضي",
   "settingsAwaitingConfirmation": "بانتظار التأكيد",
-  "settingsEnabled": "مفعّل",
   "settingsDisabled": "معطّل",
   "settingsTextSizeTitle": "حجم الخط",
   "settingsTextSizeSub": "يطبق بعد التأكيد على كل الشاشات فورًا",
@@ -6628,12 +6053,6 @@
   "settingsReduceMotionSub": "حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك",
   "settingsVaultOpenTitle": "خزنة الثعلب السرية",
   "settingsVaultOpenSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها",
-  "settingsGroupAppearanceSub": "الوضع واللون والخط وحجمه والويدجت",
-  "settingsGroupLanguageSub": "عربي أو إنجليزي بتأكيد",
-  "settingsGroupNotificationsSub": "الأذان والأذكار والتنبيهات",
-  "settingsGroupDataSub": "النسخ والخزنة والخصوصية",
-  "settingsGroupExperienceSub": "الاهتزاز والحركة والتحديثات",
-  "settingsGroupAboutSub": "المصادر والتراخيص والمساعدة والإصدار",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{مفتوحة الآن — تُقفل بعد دقيقة خمول} other{مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول}}",
   "@vaultOpenSubtitleMinutes": {
     "placeholders": {
@@ -6706,21 +6125,8 @@
     }
   },
   "alarmTitle": "المنبّه",
-  "alarmSubtitleCalm": "استيقاظ دقيق، بلا ازدحام",
   "alarmToday": "اليوم",
   "alarmTomorrow": "غدًا",
-  "alarmSystemCalm": "نظامك بهدوء",
-  "alarmCount": "{count, plural, =0{لا منبّهات} =1{منبّه واحد} =2{منبّهات اثنان} few{{count} منبّهات} many{{count} منبّهًا} other{{count} منبّه}}",
-  "@alarmCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "alarmLongPressNote": "يعمل مقفولًا وبعد إعادة التشغيل. اضغط مطولًا لتخطّي التالي أو النسخ أو الحذف.",
-  "alarmVacationOff": "متوقف · تخطّي العطلات حسب كل منبّه",
-  "alarmNext": "المنبّه القادم",
   "alarmNoNext": "لا منبّه قادم",
   "alarmNoNextSub": "أضف منبّهًا وسيظهر هنا أقرب موعد",
   "alarmIn": "بعد {hours} س {minutes} د",
@@ -6743,7 +6149,6 @@
     }
   },
   "alarmProfiles": "ملفاتي",
-  "alarmMyAlarms": "منبّهاتي",
   "alarmProfileAll": "الكل",
   "alarmProfileStudy": "دراسة",
   "alarmProfileWork": "شغل",
@@ -6751,7 +6156,6 @@
   "alarmProfileTravel": "سفر",
   "alarmProfileGeneral": "عام",
   "alarmEmpty": "لا منبّهات في هذا الملف بعد",
-  "alarmEmptySub": "اضغط + لإنشاء أول منبّه",
   "alarmNew": "منبّه جديد",
   "alarmEdit": "تعديل المنبّه",
   "alarmLabel": "اسم المنبّه",
@@ -6774,17 +6178,11 @@
   "alarmPickDate": "اختر التاريخ",
   "alarmWake": "الاستيقاظ",
   "alarmSound": "الصوت",
-  "alarmSoundSub": "خمس نغمات منبّه حقيقية أو صوت من هاتفك",
-  "alarmGradual": "صوت متدرّج",
-  "alarmGradualSub": "يبدأ أوضح تدريجيًا حتى يصل لقوته الكاملة",
-  "alarmSunrise": "إضاءة الشروق",
-  "alarmSunriseSub": "شاشة الرنين تنوّر تدريجيًا",
   "alarmVibration": "الاهتزاز",
   "alarmVibrationOff": "بلا اهتزاز",
   "alarmVibrationLight": "خفيف",
   "alarmVibrationStrong": "قوي",
   "alarmVibrationPulse": "نبضات",
-  "alarmSnoozeChallenge": "الغفوة والتحدّي",
   "alarmSnoozeMinutes": "غفوة {minutes} دقائق",
   "@alarmSnoozeMinutes": {
     "placeholders": {
@@ -6807,39 +6205,16 @@
   "alarmChallengeTyping": "كتابة جملة",
   "alarmChallengeMemory": "تذكّر الأرقام",
   "alarmWakeConfirm": "تأكيد الاستيقاظ",
-  "alarmWakeConfirmSub": "يرنّ بعد ١٠ دقائق حتى لا تعود للنوم",
-  "alarmSkipHolidays": "تخطّي العطلات",
-  "alarmSkipHolidaysSub": "عطلات مصر الرسمية وأيامك الخاصة",
   "alarmSave": "حفظ المنبّه",
   "alarmSaved": "تم حفظ المنبّه",
   "alarmDeleted": "تم حذف المنبّه",
   "alarmUndo": "تراجع",
-  "alarmDuplicate": "نسخ",
   "alarmSkipNext": "تخطّي المرة القادمة",
   "alarmSkippedNext": "سيُتخطّى الموعد القادم",
-  "alarmSystem": "نظامي وإحصائي",
   "alarmVacation": "وضع الإجازة",
-  "alarmVacationSub": "المنبّهات المتكررة تستريح حتى التاريخ المختار",
-  "alarmVacationUntil": "إجازة حتى {date}",
-  "@alarmVacationUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmCustomSkipDays": "أيام خاصة للتخطّي",
   "alarmAddSkipDay": "إضافة يوم",
   "alarmNoSkipDays": "لا أيام خاصة بعد",
   "alarmBedtime": "تذكير النوم",
-  "alarmBedtimeSub": "قبل المنبّه القادم بـ {hours} ساعات ونصف",
-  "@alarmBedtimeSub": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
   "alarmBedtimeTitle": "وقت النوم",
   "alarmBedtimeBody": "منبّهك القادم {time} — نوم هادئ",
   "@alarmBedtimeBody": {
@@ -6849,39 +6224,17 @@
       }
     }
   },
-  "alarmStats": "استيقاظي",
-  "alarmStatStreak": "سلسلة بلا غفوة",
   "alarmStatAverage": "متوسط الاستيقاظ",
-  "alarmStatWeek": "إيقافات هذا الأسبوع",
-  "alarmStatSnoozes": "غفوات هذا الأسبوع",
-  "alarmDaysUnit": "{count} أيام",
-  "@alarmDaysUnit": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmNoStats": "ستظهر إحصاءاتك بعد أول إيقاف للمنبّه",
   "alarmSoundMarimbaMorning": "ماريمبا الصباح",
   "alarmSoundGlassBells": "أجراس زجاجية",
   "alarmSoundKalimbaWalk": "كاليمبا هادئة",
   "alarmSoundMusicBox": "صندوق الموسيقى",
   "alarmSoundClassicRing": "رنين كلاسيكي قوي",
-  "alarmSoundBundled": "مدمج — يعمل دون اتصال",
-  "alarmSoundDownload": "تنزيل مرة واحدة",
-  "alarmSoundDownloaded": "منزّل — يعمل دون اتصال",
-  "alarmSoundDownloading": "جارٍ التنزيل…",
   "alarmSoundDownloadFailed": "تعذّر التنزيل — سيبقى الصوت المدمج هو الذي يرنّ",
   "alarmSoundUnavailableFallback": "الصوت المختار غير متاح — سيرنّ المدمج",
   "alarmPreviewWhileRinging": "المنبّه يرنّ الآن — المعاينة متوقفة حتى ينتهي",
   "alarmSoundFromPhone": "صوت من الهاتف",
-  "alarmSoundFromPhoneSub": "اختر ملفًا صوتيًا من جهازك",
   "alarmSoundPreview": "معاينة",
-  "alarmSoundDeleteDownload": "حذف التنزيل",
-  "alarmSoundImported": "من هاتفك",
-  "alarmSoundTooLarge": "الملف أكبر من الحد المسموح",
-  "alarmSoundUnsupported": "صيغة الصوت غير مدعومة",
   "alarmSoundImportFailed": "تعذّر استيراد الصوت",
   "alarmRinging": "حان وقت الاستيقاظ",
   "alarmSnooze": "غفوة {minutes} دقائق",
@@ -6892,27 +6245,7 @@
       }
     }
   },
-  "alarmSnoozeLeft": "باقي {count}",
-  "@alarmSnoozeLeft": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "alarmStop": "إيقاف",
-  "alarmStopAfterChallenge": "إيقاف بعد حلّ التحدّي",
-  "alarmMathPrompt": "حلّ لتُوقف: {a} + {b} = ؟",
-  "@alarmMathPrompt": {
-    "placeholders": {
-      "a": {
-        "type": "String"
-      },
-      "b": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTypingPrompt": "اكتب الجملة لتُوقف: {phrase}",
   "@alarmTypingPrompt": {
     "placeholders": {
@@ -6935,20 +6268,10 @@
   "alarmConfirmTitle": "هل استيقظت فعلًا؟",
   "alarmConfirmBody": "أكّد أنك مستيقظ، أو خذ غفوة أخيرة",
   "alarmConfirmAwake": "أنا مستيقظ",
-  "alarmPermissionNote": "يعمل والتطبيق مقفول وبعد إعادة التشغيل. إن لم تظهر شاشة الرنين فوق القفل، اسمح للثعلب بالتنبيهات كاملة الشاشة من إعدادات النظام.",
-  "alarmOnceDone": "انتهى",
   "alarmEveryDaysShort": "كل {days} أيام",
   "@alarmEveryDaysShort": {
     "placeholders": {
       "days": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmOnDate": "{date}",
-  "@alarmOnDate": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
@@ -6963,14 +6286,11 @@
   "alarmSourceNote": "نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.",
   "recitationsTitle": "التلاوات القرآنية",
   "recitationsBrand": "الثعلب رفيق",
-  "recitationsTagline": "استمع بهدوء",
   "recitationsSearchHint": "ابحث عن قارئ أو سورة…",
   "recitationsContinue": "استكمل الاستماع",
-  "recitationsStoppedHere": "توقفت هنا",
   "recitationsReciters": "القرّاء",
   "recitationsAllReciters": "كل القرّاء",
   "recitationsExplore": "استكشف",
-  "recitationsBySurah": "حسب السورة",
   "recitationsFavorites": "مفضلتي",
   "recitationsPlaylists": "قوائم التشغيل",
   "recitationsDownloaded": "المُنزّلة",
@@ -6986,7 +6306,6 @@
   "recitationsSurahs": "السور",
   "recitationsSurahsNote": "من الفاتحة إلى الناس · اختر القارئ لكل سورة",
   "recitationsSearchSurah": "ابحث عن سورة…",
-  "recitationsSearchReciter": "ابحث عن قارئ…",
   "recitationsDownloadedMark": "مُنزّلة ✓",
   "recitationsDownload": "تنزيل",
   "recitationsStorageNote": "المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.",
@@ -7112,7 +6431,6 @@
   "moreNotesArchived": "أُرشفت الملاحظة",
   "moreNotesUnarchived": "أُعيدت من الأرشيف",
   "moreNotesColor": "لون الملاحظة",
-  "moreNotesLabelAdd": "إضافة وسم",
   "moreNotesLabelHint": "اسم الوسم",
   "moreNotesReminder": "تذكير",
   "moreNotesReminderSet": "تم ضبط التذكير",
@@ -7144,7 +6462,6 @@
   "moreHubAlarmSub": "إيقاظ هادي قبل الفجر",
   "moreHubNotesSub": "أوراق وصور ورسم وصوت",
   "moreHubVaultSub": "حساباتك وملفاتك في أمان",
-  "moreHubPasswordSub": "مولّد آمن بلا حفظ",
   "moreHubBackupSub": "مشفّر وتلقائي على جهازك",
   "moreHubAboutTitle": "حول التطبيق",
   "moreHubAboutSub": "رفيقك الهادي كل يوم",
@@ -7173,14 +6490,6 @@
   "settingsFontOfficialClear": "الرسمي الواضح",
   "settingsFontComfortable": "مريح للقراءة",
   "settingsFontSample": "الثعلب",
-  "moreHubBirthdayIn": "عيد ميلادك بعد {days} يوم",
-  "@moreHubBirthdayIn": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "moreHubAboutVersion": "الثعلب {version}",
   "@moreHubAboutVersion": {
     "placeholders": {
@@ -7189,9 +6498,7 @@
       }
     }
   },
-  "moreHubBirthdayToday": "عيد ميلادك اليوم",
   "moreHubYesterday": "أمس",
-  "moreHubAgeSub": "عمرك بدقة",
   "moreNotesAddImage": "من جهازك",
   "moreNotesAddToSheet": "إضافة للورقة",
   "moreNotesAllPapers": "كل الأوراق",

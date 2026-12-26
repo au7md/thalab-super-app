@@ -131,7 +131,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
 
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border => _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
+  Color get _border =>
+      _isDark ? ThalabPalette.borderDark : ThalabPalette.borderLight;
 
   @override
   void initState() {
@@ -441,7 +442,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
               Text(
                 l10n.recorderAutoSaveNote,
                 style: TextStyle(
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                   fontSize: 11.5,
                 ),
               ),
@@ -461,7 +462,7 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
                     ),
                   ),
                   style: TextStyle(
-                    color: MusicSunny.muted(context),
+                    color: ThalabPalette.muted(context),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),

@@ -20,7 +20,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
                 : l10n.musicSearchHint,
             hintStyle: TextStyle(
               fontSize: 12.5,
-              color: MusicSunny.muted(context),
+              color: ThalabPalette.muted(context),
             ),
             border: InputBorder.none,
             enabledBorder: InputBorder.none,
@@ -274,7 +274,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
       child: Row(
         children: [
           Expanded(
-            child: MusicSunnyEntrance(
+            child: ThalabEntrance(
               index: 0,
               child: _TopActionCard(
                 title: l10n.musicRecorderTitle,
@@ -290,7 +290,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
           ),
           const SizedBox(width: 10),
           Expanded(
-            child: MusicSunnyEntrance(
+            child: ThalabEntrance(
               index: 1,
               child: AnimatedBuilder(
                 animation: Listenable.merge(<Listenable>[
@@ -305,7 +305,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
                             : '${c.sleepLabel.value} • ${fmtClockSeconds(c.sleepLeft.value)}')
                       : l10n.musicSleepTimer,
                   icon: Icons.spa_rounded,
-                  accent: MusicSunny.sageDeep,
+                  accent: ThalabPalette.sageDeep,
                   onTap: () => showRelaxSheet(context),
                 ),
               ),
@@ -333,7 +333,10 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
               size: 18,
               color: active
                   ? preset.onAccent
-                  : MusicSunny.readable(context, ThalabPalette.accent(context)),
+                  : ThalabPalette.readable(
+                      context,
+                      ThalabPalette.accent(context),
+                    ),
             ),
             label: Text(
               _tabLabels(AppLocalizations.of(context))[idx],
@@ -378,7 +381,7 @@ extension _MusicStudioBuild on _MusicStudioScreenState {
             child: Text(
               '${l10n.musicSummaryTracks(tracks.length)}${secs > 0 ? ' • ${fmtTotalLocalized(l10n, secs)}' : ''}',
               style: TextStyle(
-                color: MusicSunny.muted(context),
+                color: ThalabPalette.muted(context),
                 fontSize: ThalabType.captionLg,
                 fontWeight: FontWeight.w600,
               ),

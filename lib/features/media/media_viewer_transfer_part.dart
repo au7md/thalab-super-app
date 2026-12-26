@@ -124,7 +124,7 @@ extension _MediaViewerTransfer on _MediaViewerScreenState {
     if (!mounted) return null;
     final picked = await showModalBottomSheet<Object>(
       context: context,
-      backgroundColor: GallerySunny.night,
+      backgroundColor: ThalabPalette.night,
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -152,7 +152,7 @@ extension _MediaViewerTransfer on _MediaViewerScreenState {
               ListTile(
                 leading: CircleAvatar(
                   backgroundColor: ThalabPalette.accent(context),
-                  child: Icon(Icons.add_rounded, color: GallerySunny.ink),
+                  child: Icon(Icons.add_rounded, color: ThalabPalette.ink),
                 ),
                 title: Text(
                   l10n.galleryViewerNewAlbum,
@@ -168,7 +168,7 @@ extension _MediaViewerTransfer on _MediaViewerScreenState {
                   // ألبوم الملف الحالي معطّل: النقل/النسخ إليه لا معنى له.
                   enabled: !c.isCurrent,
                   leading: CircleAvatar(
-                    backgroundColor: GallerySunny.nightSoft,
+                    backgroundColor: ThalabPalette.nightSoft,
                     child: Icon(
                       Icons.photo_album_rounded,
                       color: c.isCurrent ? Colors.white38 : Colors.white70,
@@ -211,7 +211,7 @@ extension _MediaViewerTransfer on _MediaViewerScreenState {
           String? error;
           return StatefulBuilder(
             builder: (ctx, setDlg) => AlertDialog(
-              backgroundColor: GallerySunny.night,
+              backgroundColor: ThalabPalette.night,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(22),
               ),

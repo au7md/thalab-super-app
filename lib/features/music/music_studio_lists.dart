@@ -85,7 +85,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 icon: Icons.history_rounded,
                 title: l.musicSmartRecent,
                 count: c.recentTracks.length,
-                color: MusicSunny.goldDeep,
+                color: ThalabPalette.goldDeep,
                 onTap: () => _refresh(() => _smart = 'recent'),
               ),
             ),
@@ -109,7 +109,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
           icon: Icons.new_releases_rounded,
           title: l.musicSmartAdded,
           count: c.recentlyAddedTracks.length,
-          color: MusicSunny.sageDeep,
+          color: ThalabPalette.sageDeep,
           onTap: () => _refresh(() => _smart = 'added'),
         ),
         // مكتبة الموسيقى: الإحصاء والمحطة والرف الطويل مجموعة واحدة.
@@ -146,7 +146,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 },
                 icon: Icon(
                   Icons.add_rounded,
-                  color: MusicSunny.readable(
+                  color: ThalabPalette.readable(
                     context,
                     ThalabPalette.accent(context),
                   ),
@@ -154,7 +154,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 label: Text(
                   l.musicPlaylistCreate,
                   style: TextStyle(
-                    color: MusicSunny.readable(
+                    color: ThalabPalette.readable(
                       context,
                       ThalabPalette.accent(context),
                     ),
@@ -181,7 +181,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 },
                 icon: Icon(
                   Icons.playlist_add_rounded,
-                  color: MusicSunny.readable(
+                  color: ThalabPalette.readable(
                     context,
                     ThalabPalette.accent(context),
                   ),
@@ -189,7 +189,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                 label: Text(
                   l.musicM3uImport,
                   style: TextStyle(
-                    color: MusicSunny.readable(
+                    color: ThalabPalette.readable(
                       context,
                       ThalabPalette.accent(context),
                     ),
@@ -267,7 +267,7 @@ extension _MusicStudioLists on _MusicStudioScreenState {
                               '${unavailable > 0 ? ' • ${l.musicPlaylistUnavailable(unavailable)}' : ''}',
                               style: TextStyle(
                                 fontSize: 12,
-                                color: MusicSunny.muted(context),
+                                color: ThalabPalette.muted(context),
                               ),
                             ),
                           ],

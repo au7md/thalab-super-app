@@ -57,7 +57,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                             : l10n.musicStatsEntrySub,
                         style: TextStyle(
                           fontSize: 12,
-                          color: MusicSunny.muted(context),
+                          color: ThalabPalette.muted(context),
                         ),
                       ),
                     ],
@@ -65,7 +65,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                 ),
                 Icon(
                   Icons.chevron_left_rounded,
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                 ),
               ],
             ),
@@ -108,7 +108,9 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 colors: [
-                  MusicSunny.sageDeep.withValues(alpha: _isDark ? 0.24 : 0.12),
+                  ThalabPalette.sageDeep.withValues(
+                    alpha: _isDark ? 0.24 : 0.12,
+                  ),
                   _cardBg,
                 ],
                 begin: Alignment.topRight,
@@ -116,14 +118,17 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               ),
               borderRadius: BorderRadius.circular(18),
               border: Border.all(
-                color: MusicSunny.sageDeep.withValues(alpha: 0.35),
+                color: ThalabPalette.sageDeep.withValues(alpha: 0.35),
               ),
             ),
             child: Row(
               children: [
                 Icon(
                   Icons.radio_rounded,
-                  color: MusicSunny.readable(context, MusicSunny.sageDeep),
+                  color: ThalabPalette.readable(
+                    context,
+                    ThalabPalette.sageDeep,
+                  ),
                   size: 26,
                 ),
                 const SizedBox(width: 12),
@@ -143,7 +148,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                         l10n.musicRadioEntrySub,
                         style: TextStyle(
                           fontSize: 12,
-                          color: MusicSunny.muted(context),
+                          color: ThalabPalette.muted(context),
                         ),
                       ),
                     ],
@@ -151,7 +156,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                 ),
                 Icon(
                   Icons.chevron_left_rounded,
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                 ),
               ],
             ),
@@ -211,7 +216,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
               children: [
                 Icon(
                   Icons.headphones_rounded,
-                  color: MusicSunny.readable(
+                  color: ThalabPalette.readable(
                     context,
                     ThalabPalette.accentReadable(context),
                   ),
@@ -234,7 +239,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                         l10n.musicShelfEntrySub,
                         style: TextStyle(
                           fontSize: 12,
-                          color: MusicSunny.muted(context),
+                          color: ThalabPalette.muted(context),
                         ),
                       ),
                     ],
@@ -242,7 +247,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                 ),
                 Icon(
                   Icons.chevron_left_rounded,
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                 ),
               ],
             ),
@@ -264,7 +269,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
             Icon(
               icon,
               size: 18,
-              color: MusicSunny.readable(
+              color: ThalabPalette.readable(
                 context,
                 ThalabPalette.accent(context),
               ),

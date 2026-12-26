@@ -42,7 +42,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
-                            color: MusicSunny.ivory,
+                            color: ThalabPalette.ivory,
                             fontWeight: FontWeight.w800,
                             fontSize: 13,
                           ),
@@ -55,7 +55,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                                 builder: (context, dur, _) => Text(
                                   '\u200E${fmtDurationShort(pos)} / ${fmtDurationShort(dur)}',
                                   style: const TextStyle(
-                                    color: MusicSunny.ivory,
+                                    color: ThalabPalette.ivory,
                                     fontSize: ThalabType.captionLg,
                                   ),
                                 ),
@@ -72,7 +72,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     ),
                     icon: const Icon(
                       Icons.skip_previous_rounded,
-                      color: MusicSunny.ivory,
+                      color: ThalabPalette.ivory,
                       size: 24,
                     ),
                     onPressed: c.previous,
@@ -96,14 +96,14 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                                     height: 24,
                                     child: CircularProgressIndicator(
                                       strokeWidth: 2.6,
-                                      color: MusicSunny.ivory,
+                                      color: ThalabPalette.ivory,
                                     ),
                                   )
                                 : Icon(
                                     p
                                         ? Icons.pause_rounded
                                         : Icons.play_arrow_rounded,
-                                    color: MusicSunny.ivory,
+                                    color: ThalabPalette.ivory,
                                     size: 30,
                                   ),
                             onPressed: c.togglePlay,
@@ -118,7 +118,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     ),
                     icon: const Icon(
                       Icons.skip_next_rounded,
-                      color: MusicSunny.ivory,
+                      color: ThalabPalette.ivory,
                       size: 24,
                     ),
                     onPressed: () => c.next(),
@@ -131,7 +131,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     tooltip: l10n.musicClosePlayer,
                     icon: const Icon(
                       Icons.close_rounded,
-                      color: MusicSunny.ivory,
+                      color: ThalabPalette.ivory,
                       size: 22,
                     ),
                     onPressed: c.stopAndClear,
@@ -155,7 +155,7 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                                       .clamp(0.0, 1.0)
                                       .toDouble(),
                             minHeight: 3,
-                            backgroundColor: MusicSunny.ivory.withValues(
+                            backgroundColor: ThalabPalette.ivory.withValues(
                               alpha: 0.18,
                             ),
                             valueColor: AlwaysStoppedAnimation<Color>(

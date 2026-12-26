@@ -60,7 +60,7 @@ Future<void> showM3uExportDialog(
             const SizedBox(height: 10),
             Text(
               l.musicM3uPathCaveat,
-              style: TextStyle(color: MusicSunny.muted(ctx), fontSize: 12.5),
+              style: TextStyle(color: ThalabPalette.muted(ctx), fontSize: 12.5),
             ),
           ],
         ),
@@ -235,7 +235,7 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
             Text(
               l.musicM3uImportBody,
               style: TextStyle(
-                color: MusicSunny.muted(context),
+                color: ThalabPalette.muted(context),
                 fontSize: 12.5,
               ),
             ),
@@ -345,7 +345,7 @@ Future<String?> _showM3uResultDialog(
         const SizedBox(height: 4),
         SelectableText(
           shown,
-          style: TextStyle(color: MusicSunny.muted(context), fontSize: 12),
+          style: TextStyle(color: ThalabPalette.muted(context), fontSize: 12),
         ),
         if (rest > 0) Text(l.musicM3uAndMore(rest)),
       ],

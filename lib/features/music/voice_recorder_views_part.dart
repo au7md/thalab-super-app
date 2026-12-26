@@ -222,7 +222,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                 l10n.recorderBackgroundNote,
                 textAlign: TextAlign.center,
                 style: TextStyle(
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                   fontSize: 11.5,
                 ),
               ),
@@ -284,7 +284,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                     Text(
                       meta,
                       style: TextStyle(
-                        color: MusicSunny.muted(context),
+                        color: ThalabPalette.muted(context),
                         fontSize: ThalabType.captionLg,
                       ),
                     ),
@@ -304,7 +304,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                 tooltip: l10n.musicMoreOptions,
                 icon: Icon(
                   Icons.more_vert_rounded,
-                  color: MusicSunny.muted(context),
+                  color: ThalabPalette.muted(context),
                 ),
                 onSelected: (v) {
                   if (v == 'share') _share(r);
@@ -450,7 +450,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                                                 .accent
                                                 .value
                                                 .onAccent
-                                          : MusicSunny.readable(
+                                          : ThalabPalette.readable(
                                               context,
                                               ThalabPalette.accent(context),
                                             ),
@@ -521,7 +521,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                     icon: Icon(
                       Icons.flag_rounded,
                       size: 18,
-                      color: MusicSunny.readable(
+                      color: ThalabPalette.readable(
                         context,
                         ThalabPalette.accent(context),
                       ),
@@ -531,7 +531,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                       style: TextStyle(
                         fontSize: ThalabType.body,
                         fontWeight: FontWeight.w800,
-                        color: MusicSunny.readable(
+                        color: ThalabPalette.readable(
                           context,
                           ThalabPalette.accent(context),
                         ),
@@ -543,7 +543,7 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                       child: Text(
                         AppLocalizations.of(context).recorderChaptersHint,
                         style: TextStyle(
-                          color: MusicSunny.muted(context),
+                          color: ThalabPalette.muted(context),
                           fontSize: ThalabType.captionLg,
                         ),
                       ),

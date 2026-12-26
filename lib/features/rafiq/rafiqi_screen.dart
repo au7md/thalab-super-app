@@ -124,7 +124,6 @@ class _RafiqiScreenState extends State<RafiqiScreen>
   }
 
   @override
-  @override
   void stopTicker() {
     _liveTimer?.cancel();
     _liveTimer = null;

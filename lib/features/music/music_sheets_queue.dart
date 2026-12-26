@@ -55,7 +55,7 @@ Future<void> showQueueSheet(BuildContext context) {
                   Text(
                     AppLocalizations.of(ctx).musicQueueHint,
                     style: TextStyle(
-                      color: MusicSunny.muted(ctx),
+                      color: ThalabPalette.muted(ctx),
                       fontSize: 11.5,
                     ),
                   ),
@@ -95,13 +95,13 @@ Future<void> showQueueSheet(BuildContext context) {
                                       child: isCur
                                           ? const Icon(
                                               Icons.graphic_eq_rounded,
-                                              color: MusicSunny.ivory,
+                                              color: ThalabPalette.ivory,
                                               size: 20,
                                             )
                                           : Text(
                                               t.coverInitial,
                                               style: const TextStyle(
-                                                color: MusicSunny.ivory,
+                                                color: ThalabPalette.ivory,
                                                 fontSize: 16,
                                                 fontWeight: FontWeight.w900,
                                               ),
@@ -116,7 +116,7 @@ Future<void> showQueueSheet(BuildContext context) {
                                   style: TextStyle(
                                     fontWeight: FontWeight.w800,
                                     color: isCur
-                                        ? MusicSunny.readable(
+                                        ? ThalabPalette.readable(
                                             context,
                                             ThalabPalette.accent(context),
                                           )

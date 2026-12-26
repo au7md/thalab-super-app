@@ -143,7 +143,7 @@ class _FullPlayerState extends State<_FullPlayer>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: MusicSunny.muted(context),
+                    color: ThalabPalette.muted(context),
                     fontSize: 12.5,
                   ),
                 ),
@@ -162,7 +162,7 @@ class _FullPlayerState extends State<_FullPlayer>
                                 context,
                                 ThalabPalette.accentReadable(context),
                               )
-                            : MusicSunny.muted(context),
+                            : ThalabPalette.muted(context),
                       ),
                       onPressed: () => c.toggleFavorite(t.id),
                     ),
@@ -181,7 +181,7 @@ class _FullPlayerState extends State<_FullPlayer>
                       tooltip: l10n.commonShare,
                       icon: Icon(
                         Icons.share_rounded,
-                        color: MusicSunny.muted(context),
+                        color: ThalabPalette.muted(context),
                       ),
                       onPressed: () => Share.shareXFiles([XFile(t.path)]),
                     ),
@@ -189,7 +189,7 @@ class _FullPlayerState extends State<_FullPlayer>
                       tooltip: l10n.musicTrackInfoTooltip,
                       icon: Icon(
                         Icons.info_outline_rounded,
-                        color: MusicSunny.muted(context),
+                        color: ThalabPalette.muted(context),
                       ),
                       onPressed: () => showTrackInfo(context, t),
                     ),
@@ -201,7 +201,7 @@ class _FullPlayerState extends State<_FullPlayer>
                             : Icons.lyrics_outlined,
                         color: c.hasLyrics(t.id)
                             ? ThalabPalette.accent(context)
-                            : MusicSunny.muted(context),
+                            : ThalabPalette.muted(context),
                       ),
                       onPressed: () => showLyricsSheet(context, t),
                     ),
@@ -321,14 +321,14 @@ class _FullPlayerState extends State<_FullPlayer>
                       fmtClockSeconds((cur / 1000).floor()),
                       style: TextStyle(
                         fontSize: 12,
-                        color: MusicSunny.muted(context),
+                        color: ThalabPalette.muted(context),
                       ),
                     ),
                     Text(
                       fmtClockSeconds((maxMs / 1000).floor()),
                       style: TextStyle(
                         fontSize: 12,
-                        color: MusicSunny.muted(context),
+                        color: ThalabPalette.muted(context),
                       ),
                     ),
                   ],
@@ -365,7 +365,7 @@ class _FullPlayerState extends State<_FullPlayer>
                 Icon(
                   Icons.bedtime_rounded,
                   size: 18,
-                  color: MusicSunny.readable(
+                  color: ThalabPalette.readable(
                     context,
                     ThalabPalette.accent(context),
                   ),
@@ -375,7 +375,7 @@ class _FullPlayerState extends State<_FullPlayer>
                   txt,
                   textDirection: TextDirection.ltr,
                   style: TextStyle(
-                    color: MusicSunny.readable(
+                    color: ThalabPalette.readable(
                       context,
                       ThalabPalette.accent(context),
                     ),
@@ -404,7 +404,7 @@ class _FullPlayerState extends State<_FullPlayer>
             Icons.shuffle_rounded,
             color: c.shuffle
                 ? ThalabPalette.accent(context)
-                : MusicSunny.muted(context),
+                : ThalabPalette.muted(context),
           ),
           onPressed: c.toggleShuffle,
         ),
@@ -472,7 +472,7 @@ class _FullPlayerState extends State<_FullPlayer>
             repeatIcon,
             color: c.repeat != RepeatMode.off
                 ? ThalabPalette.accent(context)
-                : MusicSunny.muted(context),
+                : ThalabPalette.muted(context),
           ),
           onPressed: c.cycleRepeat,
         ),
@@ -507,7 +507,7 @@ class _FullPlayerState extends State<_FullPlayer>
               borderRadius: BorderRadius.circular(14),
               border: Border.all(
                 color: c.speed == 1.0
-                    ? MusicSunny.borderLight
+                    ? ThalabPalette.borderLight
                     : ThalabPalette.accent(context),
               ),
             ),
@@ -541,7 +541,7 @@ class _FullPlayerState extends State<_FullPlayer>
             Icons.bedtime_rounded,
             color: c.sleepActive
                 ? ThalabPalette.accent(context)
-                : MusicSunny.muted(context),
+                : ThalabPalette.muted(context),
           ),
           onPressed: () => showSleepSheet(context),
         ),
@@ -551,7 +551,7 @@ class _FullPlayerState extends State<_FullPlayer>
             Icons.equalizer_rounded,
             color: c.eqSettings.enabled
                 ? ThalabPalette.accent(context)
-                : MusicSunny.muted(context),
+                : ThalabPalette.muted(context),
           ),
           onPressed: () => showEqualizerSheet(context),
         ),

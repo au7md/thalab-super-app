@@ -17,7 +17,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
           width: 280,
           padding: const EdgeInsets.all(22),
           decoration: BoxDecoration(
-            color: GallerySunny.night,
+            color: ThalabPalette.night,
             borderRadius: BorderRadius.circular(24),
             border: Border.all(
               color: ThalabPalette.accent(context).withValues(alpha: 0.4),
@@ -179,7 +179,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
             18 + MediaQuery.of(context).padding.bottom,
           ),
           decoration: const BoxDecoration(
-            color: GallerySunny.night,
+            color: ThalabPalette.night,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
@@ -373,7 +373,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
               ),
               selected: active,
               selectedColor: ThalabPalette.accent(context),
-              backgroundColor: GallerySunny.nightCard,
+              backgroundColor: ThalabPalette.nightCard,
               showCheckmark: false,
               onSelected: (_) => _applyAspect(idx),
             );

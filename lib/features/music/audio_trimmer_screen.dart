@@ -20,7 +20,6 @@ import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'audio_trim_logic.dart';
 import 'recording_logic.dart';
-import '../../core/design/thalab_design.dart';
 import '../../core/error_log.dart';
 
 part 'audio_trimmer_painters_part.dart';
@@ -101,7 +100,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   bool get _hasEdits => _undo.isNotEmpty;
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
-  Color get _border => _isDark ? MusicSunny.borderDark : MusicSunny.borderLight;
+  Color get _border =>
+      _isDark ? ThalabPalette.borderDark : ThalabPalette.borderLight;
 
   @override
   void initState() {
@@ -648,7 +648,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                   Text(
                     l10n.trimmerNameBody,
                     style: TextStyle(
-                      color: MusicSunny.muted(ctx),
+                      color: ThalabPalette.muted(ctx),
                       fontSize: 12.5,
                     ),
                   ),
@@ -729,7 +729,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                     AudioStudioUtils.clock(_total),
                   ),
                   style: TextStyle(
-                    color: MusicSunny.muted(ctx),
+                    color: ThalabPalette.muted(ctx),
                     fontSize: 12.5,
                   ),
                 ),
@@ -900,7 +900,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
                 Icons.undo_rounded,
                 color: _hasEdits
                     ? ThalabPalette.accent(context)
-                    : MusicSunny.muted(context),
+                    : ThalabPalette.muted(context),
               ),
               onPressed: (_hasEdits && !_busy) ? _undoLast : null,
             ),

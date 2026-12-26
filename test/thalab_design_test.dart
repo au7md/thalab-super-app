@@ -40,15 +40,12 @@ void main() {
     }
   });
 
-  test('الأسماء القديمة هي اللوحة نفسها بنفس القيم', () {
-    expect(GallerySunny.orange, ThalabPalette.orange);
-    expect(MusicSunny.ember, ThalabPalette.ember);
-    expect(MoreSunny.ivory, ThalabPalette.ivory);
-    expect(RafiqV6.purple, ThalabPalette.ember);
-    expect(RafiqV6.purpleLight, ThalabPalette.orange);
-    expect(RafiqV6.navy, ThalabPalette.ember);
-    expect(RafiqV6.navyEnd, ThalabPalette.peach);
-    expect(RafiqV6.cream, ThalabPalette.ivory);
+  test('قيم اللوحة الموحّدة وأسماء رفيق التاريخية ثابتة', () {
+    expect(ThalabPalette.purple, ThalabPalette.ember);
+    expect(ThalabPalette.purpleLight, ThalabPalette.orange);
+    expect(ThalabPalette.navy, ThalabPalette.ember);
+    expect(ThalabPalette.navyEnd, ThalabPalette.peach);
+    expect(ThalabPalette.cream, ThalabPalette.ivory);
     expect(ThalabPalette.orange, const Color(0xFFF36B21));
     expect(ThalabPalette.ember, const Color(0xFFB83A18));
     expect(ThalabPalette.ivory, const Color(0xFFFFF7ED));
