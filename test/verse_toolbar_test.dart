@@ -89,7 +89,7 @@ void main() {
 
   test('رسائل الخزنة واضحة لكل سبب بالعربية', () {
     final arb = libSource('lib/l10n/app_ar.arb');
-    expect(arb, contains('هذا الرمز سهل التخمين'));
+    expect(arb, contains('مكرر كله وسهل التخمين'));
     expect(arb, contains('وجدنا محتوى خزنة بلا مفتاح'));
     expect(arb, contains('لم نحذف أو نغيّر شيئًا'));
   });
