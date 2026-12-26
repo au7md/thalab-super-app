@@ -494,14 +494,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFontSub.
   ///
   /// In ar, this message translates to:
-  /// **'Cairo الرسمي، وخياران لراحة عينك'**
+  /// **'الأصيل رسمي، والورقة للقراءة'**
   String get settingsFontSub;
-
-  /// No description provided for @settingsFontPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثعلب رفيقك في الصلاة والذكر · 12:30'**
-  String get settingsFontPreview;
 
   /// No description provided for @settingsWidgetsTitle.
   ///
@@ -512,170 +506,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWidgetsSub.
   ///
   /// In ar, this message translates to:
-  /// **'الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين'**
+  /// **'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين'**
   String get settingsWidgetsSub;
 
   /// No description provided for @widgetCustomTitle.
   ///
   /// In ar, this message translates to:
-  /// **'قاعدة تخصيص الويدجت'**
+  /// **'تخصيص الويدجت'**
   String get widgetCustomTitle;
-
-  /// No description provided for @widgetCustomSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا'**
-  String get widgetCustomSub;
-
-  /// No description provided for @widgetCustomPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'المعاينة'**
-  String get widgetCustomPreview;
-
-  /// No description provided for @widgetCustomPreviewHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصلاة ٤×٢ · الاختصارات ٢×٢'**
-  String get widgetCustomPreviewHint;
-
-  /// No description provided for @widgetCustomSurface.
-  ///
-  /// In ar, this message translates to:
-  /// **'السطح'**
-  String get widgetCustomSurface;
-
-  /// No description provided for @widgetCustomSurfaceNavy.
-  ///
-  /// In ar, this message translates to:
-  /// **'كحلي'**
-  String get widgetCustomSurfaceNavy;
-
-  /// No description provided for @widgetCustomSurfaceLight.
-  ///
-  /// In ar, this message translates to:
-  /// **'فاتح'**
-  String get widgetCustomSurfaceLight;
-
-  /// No description provided for @widgetCustomSurfaceDark.
-  ///
-  /// In ar, this message translates to:
-  /// **'داكن'**
-  String get widgetCustomSurfaceDark;
-
-  /// No description provided for @widgetCustomOpacity.
-  ///
-  /// In ar, this message translates to:
-  /// **'شفافية السطح'**
-  String get widgetCustomOpacity;
-
-  /// No description provided for @widgetCustomOpacitySolid.
-  ///
-  /// In ar, this message translates to:
-  /// **'صلب'**
-  String get widgetCustomOpacitySolid;
-
-  /// No description provided for @widgetCustomOpacitySoft.
-  ///
-  /// In ar, this message translates to:
-  /// **'ناعم'**
-  String get widgetCustomOpacitySoft;
-
-  /// No description provided for @widgetCustomOpacityTranslucent.
-  ///
-  /// In ar, this message translates to:
-  /// **'شفاف'**
-  String get widgetCustomOpacityTranslucent;
-
-  /// No description provided for @widgetCustomAccent.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون اللمسة'**
-  String get widgetCustomAccent;
-
-  /// No description provided for @widgetCustomAccentOrange.
-  ///
-  /// In ar, this message translates to:
-  /// **'برتقالي'**
-  String get widgetCustomAccentOrange;
-
-  /// No description provided for @widgetCustomAccentGold.
-  ///
-  /// In ar, this message translates to:
-  /// **'ذهبي'**
-  String get widgetCustomAccentGold;
-
-  /// No description provided for @widgetCustomAccentTeal.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخضر مائي'**
-  String get widgetCustomAccentTeal;
-
-  /// No description provided for @widgetCustomAccentBlue.
-  ///
-  /// In ar, this message translates to:
-  /// **'أزرق'**
-  String get widgetCustomAccentBlue;
-
-  /// No description provided for @widgetCustomAccentRose.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردي'**
-  String get widgetCustomAccentRose;
-
-  /// No description provided for @widgetCustomAccentPurple.
-  ///
-  /// In ar, this message translates to:
-  /// **'بنفسجي'**
-  String get widgetCustomAccentPurple;
-
-  /// No description provided for @widgetCustomRadius.
-  ///
-  /// In ar, this message translates to:
-  /// **'استدارة الحواف'**
-  String get widgetCustomRadius;
-
-  /// No description provided for @widgetCustomRadiusCompact.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقل'**
-  String get widgetCustomRadiusCompact;
-
-  /// No description provided for @widgetCustomRadiusBalanced.
-  ///
-  /// In ar, this message translates to:
-  /// **'معتمدة'**
-  String get widgetCustomRadiusBalanced;
-
-  /// No description provided for @widgetCustomRadiusRound.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكبر'**
-  String get widgetCustomRadiusRound;
-
-  /// No description provided for @widgetCustomTextSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الخط'**
-  String get widgetCustomTextSize;
-
-  /// No description provided for @widgetCustomTextCompact.
-  ///
-  /// In ar, this message translates to:
-  /// **'أصغر'**
-  String get widgetCustomTextCompact;
-
-  /// No description provided for @widgetCustomTextBalanced.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوازن'**
-  String get widgetCustomTextBalanced;
-
-  /// No description provided for @widgetCustomTextLarge.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكبر'**
-  String get widgetCustomTextLarge;
 
   /// No description provided for @widgetCustomPrayerSection.
   ///
@@ -718,36 +556,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاختصارات'**
   String get widgetCustomShortcutsSection;
-
-  /// No description provided for @widgetCustomShowShortcutLabels.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسماء الاختصارات'**
-  String get widgetCustomShowShortcutLabels;
-
-  /// No description provided for @widgetCustomShortcutFirst.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الأول'**
-  String get widgetCustomShortcutFirst;
-
-  /// No description provided for @widgetCustomShortcutSecond.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الثاني'**
-  String get widgetCustomShortcutSecond;
-
-  /// No description provided for @widgetCustomShortcutThird.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الثالث'**
-  String get widgetCustomShortcutThird;
-
-  /// No description provided for @widgetCustomShortcutFourth.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الرابع'**
-  String get widgetCustomShortcutFourth;
 
   /// No description provided for @widgetShortcutMushaf.
   ///
@@ -815,24 +623,6 @@ abstract class AppLocalizations {
   /// **'ملاحظات سريعة'**
   String get widgetShortcutNotes;
 
-  /// No description provided for @widgetCustomReset.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرجوع للكحلي المعتمد'**
-  String get widgetCustomReset;
-
-  /// No description provided for @widgetCustomResetHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط'**
-  String get widgetCustomResetHint;
-
-  /// No description provided for @widgetCustomApplied.
-  ///
-  /// In ar, this message translates to:
-  /// **'يُطبق فورًا على الويدجت الموجودة'**
-  String get widgetCustomApplied;
-
   /// No description provided for @widgetPreviewNext.
   ///
   /// In ar, this message translates to:
@@ -872,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAccentSub.
   ///
   /// In ar, this message translates to:
-  /// **'لون التمييز المستخدم في التطبيق كله'**
+  /// **'دوس اللون ويتطبق على طول'**
   String get settingsAccentSub;
 
   /// No description provided for @settingsLanguageTitle.
@@ -884,7 +674,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageSub.
   ///
   /// In ar, this message translates to:
-  /// **'العربية أو الإنجليزية، بتأكيد قبل التفعيل'**
+  /// **'تتبدل فورًا بلا تأكيد'**
   String get settingsLanguageSub;
 
   /// No description provided for @settingsAboutGroup.
@@ -16049,24 +15839,6 @@ abstract class AppLocalizations {
   /// **'مداومتك آخر ٣٠ يوم: {percent}٪'**
   String sadaqahAdherence(int percent);
 
-  /// No description provided for @settingsConfirmApply.
-  ///
-  /// In ar, this message translates to:
-  /// **'تأكيد وتفعيل'**
-  String get settingsConfirmApply;
-
-  /// No description provided for @settingsCurrentChoice.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحالي'**
-  String get settingsCurrentChoice;
-
-  /// No description provided for @settingsPendingHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد'**
-  String get settingsPendingHint;
-
   /// No description provided for @settingsResetDefaults.
   ///
   /// In ar, this message translates to:
@@ -16097,12 +15869,6 @@ abstract class AppLocalizations {
   /// **'رجعت الإعدادات للافتراضي'**
   String get settingsResetDone;
 
-  /// No description provided for @settingsAwaitingConfirmation.
-  ///
-  /// In ar, this message translates to:
-  /// **'بانتظار التأكيد'**
-  String get settingsAwaitingConfirmation;
-
   /// No description provided for @settingsDisabled.
   ///
   /// In ar, this message translates to:
@@ -16118,7 +15884,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizeSub.
   ///
   /// In ar, this message translates to:
-  /// **'يطبق بعد التأكيد على كل الشاشات فورًا'**
+  /// **'أصغر أو أكبر فقط، ويتطبق فورًا'**
   String get settingsTextSizeSub;
 
   /// No description provided for @settingsTextSizeSmall.
@@ -16127,23 +15893,11 @@ abstract class AppLocalizations {
   /// **'أصغر'**
   String get settingsTextSizeSmall;
 
-  /// No description provided for @settingsTextSizeNormal.
-  ///
-  /// In ar, this message translates to:
-  /// **'عادي'**
-  String get settingsTextSizeNormal;
-
   /// No description provided for @settingsTextSizeLarge.
   ///
   /// In ar, this message translates to:
   /// **'أكبر'**
   String get settingsTextSizeLarge;
-
-  /// No description provided for @settingsTextSizeLargest.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأكبر'**
-  String get settingsTextSizeLargest;
 
   /// No description provided for @settingsReduceMotion.
   ///
@@ -17909,24 +17663,6 @@ abstract class AppLocalizations {
   /// **'شارك الثعلب مع من تحب'**
   String get settingsShareAppSub;
 
-  /// No description provided for @settingsFontOfficialClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرسمي الواضح'**
-  String get settingsFontOfficialClear;
-
-  /// No description provided for @settingsFontComfortable.
-  ///
-  /// In ar, this message translates to:
-  /// **'مريح للقراءة'**
-  String get settingsFontComfortable;
-
-  /// No description provided for @settingsFontSample.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثعلب'**
-  String get settingsFontSample;
-
   /// No description provided for @moreHubAboutVersion.
   ///
   /// In ar, this message translates to:
@@ -19030,6 +18766,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النسخ الاحتياطي باختيارك وبكلمة مرورك'**
   String get privacyOnDeviceSub;
+
+  /// No description provided for @settingsWidgetsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الويدجت'**
+  String get settingsWidgetsShort;
+
+  /// No description provided for @widgetCustomShortcutsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ٤ تظهر على الشاشة الرئيسية'**
+  String get widgetCustomShortcutsHint;
 }
 
 class _AppLocalizationsDelegate

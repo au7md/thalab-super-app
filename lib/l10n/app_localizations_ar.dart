@@ -223,99 +223,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsFontTitle => 'خط التطبيق';
 
   @override
-  String get settingsFontSub => 'Cairo الرسمي، وخياران لراحة عينك';
-
-  @override
-  String get settingsFontPreview => 'الثعلب رفيقك في الصلاة والذكر · 12:30';
+  String get settingsFontSub => 'الأصيل رسمي، والورقة للقراءة';
 
   @override
   String get settingsWidgetsTitle => 'ويدجت الشاشة الرئيسية';
 
   @override
   String get settingsWidgetsSub =>
-      'الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين';
+      'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين';
 
   @override
-  String get widgetCustomTitle => 'قاعدة تخصيص الويدجت';
-
-  @override
-  String get widgetCustomSub =>
-      'معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا';
-
-  @override
-  String get widgetCustomPreview => 'المعاينة';
-
-  @override
-  String get widgetCustomPreviewHint => 'الصلاة ٤×٢ · الاختصارات ٢×٢';
-
-  @override
-  String get widgetCustomSurface => 'السطح';
-
-  @override
-  String get widgetCustomSurfaceNavy => 'كحلي';
-
-  @override
-  String get widgetCustomSurfaceLight => 'فاتح';
-
-  @override
-  String get widgetCustomSurfaceDark => 'داكن';
-
-  @override
-  String get widgetCustomOpacity => 'شفافية السطح';
-
-  @override
-  String get widgetCustomOpacitySolid => 'صلب';
-
-  @override
-  String get widgetCustomOpacitySoft => 'ناعم';
-
-  @override
-  String get widgetCustomOpacityTranslucent => 'شفاف';
-
-  @override
-  String get widgetCustomAccent => 'لون اللمسة';
-
-  @override
-  String get widgetCustomAccentOrange => 'برتقالي';
-
-  @override
-  String get widgetCustomAccentGold => 'ذهبي';
-
-  @override
-  String get widgetCustomAccentTeal => 'أخضر مائي';
-
-  @override
-  String get widgetCustomAccentBlue => 'أزرق';
-
-  @override
-  String get widgetCustomAccentRose => 'وردي';
-
-  @override
-  String get widgetCustomAccentPurple => 'بنفسجي';
-
-  @override
-  String get widgetCustomRadius => 'استدارة الحواف';
-
-  @override
-  String get widgetCustomRadiusCompact => 'أقل';
-
-  @override
-  String get widgetCustomRadiusBalanced => 'معتمدة';
-
-  @override
-  String get widgetCustomRadiusRound => 'أكبر';
-
-  @override
-  String get widgetCustomTextSize => 'حجم الخط';
-
-  @override
-  String get widgetCustomTextCompact => 'أصغر';
-
-  @override
-  String get widgetCustomTextBalanced => 'متوازن';
-
-  @override
-  String get widgetCustomTextLarge => 'أكبر';
+  String get widgetCustomTitle => 'تخصيص الويدجت';
 
   @override
   String get widgetCustomPrayerSection => 'ويدجت الصلاة';
@@ -337,21 +255,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetCustomShortcutsSection => 'الاختصارات';
-
-  @override
-  String get widgetCustomShowShortcutLabels => 'أسماء الاختصارات';
-
-  @override
-  String get widgetCustomShortcutFirst => 'الاختصار الأول';
-
-  @override
-  String get widgetCustomShortcutSecond => 'الاختصار الثاني';
-
-  @override
-  String get widgetCustomShortcutThird => 'الاختصار الثالث';
-
-  @override
-  String get widgetCustomShortcutFourth => 'الاختصار الرابع';
 
   @override
   String get widgetShortcutMushaf => 'المصحف';
@@ -387,16 +290,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutNotes => 'ملاحظات سريعة';
 
   @override
-  String get widgetCustomReset => 'الرجوع للكحلي المعتمد';
-
-  @override
-  String get widgetCustomResetHint =>
-      'يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط';
-
-  @override
-  String get widgetCustomApplied => 'يُطبق فورًا على الويدجت الموجودة';
-
-  @override
   String get widgetPreviewNext => 'الفجر خلال';
 
   @override
@@ -416,13 +309,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
 
   @override
-  String get settingsAccentSub => 'لون التمييز المستخدم في التطبيق كله';
+  String get settingsAccentSub => 'دوس اللون ويتطبق على طول';
 
   @override
   String get settingsLanguageTitle => 'اللغة';
 
   @override
-  String get settingsLanguageSub => 'العربية أو الإنجليزية، بتأكيد قبل التفعيل';
+  String get settingsLanguageSub => 'تتبدل فورًا بلا تأكيد';
 
   @override
   String get settingsAboutGroup => 'حول التطبيق';
@@ -9298,15 +9191,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsConfirmApply => 'تأكيد وتفعيل';
-
-  @override
-  String get settingsCurrentChoice => 'الحالي';
-
-  @override
-  String get settingsPendingHint => 'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد';
-
-  @override
   String get settingsResetDefaults => 'إعادة ضبط الإعدادات';
 
   @override
@@ -9324,28 +9208,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsResetDone => 'رجعت الإعدادات للافتراضي';
 
   @override
-  String get settingsAwaitingConfirmation => 'بانتظار التأكيد';
-
-  @override
   String get settingsDisabled => 'معطّل';
 
   @override
   String get settingsTextSizeTitle => 'حجم الخط';
 
   @override
-  String get settingsTextSizeSub => 'يطبق بعد التأكيد على كل الشاشات فورًا';
+  String get settingsTextSizeSub => 'أصغر أو أكبر فقط، ويتطبق فورًا';
 
   @override
   String get settingsTextSizeSmall => 'أصغر';
 
   @override
-  String get settingsTextSizeNormal => 'عادي';
-
-  @override
   String get settingsTextSizeLarge => 'أكبر';
-
-  @override
-  String get settingsTextSizeLargest => 'الأكبر';
 
   @override
   String get settingsReduceMotion => 'تقليل الحركة';
@@ -10305,15 +10180,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsShareAppSub => 'شارك الثعلب مع من تحب';
 
   @override
-  String get settingsFontOfficialClear => 'الرسمي الواضح';
-
-  @override
-  String get settingsFontComfortable => 'مريح للقراءة';
-
-  @override
-  String get settingsFontSample => 'الثعلب';
-
-  @override
   String moreHubAboutVersion(String version) {
     return 'الثعلب $version';
   }
@@ -10891,4 +10757,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyOnDeviceSub => 'النسخ الاحتياطي باختيارك وبكلمة مرورك';
+
+  @override
+  String get settingsWidgetsShort => 'الويدجت';
+
+  @override
+  String get widgetCustomShortcutsHint => 'اختر ٤ تظهر على الشاشة الرئيسية';
 }
