@@ -381,7 +381,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsThemeModeTitle => 'Appearance mode';
 
   @override
-  String get settingsThemeModeSub => 'Light or dark, confirmed before applying';
+  String get settingsThemeModeSub => 'Changes instantly, no confirmation';
 
   @override
   String get settingsAccentTitle => 'Theme color';
@@ -390,14 +390,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontTitle => 'App font';
 
   @override
-  String get settingsFontSub => 'Cairo is official, with two comfort options';
+  String get settingsFontSub => 'Al-Asil is official, Al-Waraqa for reading';
 
   @override
   String get settingsFontOfficial => 'Official';
-
-  @override
-  String get settingsFontPreview =>
-      'Althalab, your companion in prayer and dhikr · 12:30';
 
   @override
   String get settingsWidgetsTitle => 'Home screen widgets';
@@ -407,87 +403,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Practical navy: prayer, audio and shortcuts in their approved form and size';
 
   @override
+  String get settingsWidgetsShort => 'Widget';
+
+  @override
   String get widgetCustomTitle => 'Widget customization';
-
-  @override
-  String get widgetCustomSub =>
-      'Live preview, and every choice reaches widgets already on your home screen';
-
-  @override
-  String get widgetCustomPreview => 'Preview';
-
-  @override
-  String get widgetCustomPreviewHint =>
-      'Prayer and Audio 4×2 · Shortcuts and Ramadan 2×2';
-
-  @override
-  String get widgetCustomSurface => 'Surface';
-
-  @override
-  String get widgetCustomSurfaceNavy => 'Navy';
-
-  @override
-  String get widgetCustomSurfaceLight => 'Light';
-
-  @override
-  String get widgetCustomSurfaceDark => 'Dark';
-
-  @override
-  String get widgetCustomOpacity => 'Surface opacity';
-
-  @override
-  String get widgetCustomOpacitySolid => 'Solid';
-
-  @override
-  String get widgetCustomOpacitySoft => 'Soft';
-
-  @override
-  String get widgetCustomOpacityTranslucent => 'Translucent';
-
-  @override
-  String get widgetCustomAccent => 'Accent color';
-
-  @override
-  String get widgetCustomAccentOrange => 'Orange';
-
-  @override
-  String get widgetCustomAccentGold => 'Gold';
-
-  @override
-  String get widgetCustomAccentTeal => 'Teal';
-
-  @override
-  String get widgetCustomAccentBlue => 'Blue';
-
-  @override
-  String get widgetCustomAccentRose => 'Rose';
-
-  @override
-  String get widgetCustomAccentPurple => 'Purple';
-
-  @override
-  String get widgetCustomRadius => 'Corner radius';
-
-  @override
-  String get widgetCustomRadiusCompact => 'Compact';
-
-  @override
-  String get widgetCustomRadiusBalanced => 'Balanced';
-
-  @override
-  String get widgetCustomRadiusRound => 'Round';
-
-  @override
-  String get widgetCustomTextSize => 'Text size';
-
-  @override
-  String get widgetCustomTextCompact => 'Compact';
-
-  @override
-  String get widgetCustomTextBalanced => 'Balanced';
-
-  @override
-  String get widgetCustomTextLarge => 'Large';
 
   @override
   String get widgetCustomPrayerSection => 'Prayer widget';
@@ -511,19 +430,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetCustomShortcutsSection => 'Shortcuts';
 
   @override
-  String get widgetCustomShowShortcutLabels => 'Shortcut labels';
-
-  @override
-  String get widgetCustomShortcutFirst => 'First shortcut';
-
-  @override
-  String get widgetCustomShortcutSecond => 'Second shortcut';
-
-  @override
-  String get widgetCustomShortcutThird => 'Third shortcut';
-
-  @override
-  String get widgetCustomShortcutFourth => 'Fourth shortcut';
+  String get widgetCustomShortcutsHint => 'Pick 4 to show on your home screen';
 
   @override
   String get widgetShortcutMushaf => 'Mushaf';
@@ -565,16 +472,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetCustomShowRamadanDua => 'Dua line';
 
   @override
-  String get widgetCustomReset => 'Reset to approved navy';
-
-  @override
-  String get widgetCustomResetHint =>
-      'Restores the exact approved form, size and shortcuts';
-
-  @override
-  String get widgetCustomApplied => 'Applied immediately to placed widgets';
-
-  @override
   String get widgetPreviewNext => 'Fajr in';
 
   @override
@@ -603,14 +500,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
   @override
-  String get settingsAccentSub => 'The accent color used across the app';
+  String get settingsAccentSub => 'Tap a color and it applies at once';
 
   @override
   String get settingsLanguageTitle => 'Language';
 
   @override
-  String get settingsLanguageSub =>
-      'Arabic or English, confirmed before applying';
+  String get settingsLanguageSub => 'Switches instantly, no confirmation';
 
   @override
   String get settingsDataPrivacyGroup => 'Data & privacy';
@@ -9576,12 +9472,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileBirthdateOptionalHint => 'Optional — add it if you like';
 
   @override
-  String get settingsAccentApply => 'Apply color';
-
-  @override
-  String get settingsAccentActive => 'Current color';
-
-  @override
   String get moreHubShareSubtitle => 'Share Thalab with someone you love';
 
   @override
@@ -10163,16 +10053,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsConfirmApply => 'Confirm & apply';
-
-  @override
-  String get settingsCurrentChoice => 'Current';
-
-  @override
-  String get settingsPendingHint =>
-      'Choose, then confirm — nothing changes before that';
-
-  @override
   String get settingsSubtitle => 'Six calm, arranged groups';
 
   @override
@@ -10193,9 +10073,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetDone => 'Settings are back to defaults';
 
   @override
-  String get settingsAwaitingConfirmation => 'Awaiting confirmation';
-
-  @override
   String get settingsEnabled => 'Enabled';
 
   @override
@@ -10205,20 +10082,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTextSizeTitle => 'Text size';
 
   @override
-  String get settingsTextSizeSub =>
-      'Applies everywhere right after you confirm';
+  String get settingsTextSizeSub => 'Smaller or larger only, applied instantly';
 
   @override
   String get settingsTextSizeSmall => 'Smaller';
 
   @override
-  String get settingsTextSizeNormal => 'Normal';
-
-  @override
   String get settingsTextSizeLarge => 'Larger';
-
-  @override
-  String get settingsTextSizeLargest => 'Largest';
 
   @override
   String get settingsReduceMotion => 'Reduce motion';
@@ -10239,7 +10109,8 @@ class AppLocalizationsEn extends AppLocalizations {
       'Mode, color, font, text size and widgets';
 
   @override
-  String get settingsGroupLanguageSub => 'Arabic or English, with confirmation';
+  String get settingsGroupLanguageSub =>
+      'Arabic or English, switches instantly';
 
   @override
   String get settingsGroupNotificationsSub => 'Adhan, adhkar and notifications';
@@ -11384,15 +11255,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShareAppSub => 'Share Althalab with someone you love';
-
-  @override
-  String get settingsFontOfficialClear => 'The clear official one';
-
-  @override
-  String get settingsFontComfortable => 'Comfortable to read';
-
-  @override
-  String get settingsFontSample => 'Althalab';
 
   @override
   String moreHubBirthdayIn(String days) {
