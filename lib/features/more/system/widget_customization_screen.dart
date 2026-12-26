@@ -9,13 +9,12 @@ import '../../../home_widgets/widget_snapshot_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 
-/// قاعدة تخصيص الويدجت داخل إعدادات التطبيق في «المزيد».
-///
-/// معاينة حية بالأحجام المعتمدة نفسها (صلاة ٤×٢، اختصارات
-/// ٢×٢، وبلاطات مفردة)، وكل اختيار يُحفظ ويُدفع فورًا إلى
-/// الويدجت الموجودة على الشاشة الرئيسية. الخط يرث خط التطبيق
-/// المختار (Cairo/Readex Pro) في المعاينة والإعدادات،
-/// والألوان والتباعدات من لغة «لوحة حية» فاتحًا وداكنًا.
+/// تخصيص الويدجت «قائمة هادئة» المعتمدة (2026-12-26):
+/// معاينة ويدجت الصلاة فوق، ثم بطاقة مفاتيحها الخمسة، ثم
+/// بطاقة الاختصارات بشبكة اختيار أربعة. كل اختيار يُحفظ
+/// ويُدفع فورًا إلى الويدجت الموجودة على الشاشة الرئيسية.
+/// قيم المظهر وأسماء الاختصارات المخزنة تبقى كما هي في
+/// النموذج واللقطة بلا حذف بيانات، وإن لم تعد لها أدوات هنا.
 class WidgetCustomizationScreen extends StatefulWidget {
   const WidgetCustomizationScreen({super.key});
 
@@ -27,10 +26,6 @@ class WidgetCustomizationScreen extends StatefulWidget {
 class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   WidgetCustomization _custom = const WidgetCustomization();
   bool _loaded = false;
-
-  /// موضع الاختصار الجاري تعديله: شبكة خيارات واحدة مدمجة
-  /// تخدم المواضع الأربعة بدل أربع شبكات كبيرة مكررة.
-  int _selectedSlot = 0;
 
   @override
   void initState() {
@@ -61,40 +56,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     await _saveChain;
   }
 
-  Future<void> _reset() async {
-    // الرجوع للكحلي المعتمد يمسح كل تخصيص: تأكيد صريح أولًا
-    // حتى لا يضيع بلمسة عابرة، ثم الافتراضي المعتمد حرفيًا
-    // (كحلي صلب، لمسة برتقالية، حواف 26، خط متوازن، كل
-    // العناصر ظاهرة، اختصارات المصحف/الأذكار/المعرض/المزيد).
-    final l10n = AppLocalizations.of(context);
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: Text(l10n.widgetCustomReset),
-        content: Text(l10n.widgetCustomResetHint),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
-            child: Text(l10n.commonCancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.widgetCustomReset),
-          ),
-        ],
-      ),
-    );
-    if (ok != true || !mounted) return;
-    Haptics.selectionClick();
-    final next = await WidgetCustomization.reset();
-    if (!mounted) return;
-    setState(() {
-      _custom = next;
-      _selectedSlot = 0;
-    });
-    await WidgetSnapshotService.push();
-  }
-
   TextStyle _style(
     BuildContext context,
     double size,
@@ -116,47 +77,12 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     final l10n = AppLocalizations.of(context);
     return MoreCornerScaffold(
       title: l10n.widgetCustomTitle,
-      subtitle: l10n.widgetCustomSub,
       children: [
-        _previewCard(context, l10n),
-        moreCornerGap,
-        _appearanceCard(context, l10n),
+        _prayerPreview(context, l10n),
         moreCornerGap,
         _prayerCard(context, l10n),
         moreCornerGap,
         _shortcutsCard(context, l10n),
-        moreCornerGap,
-        MoreCornerCard(
-          icon: Icons.restart_alt_rounded,
-          accent: MoreCornerColors.settings,
-          title: l10n.widgetCustomReset,
-          subtitle: l10n.widgetCustomResetHint,
-          onTap: _loaded ? _reset : null,
-        ),
-        const SizedBox(height: 12),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              Icons.check_circle_rounded,
-              size: 18,
-              color: ThalabPalette.readable(context, MoreCornerColors.settings),
-            ),
-            const SizedBox(width: 6),
-            Flexible(
-              child: Text(
-                l10n.widgetCustomApplied,
-                textAlign: TextAlign.center,
-                style: _style(
-                  context,
-                  ThalabType.bodySm,
-                  ThalabType.semibold,
-                  ThalabPalette.muted(context),
-                ),
-              ),
-            ),
-          ],
-        ),
       ],
     );
   }
@@ -204,120 +130,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     );
   }
 
-  Widget _choiceRow({
-    required BuildContext context,
-    required String title,
-    required List<(String, String)> options,
-    required String selected,
-    required ValueChanged<String> onSelected,
-    Map<String, Color> dots = const {},
-  }) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Text(
-          title,
-          style: _style(
-            context,
-            ThalabType.body,
-            ThalabType.bold,
-            ThalabPalette.text(context),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Wrap(
-          spacing: 8,
-          runSpacing: 8,
-          children: [
-            for (final option in options)
-              _choiceChip(
-                context: context,
-                label: option.$2,
-                selected: option.$1 == selected,
-                dot: dots[option.$1],
-                onTap: _loaded ? () => onSelected(option.$1) : null,
-              ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _choiceChip({
-    required BuildContext context,
-    required String label,
-    required bool selected,
-    required VoidCallback? onTap,
-    Color? dot,
-    IconData? icon,
-    bool enabled = true,
-  }) {
-    final dark = ThalabPalette.isDark(context);
-    final accent = moreCornerReadable(context, MoreCornerColors.settings);
-    return Semantics(
-      button: true,
-      selected: selected,
-      enabled: enabled && onTap != null,
-      label: label,
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(999),
-          onTap: enabled ? onTap : null,
-          child: Opacity(
-            opacity: enabled ? 1 : 0.38,
-            child: Container(
-              constraints: const BoxConstraints(minHeight: 44),
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
-              decoration: BoxDecoration(
-                color: selected
-                    ? accent.withValues(alpha: dark ? 0.28 : 0.16)
-                    : ThalabPalette.card(context),
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: selected ? accent : ThalabPalette.border(context),
-                  width: selected ? 1.6 : 1,
-                ),
-              ),
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (dot != null) ...[
-                    Container(
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: dot,
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: ThalabPalette.border(context),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 7),
-                  ],
-                  if (icon != null) ...[
-                    Icon(icon, size: 16, color: accent),
-                    const SizedBox(width: 6),
-                  ],
-                  Text(
-                    label,
-                    style: _style(
-                      context,
-                      ThalabType.bodySm,
-                      selected ? ThalabType.heavy : ThalabType.semibold,
-                      ThalabPalette.text(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
   Widget _switchRow({
     required BuildContext context,
     required String title,
@@ -338,86 +150,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
       ),
       value: value,
       onChanged: _loaded ? onChanged : null,
-    );
-  }
-
-  Widget _appearanceCard(BuildContext context, AppLocalizations l10n) {
-    return _sectionCard(
-      context: context,
-      icon: Icons.widgets_rounded,
-      title: l10n.settingsWidgetsTitle,
-      children: [
-        _choiceRow(
-          context: context,
-          title: l10n.widgetCustomSurface,
-          options: [
-            ('navy', l10n.widgetCustomSurfaceNavy),
-            ('light', l10n.widgetCustomSurfaceLight),
-            ('dark', l10n.widgetCustomSurfaceDark),
-          ],
-          selected: _custom.surface,
-          onSelected: (value) => _update(_custom.copyWith(surface: value)),
-        ),
-        const SizedBox(height: 16),
-        _choiceRow(
-          context: context,
-          title: l10n.widgetCustomOpacity,
-          options: [
-            ('solid', l10n.widgetCustomOpacitySolid),
-            ('soft', l10n.widgetCustomOpacitySoft),
-            ('translucent', l10n.widgetCustomOpacityTranslucent),
-          ],
-          selected: _custom.opacity,
-          onSelected: (value) => _update(_custom.copyWith(opacity: value)),
-        ),
-        const SizedBox(height: 16),
-        _choiceRow(
-          context: context,
-          title: l10n.widgetCustomAccent,
-          options: [
-            ('orange', l10n.widgetCustomAccentOrange),
-            ('gold', l10n.widgetCustomAccentGold),
-            ('teal', l10n.widgetCustomAccentTeal),
-            ('blue', l10n.widgetCustomAccentBlue),
-            ('rose', l10n.widgetCustomAccentRose),
-            ('purple', l10n.widgetCustomAccentPurple),
-          ],
-          selected: _custom.accent,
-          dots: const {
-            'orange': Color(0xFFF2A65A),
-            'gold': Color(0xFFE7B958),
-            'teal': Color(0xFF39C2A5),
-            'blue': Color(0xFF6EA8FE),
-            'rose': Color(0xFFF28BA8),
-            'purple': Color(0xFFB79CFF),
-          },
-          onSelected: (value) => _update(_custom.copyWith(accent: value)),
-        ),
-        const SizedBox(height: 16),
-        _choiceRow(
-          context: context,
-          title: l10n.widgetCustomRadius,
-          options: [
-            ('compact', l10n.widgetCustomRadiusCompact),
-            ('balanced', l10n.widgetCustomRadiusBalanced),
-            ('round', l10n.widgetCustomRadiusRound),
-          ],
-          selected: _custom.radius,
-          onSelected: (value) => _update(_custom.copyWith(radius: value)),
-        ),
-        const SizedBox(height: 16),
-        _choiceRow(
-          context: context,
-          title: l10n.widgetCustomTextSize,
-          options: [
-            ('compact', l10n.widgetCustomTextCompact),
-            ('balanced', l10n.widgetCustomTextBalanced),
-            ('large', l10n.widgetCustomTextLarge),
-          ],
-          selected: _custom.textSize,
-          onSelected: (value) => _update(_custom.copyWith(textSize: value)),
-        ),
-      ],
     );
   }
 
@@ -491,21 +223,21 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     _ => Icons.menu_book_rounded,
   };
 
-  /// بلاطة اختصار مدمجة واحدة للمواضع والخيارات معًا.
+  /// بلاطة اختصار في شبكة الاختيار: المختار مميز بحدّ وصبغة
+  /// وعلامة ✓.
   Widget _shortcutTile({
     required BuildContext context,
     required String label,
     required IconData icon,
     required bool selected,
     required VoidCallback? onTap,
-    String? badge,
   }) {
     final dark = ThalabPalette.isDark(context);
     final accent = moreCornerReadable(context, MoreCornerColors.settings);
     return Semantics(
       button: true,
       selected: selected,
-      label: badge == null ? label : '$badge · $label',
+      label: label,
       child: Material(
         color: Colors.transparent,
         child: InkWell(
@@ -524,36 +256,39 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                 width: selected ? 1.8 : 1,
               ),
             ),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
+            child: Stack(
               children: [
-                Icon(icon, size: 19, color: accent),
-                const SizedBox(height: 3),
-                FittedBox(
-                  fit: BoxFit.scaleDown,
-                  child: Text(
-                    label,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: _style(
-                      context,
-                      11.5,
-                      selected ? ThalabType.heavy : ThalabType.semibold,
-                      ThalabPalette.text(context),
+                if (selected)
+                  PositionedDirectional(
+                    top: 0,
+                    end: 2,
+                    child: Icon(
+                      Icons.check_circle_rounded,
+                      size: 14,
+                      color: accent,
                     ),
                   ),
+                Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(icon, size: 19, color: accent),
+                    const SizedBox(height: 3),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        label,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: _style(
+                          context,
+                          11.5,
+                          selected ? ThalabType.heavy : ThalabType.semibold,
+                          ThalabPalette.text(context),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-                if (badge != null)
-                  Text(
-                    badge,
-                    maxLines: 1,
-                    style: _style(
-                      context,
-                      9.5,
-                      ThalabType.bold,
-                      ThalabPalette.muted(context),
-                    ),
-                  ),
               ],
             ),
           ),
@@ -563,44 +298,19 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
   }
 
   Widget _shortcutsCard(BuildContext context, AppLocalizations l10n) {
-    final slotTitles = [
-      l10n.widgetCustomShortcutFirst,
-      l10n.widgetCustomShortcutSecond,
-      l10n.widgetCustomShortcutThird,
-      l10n.widgetCustomShortcutFourth,
-    ];
     return _sectionCard(
       context: context,
       icon: Icons.grid_view_rounded,
       title: l10n.widgetCustomShortcutsSection,
       children: [
-        _switchRow(
-          context: context,
-          title: l10n.widgetCustomShowShortcutLabels,
-          value: _custom.showShortcutLabels,
-          onChanged: (value) =>
-              _update(_custom.copyWith(showShortcutLabels: value)),
-        ),
-        const SizedBox(height: 6),
-        // المواضع الأربعة الحالية في صف واحد: اضغط موضعًا ثم
-        // اختر له من الشبكة المدمجة تحته، واختيار مستعمَل في
-        // موضع آخر يبدّل بينهما بدل تعطيله.
-        Row(
-          children: [
-            for (var slot = 0; slot < 4; slot++) ...[
-              Expanded(
-                child: _shortcutTile(
-                  context: context,
-                  label: _shortcutLabel(l10n, _custom.shortcuts[slot]),
-                  icon: _shortcutIcon(_custom.shortcuts[slot]),
-                  badge: slotTitles[slot],
-                  selected: _selectedSlot == slot,
-                  onTap: () => setState(() => _selectedSlot = slot),
-                ),
-              ),
-              if (slot != 3) const SizedBox(width: 6),
-            ],
-          ],
+        Text(
+          l10n.widgetCustomShortcutsHint,
+          style: _style(
+            context,
+            ThalabType.bodySm,
+            ThalabType.semibold,
+            ThalabPalette.muted(context),
+          ),
         ),
         const SizedBox(height: 10),
         GridView.count(
@@ -616,28 +326,22 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                 context: context,
                 label: _shortcutLabel(l10n, option),
                 icon: _shortcutIcon(option),
-                selected: _custom.shortcuts[_selectedSlot] == option,
-                onTap: _loaded
-                    ? () {
-                        final next = [..._custom.shortcuts];
-                        final other = next.indexOf(option);
-                        if (other >= 0 && other != _selectedSlot) {
-                          next[other] = next[_selectedSlot];
-                        }
-                        next[_selectedSlot] = option;
-                        _update(
-                          _custom.copyWith(
-                            shortcuts: WidgetCustomization.normalizeShortcuts(
-                              next,
-                            ),
-                          ),
-                        );
-                      }
-                    : null,
+                selected: _custom.shortcuts.contains(option),
+                onTap: _loaded ? () => _pickShortcut(option) : null,
               ),
           ],
         ),
       ],
+    );
+  }
+
+  /// اختيار الاختصارات: أربعة دائمًا؛ دوس غير المختار فيحل
+  /// محل أقدم مختار (FIFO)، ودوس المختار لا يفعل شيئًا.
+  void _pickShortcut(String option) {
+    if (_custom.shortcuts.contains(option)) return;
+    final next = [..._custom.shortcuts.skip(1), option];
+    _update(
+      _custom.copyWith(shortcuts: WidgetCustomization.normalizeShortcuts(next)),
     );
   }
 
@@ -671,33 +375,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
       color,
       height: height,
     ).copyWith(fontFeatures: const [FontFeature.tabularFigures()]);
-  }
-
-  Widget _previewCard(BuildContext context, AppLocalizations l10n) {
-    return _sectionCard(
-      context: context,
-      icon: Icons.preview_rounded,
-      title: l10n.widgetCustomPreview,
-      children: [
-        Text(
-          l10n.widgetCustomPreviewHint,
-          style: _style(
-            context,
-            ThalabType.bodySm,
-            ThalabType.semibold,
-            ThalabPalette.muted(context),
-          ),
-        ),
-        const SizedBox(height: 12),
-        _prayerPreview(context, l10n),
-        const SizedBox(height: 10),
-        _singlesPreview(context, l10n),
-        const SizedBox(height: 10),
-        Center(
-          child: SizedBox(width: 248, child: _shortcutsPreview(context, l10n)),
-        ),
-      ],
-    );
   }
 
   Widget _toolButton(BuildContext context, IconData icon) {
@@ -879,120 +556,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
               ],
             ],
           ),
-        ],
-      ),
-    );
-  }
-
-  Widget _singlesPreview(BuildContext context, AppLocalizations l10n) {
-    final palette = _custom.palette;
-    const keys = ['mushaf', 'adhkar', 'recitations', 'alarm'];
-    return Row(
-      children: [
-        for (var i = 0; i < keys.length; i++) ...[
-          if (i > 0) const SizedBox(width: 10),
-          Expanded(
-            child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 4),
-              decoration: _widgetDecoration(),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 52,
-                    height: 52,
-                    decoration: BoxDecoration(
-                      color: palette.circle,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      _shortcutIcon(keys[i]),
-                      size: 24,
-                      color: _custom.accentColor,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      _shortcutLabel(l10n, keys[i]),
-                      maxLines: 1,
-                      style: _previewStyle(
-                        context,
-                        13,
-                        FontWeight.w600,
-                        palette.ink,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ],
-    );
-  }
-
-  Widget _shortcutsPreview(BuildContext context, AppLocalizations l10n) {
-    final palette = _custom.palette;
-    return Container(
-      constraints: const BoxConstraints(minHeight: 178),
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
-      decoration: _widgetDecoration(),
-      child: Column(
-        children: [
-          for (var row = 0; row < 2; row++) ...[
-            if (row > 0) const SizedBox(height: 10),
-            Expanded(
-              child: Row(
-                children: [
-                  for (var col = 0; col < 2; col++) ...[
-                    if (col > 0) const SizedBox(width: 6),
-                    Expanded(
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Container(
-                            width: 48,
-                            height: 48,
-                            decoration: BoxDecoration(
-                              color: palette.circle,
-                              shape: BoxShape.circle,
-                            ),
-                            child: Icon(
-                              _shortcutIcon(_custom.shortcuts[row * 2 + col]),
-                              size: 20,
-                              color: _custom.accentColor,
-                            ),
-                          ),
-                          if (_custom.showShortcutLabels) ...[
-                            const SizedBox(height: 3),
-                            FittedBox(
-                              fit: BoxFit.scaleDown,
-                              child: Text(
-                                _shortcutLabel(
-                                  l10n,
-                                  _custom.shortcuts[row * 2 + col],
-                                ),
-                                maxLines: 1,
-                                style: _previewStyle(
-                                  context,
-                                  12,
-                                  FontWeight.w600,
-                                  palette.ink,
-                                ),
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ],
-                ],
-              ),
-            ),
-          ],
         ],
       ),
     );

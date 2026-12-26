@@ -20,7 +20,6 @@ import '../../../core/vault_visibility.dart';
 import '../../../home_widgets/widget_customization.dart';
 import '../../../home_widgets/widget_snapshot_service.dart';
 import '../../../l10n/app_localizations.dart';
-import '../more_corner_design.dart';
 import 'widget_customization_screen.dart';
 import '../../../core/transitions.dart';
 
@@ -32,7 +31,7 @@ part 'app_settings_appearance_part.dart';
 /// باقي الإعدادات في أقسامها الأصلية بلا ضياع: الصلاة والأذان
 /// والإشعارات في مركز الإشعارات، حماية/إخفاء الخزنة داخل
 /// الخزنة، النسخ في بطاقته، وفحص التحديث داخل حول التطبيق.
-/// كل تغيير كبير اختيار معلّق لا يُفعَّل إلا بالتأكيد.
+/// كل اختيار يتطبق فورًا بلا أي تأكيد أو إلغاء.
 class AppSettingsScreen extends StatefulWidget {
   const AppSettingsScreen({super.key, this.section});
 
@@ -45,15 +44,6 @@ class AppSettingsScreen extends StatefulWidget {
 
 class _AppSettingsScreenState extends State<AppSettingsScreen> {
   bool _haptic = true;
-
-  /// لون التمييز المعروض في المعاينة ولم يُفعَّل بعد: النقر على
-  /// مصغّرة يعاين فقط، وزر التفعيل وحده يطبّق — فلا يتغير التطبيق
-  /// قبل أن يرى المستخدم شكله باللون الجديد.
-  ThalabAccentPreset? _pendingAccent;
-  ThemeMode? _pendingMode;
-  ThalabFont? _pendingFont;
-  Locale? _pendingLocale;
-  double? _pendingTextScale;
 
   @override
   void initState() {
@@ -127,12 +117,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     await _setVaultHidden(false);
     await _setUpdateCheck(true);
     if (!mounted) return;
-    setState(() {
-      _pendingAccent = null;
-      _pendingMode = null;
-      _pendingFont = null;
-      _pendingTextScale = null;
-    });
     ScaffoldMessenger.of(context)
         .showSnackBar(SnackBar(content: Text(l10n.settingsResetDone)));
   }
@@ -320,23 +304,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     );
   }
 
-  String _textSizeLabel(AppLocalizations l10n, double scale) {
-    final labels = [
-      l10n.settingsTextSizeSmall,
-      l10n.settingsTextSizeNormal,
-      l10n.settingsTextSizeLarge,
-      l10n.settingsTextSizeLargest,
-    ];
-    var best = 0;
-    for (var i = 1; i < ThemeController.textScaleChoices.length; i++) {
-      if ((scale - ThemeController.textScaleChoices[i]).abs() <
-          (scale - ThemeController.textScaleChoices[best]).abs()) {
-        best = i;
-      }
-    }
-    return labels[best];
-  }
-
   // ---------------------------------------------------------- المظهر واللغة
   /// بطاقة القائمة الواحدة: سطح شفاف بحدّ هادئ وصفوف مفصولة
   /// بخطوط خفيفة، كما في التصميم فاتحًا وليليًا.
@@ -383,31 +350,15 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   List<Widget> _appearanceContent(AppLocalizations l10n) {
     final accent = _sectionAccent(SettingsSection.appearanceLanguage);
     return [
-      _appearanceCard(l10n),
-      _languageCard(l10n),
+      _languageDrawer(l10n, accent),
+      _modeDrawer(l10n, accent),
+      _accentDrawer(l10n, accent),
+      _fontDrawer(l10n, accent),
+      _textSizeDrawer(l10n, accent),
+      _splitDrawer(l10n, accent),
+      // بطاقة هادئة أخيرة: الاهتزاز وإعادة الضبط حتى لا يضيع
+      // إعداد، وإعادة الضبط بتأكيدها الصريح كما هي.
       _cardList([
-        _navRow(
-          Icons.widgets_rounded,
-          accent,
-          l10n.settingsWidgetsTitle,
-          l10n.settingsWidgetsSub,
-          () => Navigator.of(context).push(
-            ThalabPageRoute<void>(
-              builder: (_) => const WidgetCustomizationScreen(),
-            ),
-          ),
-        ),
-        ValueListenableBuilder<bool>(
-          valueListenable: ThemeController.instance.reduceMotion,
-          builder: (_, reduceMotion, __) => _switchRow(
-            Icons.motion_photos_off_rounded,
-            accent,
-            l10n.settingsReduceMotion,
-            l10n.settingsReduceMotionSub,
-            reduceMotion,
-            (v) => ThemeController.instance.setReduceMotion(v),
-          ),
-        ),
         _switchRow(
           Icons.vibration_rounded,
           accent,

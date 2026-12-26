@@ -117,7 +117,7 @@ void main() {
     await _pump(t, const AppSettingsScreen());
     expect(find.text('الإعدادات'), findsNothing);
 
-    // اختر English معلّقة، ثم أكّد — مجرد الضغط لا يغيّر اللغة.
+    // دوس English يبدّل اللغة فورًا بلا أي تأكيد.
     await t.scrollUntilVisible(
       find.text('English'),
       300,
@@ -126,14 +126,10 @@ void main() {
     await t.ensureVisible(find.text('English'));
     await t.pumpAndSettle();
     await t.tap(find.text('English'));
-    await t.pumpAndSettle();
-    expect(LocaleController.instance.locale.value, LocaleController.arabic);
-    await t.ensureVisible(find.text('تأكيد وتفعيل'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('تأكيد وتفعيل'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
+    expect(find.text('تأكيد وتفعيل'), findsNothing);
     expect(LocaleController.instance.locale.value, LocaleController.english);
     // العنوان أعلى القائمة وقد خرج من الشاشة بعد التمرير للغة.
     await t.scrollUntilVisible(
