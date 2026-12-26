@@ -347,7 +347,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsUpdateCheckSub =>
-      'A quiet check for the latest version once every 10 days when you open “More”, with an in-app notice when one is available';
+      'A quiet check for the latest version once a month when you open “More”, with an in-app notice when one is available';
 
   @override
   String get settingsVaultSecure => 'Vault screen protection';
@@ -11889,4 +11889,104 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupRestoredBody =>
       'Everything is back as it was in the backup.';
+
+  @override
+  String get aboutHeroBody =>
+      'One home in Arabic and English: your daily companion, gallery, audio and tools. No account, no ads, and your data stays on your device.';
+
+  @override
+  String aboutVersionPill(String version) {
+    return 'Version $version';
+  }
+
+  @override
+  String get aboutDeveloperSub => 'The ID card and contact options';
+
+  @override
+  String get aboutShareSub => 'Send it to someone you love';
+
+  @override
+  String get aboutSourcesSub => 'Every piece of content from its source';
+
+  @override
+  String get aboutLicensesSub => 'Libraries and assets';
+
+  @override
+  String get aboutReportSub => 'A message you prepare and send yourself';
+
+  @override
+  String get aboutErrorLogSub => 'On your device only';
+
+  @override
+  String get aboutUpdateTitle => 'Update check';
+
+  @override
+  String get aboutUpdateSub =>
+      'Once a month, with a notice when one is available';
+
+  @override
+  String get aboutFooter =>
+      'Made with love, as ongoing charity and a prayer in absence 🌿';
+
+  @override
+  String get shareAppSubtitle => 'Point someone else to the good';
+
+  @override
+  String get shareHeroBody =>
+      'A complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, a secret vault, gallery, audio, notes and alarm. Most features work offline.';
+
+  @override
+  String get shareQrCaption => 'Scan the code or copy the link';
+
+  @override
+  String get shareNow => 'Share now';
+
+  @override
+  String get shareCopyLink => 'Copy download link';
+
+  @override
+  String get shareFooter =>
+      'Your share is ongoing charity for you and whoever you guide 🌿';
+
+  @override
+  String get updatePrivacyTitle => 'Updates & privacy';
+
+  @override
+  String get updatePrivacySubtitle => 'Your data stays on your device';
+
+  @override
+  String updateHeroSub(String version) {
+    return 'Althalab $version — updates are checked from the app\'s official page.';
+  }
+
+  @override
+  String get updateManualSub => 'A manual check whenever you like';
+
+  @override
+  String get updateAutoTitle => 'Automatic check';
+
+  @override
+  String get updateAutoSub => 'Once a month when you open “More”';
+
+  @override
+  String get aboutPrivacySection => 'Privacy';
+
+  @override
+  String get privacyPolicyTitle => 'Privacy policy';
+
+  @override
+  String get privacyPolicySub => 'What is kept and what leaves your device';
+
+  @override
+  String get privacyNoAccountTitle => 'No account and no ads';
+
+  @override
+  String get privacyNoAccountSub => 'And no tracking';
+
+  @override
+  String get privacyOnDeviceTitle => 'Your data on your device';
+
+  @override
+  String get privacyOnDeviceSub =>
+      'Backups are your choice, with your password';
 }

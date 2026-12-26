@@ -344,7 +344,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsUpdateCheckSub =>
-      'فحص هادئ لأحدث إصدار مرة كل 10 أيام عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد';
+      'فحص هادئ لأحدث إصدار مرة كل شهر عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد';
 
   @override
   String get settingsVaultSecure => 'حماية شاشة الخزنة';
@@ -11788,4 +11788,100 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupRestoredBody => 'كل حاجة رجعت زي ما كانت في النسخة.';
+
+  @override
+  String get aboutHeroBody =>
+      'بيت واحد بالعربية والإنجليزية: رفيقك اليومي ومعرضك وصوتياتك وأدواتك. بلا حساب وبلا إعلانات، وبياناتك على جهازك.';
+
+  @override
+  String aboutVersionPill(String version) {
+    return 'الإصدار $version';
+  }
+
+  @override
+  String get aboutDeveloperSub => 'بطاقة التعريف ووسائل التواصل';
+
+  @override
+  String get aboutShareSub => 'ابعته لمن تحب';
+
+  @override
+  String get aboutSourcesSub => 'كل محتوى من مصدره';
+
+  @override
+  String get aboutLicensesSub => 'المكتبات والأصول';
+
+  @override
+  String get aboutReportSub => 'رسالة تجهّزها وترسلها بنفسك';
+
+  @override
+  String get aboutErrorLogSub => 'على جهازك بس';
+
+  @override
+  String get aboutUpdateTitle => 'فحص التحديث';
+
+  @override
+  String get aboutUpdateSub => 'مرة كل شهر، وتنبيه عند وجود جديد';
+
+  @override
+  String get aboutFooter => 'صُنع بحبّ، صدقة جارية ودعوة بظهر الغيب 🌿';
+
+  @override
+  String get shareAppSubtitle => 'دلّ غيرك على الخير';
+
+  @override
+  String get shareHeroBody =>
+      'تطبيق عربي متكامل: مواقيت وأذان، المصحف كامل، أذكار وقبلة، خزنة سرية، معرض وصوتيات وملاحظات ومنبّه. معظم ميزاته تعمل بدون إنترنت.';
+
+  @override
+  String get shareQrCaption => 'امسح الرمز أو انسخ الرابط';
+
+  @override
+  String get shareNow => 'شارك الآن';
+
+  @override
+  String get shareCopyLink => 'نسخ رابط التحميل';
+
+  @override
+  String get shareFooter => 'مشاركتك صدقة جارية لك ولمن دللته 🌿';
+
+  @override
+  String get updatePrivacyTitle => 'التحديث والخصوصية';
+
+  @override
+  String get updatePrivacySubtitle => 'بياناتك تبقى على جهازك';
+
+  @override
+  String updateHeroSub(String version) {
+    return 'الثعلب $version — فحص التحديث من صفحة التطبيق الرسمية.';
+  }
+
+  @override
+  String get updateManualSub => 'فحص يدوي وقت ما تحب';
+
+  @override
+  String get updateAutoTitle => 'الفحص التلقائي';
+
+  @override
+  String get updateAutoSub => 'مرة كل شهر عند فتح «المزيد»';
+
+  @override
+  String get aboutPrivacySection => 'الخصوصية';
+
+  @override
+  String get privacyPolicyTitle => 'سياسة الخصوصية';
+
+  @override
+  String get privacyPolicySub => 'إيه بيتحفظ وإيه بيطلع من جهازك';
+
+  @override
+  String get privacyNoAccountTitle => 'بلا حساب وبلا إعلانات';
+
+  @override
+  String get privacyNoAccountSub => 'ومفيش تتبع';
+
+  @override
+  String get privacyOnDeviceTitle => 'بياناتك على جهازك';
+
+  @override
+  String get privacyOnDeviceSub => 'النسخ الاحتياطي باختيارك وبكلمة مرورك';
 }

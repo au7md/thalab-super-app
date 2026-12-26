@@ -186,7 +186,9 @@ void main() {
         expect(MoreRegistry.byId('notes'), isNotNull);
         expect(MoreRegistry.byId('percent'), isNull);
         expect(MoreRegistry.byId('date_diff'), isNull);
-        expect(MoreRegistry.smallTools.map((t) => t.id), ['age', 'password']);
+        // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
+        expect(MoreRegistry.byId('age'), isNull);
+        expect(MoreRegistry.byId('password'), isNull);
         expect(MoreRegistry.byId('text'), isNull);
       },
     );

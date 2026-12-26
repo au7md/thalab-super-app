@@ -10,7 +10,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../../core/app_info.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/error_log.dart';
-import '../../../core/theme.dart';
 import '../../../l10n/app_localizations.dart';
 import 'error_log_screen.dart';
 import '../../../core/transitions.dart';
@@ -121,7 +120,7 @@ Future<void> showReportProblemSheet(BuildContext context) async {
                   Expanded(
                     child: FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: ThalabTheme.foxOrange,
+                        backgroundColor: const Color(0xFF3E7D4E),
                       ),
                       onPressed: () =>
                           Navigator.pop(ctx, _ReportAction.prepare),

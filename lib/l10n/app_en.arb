@@ -118,7 +118,7 @@
   "settingsHaptics": "Interactive haptics",
   "settingsHapticsSub": "A light vibration for taps, navigation, and switches in the app",
   "settingsUpdateCheck": "Check for updates automatically",
-  "settingsUpdateCheckSub": "A quiet check for the latest version once every 10 days when you open “More”, with an in-app notice when one is available",
+  "settingsUpdateCheckSub": "A quiet check for the latest version once a month when you open “More”, with an in-app notice when one is available",
   "settingsVaultSecure": "Vault screen protection",
   "settingsVaultSecureSub": "Block screenshots and hide the vault in the recent-apps list",
   "settingsVaultHidden": "Hide the vault from More",
@@ -6303,5 +6303,49 @@
   "backupRestoreNoUndo": "Restore cannot be undone. If you like, back up your current data first.",
   "backupRestoreNow": "Restore now",
   "backupRestoredTitle": "Your data is restored",
-  "backupRestoredBody": "Everything is back as it was in the backup."
+  "backupRestoredBody": "Everything is back as it was in the backup.",
+  "aboutHeroBody": "One home in Arabic and English: your daily companion, gallery, audio and tools. No account, no ads, and your data stays on your device.",
+  "aboutVersionPill": "Version {version}",
+  "@aboutVersionPill": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "aboutDeveloperSub": "The ID card and contact options",
+  "aboutShareSub": "Send it to someone you love",
+  "aboutSourcesSub": "Every piece of content from its source",
+  "aboutLicensesSub": "Libraries and assets",
+  "aboutReportSub": "A message you prepare and send yourself",
+  "aboutErrorLogSub": "On your device only",
+  "aboutUpdateTitle": "Update check",
+  "aboutUpdateSub": "Once a month, with a notice when one is available",
+  "aboutFooter": "Made with love, as ongoing charity and a prayer in absence 🌿",
+  "shareAppSubtitle": "Point someone else to the good",
+  "shareHeroBody": "A complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, a secret vault, gallery, audio, notes and alarm. Most features work offline.",
+  "shareQrCaption": "Scan the code or copy the link",
+  "shareNow": "Share now",
+  "shareCopyLink": "Copy download link",
+  "shareFooter": "Your share is ongoing charity for you and whoever you guide 🌿",
+  "updatePrivacyTitle": "Updates & privacy",
+  "updatePrivacySubtitle": "Your data stays on your device",
+  "updateHeroSub": "Althalab {version} — updates are checked from the app's official page.",
+  "@updateHeroSub": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "updateManualSub": "A manual check whenever you like",
+  "updateAutoTitle": "Automatic check",
+  "updateAutoSub": "Once a month when you open “More”",
+  "aboutPrivacySection": "Privacy",
+  "privacyPolicyTitle": "Privacy policy",
+  "privacyPolicySub": "What is kept and what leaves your device",
+  "privacyNoAccountTitle": "No account and no ads",
+  "privacyNoAccountSub": "And no tracking",
+  "privacyOnDeviceTitle": "Your data on your device",
+  "privacyOnDeviceSub": "Backups are your choice, with your password"
 }
