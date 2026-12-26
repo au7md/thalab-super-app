@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 
 import '../../../core/design/thalab_design.dart';
 import '../../../core/error_log.dart';
+import '../../../core/transitions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import 'alarm_design.dart';
@@ -158,7 +159,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
   Future<void> _openSound() async {
     final result = await Navigator.push<FoxAlarm>(
       context,
-      MaterialPageRoute(builder: (_) => AlarmSoundScreen(initial: _alarm)),
+      ThalabPageRoute(builder: (_) => AlarmSoundScreen(initial: _alarm)),
     );
     if (result != null && mounted) {
       _update(result);
@@ -169,7 +170,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
   Future<void> _openWake() async {
     final result = await Navigator.push<FoxAlarm>(
       context,
-      MaterialPageRoute(builder: (_) => AlarmWakeScreen(initial: _alarm)),
+      ThalabPageRoute(builder: (_) => AlarmWakeScreen(initial: _alarm)),
     );
     if (result != null && mounted) _update(result);
   }
