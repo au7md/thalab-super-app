@@ -37,17 +37,6 @@ extension _OnboardingPermissions on _OnboardingScreenState {
             ),
           ),
           _permKey(
-            icon: Icons.location_on_rounded,
-            title: l10n.onboardingPermLocationTitle,
-            why: _locationAppliedForChosen
-                ? _appliedLocationLabel
-                : l10n.onboardingPermLocationWhy,
-            done:
-                _locationAppliedForChosen &&
-                (_locMethod == _LocationMethod.manual || _locationOk),
-            onTap: _openLocationSheet,
-          ),
-          _permKey(
             icon: Icons.battery_charging_full_rounded,
             title: l10n.onboardingPermBatteryTitle,
             why: l10n.onboardingPermBatteryWhy,
@@ -254,54 +243,6 @@ extension _OnboardingPermissions on _OnboardingScreenState {
     setState(() {
       _foxJump++;
       _permBubble = isDone() ? bubble : l10n.onboardingTourBubbleLater;
-    });
-  }
-
-  /// تبويب «فعّلهم كلهم مرة واحدة»: نفس الدفعة الآمنة، وبعدها
-  /// الثعلب يحتفل إن اكتملت فعلًا أو يطمئن إن بقي شيء.
-  Future<void> _enableAllWithBubble() async {
-    final l10n = AppLocalizations.of(context);
-    await _enableAll();
-    if (!mounted) return;
-    setState(() {
-      _foxJump++;
-      _permBubble = _allPermsDone
-          ? l10n.onboardingTourBubbleAllReady
-          : l10n.onboardingTourBubbleLater;
-    });
-  }
-
-  /// مفتاح الموقع يفتح ورقة اختيار الطريقة والمدينة نفسها.
-  Future<void> _openLocationSheet() async {
-    final l10n = AppLocalizations.of(context);
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (sheetContext, setSheetState) => Padding(
-          padding: EdgeInsets.fromLTRB(
-            20,
-            4,
-            20,
-            20 + MediaQuery.viewInsetsOf(sheetContext).bottom,
-          ),
-          child: SingleChildScrollView(
-            child: _locationCard(
-              thalabMuted(context),
-              onChanged: () => setSheetState(() {}),
-            ),
-          ),
-        ),
-      ),
-    );
-    await _refreshPerms();
-    if (!mounted) return;
-    setState(() {
-      _foxJump++;
-      _permBubble = _locationAppliedForChosen
-          ? l10n.onboardingTourBubbleLocation
-          : l10n.onboardingTourBubbleLater;
     });
   }
 }

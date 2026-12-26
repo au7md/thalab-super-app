@@ -145,6 +145,41 @@ extension _OnboardingLocation on _OnboardingScreenState {
               },
             ),
           ],
+          if (_locMethod == _LocationMethod.gps) ...[
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(
+                color: ThalabTheme.foxOrange.withValues(alpha: 0.12),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: ThalabTheme.foxOrange.withValues(alpha: 0.55),
+                ),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.my_location_rounded, color: ThalabTheme.foxOrange),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      _locationAppliedForChosen
+                          ? _appliedLocationLabel
+                          : l10n.onboardingPermLocationWhy,
+                      style: const TextStyle(
+                        fontWeight: ThalabType.bold,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                  if (_locationAppliedForChosen)
+                    const Icon(
+                      Icons.check_circle_rounded,
+                      color: Color(0xFF3FAE6A),
+                    ),
+                ],
+              ),
+            ),
+          ],
           const SizedBox(height: 14),
           FilledButton.tonal(
             style: FilledButton.styleFrom(minimumSize: const Size(48, 50)),

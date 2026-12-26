@@ -92,14 +92,14 @@ void main() {
 
   group('منطق الخطوات والحفظ', () {
     test('الخطوات محصورة والتخطي إلا في الأخيرة', () {
-      expect(OnboardingState.pageCount, 5);
+      expect(OnboardingState.pageCount, 4);
       expect(OnboardingState.clampPage(-2), 0);
-      expect(OnboardingState.clampPage(99), 4);
-      expect(OnboardingState.nextPage(4), 4);
+      expect(OnboardingState.clampPage(99), 3);
+      expect(OnboardingState.nextPage(3), 3);
       expect(OnboardingState.previousPage(0), 0);
-      expect(OnboardingState.isLastPage(4), isTrue);
+      expect(OnboardingState.isLastPage(3), isTrue);
       expect(OnboardingState.canSkip(0), isTrue);
-      expect(OnboardingState.canSkip(4), isFalse);
+      expect(OnboardingState.canSkip(3), isFalse);
     });
 
     test('مدة الافتتاحية: أول مرة أطول، وتقليل الحركة يقصّرها', () {
@@ -187,51 +187,36 @@ void main() {
     });
   });
 
-  testWidgets('الأذونات إجبارية بمفاتيح وتبويب تفعيل مرة واحدة وموقع يدوي', (
+  testWidgets('الموقع والاسم ثم أذونات إجبارية بلا إتمام دفعة واحدة', (
     t,
   ) async {
     final handle = t.ensureSemantics();
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding());
-    expect(find.bySemanticsLabel('الخطوة 1 من 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 1 من 4'), findsOneWidget);
     expect(find.text('أهلاً بيك في الثعلب'), findsOneWidget);
+    // كبسولة اللغة والوضع فوق بجانب التخطي.
+    expect(find.text('English'), findsOneWidget);
     await _next(t);
     await _next(t);
+    // شاشة الموقع والاسم: خياران واضحان يدوي أو موقعي الحالي.
+    expect(find.text('اختيار يدوي'), findsOneWidget);
+    expect(find.text('موقعي الحالي'), findsOneWidget);
     await _next(t);
-    // خطوة الأذونات: مفاتيح بلا كلمات حالة، وتبويب التفعيل مرة
-    // واحدة فوق زر «يلا ندخل»، ولا «اتفتح/لسه».
-    expect(find.text('فعّلهم كلهم مرة واحدة'), findsOneWidget);
+    // «التالي» اعتمد اليدوي في مفاتيح المواقيت نفسها.
+    final locPrefs = await SharedPreferences.getInstance();
+    expect(locPrefs.getDouble('saved_lat'), closeTo(30.0444, 0.001));
+    expect(locPrefs.getString('saved_loc_mode'), 'أوفلاين');
+    // الأذونات: مفاتيح بلا كلمات حالة وبلا زر إتمام دفعة واحدة.
+    expect(find.text('فعّلهم كلهم مرة واحدة'), findsNothing);
     expect(find.text('يلا ندخل 🐾'), findsOneWidget);
     expect(find.textContaining('اتفتح'), findsNothing);
     expect(find.text('لسه'), findsNothing);
     expect(find.bySemanticsLabel('الإشعارات'), findsOneWidget);
     expect(find.text('الميكروفون'), findsOneWidget);
-    // مفتاح الموقع يفتح ورقة الطريقة والمدينة، والاعتماد اليدوي
-    // يحفظ في مفاتيح المواقيت نفسها.
-    await t.tap(find.bySemanticsLabel('الموقع لمواقيت الصلاة والقبلة'));
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    expect(find.text('تحديد يدوي'), findsOneWidget);
-    expect(find.text('تحديد فعلي'), findsOneWidget);
-    await t.ensureVisible(find.text('اعتمد طريقة الموقع'));
-    await t.tap(find.text('اعتمد طريقة الموقع'));
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    final locPrefs = await SharedPreferences.getInstance();
-    expect(locPrefs.getDouble('saved_lat'), closeTo(30.0444, 0.001));
-    expect(locPrefs.getString('saved_loc_mode'), 'أوفلاين');
-    await t.tapAt(const Offset(20, 20));
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
-    // الأذونات إجبارية: «يلا ندخل» دون منحها لا يتقدم ولا يُكمل
-    // البداية، ولا تخطي في صفحة الأذونات فصاعدًا.
     expect(find.text('تخطي'), findsNothing);
     await _next(t, 'يلا ندخل 🐾');
-    expect(find.bySemanticsLabel('الخطوة 4 من 5'), findsOneWidget);
-    expect(find.bySemanticsLabel('الخطوة 5 من 5'), findsNothing);
+    expect(find.bySemanticsLabel('الخطوة 4 من 4'), findsOneWidget);
     expect(find.text('الرئيسية'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('first_launch_v1.7'), isNot(isFalse));
@@ -241,32 +226,20 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('الاسم وتبويب الخطوط بأسمائه المرحة يُطبق ويُحفظ', (t) async {
-    final handle = t.ensureSemantics();
+  testWidgets('كبسولة اللغة والوضع تبدّل فورًا من فوق', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, _onboarding());
-    await _next(t);
-    await _next(t);
-    expect(find.textContaining('تبويب الخطوط'), findsOneWidget);
-    expect(find.text('خط الأصيل'), findsOneWidget);
-    expect(find.text('خط البحر'), findsNothing);
-    expect(find.text('خط الورقة'), findsOneWidget);
-    // لا اختيار لغة/وضع ولا ألقاب ولا «بدون اسم» في الجولة.
-    expect(find.text('لغة التطبيق'), findsNothing);
-    expect(find.textContaining('يا صديقي'), findsNothing);
-    expect(find.textContaining('بدون اسم'), findsNothing);
-
-    await t.tap(find.bySemanticsLabel('خط الورقة'));
+    expect(find.text('English'), findsOneWidget);
+    await t.tap(find.text('English'));
     for (var i = 0; i < 4; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(ThemeController.instance.font.value, ThalabFont.readexPro);
+    expect(LocaleController.instance.locale.value, LocaleController.english);
+    expect(find.text('Welcome to Thalab'), findsOneWidget);
+    expect(find.text('العربية'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getString('app_font_family'), 'readexPro');
-    final node = t.getSemantics(find.bySemanticsLabel('خط الورقة'));
-    expect(node.flagsCollection.isSelected, Tristate.isTrue);
+    expect(prefs.getString('app_locale'), 'en');
     expect(t.takeException(), isNull);
-    handle.dispose();
     await unmountScreen(t);
   });
 
@@ -280,7 +253,7 @@ void main() {
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.bySemanticsLabel('الخطوة 4 من 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 4 من 4'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'سارة');
     expect(prefs.getString('user_gender'), 'female');
@@ -297,13 +270,13 @@ void main() {
     await _pump(t, _onboarding());
     await _next(t);
     await _next(t);
-    await t.enterText(find.byType(TextField), 'ليلى');
+    await t.enterText(find.byType(TextField).first, 'ليلى');
     await t.pump(const Duration(milliseconds: 300));
     await t.tap(find.text('تخطي'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
-    expect(find.bySemanticsLabel('الخطوة 4 من 5'), findsOneWidget);
+    expect(find.bySemanticsLabel('الخطوة 4 من 4'), findsOneWidget);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('user_name'), 'ليلى');
     expect(prefs.getString('user_gender'), 'female');
@@ -359,11 +332,8 @@ void main() {
     expect(find.text('الثعلب'), findsOneWidget);
     expect(find.textContaining('Ahmed'), findsWidgets);
     expect(find.textContaining('Next prayer'), findsOneWidget);
-    expect(find.textContaining('Subhan Allah wa bihamdih'), findsOneWidget);
-    expect(find.textContaining('wird'), findsNothing);
-    // شاشة الفتح المعتمدة: الثعلب الشفاف والبطاقة الزجاجية حاضران.
-    expect(find.byKey(const ValueKey('splashFox')), findsOneWidget);
-    expect(find.byKey(const ValueKey('splashCard')), findsOneWidget);
+    // شاشة الفتح: القوس حاضر والثعلب الشفاف داخله.
+    expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
     // البقاء 450 ثم تلاشي الخروج 340 ثم دخول الرئيسية 560:
     // عند 2100ms وصلنا والانتقال مستقر.
     for (var i = 0; i < 6; i++) {
@@ -423,11 +393,10 @@ void main() {
       final title = t.widget<Text>(find.text('الثعلب'));
       expect(
         title.style?.color,
-        dark ? const Color(0xFFF3EAD9) : const Color(0xFF2B2118),
+        dark ? ThalabPalette.nightText : ThalabPalette.ink,
         reason: dark ? 'داكن' : 'فاتح',
       );
-      expect(find.byKey(const ValueKey('splashFox')), findsOneWidget);
-      expect(find.byKey(const ValueKey('splashCard')), findsOneWidget);
+      expect(find.byKey(const ValueKey('splashArch')), findsOneWidget);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     }
@@ -473,11 +442,11 @@ void main() {
     // قاعدتا النافذة هما قاعدتا الافتتاحية فاتحًا وداكنًا.
     expect(
       read('android/app/src/main/res/values/colors.xml'),
-      contains('#FBF1E2'),
+      contains('#FFF7ED'),
     );
     expect(
       read('android/app/src/main/res/values-night/colors.xml'),
-      contains('#0E1830'),
+      contains('#12100E'),
     );
     for (final path in [
       'android/app/src/main/res/values/styles.xml',
@@ -497,7 +466,7 @@ void main() {
     }
     final splash = read('lib/features/onboarding/splash_screen.dart');
     // السطوع من الثيم المفعّل، والخروج مسار غير معتم فوق
-    // خلفية التطبيق المعتمدة، والثعلب يُفكّ بحجم عرضه.
+    // خلفية التطبيق، والقوس الثابت يُبنى مرة (child) لا كل إطار.
     expect(splash, contains('ThalabPalette.isDark(context)'));
     expect(splash, contains('opaque: false'));
     expect(splash, contains('cacheWidth: cacheWidth'));
@@ -577,25 +546,20 @@ void main() {
     await _pump(t, _onboarding());
     await _next(t);
     await _next(t);
-    await _next(t);
-    // مفتاح الموقع يفتح الورقة: الافتراضي «تحديد يدوي» وفيها القاهرة.
-    await t.tap(find.bySemanticsLabel('الموقع لمواقيت الصلاة والقبلة'));
-    for (var i = 0; i < 4; i++) {
-      await t.pump(const Duration(milliseconds: 200));
-    }
+    // شاشة الموقع والاسم: الافتراضي «اختيار يدوي» وفيها القاهرة.
     expect(find.text('القاهرة'), findsWidgets);
     final search = find.byType(TextField);
     expect(search, findsWidgets);
 
     // بحث بلا نتيجة لا يعرض أي مدينة ولا يسقط الشاشة.
-    await t.enterText(search.first, 'zzzz');
+    await t.enterText(search.last, 'zzzz');
     await t.pump(const Duration(milliseconds: 250));
     expect(find.text('القاهرة'), findsNothing);
     expect(t.takeException(), isNull);
 
     // بحث بالاسم العربي يرجّع المدينة نفسها، والاختيار يُعتمد ويُحفظ
     // في مفاتيح المواقيت (saved_lat/saved_loc_mode) كما في الاختيار الافتراضي.
-    await t.enterText(search.first, 'القاهرة');
+    await t.enterText(search.last, 'القاهرة');
     await t.pump(const Duration(milliseconds: 250));
     expect(find.text('القاهرة'), findsWidgets);
     await t.tap(find.text('القاهرة').first);

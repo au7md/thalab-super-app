@@ -47,6 +47,14 @@ extension _OnboardingChrome on _OnboardingScreenState {
               ),
             ),
             const Spacer(),
+            Flexible(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerEnd,
+                child: _languageModeCapsule(muted),
+              ),
+            ),
+            const SizedBox(width: 8),
             if (_page < 3)
               TextButton(
                 style: TextButton.styleFrom(
@@ -72,9 +80,96 @@ extension _OnboardingChrome on _OnboardingScreenState {
     );
   }
 
-  /// شريط سفلي ثابت. في خطوة الأذونات يعلو زر الدخول تبويب
-  /// جميل «فعّلهم كلهم مرة واحدة» بأمر أحمد: يفعّل الناقص
-  /// بطلبات النظام بالترتيب الآمن نفسه، ولا يتجاوز الإتمام.
+  /// كبسولة اللغة والوضع فوق بجانب التخطي: التطبيق يفتح بلغة
+  /// ووضع جهاز المستخدم، ومن هنا يبدّلهما فورًا إن حابب.
+  Widget _languageModeCapsule(Color muted) {
+    final l10n = AppLocalizations.of(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Container(
+      decoration: BoxDecoration(
+        color: Theme.of(context).cardColor.withValues(alpha: 0.7),
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(
+          color: const Color(0xFFC96F2E).withValues(alpha: 0.5),
+          width: 1.2,
+        ),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Semantics(
+            button: true,
+            label: l10n.settingsLanguageTitle,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => LocaleController.instance.setLocale(
+                arabic ? LocaleController.english : LocaleController.arabic,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.language_rounded,
+                      size: 15,
+                      color: Color(0xFFC96F2E),
+                    ),
+                    const SizedBox(width: 4),
+                    Flexible(
+                      child: Text(
+                        arabic
+                            ? l10n.settingsLanguageEnglish
+                            : l10n.settingsLanguageArabic,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: muted,
+                          fontSize: 12.5,
+                          fontWeight: ThalabType.bold,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+          Container(
+            width: 1,
+            height: 16,
+            color: const Color(0xFFC96F2E).withValues(alpha: 0.4),
+          ),
+          Semantics(
+            button: true,
+            label: dark ? l10n.themeLight : l10n.themeDark,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(999),
+              onTap: () => ThemeController.instance.setTheme(
+                dark ? ThemeMode.light : ThemeMode.dark,
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
+                child: Icon(
+                  dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                  size: 16,
+                  color: const Color(0xFFC96F2E),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// شريط سفلي ثابت. في خطوة الأذونات «التالي» نفسه يفعّل
+  /// الناقص واحدًا ورا التاني بالترتيب الآمن، بلا زر إتمام
+  /// دفعة واحدة، ولا يتجاوز الإتمام.
   Widget _bottomBar() {
     final l10n = AppLocalizations.of(context);
     final labels = [
@@ -82,14 +177,12 @@ extension _OnboardingChrome on _OnboardingScreenState {
       l10n.commonNext,
       l10n.commonNext,
       l10n.onboardingTourEnter,
-      l10n.onboardingTourEnterApp,
     ];
     return Padding(
       padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          if (_page == 3) ...[_enableAllTab(), const SizedBox(height: 10)],
           Row(
             children: [
               SizedBox(
@@ -137,76 +230,6 @@ extension _OnboardingChrome on _OnboardingScreenState {
             ],
           ),
         ],
-      ),
-    );
-  }
-
-  /// تبويب تفعيل الأذونات مرة واحدة فوق زر «يلا ندخل»:
-  /// مفاتيح صغيرة وبصمة ثعلب، وحالته تعكس الاكتمال الحقيقي.
-  Widget _enableAllTab() {
-    final l10n = AppLocalizations.of(context);
-    final theme = Theme.of(context);
-    final done = _allPermsDone;
-    return PressableScale(
-      onTap: _enablingAll || done ? null : _enableAllWithBubble,
-      semanticLabel: l10n.onboardingTourEnableAll,
-      child: AnimatedContainer(
-        duration: ThalabMotion.effective(context, ThalabMotion.navItem),
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: done
-              ? const Color(0xFFFFC773).withValues(alpha: 0.35)
-              : theme.cardColor.withValues(alpha: 0.85),
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(
-            color: const Color(0xFFC96F2E).withValues(alpha: done ? 0.9 : 0.55),
-            width: 1.6,
-          ),
-        ),
-        child: Row(
-          children: [
-            _keyBadge(done: done, icon: Icons.key_rounded),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    done
-                        ? l10n.onboardingTourBubbleAllReady
-                        : l10n.onboardingTourEnableAll,
-                    style: const TextStyle(
-                      fontWeight: ThalabType.heavy,
-                      fontSize: 15.5,
-                    ),
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    l10n.onboardingTourEnableAllSub,
-                    style: TextStyle(
-                      color: thalabMuted(context),
-                      fontSize: 12.5,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            if (_enablingAll)
-              const SizedBox(
-                width: 20,
-                height: 20,
-                child: CircularProgressIndicator(strokeWidth: 2.4),
-              )
-            else
-              Icon(
-                Icons.pets_rounded,
-                size: 24,
-                color: const Color(0xFFC96F2E)
-                    .withValues(alpha: done ? 1 : 0.35),
-              ),
-          ],
-        ),
       ),
     );
   }
