@@ -71,7 +71,7 @@ void main() {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsNothing);
-    expect(find.text('ملاحظات سريعة'), findsOneWidget);
+    expect(find.text('دفتر الثعلب'), findsOneWidget);
     expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
     expect(find.text('محلل النصوص'), findsNothing);
     // الترتيب: منبّه/ملاحظات صفًا، خزنة عريضة، كلمات مرور/عمر،
@@ -307,8 +307,13 @@ void main() {
     await tester.enterText(find.byType(TextField).first, '');
     await tester.pump(const Duration(milliseconds: 300));
 
-    // إضافة ملاحظة جديدة عبر المحرر تحفظ فعليًا.
-    await tester.tap(find.text('ملاحظة جديدة'));
+    // إضافة ورقة جديدة عبر شريط الإنشاء ثم المحرر تحفظ فعليًا.
+    await tester.tap(find.text('ورقة جديدة…'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.text('ورقة جديدة'), findsOneWidget);
+    await tester.tap(find.text('ملاحظة'));
     for (var i = 0; i < 20; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
@@ -326,19 +331,23 @@ void main() {
       isTrue,
     );
 
-    // حذف بلا تأكيد لكن بتراجع فوري.
+    // حذف بلا تأكيد: نقل للسلة (العدد ثابت) لكن بتراجع فوري.
     final deleteButtons = find.byIcon(Icons.delete_outline_rounded);
     await tester.ensureVisible(deleteButtons.first);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(deleteButtons.first);
     await tester.pump(const Duration(milliseconds: 300));
     prefs = await SharedPreferences.getInstance();
-    expect(quickNotesDecode(prefs.getString(quickNotesPrefsKey)).length, 2);
+    var decoded = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
+    expect(decoded.length, 3);
+    expect(decoded.where((n) => n.trashed).length, 1);
     await tester.pump(const Duration(milliseconds: 700));
     await tester.tap(find.text('تراجع'));
     await tester.pump(const Duration(milliseconds: 300));
     prefs = await SharedPreferences.getInstance();
-    expect(quickNotesDecode(prefs.getString(quickNotesPrefsKey)).length, 3);
+    decoded = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
+    expect(decoded.length, 3);
+    expect(decoded.where((n) => n.trashed), isEmpty);
     await unmountScreen(tester);
   });
 
