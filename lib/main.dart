@@ -42,6 +42,7 @@ import 'features/rafiq/adhan_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiqi_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
+import 'features/more/backup/backup_screen.dart';
 import 'features/more/more_hub_screen.dart';
 import 'features/rafiq/sadaqah_screen.dart';
 import 'features/more/alarm/alarm_ringing.dart';
@@ -56,7 +57,6 @@ import 'features/more/system/whats_new.dart';
 import 'features/media/gallery_screen.dart';
 import 'features/music/music_controller.dart';
 import 'features/music/music_studio_screen.dart';
-import 'features/more/utilities/quick_utilities.dart';
 import 'home_widgets/widget_data.dart';
 import 'home_widgets/widget_snapshot_service.dart';
 import 'main_tabs.dart';
@@ -558,6 +558,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'age',
       'alarm',
       'adhkar:salah',
+      'backup',
     };
     if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
@@ -567,7 +568,10 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     _select(
-      payload == 'pocket_capsule' || payload == 'age' || payload == 'alarm'
+      payload == 'pocket_capsule' ||
+              payload == 'age' ||
+              payload == 'alarm' ||
+              payload == 'backup'
           ? 3
           : payload == 'sadaqah'
           ? 0
@@ -595,10 +599,13 @@ class _MainShellScreenState extends State<MainShellScreen>
       'music:rw' => const _WidgetMusicScreen(rewind: true),
       'pocket_capsule' => const Vault2Screen(),
       'alarm' => const AlarmScreen(),
+      'backup' => const BackupScreen(),
       'recitations' => const RecitationsScreen(),
       'notes' => const QuickNotesScreen(),
       'sadaqah' => const SadaqahScreen(),
-      'age' => const AgeCalculatorScreen(),
+      // حاسبة العمر داخل الملف الشخصي (2026-12-26): حمولة
+      // تذكير عيد الميلاد القديمة تفتح الملف حيث عمره.
+      'age' => const UserProfileScreen(),
       _ when payload.startsWith('adhkar:') => AdhkarHubScreen(
         initialCategoryKey: payload.substring(7),
       ),

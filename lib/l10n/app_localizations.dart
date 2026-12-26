@@ -20194,6 +20194,366 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ملاحظات وملفات'**
   String get vaultNotesFilesTitle;
+
+  /// No description provided for @backupEncryptedTag.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشفّرة'**
+  String get backupEncryptedTag;
+
+  /// No description provided for @backupSizeKb.
+  ///
+  /// In ar, this message translates to:
+  /// **'{size} كيلوبايت'**
+  String backupSizeKb(String size);
+
+  /// No description provided for @backupFirstTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'لسه معملتش نسخة؟'**
+  String get backupFirstTitle;
+
+  /// No description provided for @backupFirstBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة واحدة مشفّرة تحفظ تعبك كله'**
+  String get backupFirstBody;
+
+  /// No description provided for @backupCreateNew.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء نسخة جديدة'**
+  String get backupCreateNew;
+
+  /// No description provided for @backupCreateNewSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشفّرة بكلمة مرورك'**
+  String get backupCreateNewSub;
+
+  /// No description provided for @backupRestoreSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من ملف أو لصق'**
+  String get backupRestoreSub;
+
+  /// No description provided for @backupContentsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'محتوى النسخة'**
+  String get backupContentsTitle;
+
+  /// No description provided for @backupContentsSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي جوه النسخة؟ وإيه اللي برّه'**
+  String get backupContentsSub;
+
+  /// No description provided for @backupLastYours.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة عندك'**
+  String get backupLastYours;
+
+  /// No description provided for @backupReminderTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير بالنسخ'**
+  String get backupReminderTitle;
+
+  /// No description provided for @backupReminderSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل شهر، عشان متنساش'**
+  String get backupReminderSub;
+
+  /// No description provided for @backupReminderBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'عدّى شهر على آخر نسخة. اعمل نسخة جديدة وحفظها برّه الهاتف.'**
+  String get backupReminderBody;
+
+  /// No description provided for @backupOnYourDevice.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخة على جهازك أنت، مش عندنا. احفظها في مكان تفتكره.'**
+  String get backupOnYourDevice;
+
+  /// No description provided for @backupCreateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخة جديدة'**
+  String get backupCreateTitle;
+
+  /// No description provided for @backupStrengthTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوة كلمة المرور'**
+  String get backupStrengthTitle;
+
+  /// No description provided for @backupStrengthTooShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'قصيرة'**
+  String get backupStrengthTooShort;
+
+  /// No description provided for @backupStrengthWeak.
+  ///
+  /// In ar, this message translates to:
+  /// **'ضعيفة'**
+  String get backupStrengthWeak;
+
+  /// No description provided for @backupStrengthMedium.
+  ///
+  /// In ar, this message translates to:
+  /// **'متوسطة'**
+  String get backupStrengthMedium;
+
+  /// No description provided for @backupStrengthStrong.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوية'**
+  String get backupStrengthStrong;
+
+  /// No description provided for @backupStrengthHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'حروف وأرقام ورمز، أأمن'**
+  String get backupStrengthHint;
+
+  /// No description provided for @backupUnencryptedTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'من غير تشفير؟'**
+  String get backupUnencryptedTitle;
+
+  /// No description provided for @backupCreateAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'إنشاء النسخة'**
+  String get backupCreateAction;
+
+  /// No description provided for @backupReadyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسختك جاهزة'**
+  String get backupReadyTitle;
+
+  /// No description provided for @backupClipboardClearNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنمسحها من الحافظة لوحدنا بعد دقيقتين'**
+  String get backupClipboardClearNote;
+
+  /// No description provided for @backupSendWhereTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعتها فين؟'**
+  String get backupSendWhereTitle;
+
+  /// No description provided for @backupSendWhereBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'درايف، أو واتساب لنفسك، أو الإيميل، أو كمبيوترك — المهم برّه الهاتف.'**
+  String get backupSendWhereBody;
+
+  /// No description provided for @backupLastRecorded.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر نسخة اتسجلت'**
+  String get backupLastRecorded;
+
+  /// No description provided for @backupDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمام'**
+  String get backupDone;
+
+  /// No description provided for @backupInsideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'جوه النسخة'**
+  String get backupInsideTitle;
+
+  /// No description provided for @backupInsideProfile.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get backupInsideProfile;
+
+  /// No description provided for @backupInsideNotes.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملاحظات'**
+  String get backupInsideNotes;
+
+  /// No description provided for @backupInsideAlarms.
+  ///
+  /// In ar, this message translates to:
+  /// **'المنبّهات'**
+  String get backupInsideAlarms;
+
+  /// No description provided for @backupInsidePrayer.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة والمؤذن'**
+  String get backupInsidePrayer;
+
+  /// No description provided for @backupInsideAdhkar.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار والورد'**
+  String get backupInsideAdhkar;
+
+  /// No description provided for @backupInsideKhatma.
+  ///
+  /// In ar, this message translates to:
+  /// **'الختمة وعلامات الآيات'**
+  String get backupInsideKhatma;
+
+  /// No description provided for @backupInsideAppearance.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر والخط'**
+  String get backupInsideAppearance;
+
+  /// No description provided for @backupInsidePlaylists.
+  ///
+  /// In ar, this message translates to:
+  /// **'قوائم التلاوات والصوتيات'**
+  String get backupInsidePlaylists;
+
+  /// No description provided for @backupInsideSadaqah.
+  ///
+  /// In ar, this message translates to:
+  /// **'صدقة جارية'**
+  String get backupInsideSadaqah;
+
+  /// No description provided for @backupOutsideTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'برّه النسخة'**
+  String get backupOutsideTitle;
+
+  /// No description provided for @backupOutsideVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنة الثعلب السرية'**
+  String get backupOutsideVault;
+
+  /// No description provided for @backupOutsideMedia.
+  ///
+  /// In ar, this message translates to:
+  /// **'صور وملفات الجهاز'**
+  String get backupOutsideMedia;
+
+  /// No description provided for @backupVaultOwnExport.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخزنة ليها تصديرها المشفّر المستقل من جواها، برقمها هي.'**
+  String get backupVaultOwnExport;
+
+  /// No description provided for @backupDeviceOnlyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حاجات الجهاز بس'**
+  String get backupDeviceOnlyTitle;
+
+  /// No description provided for @backupDeviceOnlyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسارات الملفات وسجل الأخطاء وأذونات الجهاز مش بتسافر مع النسخة.'**
+  String get backupDeviceOnlyBody;
+
+  /// No description provided for @backupVaultExportAction.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصدير الخزنة'**
+  String get backupVaultExportAction;
+
+  /// No description provided for @backupVaultExportSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'من داخل الخزنة نفسها'**
+  String get backupVaultExportSub;
+
+  /// No description provided for @backupPickFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيار ملف النسخة'**
+  String get backupPickFile;
+
+  /// No description provided for @backupOrPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'— أو الصق محتواها —'**
+  String get backupOrPaste;
+
+  /// No description provided for @backupRestoreFromPaste.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة من اللصق'**
+  String get backupRestoreFromPaste;
+
+  /// No description provided for @backupLastSeenFile.
+  ///
+  /// In ar, this message translates to:
+  /// **'آخر ملف نسخة شفناه'**
+  String get backupLastSeenFile;
+
+  /// No description provided for @backupFileLimits.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف لازم يكون نسخة ثعلب، وأصغر من 10 ميجا.'**
+  String get backupFileLimits;
+
+  /// No description provided for @backupNoChangeYetTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مش هنغيّر حاجة على طول'**
+  String get backupNoChangeYetTitle;
+
+  /// No description provided for @backupNoChangeYetBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'هنوريك ملخص النسخة الأول، وأنت تأكد.'**
+  String get backupNoChangeYetBody;
+
+  /// No description provided for @backupOpenBackup.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح النسخة'**
+  String get backupOpenBackup;
+
+  /// No description provided for @backupRestoreReplace.
+  ///
+  /// In ar, this message translates to:
+  /// **'هتستبدل بياناتك الحالية: إعداداتك وملاحظاتك ومنبّهاتك.'**
+  String get backupRestoreReplace;
+
+  /// No description provided for @backupRestoreNoUndo.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاستعادة مفيهاش تراجع. لو عايز، اعمل نسخة من بياناتك الحالية الأول.'**
+  String get backupRestoreNoUndo;
+
+  /// No description provided for @backupRestoreNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'استعادة دلوقتي'**
+  String get backupRestoreNow;
+
+  /// No description provided for @backupRestoredTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمت استعادة بياناتك'**
+  String get backupRestoredTitle;
+
+  /// No description provided for @backupRestoredBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حاجة رجعت زي ما كانت في النسخة.'**
+  String get backupRestoredBody;
 }
 
 class _AppLocalizationsDelegate

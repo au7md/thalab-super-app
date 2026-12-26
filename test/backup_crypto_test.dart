@@ -376,6 +376,8 @@ void main() {
       for (var i = 0; i < 5; i++) {
         await t.pump(const Duration(milliseconds: 200));
       }
+      await t.tap(find.text('إنشاء نسخة جديدة'));
+      await t.pump(const Duration(milliseconds: 300));
       expect(find.text('تشفير النسخة بكلمة مرور'), findsOneWidget);
       expect(find.text('كلمة مرور النسخة'), findsOneWidget);
 

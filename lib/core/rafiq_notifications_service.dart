@@ -368,6 +368,10 @@ class RafiqNotificationsService {
   /// «istiqaz» نفسه في مركز الأذكار.
   static const int wakingAdhkarNotificationId = 510;
 
+  /// تذكير النسخ الاحتياطي الشهري: معرّف ثابت ووجهته شاشة
+  /// النسخ نفسها. النص عام بلا أي محتوى من بيانات المستخدم.
+  static const int backupReminderNotificationId = 511;
+
   /// افتراضي «تنبيه قبل الصلاة»: قبل 15 دقيقة لمن لم يختر
   /// أبدًا (لا مفتاح `prayer_notif_<فرض>_before` محفوظ)،
   /// بقرار أحمد (2026-12-20). مصدر واحد تقرأه الجدولة

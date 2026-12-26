@@ -11695,4 +11695,197 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultNotesFilesTitle => 'Notes and files';
+
+  @override
+  String get backupEncryptedTag => 'Encrypted';
+
+  @override
+  String backupSizeKb(String size) {
+    return '$size KB';
+  }
+
+  @override
+  String get backupFirstTitle => 'No backup yet?';
+
+  @override
+  String get backupFirstBody => 'One encrypted backup keeps all your work safe';
+
+  @override
+  String get backupCreateNew => 'Create a new backup';
+
+  @override
+  String get backupCreateNewSub => 'Encrypted with your password';
+
+  @override
+  String get backupRestoreSub => 'From a file or paste';
+
+  @override
+  String get backupContentsTitle => 'Backup contents';
+
+  @override
+  String get backupContentsSub => 'What is inside the backup, and what is not';
+
+  @override
+  String get backupLastYours => 'Your last backup';
+
+  @override
+  String get backupReminderTitle => 'Backup reminder';
+
+  @override
+  String get backupReminderSub => 'Every month, so you do not forget';
+
+  @override
+  String get backupReminderBody =>
+      'A month has passed since your last backup. Create a new one and keep it off the phone.';
+
+  @override
+  String get backupOnYourDevice =>
+      'The backup stays on your device, not with us. Keep it somewhere you will remember.';
+
+  @override
+  String get backupCreateTitle => 'New backup';
+
+  @override
+  String get backupStrengthTitle => 'Password strength';
+
+  @override
+  String get backupStrengthTooShort => 'Too short';
+
+  @override
+  String get backupStrengthWeak => 'Weak';
+
+  @override
+  String get backupStrengthMedium => 'Medium';
+
+  @override
+  String get backupStrengthStrong => 'Strong';
+
+  @override
+  String get backupStrengthHint => 'Letters, numbers and a symbol are safer';
+
+  @override
+  String get backupUnencryptedTitle => 'Without encryption?';
+
+  @override
+  String get backupCreateAction => 'Create backup';
+
+  @override
+  String get backupReadyTitle => 'Your backup is ready';
+
+  @override
+  String get backupClipboardClearNote =>
+      'We clear it from the clipboard after two minutes';
+
+  @override
+  String get backupSendWhereTitle => 'Where to send it?';
+
+  @override
+  String get backupSendWhereBody =>
+      'Drive, WhatsApp to yourself, email, or your computer — anywhere off the phone.';
+
+  @override
+  String get backupLastRecorded => 'Last backup recorded';
+
+  @override
+  String get backupDone => 'Done';
+
+  @override
+  String get backupInsideTitle => 'Inside the backup';
+
+  @override
+  String get backupInsideProfile => 'Profile';
+
+  @override
+  String get backupInsideNotes => 'Notes';
+
+  @override
+  String get backupInsideAlarms => 'Alarms';
+
+  @override
+  String get backupInsidePrayer => 'Prayer times and muezzin';
+
+  @override
+  String get backupInsideAdhkar => 'Adhkar and wird';
+
+  @override
+  String get backupInsideKhatma => 'Khatma and verse bookmarks';
+
+  @override
+  String get backupInsideAppearance => 'Appearance and font';
+
+  @override
+  String get backupInsidePlaylists => 'Recitation and audio playlists';
+
+  @override
+  String get backupInsideSadaqah => 'Ongoing charity';
+
+  @override
+  String get backupOutsideTitle => 'Outside the backup';
+
+  @override
+  String get backupOutsideVault => 'Secret Fox Vault';
+
+  @override
+  String get backupOutsideMedia => 'Device photos and files';
+
+  @override
+  String get backupVaultOwnExport =>
+      'The vault has its own encrypted export from inside it, with its own code.';
+
+  @override
+  String get backupDeviceOnlyTitle => 'Device-only things';
+
+  @override
+  String get backupDeviceOnlyBody =>
+      'File paths, the error log and device permissions do not travel with the backup.';
+
+  @override
+  String get backupVaultExportAction => 'Export the vault';
+
+  @override
+  String get backupVaultExportSub => 'From inside the vault itself';
+
+  @override
+  String get backupPickFile => 'Choose the backup file';
+
+  @override
+  String get backupOrPaste => '— or paste its content —';
+
+  @override
+  String get backupRestoreFromPaste => 'Restore from paste';
+
+  @override
+  String get backupLastSeenFile => 'Last backup file we saw';
+
+  @override
+  String get backupFileLimits =>
+      'The file must be a Thalab backup, smaller than 10 MB.';
+
+  @override
+  String get backupNoChangeYetTitle => 'We will not change anything yet';
+
+  @override
+  String get backupNoChangeYetBody =>
+      'We show you the backup summary first, and you confirm.';
+
+  @override
+  String get backupOpenBackup => 'Open backup';
+
+  @override
+  String get backupRestoreReplace =>
+      'It will replace your current data: settings, notes and alarms.';
+
+  @override
+  String get backupRestoreNoUndo =>
+      'Restore cannot be undone. If you like, back up your current data first.';
+
+  @override
+  String get backupRestoreNow => 'Restore now';
+
+  @override
+  String get backupRestoredTitle => 'Your data is restored';
+
+  @override
+  String get backupRestoredBody =>
+      'Everything is back as it was in the backup.';
 }
