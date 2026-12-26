@@ -10227,6 +10227,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubBackupSub => 'مشفّر وتلقائي على جهازك';
 
   @override
+  String get moreHubAppearanceSub =>
+      'الوضع والخط واللغة وويدجت الشاشة الرئيسية';
+
+  @override
   String get moreHubAboutTitle => 'حول التطبيق';
 
   @override

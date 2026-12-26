@@ -31,13 +31,11 @@ void main() {
     expect(sources, contains('CC0'));
   });
 
-  test('شاشة المصادر مربوطة بخريطة الإعدادات وتفتح من الإعدادات', () {
+  test('شاشة المصادر مربوطة بالخريطة وتفتح من حول التطبيق', () {
     final map = libSource('lib/core/settings_map.dart');
     expect(map, contains("id: 'sources_rights'"));
     expect(map, contains('SettingsDestination.sourcesRights'));
-    final screen = libSource(
-      'lib/features/more/system/app_settings_screen.dart',
-    );
+    final screen = libSource('lib/features/more/about_screen.dart');
     expect(screen, contains('showSourcesRights'));
     expect(
       File('lib/features/more/sources_rights_screen.dart').existsSync(),

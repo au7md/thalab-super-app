@@ -790,8 +790,8 @@ class _MainShellScreenState extends State<MainShellScreen>
             () => _openScreen(const Vault2Screen()),
           ),
           NavQuickAction(
-            l10n.commonSettings,
-            Icons.settings_rounded,
+            l10n.settingsGroupAppearanceLanguage,
+            Icons.dark_mode_rounded,
             const Color(0xFF65594D),
             () => _openScreen(const AppSettingsScreen()),
           ),
