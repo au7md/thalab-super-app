@@ -401,7 +401,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         backgroundImage: MemoryImage(photo),
       );
     }
-    return FoxExpressionAvatar(expression: _expression, size: size);
+    return FoxExpressionAvatar(
+      expression: _expression,
+      size: size,
+      showBadge: false,
+    );
   }
 
   /// ترتيب التعبيرات كما في التصور المعتمد.
@@ -497,7 +501,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         decoration: BoxDecoration(
           color: selected
               ? e.badgeColor.withValues(alpha: 0.13)
-              : ThalabPalette.background(context),
+              : Theme.of(context).brightness == Brightness.dark
+              ? Colors.white.withValues(alpha: 0.07)
+              : Colors.white.withValues(alpha: 0.55),
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
             color: selected ? e.badgeColor : Theme.of(context).dividerColor,
@@ -783,69 +789,72 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           color: const Color(0xFFE8842C).withValues(alpha: 0.25),
         ),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            l10n.ageNowTitle,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w800,
-              color: thalabMuted(context),
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            l10n.ageValue(age.years, age.months, age.days),
-            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            l10n.ageSub(totalDays, totalDays ~/ 7, totalDays * 24),
-            style: TextStyle(fontSize: 12, color: thalabMuted(context)),
-          ),
-          const SizedBox(height: 10),
-          Row(
-            children: [
-              mini(
-                Icons.celebration_rounded,
-                l10n.ageNextBirthday,
-                left == 0
-                    ? l10n.ageBirthdayToday
-                    : l10n.ageBirthdayInDays(left),
-              ),
-              const SizedBox(width: 9),
-              mini(
-                Icons.calendar_month_rounded,
-                l10n.ageBornOn,
-                LocaleFormat.weekdayName(l10n, birthDay.weekday),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          SwitchListTile(
-            contentPadding: EdgeInsets.zero,
-            secondary: const Icon(Icons.cake_rounded, color: gold),
-            title: Text(
-              l10n.ageBirthdayReminder,
-              style: const TextStyle(
-                fontSize: 13.5,
+      child: Material(
+        type: MaterialType.transparency,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              l10n.ageNowTitle,
+              style: TextStyle(
+                fontSize: 12,
                 fontWeight: FontWeight.w800,
+                color: thalabMuted(context),
               ),
             ),
-            subtitle: Text(l10n.ageBirthdayReminderSub),
-            value: _birthdayReminder,
-            onChanged: _toggleBirthdayReminder,
-          ),
-          if (_birthdayReminder)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.schedule_rounded, color: gold),
-              title: Text(l10n.ageBirthdayReminderTime),
-              trailing: Text(_birthdayReminderTime.format(context)),
-              onTap: _pickBirthdayReminderTime,
+            const SizedBox(height: 3),
+            Text(
+              l10n.ageValue(age.years, age.months, age.days),
+              style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
             ),
-        ],
+            const SizedBox(height: 2),
+            Text(
+              l10n.ageSub(totalDays, totalDays ~/ 7, totalDays * 24),
+              style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+            ),
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                mini(
+                  Icons.celebration_rounded,
+                  l10n.ageNextBirthday,
+                  left == 0
+                      ? l10n.ageBirthdayToday
+                      : l10n.ageBirthdayInDays(left),
+                ),
+                const SizedBox(width: 9),
+                mini(
+                  Icons.calendar_month_rounded,
+                  l10n.ageBornOn,
+                  LocaleFormat.weekdayName(l10n, birthDay.weekday),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            SwitchListTile(
+              contentPadding: EdgeInsets.zero,
+              secondary: const Icon(Icons.cake_rounded, color: gold),
+              title: Text(
+                l10n.ageBirthdayReminder,
+                style: const TextStyle(
+                  fontSize: 13.5,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              subtitle: Text(l10n.ageBirthdayReminderSub),
+              value: _birthdayReminder,
+              onChanged: _toggleBirthdayReminder,
+            ),
+            if (_birthdayReminder)
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Icons.schedule_rounded, color: gold),
+                title: Text(l10n.ageBirthdayReminderTime),
+                trailing: Text(_birthdayReminderTime.format(context)),
+                onTap: _pickBirthdayReminderTime,
+              ),
+          ],
+        ),
       ),
     );
   }
@@ -911,7 +920,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   children: [
                     Row(
                       children: [
-                        _avatar(68),
+                        _avatar(62),
                         const SizedBox(width: 12),
                         Expanded(
                           child: Column(
@@ -949,7 +958,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                               borderRadius: BorderRadius.circular(99),
                             ),
                             padding: const EdgeInsets.symmetric(
-                              horizontal: 14,
+                              horizontal: 10,
                               vertical: 7,
                             ),
                             minimumSize: Size.zero,
