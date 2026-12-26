@@ -1860,6 +1860,29 @@
   "developerLinkCopied": "تعذر فتح الرابط، تم نسخه للحافظة",
   "developerLinkFailed": "تعذر فتح الرابط",
   "splashLoading": "جارٍ تجهيز الثعلب",
+  "splashTagline": "رفيقك الهادي كل يوم",
+  "splashPreparing": "بنجهز رفيقك…",
+  "splashDhikr": "سبحان الله وبحمده",
+  "splashGreetingWithName": "{greeting}، {name}",
+  "@splashGreetingWithName": {
+    "placeholders": {
+      "greeting": {},
+      "name": {}
+    }
+  },
+  "splashRemainingHours": "باقي {hours} س و{minutes} دقيقة",
+  "@splashRemainingHours": {
+    "placeholders": {
+      "hours": {},
+      "minutes": {}
+    }
+  },
+  "splashRemainingMinutes": "باقي {minutes} دقيقة",
+  "@splashRemainingMinutes": {
+    "placeholders": {
+      "minutes": {}
+    }
+  },
   "splashGreetFajr1": "فجرك نور يا {name}",
   "@splashGreetFajr1": {
     "placeholders": {

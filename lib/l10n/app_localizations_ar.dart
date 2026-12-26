@@ -3038,6 +3038,30 @@ class AppLocalizationsAr extends AppLocalizations {
   String get splashLoading => 'جارٍ تجهيز الثعلب';
 
   @override
+  String get splashTagline => 'رفيقك الهادي كل يوم';
+
+  @override
+  String get splashPreparing => 'بنجهز رفيقك…';
+
+  @override
+  String get splashDhikr => 'سبحان الله وبحمده';
+
+  @override
+  String splashGreetingWithName(Object greeting, Object name) {
+    return '$greeting، $name';
+  }
+
+  @override
+  String splashRemainingHours(Object hours, Object minutes) {
+    return 'باقي $hours س و$minutes دقيقة';
+  }
+
+  @override
+  String splashRemainingMinutes(Object minutes) {
+    return 'باقي $minutes دقيقة';
+  }
+
+  @override
   String splashGreetFajr1(Object name) {
     return 'فجرك نور يا $name';
   }
