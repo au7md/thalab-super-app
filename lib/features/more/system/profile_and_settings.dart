@@ -22,7 +22,6 @@ import '../../../core/image_guard.dart';
 import '../../../core/user_gender.dart';
 import '../../../core/haptics.dart';
 import '../../../core/thalab_hub_service.dart';
-import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../utilities/quick_tools_math.dart';
@@ -68,11 +67,14 @@ Uint8List? profileThumbJob(Uint8List bytes) {
 }
 
 // =========================================================================
-// الملف الشخصي «٢ · ثلاث خطوات» المعتمد من أحمد 2026-12-26:
-// ١ صورتك أو ثعلبك (أول بلاطة صورة من الجهاز، بعدها تعبيرات
-// الثعلب الثمانية)، ٢ بياناتك (الاسم والنبذة بعدّادها)،
-// ٣ تفاصيلك (ذكر/أنثى فقط بلا خيار ثالث، يوم ميلاد اختياري)،
-// ثم كارت التعريف القابل للمشاركة وزر الحفظ ثابت تحت.
+// الملف الشخصي «دفترك الأنيق» المعتمد من أحمد 2026-12-26:
+// كارت غلاف دفتر فوق (حافة برتقالية وخط متقطع) فيه الاسم وتاريخ
+// الميلاد والمتبقي على عيد الميلاد وزر مشاركة، وباقي الشاشة
+// منظمة في صفحات مسطرة: صورتك أو ثعلبك (أول بلاطة صورة من
+// الجهاز، بعدها تعبيرات الثعلب الثمانية)، اسمك ونبذتك بعدّادها،
+// تفاصيلك (ذكر/أنثى فقط بلا خيار ثالث، تاريخ ميلاد ولوحة عمر
+// وتذكير سنوي)، وزر الحفظ ثابت تحت. كل تعديل ينعكس على الكارت
+// فورًا قبل الحفظ.
 // =========================================================================
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -335,55 +337,56 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return discard == true;
   }
 
-  Widget _stepCard({
-    required int step,
-    required String title,
-    required Widget child,
-  }) {
-    final primary = Theme.of(context).colorScheme.primary;
-    final ar = Localizations.localeOf(context).languageCode == 'ar';
+  /// قسم «صفحة مسطرة» من الدفتر: عنوان بنقطة برتقالية وسطور
+  /// أفقية خفيفة خلف المحتوى، فاتحًا وليليًا.
+  Widget _notebookSection({required String title, required Widget child}) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Theme.of(context).dividerColor),
+        color: dark
+            ? Colors.white.withValues(alpha: 0.07)
+            : Colors.white.withValues(alpha: 0.65),
+        borderRadius: BorderRadius.circular(18),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Container(
-                width: 26,
-                height: 26,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: primary,
-                  shape: BoxShape.circle,
-                ),
-                child: Text(
-                  ar ? String.fromCharCode(0x660 + step) : '$step',
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 13,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 9),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ],
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: CustomPaint(
+          painter: _RuledLinesPainter(
+            color: dark
+                ? Colors.white.withValues(alpha: 0.04)
+                : const Color(0xFFE8842C).withValues(alpha: 0.08),
           ),
-          const SizedBox(height: 10),
-          child,
-        ],
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(13, 14, 13, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      width: 7,
+                      height: 7,
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFE8842C),
+                        shape: BoxShape.circle,
+                      ),
+                    ),
+                    const SizedBox(width: 7),
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                child,
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -523,8 +526,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _stepPhoto() {
-    return _stepCard(
-      step: 1,
+    return _notebookSection(
       title: l10n.profileStepPhotoTitle,
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
@@ -541,31 +543,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-  Widget _fieldLabel(String text) => Padding(
-    padding: const EdgeInsets.only(bottom: 4),
-    child: Text(
-      text,
-      style: TextStyle(
-        fontSize: 12,
-        fontWeight: FontWeight.w800,
-        color: thalabMuted(context),
-      ),
-    ),
-  );
-
   Widget _stepData() {
-    final inputFill = ThalabPalette.background(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inputFill = dark
+        ? Colors.white.withValues(alpha: 0.08)
+        : Colors.white.withValues(alpha: 0.7);
     OutlineInputBorder border() => OutlineInputBorder(
-      borderRadius: BorderRadius.circular(13),
-      borderSide: BorderSide(color: Theme.of(context).dividerColor),
+      borderRadius: BorderRadius.circular(12),
+      borderSide: BorderSide(
+        color: const Color(0xFFE8842C).withValues(alpha: dark ? 0.25 : 0.27),
+      ),
     );
-    return _stepCard(
-      step: 2,
-      title: l10n.profileStepDataTitle,
+    InputDecoration deco(String hint) => InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: inputFill,
+      isDense: true,
+      contentPadding: const EdgeInsets.all(12),
+      border: border(),
+      enabledBorder: border(),
+      focusedBorder: border().copyWith(
+        borderSide: const BorderSide(color: Color(0xFFE8842C), width: 1.6),
+      ),
+    );
+    return _notebookSection(
+      title: l10n.profileNameBioTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _fieldLabel(l10n.profilePersonalName),
           TextField(
             controller: _nameCtrl,
             textInputAction: TextInputAction.next,
@@ -573,41 +578,19 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               _markDirty();
               setState(() {});
             },
-            decoration: InputDecoration(
-              hintText: l10n.profileNameHint,
-              filled: true,
-              fillColor: inputFill,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 11,
-                vertical: 11,
-              ),
-              border: border(),
-              enabledBorder: border(),
-            ),
+            decoration: deco(l10n.profileNameHint),
           ),
-          const SizedBox(height: 10),
-          _fieldLabel(l10n.profileBio),
+          const SizedBox(height: 9),
           TextField(
             controller: _bioCtrl,
             maxLines: 2,
-            minLines: 2,
+            minLines: 1,
             maxLength: 120,
             onChanged: (_) {
               _markDirty();
               setState(() {});
             },
-            decoration: InputDecoration(
-              filled: true,
-              fillColor: inputFill,
-              isDense: true,
-              contentPadding: const EdgeInsets.symmetric(
-                horizontal: 11,
-                vertical: 11,
-              ),
-              border: border(),
-              enabledBorder: border(),
-            ),
+            decoration: deco(l10n.profileBio),
           ),
         ],
       ),
@@ -615,7 +598,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }
 
   Widget _stepDetails() {
-    final primary = Theme.of(context).colorScheme.primary;
     Widget genderSeg(UserGender g, String label) {
       final selected = _gender == g;
       return Expanded(
@@ -631,17 +613,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             padding: const EdgeInsets.symmetric(vertical: 8),
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: selected
-                  ? primary.withValues(alpha: 0.15)
-                  : Colors.transparent,
-              borderRadius: BorderRadius.circular(10),
+              color: selected ? const Color(0xFFE8842C) : Colors.transparent,
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: selected
+                    ? const Color(0xFFE8842C)
+                    : const Color(0xFFE8842C).withValues(alpha: 0.4),
+              ),
             ),
             child: Text(
               label,
               style: TextStyle(
-                fontSize: 13.5,
+                fontSize: 14,
                 fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-                color: selected ? primary : thalabMuted(context),
+                color: selected ? Colors.white : null,
               ),
             ),
           ),
@@ -650,89 +635,93 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
 
     final birth = _birthdate;
-    return _stepCard(
-      step: 3,
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return _notebookSection(
       title: l10n.profileDetailsTitle,
       child: Column(
         children: [
           // ذكر/أنثى فقط بأمر أحمد — بلا خيار ثالث نهائيًا.
-          Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: ThalabPalette.background(context),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: Theme.of(context).dividerColor),
-            ),
-            child: Row(
-              children: [
-                genderSeg(UserGender.male, l10n.profileMale),
-                const SizedBox(width: 3),
-                genderSeg(UserGender.female, l10n.profileFemale),
-              ],
-            ),
+          Row(
+            children: [
+              genderSeg(UserGender.male, l10n.profileMale),
+              const SizedBox(width: 7),
+              genderSeg(UserGender.female, l10n.profileFemale),
+            ],
           ),
           const SizedBox(height: 10),
-          PressableScale(
-            onTap: _pickBirthdate,
-            semanticLabel: l10n.profileBirthdate,
-            child: Row(
-              children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF2A93B).withValues(alpha: 0.14),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: const Icon(
-                    Icons.cake_rounded,
-                    size: 20,
-                    color: Color(0xFFC77F14),
-                  ),
+          Row(
+            children: [
+              Text(
+                l10n.profileBirthdateLabel,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w800,
                 ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.profileBirthdate,
-                        style: const TextStyle(
-                          fontSize: 13.5,
-                          fontWeight: FontWeight.w800,
-                        ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: PressableScale(
+                  onTap: _pickBirthdate,
+                  semanticLabel: l10n.profileBirthdate,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 11,
+                    ),
+                    decoration: BoxDecoration(
+                      color: dark
+                          ? Colors.white.withValues(alpha: 0.08)
+                          : Colors.white.withValues(alpha: 0.7),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(
+                        color: const Color(0xFFE8842C)
+                            .withValues(alpha: dark ? 0.25 : 0.27),
                       ),
-                      Text(
-                        birth == null
-                            ? l10n.profileBirthdateOptionalHint
-                            : ThalabHubService.dayKey(birth),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: thalabMuted(context),
+                    ),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            birth == null
+                                ? l10n.profileBirthdateOptionalHint
+                                : ThalabHubService.dayKey(birth),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 14,
+                              color: birth == null
+                                  ? thalabMuted(context)
+                                  : null,
+                            ),
+                          ),
                         ),
-                      ),
-                    ],
+                        if (birth != null)
+                          GestureDetector(
+                            onTap: () {
+                              setState(() => _birthdate = null);
+                              _markDirty();
+                            },
+                            child: Tooltip(
+                              message: l10n.profileBirthdateClear,
+                              child: Icon(
+                                Icons.close_rounded,
+                                size: 18,
+                                color: thalabMuted(context),
+                              ),
+                            ),
+                          )
+                        else
+                          Icon(
+                            Icons.calendar_month_rounded,
+                            size: 19,
+                            color: thalabMuted(context),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-                if (birth != null)
-                  IconButton(
-                    tooltip: l10n.profileBirthdateClear,
-                    onPressed: () {
-                      setState(() => _birthdate = null);
-                      _markDirty();
-                    },
-                    icon: const Icon(Icons.close_rounded, size: 18),
-                  ),
-                Icon(
-                  Icons.chevron_left_rounded,
-                  size: 20,
-                  color: thalabMuted(context),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
           if (birth != null) ...[const SizedBox(height: 12), _agePanel(birth)],
         ],
@@ -755,9 +744,13 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
         decoration: BoxDecoration(
-          color: ThalabPalette.background(context),
+          color: Theme.of(context).brightness == Brightness.dark
+              ? Colors.white.withValues(alpha: 0.05)
+              : Colors.white.withValues(alpha: 0.5),
           borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: Theme.of(context).dividerColor),
+          border: Border.all(
+            color: const Color(0xFFE8842C).withValues(alpha: 0.2),
+          ),
         ),
         child: Column(
           children: [
@@ -782,10 +775,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       key: const ValueKey('profile-age-panel'),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFF2A93B).withValues(alpha: 0.10),
+        color: Theme.of(context).brightness == Brightness.dark
+            ? Colors.white.withValues(alpha: 0.05)
+            : Colors.white.withValues(alpha: 0.45),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: const Color(0xFFF2A93B).withValues(alpha: 0.35),
+          color: const Color(0xFFE8842C).withValues(alpha: 0.25),
         ),
       ),
       child: Column(
@@ -855,111 +850,177 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     );
   }
 
-  Widget _idCardSection() {
-    final primary = Theme.of(context).colorScheme.primary;
+  /// كارت غلاف الدفتر فوق الشاشة: حافة برتقالية كحافة كتاب،
+  /// الاسم و«بطاقتك في الثعلب» وزر مشاركة، وخط متقطع يفصل
+  /// تاريخ الميلاد والمتبقي على عيد الميلاد. هو نفسه كارت
+  /// المشاركة الملتقط صورة، وينعكس عليه كل تعديل فورًا.
+  Widget _notebookCover() {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 2),
-          child: Row(
+    const spine = Color(0xFFC96A1E);
+    final accent = dark ? const Color(0xFFF0A35E) : spine;
+    final birth = _birthdate;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final left = birth == null
+        ? null
+        : calendarDaysBetween(
+            today,
+            nextBirthday(DateTime(birth.year, birth.month, birth.day), today),
+          );
+    return RepaintBoundary(
+      key: _idCardKey,
+      child: Container(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: dark ? 0.35 : 0.12),
+              blurRadius: 24,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Stack(
             children: [
-              Expanded(
-                child: Text(
-                  l10n.profileIdCard,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w900,
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: AlignmentDirectional.topStart,
+                      end: AlignmentDirectional.bottomEnd,
+                      colors: dark
+                          ? [const Color(0xFF2A2118), const Color(0xFF1D1712)]
+                          : [const Color(0xFFFFF8EC), const Color(0xFFFDEED3)],
+                    ),
                   ),
                 ),
               ),
-              Text(
-                l10n.profileIdCardShareable,
-                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+              const PositionedDirectional(
+                start: 0,
+                top: 0,
+                bottom: 0,
+                width: 10,
+                child: ColoredBox(color: spine),
+              ),
+              Padding(
+                padding: const EdgeInsetsDirectional.fromSTEB(26, 16, 16, 14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        _avatar(68),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                _displayName,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(
+                                  fontSize: 23,
+                                  fontWeight: FontWeight.w900,
+                                ),
+                              ),
+                              const SizedBox(height: 2),
+                              Text(
+                                l10n.profileNotebookCardSub,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 13,
+                                  color: thalabMuted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        OutlinedButton(
+                          onPressed: _sharing ? null : _shareIdCard,
+                          style: OutlinedButton.styleFrom(
+                            foregroundColor: accent,
+                            side: BorderSide(color: accent, width: 1.5),
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 14,
+                              vertical: 7,
+                            ),
+                            minimumSize: Size.zero,
+                            tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                          ),
+                          child: _sharing
+                              ? const SizedBox(
+                                  width: 15,
+                                  height: 15,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                  ),
+                                )
+                              : Text(
+                                  l10n.commonShare,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.w900,
+                                  ),
+                                ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    CustomPaint(
+                      size: const Size(double.infinity, 1.5),
+                      painter: _DashedLinePainter(
+                        color: spine.withValues(alpha: 0.4),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    PressableScale(
+                      onTap: birth == null ? _pickBirthdate : null,
+                      semanticLabel: l10n.profileBirthdate,
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: Text(
+                              birth == null
+                                  ? '🎂 ${l10n.profileBirthdateOptionalHint}'
+                                  : '🎂 ${birth.day} ${LocaleFormat.monthName(l10n, birth.month)} ${birth.year}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(fontSize: 13),
+                            ),
+                          ),
+                          if (left != null)
+                            Text(
+                              left == 0
+                                  ? l10n.ageBirthdayToday
+                                  : l10n.profileBirthdayRemaining(left),
+                              style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                                color: accent,
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
         ),
-        const SizedBox(height: 8),
-        RepaintBoundary(
-          key: _idCardKey,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(20),
-              gradient: LinearGradient(
-                begin: AlignmentDirectional.topStart,
-                end: AlignmentDirectional.bottomEnd,
-                colors: dark
-                    ? [const Color(0xFF3A2418), const Color(0xFF241A14)]
-                    : [const Color(0xFFFFE3C7), const Color(0xFFFFF3E4)],
-              ),
-              border: Border.all(color: primary.withValues(alpha: 0.30)),
-            ),
-            child: Row(
-              children: [
-                _avatar(58),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        _displayName,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontWeight: FontWeight.w900,
-                          fontSize: 15,
-                        ),
-                      ),
-                      if (_bioCtrl.text.trim().isNotEmpty) ...[
-                        const SizedBox(height: 2),
-                        Text(
-                          _bioCtrl.text.trim(),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            fontSize: 12.5,
-                            color: thalabMuted(context),
-                          ),
-                        ),
-                      ],
-                      const SizedBox(height: 3),
-                      Text(
-                        l10n.profileYourFoxMood(_expression.labelFor(l10n)),
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 12,
-                          color: _expression.badgeColor,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                IconButton(
-                  tooltip: l10n.profileIdCardShare,
-                  onPressed: _sharing ? null : _shareIdCard,
-                  icon: _sharing
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.share_rounded, size: 19),
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    final primary = Theme.of(context).colorScheme.primary;
     return PopScope(
       canPop: !_hasChanges,
       onPopInvokedWithResult: (didPop, _) async {
@@ -973,34 +1034,49 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         body: ListView(
           padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
           children: [
+            _notebookCover(),
+            const SizedBox(height: 13),
             _stepPhoto(),
-            const SizedBox(height: 11),
+            const SizedBox(height: 13),
             _stepData(),
-            const SizedBox(height: 11),
+            const SizedBox(height: 13),
             _stepDetails(),
-            const SizedBox(height: 11),
-            _idCardSection(),
           ],
         ),
         bottomNavigationBar: SafeArea(
           child: Padding(
             padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
-            child: ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: primary,
-                foregroundColor: ThalabTheme.onAccent,
-                elevation: 6,
-                padding: const EdgeInsets.symmetric(vertical: 13),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+            child: DecoratedBox(
+              decoration: BoxDecoration(
+                gradient: const LinearGradient(
+                  colors: [Color(0xFFF09A44), Color(0xFFE07B1F)],
                 ),
+                borderRadius: BorderRadius.circular(16),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFE8842C).withValues(alpha: 0.35),
+                    blurRadius: 20,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
               ),
-              onPressed: _save,
-              child: Text(
-                l10n.profileSaveChanges,
-                style: const TextStyle(
-                  fontSize: 15,
-                  fontWeight: FontWeight.w900,
+              child: ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: Colors.white,
+                  shadowColor: Colors.transparent,
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                onPressed: _save,
+                child: Text(
+                  l10n.profileSaveChanges,
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w900,
+                  ),
                 ),
               ),
             ),
@@ -1009,4 +1085,50 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       ),
     );
   }
+}
+
+/// سطور صفحة الدفتر الأفقية الخفيفة كل ٣١ بكسل.
+class _RuledLinesPainter extends CustomPainter {
+  const _RuledLinesPainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1;
+    for (var y = 31.0; y < size.height; y += 31) {
+      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_RuledLinesPainter old) => old.color != color;
+}
+
+/// خط متقطع يفصل غلاف الدفتر عن سطر الميلاد.
+class _DashedLinePainter extends CustomPainter {
+  const _DashedLinePainter({required this.color});
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color
+      ..strokeWidth = 1.5;
+    const dash = 6.0;
+    const gap = 4.0;
+    for (var x = 0.0; x < size.width; x += dash + gap) {
+      canvas.drawLine(
+        Offset(x, size.height / 2),
+        Offset(x + dash, size.height / 2),
+        paint,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_DashedLinePainter old) => old.color != color;
 }
