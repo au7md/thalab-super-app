@@ -759,7 +759,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('المنبّه'), findsOneWidget);
     expect(find.textContaining('القادم'), findsOneWidget);
-    expect(find.text('أيام الأسبوع'), findsWidgets);
+    expect(find.text('أيام الدراسة'), findsWidgets);
     // الملفات كلها في صف واحد مرتب كما التصور المعتمد.
     final allDy = tester.getTopLeft(find.text('الكل')).dy;
     expect(tester.getTopLeft(find.text('دراسة')).dy, closeTo(allDy, 3));
