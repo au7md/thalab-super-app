@@ -625,7 +625,6 @@ class _AlarmTimeWheelState extends State<AlarmTimeWheel> {
 
   @override
   Widget build(BuildContext context) {
-    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
     final dark = ThalabPalette.isDark(context);
     Widget periodPill(String label, bool pm) {
       final selected = _pm == pm;
