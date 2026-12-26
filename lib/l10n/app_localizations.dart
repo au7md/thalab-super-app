@@ -16514,25 +16514,25 @@ abstract class AppLocalizations {
   /// No description provided for @moreNotesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظات سريعة'**
+  /// **'دفتر الثعلب'**
   String get moreNotesTitle;
 
   /// No description provided for @moreNotesSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'ملاحظة بضغطة وتثبيت الأهم'**
+  /// **'أوراقك منظمة، صورة ورسم وصوت'**
   String get moreNotesSubtitle;
 
   /// No description provided for @moreNotesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا ملاحظات بعد'**
+  /// **'دفترك فاضي لسه'**
   String get moreNotesEmpty;
 
   /// No description provided for @moreNotesEmptyHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب أول ملاحظة وستبقى هنا على جهازك'**
+  /// **'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك'**
   String get moreNotesEmptyHint;
 
   /// No description provided for @moreNotesAdd.
@@ -16700,7 +16700,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreNotesComposerHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب ما لا تريد نسيانه…'**
+  /// **'ورقة جديدة…'**
   String get moreNotesComposerHint;
 
   /// No description provided for @moreNotesCount.
@@ -19430,7 +19430,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreHubNotesSub.
   ///
   /// In ar, this message translates to:
-  /// **'ملوّنة ومثبّتة وتذكيرات'**
+  /// **'أوراق وصور ورسم وصوت'**
   String get moreHubNotesSub;
 
   /// No description provided for @moreHubVaultSub.
