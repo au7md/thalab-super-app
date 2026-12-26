@@ -9654,17 +9654,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'No donation collection here — just a small daily good-deed habit, with its data on your device.';
 
   @override
-  String get moreNotesTitle => 'Quick notes';
+  String get moreNotesTitle => 'Fox Notebook';
 
   @override
-  String get moreNotesSubtitle => 'A note in one tap, pin what matters';
+  String get moreNotesSubtitle =>
+      'Your sheets organized, image, drawing and voice';
 
   @override
-  String get moreNotesEmpty => 'No notes yet';
+  String get moreNotesEmpty => 'Your notebook is empty';
 
   @override
   String get moreNotesEmptyHint =>
-      'Write your first note and it will stay here on your device';
+      'Your sheets start here, tap ＋ and pick a sheet type';
 
   @override
   String get moreNotesAdd => 'New note';
@@ -9760,7 +9761,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder not enabled: notification permission not granted';
 
   @override
-  String get moreNotesComposerHint => 'Write what you do not want to forget…';
+  String get moreNotesComposerHint => 'New sheet…';
 
   @override
   String moreNotesCount(int count) {
@@ -11294,7 +11295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubAlarmSub => 'A gentle wake-up before Fajr';
 
   @override
-  String get moreHubNotesSub => 'Colors, pins and reminders';
+  String get moreHubNotesSub => 'Sheets, images, drawing and voice';
 
   @override
   String get moreHubVaultSub => 'Your accounts and files, safe';

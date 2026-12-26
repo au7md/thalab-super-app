@@ -164,6 +164,10 @@ void main() {
       var saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
       expect(saved.single.trashed, isTrue);
 
+      // اكتمال دخول شريط التراجع قبل ضغطه، وإلا فاتت الضغطة.
+      for (var i = 0; i < 10; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
       await tester.tap(find.text('تراجع'));
       await tester.pump(const Duration(milliseconds: 400));
       prefs = await SharedPreferences.getInstance();

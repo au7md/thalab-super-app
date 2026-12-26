@@ -1273,7 +1273,10 @@ class _QuickNotesScreenState extends State<QuickNotesScreen> {
                 () => _newNote(kind: QuickNoteKind.drawing),
               ),
               Expanded(
+                // heightFactor: الشريط السفلي ارتفاعه غير مقيّد،
+                // وCenter العادي يتمدّد لملء الشاشة فيخنق القائمة.
                 child: Center(
+                  heightFactor: 1,
                   child: Semantics(
                     button: true,
                     label: l10n.moreNotesNewSheet,

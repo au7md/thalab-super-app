@@ -9577,16 +9577,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.';
 
   @override
-  String get moreNotesTitle => 'ملاحظات سريعة';
+  String get moreNotesTitle => 'دفتر الثعلب';
 
   @override
-  String get moreNotesSubtitle => 'ملاحظة بضغطة وتثبيت الأهم';
+  String get moreNotesSubtitle => 'أوراقك منظمة، صورة ورسم وصوت';
 
   @override
-  String get moreNotesEmpty => 'لا ملاحظات بعد';
+  String get moreNotesEmpty => 'دفترك فاضي لسه';
 
   @override
-  String get moreNotesEmptyHint => 'اكتب أول ملاحظة وستبقى هنا على جهازك';
+  String get moreNotesEmptyHint => 'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك';
 
   @override
   String get moreNotesAdd => 'ملاحظة جديدة';
@@ -9681,7 +9681,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
 
   @override
-  String get moreNotesComposerHint => 'اكتب ما لا تريد نسيانه…';
+  String get moreNotesComposerHint => 'ورقة جديدة…';
 
   @override
   String moreNotesCount(int count) {
@@ -11201,7 +11201,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubAlarmSub => 'إيقاظ هادي قبل الفجر';
 
   @override
-  String get moreHubNotesSub => 'ملوّنة ومثبّتة وتذكيرات';
+  String get moreHubNotesSub => 'أوراق وصور ورسم وصوت';
 
   @override
   String get moreHubVaultSub => 'حساباتك وملفاتك في أمان';

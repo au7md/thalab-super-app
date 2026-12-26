@@ -49,6 +49,8 @@ const Map<String, int> _silentKotlinCatches = <String, int>{
       5,
   'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt':
       7, // +تحرير retriever عند فحص مدة
+  // دفتر الثعلب: حذف ملف مؤقت/تحرير متعرف كلام/رد قناة مكرر.
+  'android/app/src/main/kotlin/com/au7md/thalab_app/NotesMediaChannel.kt': 11,
   'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt':
       21, // +تنظيف ملفات/تحرير مسجل
   'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetUpdater.kt': 1,
