@@ -24,7 +24,12 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
   /// خيارات فلتر كل درج: (قيمة، اسم). ٠ = الكل دائمًا.
   List<(int, String)> _filterOptions(AppLocalizations l10n, int tab) {
     return switch (tab) {
-      0 => [(0, l10n.galleryFilterAll), (1, l10n.vaultFilterPinned)],
+      0 => [
+        (0, l10n.galleryFilterAll),
+        (1, l10n.vaultFilterPinned),
+        (2, vaultTagLabel(l10n, vaultTagAccountsCode)),
+        (3, vaultTagLabel(l10n, vaultTagStudyCode)),
+      ],
       1 => [
         (0, l10n.galleryFilterAll),
         (1, l10n.vaultFilterPinned),
@@ -50,6 +55,8 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     return switch ((tab, filter)) {
       (0, 1) || (1, 1) => i.pinned,
+      (0, 2) => vaultTagCode(i.tag) == vaultTagAccountsCode,
+      (0, 3) => vaultTagCode(i.tag) == vaultTagStudyCode,
       (1, 2) => vaultTagCode(i.tag) == vaultTagPersonalCode,
       (1, 3) => vaultTagCode(i.tag) == vaultTagAccountsCode,
       (1, 4) => vaultTagCode(i.tag) == vaultTagStudyCode,
@@ -88,25 +95,22 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
 
     return _vaultShell(
       context,
-      subtitle: _drawerDesc(l10n, tab),
+      subtitle: '',
+      title: tab == 1 || tab == 2
+          ? l10n.vaultNotesFilesTitle
+          : _drawerName(l10n, tab),
       onBack: () => _setState(() => _drawerOpen = false),
       actions: [
         _vaultIconButton(
           context,
-          icon: Icons.settings_outlined,
-          tooltip: l10n.commonSettings,
-          onPressed: _showVaultSettings,
-        ),
-        _vaultIconButton(
-          context,
-          icon: Icons.lock_outline_rounded,
-          tooltip: l10n.vaultLockTooltip,
-          onPressed: _lockNow,
+          icon: Icons.add_rounded,
+          tooltip: l10n.vaultAddToVault,
+          onPressed: _busy ? null : () => _addForDrawer(tab),
         ),
       ],
       bottomBar: _vaultPrimaryButton(
         context,
-        label: l10n.vaultAddToVault,
+        label: tab == 0 ? l10n.vaultNewAccount : l10n.vaultAddToVault,
         icon: Icons.add_rounded,
         onPressed: _busy ? null : () => _addForDrawer(tab),
       ),
@@ -115,8 +119,6 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
         children: [
           _vaultSearchField(context),
           const SizedBox(height: 10),
-          _drawerRail(context, selected: tab),
-          const SizedBox(height: 12),
           Row(
             children: [
               Expanded(
@@ -154,11 +156,114 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
                 ? _vaultLoading(context, l10n.vaultVerifying)
                 : visible.isEmpty
                 ? _drawerEmptyState(context, tab, searching: searching)
-                : ListView.separated(
+                : ListView(
                     padding: EdgeInsets.zero,
-                    itemCount: visible.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (context, i) => _itemRow(context, visible[i]),
+                    children: [
+                      if (tab == 3 &&
+                          visible.any(
+                            (i) =>
+                                i.openAtMs >
+                                DateTime.now().millisecondsSinceEpoch,
+                          )) ...[
+                        Builder(
+                          builder: (context) {
+                            final locked = visible.firstWhere(
+                              (i) =>
+                                  i.openAtMs >
+                                  DateTime.now().millisecondsSinceEpoch,
+                            );
+                            return Container(
+                              padding: const EdgeInsets.all(16),
+                              decoration: _vaultCardDecoration(context),
+                              child: Column(
+                                children: [
+                                  Icon(
+                                    Icons.hourglass_empty_rounded,
+                                    size: 30,
+                                    color: _drawerTint(context, 3),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    locked.name,
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 15,
+                                      fontWeight: FontWeight.w800,
+                                      color: ThalabPalette.text(context),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 4),
+                                  _vaultPill(
+                                    context,
+                                    label: l10n.vaultCapsuleLockedUntil(
+                                      vault2DayLabel(locked.openAtMs),
+                                    ),
+                                    icon: Icons.lock_outline_rounded,
+                                    color: _drawerTint(context, 3),
+                                  ),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    l10n.vaultCapsuleLockedBody(
+                                      vault2DayLabel(locked.openAtMs),
+                                    ),
+                                    textAlign: TextAlign.center,
+                                    style: TextStyle(
+                                      fontSize: 11.5,
+                                      height: 1.6,
+                                      color: ThalabPalette.muted(context),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            );
+                          },
+                        ),
+                        const SizedBox(height: 12),
+                      ],
+                      Container(
+                        decoration: _vaultCardDecoration(context),
+                        child: Column(
+                          children: [
+                            for (var i = 0; i < visible.length; i++) ...[
+                              if (i > 0)
+                                Divider(
+                                  height: 1,
+                                  indent: 64,
+                                  color: ThalabPalette.border(context),
+                                ),
+                              _itemRow(context, visible[i], flat: true),
+                            ],
+                          ],
+                        ),
+                      ),
+                      if (tab == 0) ...[
+                        const SizedBox(height: 12),
+                        _vaultActionRow(
+                          context,
+                          icon: Icons.key_rounded,
+                          title: l10n.quickPasswordTitle,
+                          subtitle: l10n.vaultPasswordGeneratorSub,
+                          drawerTab: 0,
+                          onTap: () => Navigator.of(context).push(
+                            ThalabPageRoute<void>(
+                              builder: (_) => const PasswordGeneratorScreen(),
+                            ),
+                          ),
+                        ),
+                      ],
+                      if (tab == 2) ...[
+                        const SizedBox(height: 12),
+                        Text(
+                          '${l10n.vaultAddFileSub} · '
+                          '${l10n.vaultAddPhotoSub}',
+                          textAlign: TextAlign.center,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: ThalabPalette.muted(context),
+                          ),
+                        ),
+                      ],
+                    ],
                   ),
           ),
         ],
@@ -219,25 +324,16 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
   /// إعدادات الخزنة في ورقة واحدة: تغيير الرمز، البصمة القوية،
   /// الإخفاء من المزيد، التصدير/الاستيراد المشفر، القفل الفوري
   /// والمسح — كل الإجراءات الحالية بلا حذف أيٍّ منها.
-  void _showVaultSettings() {
+  Future<void> _showVaultSettings() async {
     final l10n = AppLocalizations.of(context);
+    var screenSecure = await ScreenSecure.enabled();
+    if (!mounted) return;
     _vaultSheet<void>(
       context,
-      title: l10n.commonSettings,
-      icon: Icons.settings_outlined,
+      title: l10n.vaultSettingsTitle,
+      icon: Icons.shield_outlined,
       children: [
         _vaultSettingsGroup(context, l10n.vaultSettingsSecurity),
-        const SizedBox(height: 8),
-        _vaultActionRow(
-          context,
-          icon: Icons.password_rounded,
-          title: l10n.vaultChangePin,
-          subtitle: _methodName(l10n, _credMethod),
-          onTap: () {
-            Navigator.pop(context);
-            _changePinFlow();
-          },
-        ),
         const SizedBox(height: 8),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
@@ -296,59 +392,15 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
           ),
         ),
         const SizedBox(height: 8),
-        ValueListenableBuilder<bool>(
-          valueListenable: VaultVisibility.hidden,
-          builder: (context, hidden, _) => Container(
-            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
-            decoration: _vaultCardDecoration(context),
-            child: Row(
-              children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: ThalabPalette.accent(context).withValues(
-                      alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
-                    ),
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(
-                    Icons.visibility_off_outlined,
-                    size: 21,
-                    color: ThalabPalette.accentIcon(context),
-                  ),
-                ),
-                const SizedBox(width: 11),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.settingsVaultHidden,
-                        style: TextStyle(
-                          fontSize: 14.5,
-                          fontWeight: FontWeight.w800,
-                          color: ThalabPalette.text(context),
-                        ),
-                      ),
-                      Text(
-                        l10n.settingsVaultHiddenSub,
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          height: 1.45,
-                          color: ThalabPalette.muted(context),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                Switch(
-                  value: hidden,
-                  onChanged: (v) => VaultVisibility.setHidden(v),
-                ),
-              ],
-            ),
-          ),
+        _vaultActionRow(
+          context,
+          icon: Icons.password_rounded,
+          title: l10n.vaultChangePin,
+          subtitle: _methodName(l10n, _credMethod),
+          onTap: () {
+            Navigator.pop(context);
+            _changePinFlow();
+          },
         ),
         const SizedBox(height: 8),
         StatefulBuilder(
@@ -427,6 +479,120 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
             ),
           ),
         ),
+        const SizedBox(height: 8),
+        StatefulBuilder(
+          builder: (context, setSheet) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            decoration: _vaultCardDecoration(context),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: ThalabPalette.accent(context).withValues(
+                      alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                    ),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    Icons.screenshot_monitor_outlined,
+                    size: 21,
+                    color: ThalabPalette.accentIcon(context),
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.settingsVaultSecure,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: ThalabPalette.text(context),
+                        ),
+                      ),
+                      Text(
+                        l10n.settingsVaultSecureSub,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.45,
+                          color: ThalabPalette.muted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: screenSecure,
+                  onChanged: (v) async {
+                    await ScreenSecure.setEnabled(v);
+                    await ScreenSecure.apply(v);
+                    setSheet(() => screenSecure = v);
+                  },
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        ValueListenableBuilder<bool>(
+          valueListenable: VaultVisibility.hidden,
+          builder: (context, hidden, _) => Container(
+            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+            decoration: _vaultCardDecoration(context),
+            child: Row(
+              children: [
+                Container(
+                  width: 40,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: ThalabPalette.accent(context).withValues(
+                      alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                    ),
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    Icons.visibility_off_outlined,
+                    size: 21,
+                    color: ThalabPalette.accentIcon(context),
+                  ),
+                ),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.settingsVaultHidden,
+                        style: TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.w800,
+                          color: ThalabPalette.text(context),
+                        ),
+                      ),
+                      Text(
+                        l10n.settingsVaultHiddenSub,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.45,
+                          color: ThalabPalette.muted(context),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                Switch(
+                  value: hidden,
+                  onChanged: (v) => VaultVisibility.setHidden(v),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
         const SizedBox(height: 14),
         _vaultSettingsGroup(context, l10n.vaultSettingsBackup),
         const SizedBox(height: 8),
@@ -434,6 +600,7 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
           context,
           icon: Icons.ios_share_rounded,
           title: l10n.pocketExport,
+          subtitle: l10n.vaultSettingsBackup,
           onTap: () {
             Navigator.pop(context);
             _exportFlow();
@@ -444,6 +611,7 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
           context,
           icon: Icons.file_download_outlined,
           title: l10n.pocketImport,
+          subtitle: l10n.vaultSettingsBackup,
           onTap: () {
             Navigator.pop(context);
             _importFlow();

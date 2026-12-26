@@ -16514,25 +16514,25 @@ abstract class AppLocalizations {
   /// No description provided for @moreNotesTitle.
   ///
   /// In ar, this message translates to:
-  /// **'دفتر الثعلب'**
+  /// **'ملاحظات سريعة'**
   String get moreNotesTitle;
 
   /// No description provided for @moreNotesSubtitle.
   ///
   /// In ar, this message translates to:
-  /// **'أوراقك منظمة، صورة ورسم وصوت'**
+  /// **'ملاحظة بضغطة وتثبيت الأهم'**
   String get moreNotesSubtitle;
 
   /// No description provided for @moreNotesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'دفترك فاضي لسه'**
+  /// **'لا ملاحظات بعد'**
   String get moreNotesEmpty;
 
   /// No description provided for @moreNotesEmptyHint.
   ///
   /// In ar, this message translates to:
-  /// **'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك'**
+  /// **'اكتب أول ملاحظة وستبقى هنا على جهازك'**
   String get moreNotesEmptyHint;
 
   /// No description provided for @moreNotesAdd.
@@ -16700,7 +16700,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreNotesComposerHint.
   ///
   /// In ar, this message translates to:
-  /// **'ورقة جديدة…'**
+  /// **'اكتب ما لا تريد نسيانه…'**
   String get moreNotesComposerHint;
 
   /// No description provided for @moreNotesCount.
@@ -19430,7 +19430,7 @@ abstract class AppLocalizations {
   /// No description provided for @moreHubNotesSub.
   ///
   /// In ar, this message translates to:
-  /// **'أوراق وصور ورسم وصوت'**
+  /// **'ملوّنة ومثبّتة وتذكيرات'**
   String get moreHubNotesSub;
 
   /// No description provided for @moreHubVaultSub.
@@ -20116,6 +20116,84 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قائمة أوراق'**
   String get moreNotesViewList;
+
+  /// No description provided for @vaultSetupHeroSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها، مشفّرة على جهازك.'**
+  String get vaultSetupHeroSub;
+
+  /// No description provided for @vaultOpenNowTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'خزنتك مفتوحة الآن'**
+  String get vaultOpenNowTitle;
+
+  /// No description provided for @vaultAddWhatTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه اللي هنخبيه؟'**
+  String get vaultAddWhatTitle;
+
+  /// No description provided for @vaultAddWhatSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل حاجة بتتشفّر قبل ما تتخزن.'**
+  String get vaultAddWhatSub;
+
+  /// No description provided for @vaultSettingsTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات الخزنة'**
+  String get vaultSettingsTitle;
+
+  /// No description provided for @vaultFirstItem.
+  ///
+  /// In ar, this message translates to:
+  /// **'أول عنصر في الخزنة'**
+  String get vaultFirstItem;
+
+  /// No description provided for @vaultClipboardClearsNote.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ يُمسح من الحافظة بعد 30 ثانية'**
+  String get vaultClipboardClearsNote;
+
+  /// No description provided for @vaultSelfDestructLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تدمير ذاتي'**
+  String get vaultSelfDestructLabel;
+
+  /// No description provided for @vaultTagLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوسم'**
+  String get vaultTagLabel;
+
+  /// No description provided for @vaultDeleteFromVault.
+  ///
+  /// In ar, this message translates to:
+  /// **'حذف من الخزنة'**
+  String get vaultDeleteFromVault;
+
+  /// No description provided for @vaultNewAccount.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساب جديد'**
+  String get vaultNewAccount;
+
+  /// No description provided for @vaultPasswordGeneratorSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كلمة قوية بضغطة واحدة'**
+  String get vaultPasswordGeneratorSub;
+
+  /// No description provided for @vaultNotesFilesTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملاحظات وملفات'**
+  String get vaultNotesFilesTitle;
 }
 
 class _AppLocalizationsDelegate

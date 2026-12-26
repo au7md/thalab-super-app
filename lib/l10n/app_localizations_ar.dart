@@ -9577,16 +9577,16 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.';
 
   @override
-  String get moreNotesTitle => 'دفتر الثعلب';
+  String get moreNotesTitle => 'ملاحظات سريعة';
 
   @override
-  String get moreNotesSubtitle => 'أوراقك منظمة، صورة ورسم وصوت';
+  String get moreNotesSubtitle => 'ملاحظة بضغطة وتثبيت الأهم';
 
   @override
-  String get moreNotesEmpty => 'دفترك فاضي لسه';
+  String get moreNotesEmpty => 'لا ملاحظات بعد';
 
   @override
-  String get moreNotesEmptyHint => 'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك';
+  String get moreNotesEmptyHint => 'اكتب أول ملاحظة وستبقى هنا على جهازك';
 
   @override
   String get moreNotesAdd => 'ملاحظة جديدة';
@@ -9681,7 +9681,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
 
   @override
-  String get moreNotesComposerHint => 'ورقة جديدة…';
+  String get moreNotesComposerHint => 'اكتب ما لا تريد نسيانه…';
 
   @override
   String moreNotesCount(int count) {
@@ -11201,7 +11201,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubAlarmSub => 'إيقاظ هادي قبل الفجر';
 
   @override
-  String get moreHubNotesSub => 'أوراق وصور ورسم وصوت';
+  String get moreHubNotesSub => 'ملوّنة ومثبّتة وتذكيرات';
 
   @override
   String get moreHubVaultSub => 'حساباتك وملفاتك في أمان';
@@ -11558,4 +11558,44 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreNotesViewList => 'قائمة أوراق';
+
+  @override
+  String get vaultSetupHeroSub =>
+      'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها، مشفّرة على جهازك.';
+
+  @override
+  String get vaultOpenNowTitle => 'خزنتك مفتوحة الآن';
+
+  @override
+  String get vaultAddWhatTitle => 'إيه اللي هنخبيه؟';
+
+  @override
+  String get vaultAddWhatSub => 'كل حاجة بتتشفّر قبل ما تتخزن.';
+
+  @override
+  String get vaultSettingsTitle => 'إعدادات الخزنة';
+
+  @override
+  String get vaultFirstItem => 'أول عنصر في الخزنة';
+
+  @override
+  String get vaultClipboardClearsNote => 'النسخ يُمسح من الحافظة بعد 30 ثانية';
+
+  @override
+  String get vaultSelfDestructLabel => 'تدمير ذاتي';
+
+  @override
+  String get vaultTagLabel => 'الوسم';
+
+  @override
+  String get vaultDeleteFromVault => 'حذف من الخزنة';
+
+  @override
+  String get vaultNewAccount => 'حساب جديد';
+
+  @override
+  String get vaultPasswordGeneratorSub => 'كلمة قوية بضغطة واحدة';
+
+  @override
+  String get vaultNotesFilesTitle => 'ملاحظات وملفات';
 }

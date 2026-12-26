@@ -9654,18 +9654,17 @@ class AppLocalizationsEn extends AppLocalizations {
       'No donation collection here — just a small daily good-deed habit, with its data on your device.';
 
   @override
-  String get moreNotesTitle => 'Fox Notebook';
+  String get moreNotesTitle => 'Quick notes';
 
   @override
-  String get moreNotesSubtitle =>
-      'Your sheets organized, image, drawing and voice';
+  String get moreNotesSubtitle => 'A note in one tap, pin what matters';
 
   @override
-  String get moreNotesEmpty => 'Your notebook is empty';
+  String get moreNotesEmpty => 'No notes yet';
 
   @override
   String get moreNotesEmptyHint =>
-      'Your sheets start here, tap ＋ and pick a sheet type';
+      'Write your first note and it will stay here on your device';
 
   @override
   String get moreNotesAdd => 'New note';
@@ -9761,7 +9760,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder not enabled: notification permission not granted';
 
   @override
-  String get moreNotesComposerHint => 'New sheet…';
+  String get moreNotesComposerHint => 'Write what you do not want to forget…';
 
   @override
   String moreNotesCount(int count) {
@@ -11295,7 +11294,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubAlarmSub => 'A gentle wake-up before Fajr';
 
   @override
-  String get moreHubNotesSub => 'Sheets, images, drawing and voice';
+  String get moreHubNotesSub => 'Colors, pins and reminders';
 
   @override
   String get moreHubVaultSub => 'Your accounts and files, safe';
@@ -11655,4 +11654,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreNotesViewList => 'Sheet list';
+
+  @override
+  String get vaultSetupHeroSub =>
+      'Your accounts, notes, files and capsules behind its lock, encrypted on your device.';
+
+  @override
+  String get vaultOpenNowTitle => 'Your vault is open now';
+
+  @override
+  String get vaultAddWhatTitle => 'What shall we hide?';
+
+  @override
+  String get vaultAddWhatSub => 'Everything is encrypted before it is stored.';
+
+  @override
+  String get vaultSettingsTitle => 'Vault settings';
+
+  @override
+  String get vaultFirstItem => 'First item in the vault';
+
+  @override
+  String get vaultClipboardClearsNote =>
+      'Copies are cleared from the clipboard after 30 seconds';
+
+  @override
+  String get vaultSelfDestructLabel => 'Self-destruct';
+
+  @override
+  String get vaultTagLabel => 'Tag';
+
+  @override
+  String get vaultDeleteFromVault => 'Delete from the vault';
+
+  @override
+  String get vaultNewAccount => 'New account';
+
+  @override
+  String get vaultPasswordGeneratorSub => 'A strong password in one tap';
+
+  @override
+  String get vaultNotesFilesTitle => 'Notes and files';
 }
