@@ -710,7 +710,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsUpdateCheckSub.
   ///
   /// In ar, this message translates to:
-  /// **'فحص هادئ لأحدث إصدار مرة كل 10 أيام عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد'**
+  /// **'فحص هادئ لأحدث إصدار مرة كل شهر عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد'**
   String get settingsUpdateCheckSub;
 
   /// No description provided for @settingsVaultSecure.
@@ -20554,6 +20554,186 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'كل حاجة رجعت زي ما كانت في النسخة.'**
   String get backupRestoredBody;
+
+  /// No description provided for @aboutHeroBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'بيت واحد بالعربية والإنجليزية: رفيقك اليومي ومعرضك وصوتياتك وأدواتك. بلا حساب وبلا إعلانات، وبياناتك على جهازك.'**
+  String get aboutHeroBody;
+
+  /// No description provided for @aboutVersionPill.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإصدار {version}'**
+  String aboutVersionPill(String version);
+
+  /// No description provided for @aboutDeveloperSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقة التعريف ووسائل التواصل'**
+  String get aboutDeveloperSub;
+
+  /// No description provided for @aboutShareSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابعته لمن تحب'**
+  String get aboutShareSub;
+
+  /// No description provided for @aboutSourcesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل محتوى من مصدره'**
+  String get aboutSourcesSub;
+
+  /// No description provided for @aboutLicensesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'المكتبات والأصول'**
+  String get aboutLicensesSub;
+
+  /// No description provided for @aboutReportSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رسالة تجهّزها وترسلها بنفسك'**
+  String get aboutReportSub;
+
+  /// No description provided for @aboutErrorLogSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'على جهازك بس'**
+  String get aboutErrorLogSub;
+
+  /// No description provided for @aboutUpdateTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص التحديث'**
+  String get aboutUpdateTitle;
+
+  /// No description provided for @aboutUpdateSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة كل شهر، وتنبيه عند وجود جديد'**
+  String get aboutUpdateSub;
+
+  /// No description provided for @aboutFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'صُنع بحبّ، صدقة جارية ودعوة بظهر الغيب 🌿'**
+  String get aboutFooter;
+
+  /// No description provided for @shareAppSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'دلّ غيرك على الخير'**
+  String get shareAppSubtitle;
+
+  /// No description provided for @shareHeroBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيق عربي متكامل: مواقيت وأذان، المصحف كامل، أذكار وقبلة، خزنة سرية، معرض وصوتيات وملاحظات ومنبّه. معظم ميزاته تعمل بدون إنترنت.'**
+  String get shareHeroBody;
+
+  /// No description provided for @shareQrCaption.
+  ///
+  /// In ar, this message translates to:
+  /// **'امسح الرمز أو انسخ الرابط'**
+  String get shareQrCaption;
+
+  /// No description provided for @shareNow.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الآن'**
+  String get shareNow;
+
+  /// No description provided for @shareCopyLink.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ رابط التحميل'**
+  String get shareCopyLink;
+
+  /// No description provided for @shareFooter.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركتك صدقة جارية لك ولمن دللته 🌿'**
+  String get shareFooter;
+
+  /// No description provided for @updatePrivacyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التحديث والخصوصية'**
+  String get updatePrivacyTitle;
+
+  /// No description provided for @updatePrivacySubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك تبقى على جهازك'**
+  String get updatePrivacySubtitle;
+
+  /// No description provided for @updateHeroSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب {version} — فحص التحديث من صفحة التطبيق الرسمية.'**
+  String updateHeroSub(String version);
+
+  /// No description provided for @updateManualSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'فحص يدوي وقت ما تحب'**
+  String get updateManualSub;
+
+  /// No description provided for @updateAutoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الفحص التلقائي'**
+  String get updateAutoTitle;
+
+  /// No description provided for @updateAutoSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة كل شهر عند فتح «المزيد»'**
+  String get updateAutoSub;
+
+  /// No description provided for @aboutPrivacySection.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية'**
+  String get aboutPrivacySection;
+
+  /// No description provided for @privacyPolicyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سياسة الخصوصية'**
+  String get privacyPolicyTitle;
+
+  /// No description provided for @privacyPolicySub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيه بيتحفظ وإيه بيطلع من جهازك'**
+  String get privacyPolicySub;
+
+  /// No description provided for @privacyNoAccountTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلا حساب وبلا إعلانات'**
+  String get privacyNoAccountTitle;
+
+  /// No description provided for @privacyNoAccountSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ومفيش تتبع'**
+  String get privacyNoAccountSub;
+
+  /// No description provided for @privacyOnDeviceTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك على جهازك'**
+  String get privacyOnDeviceTitle;
+
+  /// No description provided for @privacyOnDeviceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ الاحتياطي باختيارك وبكلمة مرورك'**
+  String get privacyOnDeviceSub;
 }
 
 class _AppLocalizationsDelegate

@@ -12,8 +12,12 @@ import 'package:flutter/material.dart';
 import 'package:image/image.dart' as img;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/birthday_reminder.dart';
 import '../../../core/fox_expression.dart';
+import '../../../core/locale_format.dart';
+import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/image_guard.dart';
 import '../../../core/user_gender.dart';
 import '../../../core/haptics.dart';
@@ -21,6 +25,7 @@ import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
+import '../utilities/quick_tools_math.dart';
 import '../vault2/vault2_picker.dart';
 import '../../../core/error_log.dart';
 
@@ -88,6 +93,11 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   UserGender _gender = UserGender.male;
   FoxExpression _expression = FoxExpression.laughing;
   DateTime? _birthdate;
+  bool _birthdayReminder = false;
+  TimeOfDay _birthdayReminderTime = const TimeOfDay(
+    hour: BirthdayReminder.defaultHour,
+    minute: 0,
+  );
   bool _hasChanges = false;
   bool _picking = false;
   bool _sharing = false;
@@ -110,6 +120,42 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         _hasChanges = false;
       });
     });
+    _loadBirthdayReminder();
+  }
+
+  Future<void> _loadBirthdayReminder() async {
+    final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
+    setState(() {
+      _birthdayReminder = BirthdayReminder.enabled(prefs);
+      _birthdayReminderTime = TimeOfDay(
+        hour: BirthdayReminder.hour(prefs),
+        minute: BirthdayReminder.minute(prefs),
+      );
+    });
+  }
+
+  Future<void> _toggleBirthdayReminder(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool(BirthdayReminder.enabledKey, value);
+    if (mounted) setState(() => _birthdayReminder = value);
+    if (value) {
+      await RafiqNotificationsService.instance.requestPermissionsFromUi();
+    }
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
+  }
+
+  Future<void> _pickBirthdayReminderTime() async {
+    final picked = await showTimePicker(
+      context: context,
+      initialTime: _birthdayReminderTime,
+    );
+    if (picked == null) return;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(BirthdayReminder.hourKey, picked.hour);
+    await prefs.setInt(BirthdayReminder.minuteKey, picked.minute);
+    if (mounted) setState(() => _birthdayReminderTime = picked);
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
   }
 
   @override
@@ -210,6 +256,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       moodId: _expression.id,
       birthdate: _birthdate == null ? '' : ThalabHubService.dayKey(_birthdate!),
     );
+    await RafiqNotificationsService.instance.syncBirthdayReminder();
     if (!mounted) return;
     setState(() => _hasChanges = false);
     ScaffoldMessenger.of(context).showSnackBar(
@@ -295,6 +342,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   }) {
     final primary = Theme.of(context).colorScheme.primary;
     final ar = Localizations.localeOf(context).languageCode == 'ar';
+    const arDigits = ['١', '٢', '٣'];
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -316,7 +364,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   shape: BoxShape.circle,
                 ),
                 child: Text(
-                  ar ? String.fromCharCode(0x660 + step) : '$step',
+                  ar ? arDigits[step - 1] : '$step',
                   style: const TextStyle(
                     color: Colors.white,
                     fontSize: 13,
@@ -687,6 +735,122 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               ],
             ),
           ),
+          if (birth != null) ...[const SizedBox(height: 12), _agePanel(birth)],
+        ],
+      ),
+    );
+  }
+
+  /// حاسبة العمر مربوطة بالمستخدم نفسه (أمر أحمد 2026-12-26):
+  /// عمره الدقيق من يوم ميلاده في ملفه، وعيد ميلاده القادم،
+  /// وتذكيره — بلا أداة منفصلة في «المزيد».
+  Widget _agePanel(DateTime birth) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final birthDay = DateTime(birth.year, birth.month, birth.day);
+    final age = ageParts(birthDay, today);
+    final totalDays = calendarDaysBetween(birthDay, today);
+    final left = calendarDaysBetween(today, nextBirthday(birthDay, today));
+    const gold = Color(0xFFC77F14);
+    Widget mini(IconData icon, String label, String value) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+        decoration: BoxDecoration(
+          color: ThalabPalette.background(context),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(color: Theme.of(context).dividerColor),
+        ),
+        child: Column(
+          children: [
+            Icon(icon, size: 19, color: gold),
+            const SizedBox(height: 5),
+            Text(
+              value,
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+            ),
+          ],
+        ),
+      ),
+    );
+    return Container(
+      key: const ValueKey('profile-age-panel'),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFF2A93B).withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: const Color(0xFFF2A93B).withValues(alpha: 0.35),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            l10n.ageNowTitle,
+            style: TextStyle(
+              fontSize: 12,
+              fontWeight: FontWeight.w800,
+              color: thalabMuted(context),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            l10n.ageValue(age.years, age.months, age.days),
+            style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w900),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            l10n.ageSub(totalDays, totalDays ~/ 7, totalDays * 24),
+            style: TextStyle(fontSize: 12, color: thalabMuted(context)),
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              mini(
+                Icons.celebration_rounded,
+                l10n.ageNextBirthday,
+                left == 0
+                    ? l10n.ageBirthdayToday
+                    : l10n.ageBirthdayInDays(left),
+              ),
+              const SizedBox(width: 9),
+              mini(
+                Icons.calendar_month_rounded,
+                l10n.ageBornOn,
+                LocaleFormat.weekdayName(l10n, birthDay.weekday),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            secondary: const Icon(Icons.cake_rounded, color: gold),
+            title: Text(
+              l10n.ageBirthdayReminder,
+              style: const TextStyle(
+                fontSize: 13.5,
+                fontWeight: FontWeight.w800,
+              ),
+            ),
+            subtitle: Text(l10n.ageBirthdayReminderSub),
+            value: _birthdayReminder,
+            onChanged: _toggleBirthdayReminder,
+          ),
+          if (_birthdayReminder)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.schedule_rounded, color: gold),
+              title: Text(l10n.ageBirthdayReminderTime),
+              trailing: Text(_birthdayReminderTime.format(context)),
+              onTap: _pickBirthdayReminderTime,
+            ),
         ],
       ),
     );

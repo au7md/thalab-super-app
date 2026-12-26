@@ -140,15 +140,26 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
       body: _loading
           ? ThalabLoading(label: l10n.errorLogLoading)
           : !hasItems
-          ? FoxEmptyState(
-              mood: FoxMood.happy,
-              title: l10n.errorLogEmptyTitle,
-              subtitle: l10n.errorLogEmptyBody,
+          ? ListView(
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
+              children: [
+                FoxEmptyState(
+                  mood: FoxMood.happy,
+                  title: l10n.errorLogEmptyTitle,
+                  subtitle: l10n.errorLogEmptyBody,
+                ),
+                const SizedBox(height: 10),
+                _privacyCard(l10n, muted),
+              ],
             )
           : ListView(
               padding: const EdgeInsets.fromLTRB(16, 12, 16, 28),
               children: [
                 FadeSlideIn(child: _summaryCard(l10n, muted)),
+                const SizedBox(height: 10),
+                FadeSlideIn(child: _privacyCard(l10n, muted)),
+                const SizedBox(height: 10),
+                FadeSlideIn(child: _actionsCard(l10n)),
                 const SizedBox(height: 10),
                 for (var i = 0; i < _groups.length; i++) ...[
                   FadeSlideIn(
@@ -159,6 +170,100 @@ class _ErrorLogScreenState extends State<ErrorLogScreen> {
                 ],
               ],
             ),
+    );
+  }
+
+  Widget _privacyCard(AppLocalizations l10n, Color muted) {
+    return Card(
+      elevation: 0,
+      color: Theme.of(context).cardColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: Theme.of(context).dividerColor),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(Icons.lock_outline_rounded, size: 20, color: muted),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Text(
+                l10n.errorLogPrivacyNote,
+                style: TextStyle(fontSize: 12.5, height: 1.6, color: muted),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _actionsCard(AppLocalizations l10n) {
+    Widget row(IconData icon, String label, VoidCallback onTap) {
+      return Semantics(
+        button: true,
+        label: label,
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: onTap,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 52),
+              child: Row(
+                children: [
+                  Icon(icon, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      label,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+    }
+
+    return Card(
+      elevation: 0,
+      color: Theme.of(context).cardColor,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: Theme.of(context).dividerColor),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        child: Column(
+          children: [
+            row(
+              Icons.ios_share_rounded,
+              l10n.errorLogShare,
+              () => _share(l10n),
+            ),
+            Divider(height: 1, color: Theme.of(context).dividerColor),
+            row(
+              Icons.content_copy_rounded,
+              l10n.errorLogCopyAll,
+              () => _copyAll(l10n),
+            ),
+            Divider(height: 1, color: Theme.of(context).dividerColor),
+            row(
+              Icons.delete_outline_rounded,
+              l10n.errorLogClear,
+              () => _clear(l10n),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
