@@ -2,7 +2,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-/// عقود إعادة بناء الخزنة بنظام «رفّ واحد» (2026-12-20):
+/// عقود خزنة الثعلب السرية بالتصور المعتمد (2026-12-26):
 /// لغة بصرية واحدة عبر الإعداد والقفل والرئيسية والأدراج
 /// والقوائم والحوارات، بلا بقايا لغة «أركان المزيد» القديمة،
 /// وبلا أي مساس بالتشفير أو التخزين أو التوافق.
@@ -42,7 +42,9 @@ void main() {
       final design = read('$dir/vault2_design_part.dart');
       for (final symbol in [
         '_vaultShell',
-        '_drawerRail',
+        '_vaultHero',
+        '_vaultFab',
+        '_drawerCardColor',
         '_vaultSheet',
         '_vaultConfirmDialog',
         '_vaultPrimaryButton',
@@ -64,16 +66,11 @@ void main() {
       ]) {
         expect(read('$dir/$part'), contains('_vaultShell'), reason: part);
       }
-      // الرفّ داخل الدرج للتبديل فقط؛ الرئيسية بطاقاتها هي
-      // التنقّل، فلا رفّ وبطاقات يكرران الأدراج والأعداد معًا.
-      expect(
-        read('$dir/vault2_home_part.dart'),
-        isNot(contains('_drawerRail')),
-      );
-      expect(
-        read('$dir/vault2_browse_part.dart'),
-        contains('_drawerRail(context, selected: tab)'),
-      );
+      // لا رفّ أدراج مكرر: بطاقات الرئيسية هي التنقّل، والدرج
+      // عنوانه وزر الإضافة وفلاتره كما في التصور.
+      expect(all, isNot(contains('_drawerRail')));
+      expect(read('$dir/vault2_home_part.dart'), contains('_vaultHero'));
+      expect(read('$dir/vault2_home_part.dart'), contains('_vaultFab'));
     });
   });
 
@@ -104,7 +101,7 @@ void main() {
         expect(browse, contains(symbol), reason: symbol);
       }
       final home = read('$dir/vault2_home_part.dart');
-      expect(home, contains('_nextCapsuleCard'));
+      expect(home, contains('vaultCapsuleOpensInDays'));
       expect(home, contains('vaultRecentItems'));
       expect(home, contains('_drawerCount'));
     });

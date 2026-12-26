@@ -143,40 +143,23 @@ void main() {
       final home = read('lib/features/more/vault2/vault2_home_part.dart');
       expect(home, contains('vaultYourDrawers'));
       expect(home, contains('vaultItemsInDrawers'));
-      expect(home, contains('vaultNextCapsule'));
-      expect(home, contains('vaultAddToVault'));
+      expect(home, contains('vaultCapsuleOpensInDays'));
+      expect(home, contains('_vaultFab'));
+      final design = read('lib/features/more/vault2/vault2_design_part.dart');
+      expect(design, contains('vaultAddToVault'));
       expect(home, contains('_lockNow'));
       expect(home, contains('_showAddSheet'));
     });
 
-    test('تفاصيل الطريقة منفصلة عن مسار القوة بلا تداخل', () {
+    test('طرق القفل صفوف في بطاقة واحدة كما التصور المعتمد', () {
       final setup = read('lib/features/more/vault2/vault2_setup_part.dart');
-      // القوة مسار ثابت مستقل بفاصل، واسمها سطران ومؤشرها
-      // خمس درجات؛ والتفاصيل تأخذ المساحة الباقية وحدها.
-      expect(setup, contains('_strengthRail(context, o.\$4, o.\$5'));
-      expect(setup, contains("label.replaceFirst(' ', '\\n')"));
-      expect(setup, contains('for (var i = 0; i < 5; i++)'));
-      expect(setup, contains('width: 1,\n                height: 44'));
-      expect(
-        setup,
-        contains('constraints: const BoxConstraints(minHeight: 72)'),
-      );
-      // لا قصّ للتفاصيل بسطر واحد، والمعاينة تنكمش داخل
-      // مساحتها بدل تجاوزها (٦ نقاط أوسع من ٥٢).
-      expect(
-        setup,
-        contains('maxLines: 2,\n                      softWrap: true'),
-      );
-      expect(setup, isNot(contains('overflow: TextOverflow.ellipsis')));
-      expect(
-        setup,
-        contains(
-          'fit: BoxFit.scaleDown,\n                  child: _methodMini',
-        ),
-      );
-      // الشاشة القصيرة تمرّر بدل ضغط البطاقات فوق بعضها.
+      expect(setup, contains('_vaultHero'));
+      expect(setup, contains('vaultSetupHeroSub'));
+      expect(setup, contains('vaultRecommended'));
+      expect(setup, contains('Icons.pin_rounded'));
+      expect(setup, contains('Icons.gesture_rounded'));
+      expect(setup, contains('Icons.text_fields_rounded'));
       expect(setup, contains('SingleChildScrollView'));
-      expect(setup, contains('IntrinsicHeight'));
     });
   });
 }

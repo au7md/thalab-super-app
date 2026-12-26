@@ -134,6 +134,7 @@ extension Vault2StoreItems on Vault2Store {
     String note = '',
     int expiresAtMs = 0,
     bool pinned = false,
+    String tag = vaultTagAccountsCode,
   }) async {
     if (_key == null) return null;
     if (title.trim().isEmpty && user.trim().isEmpty && pass.isEmpty) {
@@ -151,6 +152,7 @@ extension Vault2StoreItems on Vault2Store {
       secretUser: user.trim(),
       secretPass: pass,
       expiresAtMs: expiresAtMs,
+      tag: tag,
     );
     return _insert(item);
   }
@@ -162,6 +164,7 @@ extension Vault2StoreItems on Vault2Store {
     required String pass,
     String note = '',
     int expiresAtMs = 0,
+    String? tag,
   }) async {
     final i = items.indexWhere((x) => x.id == id);
     if (i < 0) return false;
@@ -177,6 +180,7 @@ extension Vault2StoreItems on Vault2Store {
             secretUser: user.trim(),
             secretPass: pass,
             expiresAtMs: expiresAtMs,
+            tag: tag,
           )
         else
           x,

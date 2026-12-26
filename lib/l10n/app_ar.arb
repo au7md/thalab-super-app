@@ -7294,5 +7294,18 @@
   "moreNotesTrashed": "راحت الورقة للسلة",
   "moreNotesUntitled": "ورقة بلا عنوان",
   "moreNotesViewGrid": "شبكة",
-  "moreNotesViewList": "قائمة أوراق"
+  "moreNotesViewList": "قائمة أوراق",
+  "vaultSetupHeroSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها، مشفّرة على جهازك.",
+  "vaultOpenNowTitle": "خزنتك مفتوحة الآن",
+  "vaultAddWhatTitle": "إيه اللي هنخبيه؟",
+  "vaultAddWhatSub": "كل حاجة بتتشفّر قبل ما تتخزن.",
+  "vaultSettingsTitle": "إعدادات الخزنة",
+  "vaultFirstItem": "أول عنصر في الخزنة",
+  "vaultClipboardClearsNote": "النسخ يُمسح من الحافظة بعد 30 ثانية",
+  "vaultSelfDestructLabel": "تدمير ذاتي",
+  "vaultTagLabel": "الوسم",
+  "vaultDeleteFromVault": "حذف من الخزنة",
+  "vaultNewAccount": "حساب جديد",
+  "vaultPasswordGeneratorSub": "كلمة قوية بضغطة واحدة",
+  "vaultNotesFilesTitle": "ملاحظات وملفات"
 }

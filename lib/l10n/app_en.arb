@@ -6223,5 +6223,18 @@
   "moreNotesTrashed": "Sheet moved to trash",
   "moreNotesUntitled": "Untitled sheet",
   "moreNotesViewGrid": "Grid",
-  "moreNotesViewList": "Sheet list"
+  "moreNotesViewList": "Sheet list",
+  "vaultSetupHeroSub": "Your accounts, notes, files and capsules behind its lock, encrypted on your device.",
+  "vaultOpenNowTitle": "Your vault is open now",
+  "vaultAddWhatTitle": "What shall we hide?",
+  "vaultAddWhatSub": "Everything is encrypted before it is stored.",
+  "vaultSettingsTitle": "Vault settings",
+  "vaultFirstItem": "First item in the vault",
+  "vaultClipboardClearsNote": "Copies are cleared from the clipboard after 30 seconds",
+  "vaultSelfDestructLabel": "Self-destruct",
+  "vaultTagLabel": "Tag",
+  "vaultDeleteFromVault": "Delete from the vault",
+  "vaultNewAccount": "New account",
+  "vaultPasswordGeneratorSub": "A strong password in one tap",
+  "vaultNotesFilesTitle": "Notes and files"
 }

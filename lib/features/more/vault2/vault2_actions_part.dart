@@ -14,6 +14,12 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
       title: l10n.vaultAddToVault,
       icon: Icons.add_rounded,
       children: [
+        _vaultHero(
+          context,
+          title: l10n.vaultAddWhatTitle,
+          subtitle: l10n.vaultAddWhatSub,
+        ),
+        const SizedBox(height: 12),
         _vaultActionRow(
           context,
           icon: Icons.key_rounded,
@@ -72,6 +78,12 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
             Navigator.pop(context);
             _addCapsuleSheet();
           },
+        ),
+        const SizedBox(height: 12),
+        _vaultGhostButton(
+          context,
+          label: l10n.commonCancel,
+          onPressed: () => Navigator.pop(context),
         ),
       ],
     );
@@ -185,6 +197,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     final note = TextEditingController(text: existing?.text ?? '');
     var expiry = _expiryHoursOf(existing);
     var showPass = false;
+    String tag = vaultTagCode(existing?.tag ?? vaultTagAccountsCode);
     _vaultSheet<void>(
       context,
       title: l10n.vaultAccountDataTitle,
@@ -240,6 +253,24 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                 ),
               ),
               const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final t in const [
+                    vaultTagAccountsCode,
+                    vaultTagStudyCode,
+                    vaultTagPersonalCode,
+                  ])
+                    _vaultChip(
+                      ctx,
+                      label: vaultTagLabel(l10n, t),
+                      selected: tag == t,
+                      onTap: () => setS(() => tag = t),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
               _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
               const SizedBox(height: 14),
               _vaultPrimaryButton(
@@ -260,6 +291,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                               pass: pass.text,
                               note: note.text,
                               expiresAtMs: _expiryMs(expiry),
+                              tag: tag,
                             ) !=
                             null
                       : await _store.updateAccount(
@@ -269,6 +301,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                           pass: pass.text,
                           note: note.text,
                           expiresAtMs: _expiryMs(expiry),
+                          tag: tag,
                         );
                   if (mounted) {
                     _toast(ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed);
@@ -371,33 +404,74 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
                 ),
                 const SizedBox(height: 12),
               ],
-              Row(
-                children: [
-                  Expanded(
-                    child: _vaultGhostButton(
+              Container(
+                decoration: _vaultCardDecoration(ctx),
+                child: Column(
+                  children: [
+                    _vaultActionRow(
                       ctx,
-                      label: l10n.vaultEditAction,
-                      icon: Icons.edit_rounded,
-                      onPressed: () {
+                      icon: Icons.timer_outlined,
+                      title: l10n.vaultSelfDestructLabel,
+                      subtitle: item.expiresAtMs > 0
+                          ? _expiryLabel(l10n, item)
+                          : l10n.vaultNoSelfDestruct,
+                      drawerTab: 0,
+                      onTap: () {
                         Navigator.pop(ctx);
                         _accountEditor(existing: item);
                       },
                     ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: _vaultGhostButton(
+                    Divider(
+                      height: 1,
+                      indent: 64,
+                      color: ThalabPalette.border(ctx),
+                    ),
+                    _vaultActionRow(
                       ctx,
-                      label: l10n.commonDelete,
-                      icon: Icons.delete_outline_rounded,
-                      danger: true,
-                      onPressed: () {
+                      icon: Icons.label_outline_rounded,
+                      title: l10n.vaultTagLabel,
+                      subtitle: vaultTagLabel(
+                        l10n,
+                        vaultTagCode(
+                          item.tag.isEmpty ? vaultTagAccountsCode : item.tag,
+                        ),
+                      ),
+                      drawerTab: 0,
+                      onTap: () {
                         Navigator.pop(ctx);
-                        _confirmDelete(item);
+                        _accountEditor(existing: item);
                       },
                     ),
-                  ),
-                ],
+                  ],
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                l10n.vaultClipboardClearsNote,
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: ThalabPalette.muted(ctx),
+                ),
+              ),
+              const SizedBox(height: 12),
+              _vaultPrimaryButton(
+                ctx,
+                label: l10n.vaultEditAction,
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _accountEditor(existing: item);
+                },
+              ),
+              const SizedBox(height: 10),
+              _vaultGhostButton(
+                ctx,
+                label: l10n.vaultDeleteFromVault,
+                danger: true,
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _confirmDelete(item);
+                },
               ),
             ],
           ),

@@ -24,6 +24,7 @@ import '../../../core/vault2_store.dart';
 import '../../../core/vault2_keystore.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
+import 'password_generator_screen.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 import '../../../core/error_log.dart';

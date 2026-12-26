@@ -58,14 +58,14 @@ extension _Vault2ListsPart on _Vault2ScreenState {
     );
   }
 
-  Widget _itemRow(BuildContext context, Vault2Item item) {
+  Widget _itemRow(BuildContext context, Vault2Item item, {bool flat = false}) {
     final l10n = AppLocalizations.of(context);
     final tab = _tabOf(item);
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     final capsuleLocked =
         item.kind == Vault2Kind.capsule && item.openAtMs > nowMs;
     return Material(
-      color: ThalabPalette.card(context),
+      color: flat ? Colors.transparent : ThalabPalette.card(context),
       borderRadius: BorderRadius.circular(20),
       child: InkWell(
         borderRadius: BorderRadius.circular(20),
@@ -73,8 +73,10 @@ extension _Vault2ListsPart on _Vault2ScreenState {
         onLongPress: () => _itemActions(item),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-          decoration: _vaultCardDecoration(context)
-              .copyWith(color: Colors.transparent),
+          decoration: flat
+              ? null
+              : _vaultCardDecoration(context)
+                    .copyWith(color: Colors.transparent),
           child: Row(
             children: [
               _vaultLeading(context, tab, item),

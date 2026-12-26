@@ -11655,4 +11655,45 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreNotesViewList => 'Sheet list';
+
+  @override
+  String get vaultSetupHeroSub =>
+      'Your accounts, notes, files and capsules behind its lock, encrypted on your device.';
+
+  @override
+  String get vaultOpenNowTitle => 'Your vault is open now';
+
+  @override
+  String get vaultAddWhatTitle => 'What shall we hide?';
+
+  @override
+  String get vaultAddWhatSub => 'Everything is encrypted before it is stored.';
+
+  @override
+  String get vaultSettingsTitle => 'Vault settings';
+
+  @override
+  String get vaultFirstItem => 'First item in the vault';
+
+  @override
+  String get vaultClipboardClearsNote =>
+      'Copies are cleared from the clipboard after 30 seconds';
+
+  @override
+  String get vaultSelfDestructLabel => 'Self-destruct';
+
+  @override
+  String get vaultTagLabel => 'Tag';
+
+  @override
+  String get vaultDeleteFromVault => 'Delete from the vault';
+
+  @override
+  String get vaultNewAccount => 'New account';
+
+  @override
+  String get vaultPasswordGeneratorSub => 'A strong password in one tap';
+
+  @override
+  String get vaultNotesFilesTitle => 'Notes and files';
 }

@@ -16,7 +16,9 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
         : 0;
     return _vaultShell(
       context,
-      subtitle: l10n.vaultMethodPin6,
+      subtitle: '',
+      title: l10n.vaultEnterPinTitle,
+      leadingIcon: Icons.fingerprint,
       bottomBar: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -59,41 +61,50 @@ extension _Vault2LockViewPart on _Vault2ScreenState {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      decoration: BoxDecoration(
-                        color: ThalabPalette.accent(context).withValues(
-                          alpha: ThalabPalette.isDark(context) ? 0.18 : 0.12,
+                    ExcludeSemantics(
+                      child: MoreCalmFloat(
+                        pulse: true,
+                        child: Image.asset(
+                          'assets/images/onboarding/fox_key.webp',
+                          width: 84,
+                          height: 84,
+                          fit: BoxFit.contain,
+                          cacheWidth:
+                              (84 * MediaQuery.devicePixelRatioOf(context))
+                                  .ceil()
+                                  .clamp(1, 320),
                         ),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: ThalabPalette.border(context),
-                        ),
-                      ),
-                      child: Icon(
-                        Icons.lock_outline_rounded,
-                        size: 28,
-                        color: ThalabPalette.accentIcon(context),
                       ),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     Text(
                       l10n.vaultEnterPinTitle,
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        fontSize: 20,
+                        fontSize: 19,
                         fontWeight: FontWeight.w800,
                         color: ThalabPalette.text(context),
                       ),
                     ),
-                    const SizedBox(height: 6),
-                    _vaultPill(
-                      context,
-                      label: l10n.vaultEncryptedOnDevice,
-                      icon: Icons.shield_outlined,
+                    const SizedBox(height: 4),
+                    Text(
+                      l10n.vaultEnterPinToOpen,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: ThalabPalette.muted(context),
+                      ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 2),
+                    Text(
+                      l10n.vaultPinRuleHint,
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: ThalabPalette.muted(context),
+                      ),
+                    ),
+                    const SizedBox(height: 18),
                     if (_busy)
                       _vaultLoading(context, l10n.vaultVerifying)
                     else
