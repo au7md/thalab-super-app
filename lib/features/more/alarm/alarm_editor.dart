@@ -3,8 +3,13 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import 'package:adhan/adhan.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
 import '../../../core/design/thalab_design.dart';
 import '../../../core/error_log.dart';
+import '../../../core/prayer_calc.dart';
+import '../../../core/prayer_settings.dart';
 import '../../../core/transitions.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
@@ -13,14 +18,66 @@ import 'alarm_models.dart';
 import 'alarm_service.dart';
 import 'alarm_sounds.dart';
 
-String alarmProfileName(AppLocalizations l10n, AlarmProfile profile) =>
-    switch (profile) {
-      AlarmProfile.general => l10n.alarmProfileGeneral,
-      AlarmProfile.study => l10n.alarmProfileStudy,
-      AlarmProfile.work => l10n.alarmProfileWork,
-      AlarmProfile.late => l10n.alarmProfileLate,
-      AlarmProfile.travel => l10n.alarmProfileTravel,
-    };
+/// اسم يوم كامل بترتيب الأسبوع المصري: السبت أولًا.
+String alarmWeekdayName(AppLocalizations l10n, int day) => switch (day) {
+  DateTime.saturday => l10n.alarmWeekdaySat,
+  DateTime.sunday => l10n.alarmWeekdaySun,
+  DateTime.monday => l10n.alarmWeekdayMon,
+  DateTime.tuesday => l10n.alarmWeekdayTue,
+  DateTime.wednesday => l10n.alarmWeekdayWed,
+  DateTime.thursday => l10n.alarmWeekdayThu,
+  _ => l10n.alarmWeekdayFri,
+};
+
+/// ملخص أيام مخصصة: مدى متصل «السبت – الخميس»، وكل الأيام
+/// «كل يوم»، وغير المتصل بأسمائه، ويوم الإجازة الوحيد يُذكر.
+String alarmDaysSummary(AppLocalizations l10n, Set<int> weekdays) {
+  const order = [6, 7, 1, 2, 3, 4, 5]; // السبت..الجمعة
+  final picked = [
+    for (final d in order)
+      if (weekdays.contains(d)) d,
+  ];
+  if (picked.isEmpty) return l10n.alarmRepeatCustom;
+  if (picked.length == 7) return l10n.alarmRepeatDaily;
+  final indexes = [for (final d in picked) order.indexOf(d)];
+  final contiguous = indexes.last - indexes.first == indexes.length - 1;
+  final base = contiguous && picked.length > 1
+      ? '${alarmWeekdayName(l10n, picked.first)} – '
+            '${alarmWeekdayName(l10n, picked.last)}'
+      : picked.map((d) => alarmWeekdayName(l10n, d)).join('، ');
+  final off = [
+    for (final d in order)
+      if (!weekdays.contains(d)) d,
+  ];
+  if (off.length == 1) {
+    return '$base · ${l10n.alarmDayOff(alarmWeekdayName(l10n, off.single))}';
+  }
+  return base;
+}
+
+/// سطر تكرار المنبّه على كارته: مرة واحدة بيومها، أو مخصص
+/// بأيامه أو فاصله — بلا مسميات مكررة.
+String alarmRepeatSummary(AppLocalizations l10n, FoxAlarm alarm) {
+  if (alarm.repeat == AlarmRepeat.once) {
+    final anchor = alarm.anchorDate;
+    if (anchor == null) return l10n.alarmRepeatOnce;
+    final today = alarmDateOnly(DateTime.now());
+    final day = alarmDateOnly(anchor);
+    final when = day == today
+        ? l10n.alarmToday
+        : day == DateTime(today.year, today.month, today.day + 1)
+        ? l10n.alarmTomorrow
+        : '${anchor.day}/${anchor.month}/${anchor.year}';
+    return '${l10n.alarmRepeatOnce} · $when';
+  }
+  return switch (alarm.customMode) {
+    AlarmCustomMode.days =>
+      '${l10n.alarmRepeatCustom} · ${alarmDaysSummary(l10n, alarm.weekdays)}',
+    AlarmCustomMode.interval =>
+      '${l10n.alarmRepeatCustom} · '
+          '${l10n.alarmEveryDaysShort(alarm.intervalDays.toString())}',
+  };
+}
 
 String alarmSoundName(
   AppLocalizations l10n,
@@ -55,6 +112,10 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
   /// هاتف لم يسافر مع النسخة): يرنّ المدمج ويُقال ذلك هنا.
   bool _soundUnavailable = false;
 
+  /// شروق اليوم من موقع المستخدم المحفوظ، يظهر تحت عجلة
+  /// الوقت كما التصور؛ بلا موقع محفوظ لا يُخترع وقت.
+  DateTime? _sunrise;
+
   @override
   void initState() {
     super.initState();
@@ -69,6 +130,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
         );
     _label = TextEditingController(text: _alarm.label);
     _loadSounds();
+    _loadSunrise();
   }
 
   @override
@@ -89,7 +151,22 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
 
   void _update(FoxAlarm alarm) => setState(() => _alarm = alarm);
 
-  Future<void> _pickDate({required bool specific}) async {
+  Future<void> _loadSunrise() async {
+    final prefs = await SharedPreferences.getInstance();
+    final lat = prefs.getDouble('saved_lat');
+    final lng = prefs.getDouble('saved_lng');
+    if (lat == null || lng == null) return;
+    await PrayerSettings.load();
+    final now = DateTime.now();
+    final sunrise = PrayerTimes(
+      Coordinates(lat, lng),
+      DateComponents.from(DateTime(now.year, now.month, now.day)),
+      prayerParamsFor(lat, lng),
+    ).sunrise;
+    if (mounted) setState(() => _sunrise = sunrise);
+  }
+
+  Future<void> _pickDate() async {
     final now = DateTime.now();
     final first = alarmDateOnly(now);
     final last = DateTime(now.year, now.month, now.day + 730);
@@ -98,20 +175,16 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
       // تاريخ ماضٍ/بعيد (منبّه منتهٍ أو نسخة مستعادة) يُحصر
       // داخل النطاق: خارجَه كان المنتقي ينهار بتأكيد.
       initialDate: clampAlarmPickerDate(
-        specific ? _alarm.specificDate : _alarm.anchorDate,
+        _alarm.anchorDate,
         first: first,
         last: last,
-        fallback: specific ? DateTime(now.year, now.month, now.day + 1) : first,
+        fallback: DateTime(now.year, now.month, now.day + 1),
       ),
       firstDate: first,
       lastDate: last,
     );
     if (picked == null) return;
-    _update(
-      specific
-          ? _alarm.copyWith(specificDate: picked, repeat: AlarmRepeat.date)
-          : _alarm.copyWith(anchorDate: picked),
-    );
+    _update(_alarm.copyWith(anchorDate: picked));
   }
 
   String _weekdayShort(AppLocalizations l10n, int day) => switch (day) {
@@ -124,29 +197,108 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
     _ => l10n.alarmWeekdayShortFri,
   };
 
+  /// ورقة الاسم: يكتبه بنفسه أو يختار جاهزًا، ويبان على
+  /// كارت المنبّه من بره كما طلب أحمد.
   Future<void> _editName() async {
     final l10n = AppLocalizations.of(context);
     final controller = TextEditingController(text: _label.text);
-    final saved = await showDialog<bool>(
+    final presets = [
+      l10n.alarmPresetFajrLong,
+      l10n.alarmWake,
+      l10n.alarmPresetWork,
+      l10n.alarmPresetMedicine,
+      l10n.alarmPresetQiyam,
+    ];
+    final saved = await showModalBottomSheet<bool>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: Text(l10n.alarmLabel),
-        content: TextField(
-          controller: controller,
-          maxLength: 60,
-          autofocus: true,
-          decoration: InputDecoration(hintText: l10n.alarmLabelHint),
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setSheetState) => SafeArea(
+          child: Padding(
+            padding: EdgeInsets.fromLTRB(
+              16,
+              0,
+              16,
+              16 + MediaQuery.of(context).viewInsets.bottom,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(
+                  l10n.alarmLabel,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: controller,
+                        maxLength: 60,
+                        autofocus: true,
+                        decoration: InputDecoration(
+                          hintText: l10n.alarmLabelHint,
+                          counterText: '',
+                          filled: true,
+                          fillColor: ThalabPalette.card(context),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(14),
+                            borderSide: BorderSide(
+                              color: alarmOrange.withValues(alpha: 0.5),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 8),
+                    FilledButton(
+                      onPressed: () => Navigator.pop(context, true),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: alarmOrangeDeep,
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size(0, 52),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(14),
+                        ),
+                      ),
+                      child: Text(l10n.commonSave),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final preset in presets)
+                      ChoiceChip(
+                        label: Text(preset),
+                        selected: controller.text.trim() == preset,
+                        onSelected: (_) {
+                          controller.text = preset;
+                          setSheetState(() {});
+                        },
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  l10n.alarmNameOnCard,
+                  style: TextStyle(
+                    color: ThalabPalette.muted(context),
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context, false),
-            child: Text(l10n.commonClose),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(context, true),
-            child: Text(l10n.commonSave),
-          ),
-        ],
       ),
     );
     if (saved == true) {
@@ -185,43 +337,11 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
     if (result != null && mounted) _update(result);
   }
 
-  Future<void> _profileSheet() async {
-    final l10n = AppLocalizations.of(context);
-    final picked = await showModalBottomSheet<AlarmProfile>(
-      context: context,
-      showDragHandle: true,
-      builder: (context) => SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
-          child: AlarmCard(
-            children: [
-              for (final profile in AlarmProfile.values)
-                AlarmRow(
-                  icon: Icons.folder_rounded,
-                  title: alarmProfileName(l10n, profile),
-                  trailing: _alarm.profile == profile
-                      ? Icon(
-                          Icons.check_circle_rounded,
-                          color: ThalabPalette.accent(context),
-                        )
-                      : const SizedBox.shrink(),
-                  onTap: () => Navigator.pop(context, profile),
-                ),
-            ],
-          ),
-        ),
-      ),
-    );
-    if (picked != null && mounted) {
-      _update(_alarm.copyWith(profile: picked));
-    }
-  }
-
+  /// شريط التكرار: مرة واحدة / مخصص فقط، والمختار كحلي.
   Widget _segmented(AppLocalizations l10n) {
     final options = <(AlarmRepeat, String)>[
-      (AlarmRepeat.once, l10n.alarmRepeatOnceLong),
-      (AlarmRepeat.weekdays, l10n.alarmRepeatWeekdaysLong),
-      (AlarmRepeat.custom, l10n.alarmRepeatCustomShort),
+      (AlarmRepeat.once, l10n.alarmRepeatOnce),
+      (AlarmRepeat.custom, l10n.alarmRepeatCustom),
     ];
     final dark = ThalabPalette.isDark(context);
     return Container(
@@ -239,35 +359,35 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                 onTap: () => _update(
                   _alarm.copyWith(
                     repeat: option.$1,
-                    weekdays: option.$1 == AlarmRepeat.weekdays
-                        ? const {7, 1, 2, 3, 4}
-                        : _alarm.weekdays,
-                    clearAnchor:
-                        option.$1 == AlarmRepeat.once &&
-                        _alarm.repeat != AlarmRepeat.once,
+                    // الرجوع لمرة واحدة يبدأ موعدها من الغد
+                    // لا من مرساة فاصل قديمة ماضية.
+                    anchorDate: option.$1 == AlarmRepeat.once
+                        ? alarmDateOnly(
+                            DateTime.now().add(const Duration(days: 1)),
+                          )
+                        : _alarm.anchorDate,
                   ),
                 ),
                 borderRadius: BorderRadius.circular(999),
                 child: Container(
-                  height: 38,
+                  height: 42,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     color: _alarm.repeat == option.$1
-                        ? (dark ? const Color(0xFF8FB4E8) : alarmAccent)
+                        ? (dark
+                              ? const Color(0xFF8FB4E8)
+                              : const Color(0xFF2E4A7D))
                         : Colors.transparent,
                     borderRadius: BorderRadius.circular(999),
                   ),
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text(
-                      option.$2,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: _alarm.repeat == option.$1
-                            ? (dark ? const Color(0xFF14213D) : Colors.white)
-                            : ThalabPalette.text(context),
-                      ),
+                  child: Text(
+                    option.$2,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.w800,
+                      color: _alarm.repeat == option.$1
+                          ? (dark ? const Color(0xFF14213D) : Colors.white)
+                          : ThalabPalette.text(context),
                     ),
                   ),
                 ),
@@ -278,49 +398,158 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
     );
   }
 
-  Widget _weekdayCircles(AppLocalizations l10n) {
-    final dark = ThalabPalette.isDark(context);
-    return Row(
+  /// لوح مرة واحدة: جملة الموعد وصف التاريخ بنقطه.
+  Widget _oncePanel(AppLocalizations l10n) {
+    final anchor =
+        _alarm.anchorDate ??
+        alarmDateOnly(DateTime.now().add(const Duration(days: 1)));
+    final today = alarmDateOnly(DateTime.now());
+    final relative = anchor == today
+        ? l10n.alarmToday
+        : anchor == DateTime(today.year, today.month, today.day + 1)
+        ? l10n.alarmTomorrow
+        : alarmWeekdayName(l10n, anchor.weekday);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        for (final day in [7, 1, 2, 3, 4, 5, 6]) ...[
-          if (day != 7) const SizedBox(width: 6),
-          Expanded(
-            child: InkWell(
-              onTap: () {
-                final days = {..._alarm.weekdays};
-                days.contains(day) ? days.remove(day) : days.add(day);
-                if (days.isNotEmpty) {
-                  _update(
-                    _alarm.copyWith(weekdays: days, repeat: AlarmRepeat.custom),
-                  );
-                }
-              },
-              customBorder: const CircleBorder(),
-              child: Container(
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  color: _alarm.weekdays.contains(day)
-                      ? (dark ? const Color(0xFF8FB4E8) : alarmAccent)
-                      : ThalabPalette.card(context),
-                  border: Border.all(
-                    color: _alarm.weekdays.contains(day)
-                        ? Colors.transparent
-                        : ThalabPalette.border(context),
+        Padding(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          child: Text(
+            '${l10n.alarmOnceRings} $relative '
+            '${alarmWeekdayName(l10n, anchor.weekday)} '
+            '${anchor.day}/${anchor.month}/${anchor.year} · '
+            '${alarmTimeLabel(context, _alarm.hour, _alarm.minute)}',
+            textAlign: TextAlign.center,
+            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
+          ),
+        ),
+        Divider(height: 1, color: ThalabPalette.border(context)),
+        AlarmRow(
+          icon: Icons.calendar_month_rounded,
+          title: l10n.alarmDate,
+          value: '${anchor.day}/${anchor.month}/${anchor.year}',
+          onTap: _pickDate,
+        ),
+      ],
+    );
+  }
+
+  /// لوح مخصص: أيام محددة أو كل كام يوم، والمختار برتقالي.
+  Widget _customPanel(AppLocalizations l10n) {
+    final options = <(AlarmCustomMode, String)>[
+      (AlarmCustomMode.days, l10n.alarmCustomDays),
+      (AlarmCustomMode.interval, l10n.alarmCustomInterval),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 12),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            for (final option in options) ...[
+              if (option != options.first) const SizedBox(width: 8),
+              InkWell(
+                onTap: () => _update(
+                  _alarm.copyWith(
+                    customMode: option.$1,
+                    // فاصل جديد يبدأ من الغد كما التصور،
+                    // وفاصل قائم بمرساته لا يُزحزح.
+                    anchorDate:
+                        option.$1 == AlarmCustomMode.interval &&
+                            _alarm.customMode != AlarmCustomMode.interval
+                        ? alarmDateOnly(
+                            DateTime.now().add(const Duration(days: 1)),
+                          )
+                        : _alarm.anchorDate,
                   ),
                 ),
-                child: Text(
-                  _weekdayShort(l10n, day),
-                  style: TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.w800,
-                    color: _alarm.weekdays.contains(day)
-                        ? (dark ? const Color(0xFF14213D) : Colors.white)
-                        : ThalabPalette.muted(context),
+                borderRadius: BorderRadius.circular(999),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: _alarm.customMode == option.$1
+                        ? alarmOrangeDeep
+                        : Colors.transparent,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: _alarm.customMode == option.$1
+                          ? alarmOrangeDeep
+                          : alarmOrange.withValues(alpha: 0.45),
+                    ),
+                  ),
+                  child: Text(
+                    option.$2,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                      color: _alarm.customMode == option.$1
+                          ? Colors.white
+                          : ThalabPalette.text(context),
+                    ),
                   ),
                 ),
               ),
+            ],
+          ],
+        ),
+        const SizedBox(height: 14),
+        if (_alarm.customMode == AlarmCustomMode.days) ...[
+          _weekdayCircles(l10n),
+          const SizedBox(height: 9),
+          Text(
+            alarmDaysSummary(l10n, _alarm.weekdays),
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ] else ...[
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              _stepButton(
+                icon: Icons.add_rounded,
+                tooltip: l10n.commonIncrease,
+                onPressed: _alarm.intervalDays < 30
+                    ? () => _update(
+                        _alarm.copyWith(intervalDays: _alarm.intervalDays + 1),
+                      )
+                    : null,
+              ),
+              const SizedBox(width: 18),
+              Text(
+                l10n.alarmEveryDaysShort(_alarm.intervalDays.toString()),
+                style: const TextStyle(
+                  fontSize: 17,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const SizedBox(width: 18),
+              _stepButton(
+                icon: Icons.remove_rounded,
+                tooltip: l10n.commonDecrease,
+                onPressed: _alarm.intervalDays > 2
+                    ? () => _update(
+                        _alarm.copyWith(intervalDays: _alarm.intervalDays - 1),
+                      )
+                    : null,
+              ),
+            ],
+          ),
+          const SizedBox(height: 9),
+          Text(
+            l10n.alarmIntervalSummary,
+            textAlign: TextAlign.center,
+            style: TextStyle(
+              color: ThalabPalette.muted(context),
+              fontSize: 13,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -328,33 +557,67 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
     );
   }
 
-  /// تكرارات إضافية حقيقية: كل يوم وكل عدد أيام وتاريخ محدد.
-  Widget _extraRepeat(AppLocalizations l10n) {
-    final options = <(AlarmRepeat, String)>[
-      (AlarmRepeat.daily, l10n.alarmRepeatDaily),
-      (
-        AlarmRepeat.interval,
-        l10n.alarmRepeatInterval(_alarm.intervalDays.toString()),
+  Widget _stepButton({
+    required IconData icon,
+    required String tooltip,
+    required VoidCallback? onPressed,
+  }) {
+    return IconButton(
+      tooltip: tooltip,
+      onPressed: onPressed,
+      icon: Icon(icon, color: Colors.white),
+      style: IconButton.styleFrom(
+        backgroundColor: alarmOrangeDeep,
+        disabledBackgroundColor: alarmOrange.withValues(alpha: 0.35),
+        minimumSize: const Size(44, 44),
       ),
-      (AlarmRepeat.date, l10n.alarmRepeatDate),
-    ];
-    return Wrap(
-      spacing: 8,
+    );
+  }
+
+  Widget _weekdayCircles(AppLocalizations l10n) {
+    return Row(
       children: [
-        for (final option in options)
-          ChoiceChip(
-            label: Text(option.$2),
-            selected: _alarm.repeat == option.$1,
-            onSelected: (_) => _update(
-              _alarm.copyWith(
-                repeat: option.$1,
-                anchorDate: _alarm.anchorDate ?? alarmDateOnly(DateTime.now()),
-                specificDate:
-                    _alarm.specificDate ??
-                    alarmDateOnly(DateTime.now().add(const Duration(days: 1))),
+        for (final day in [6, 7, 1, 2, 3, 4, 5]) ...[
+          if (day != 6) const SizedBox(width: 6),
+          Expanded(
+            child: InkWell(
+              onTap: () {
+                final days = {..._alarm.weekdays};
+                days.contains(day) ? days.remove(day) : days.add(day);
+                if (days.isNotEmpty) {
+                  _update(_alarm.copyWith(weekdays: days));
+                }
+              },
+              customBorder: const CircleBorder(),
+              child: Container(
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  color: _alarm.weekdays.contains(day)
+                      ? alarmOrangeDeep
+                      : Colors.transparent,
+                  border: Border.all(
+                    color: _alarm.weekdays.contains(day)
+                        ? alarmOrangeDeep
+                        : ThalabPalette.border(context),
+                    width: 1.5,
+                  ),
+                ),
+                child: Text(
+                  _weekdayShort(l10n, day),
+                  style: TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: _alarm.weekdays.contains(day)
+                        ? Colors.white
+                        : ThalabPalette.muted(context),
+                  ),
+                ),
               ),
             ),
           ),
+        ],
       ],
     );
   }
@@ -374,110 +637,84 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
           onPressed: () async {
             await AlarmService.stopPreview();
             if (!context.mounted) return;
-            Navigator.pop(
-              context,
-              _alarm.copyWith(
-                label: _label.text.trim(),
-                // تعديل منبّه مطفأ لا يعيد تفعيله بصمت؛ الجديد فقط
-                // يبدأ مفعّلًا.
-                enabled: widget.initial == null ? true : _alarm.enabled,
-              ),
+            var result = _alarm.copyWith(
+              label: _label.text.trim(),
+              // تعديل منبّه مطفأ لا يعيد تفعيله بصمت؛ الجديد فقط
+              // يبدأ مفعّلًا.
+              enabled: widget.initial == null ? true : _alarm.enabled,
             );
+            // مرة واحدة بموعد مرّ اليوم ترنّ غدًا بنفس الوقت،
+            // لا تنتهي صامتة قبل أن تبدأ.
+            if (result.repeat == AlarmRepeat.once &&
+                result.anchorDate != null) {
+              final intended = DateTime(
+                result.anchorDate!.year,
+                result.anchorDate!.month,
+                result.anchorDate!.day,
+                result.hour,
+                result.minute,
+              );
+              if (!intended.isAfter(DateTime.now())) {
+                result = result.copyWith(
+                  anchorDate: DateTime(
+                    intended.year,
+                    intended.month,
+                    intended.day + 1,
+                  ),
+                );
+              }
+            }
+            Navigator.pop(context, result);
           },
         ),
       ),
       children: [
         Container(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+          padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+          decoration: moreCornerCardDecoration(context, accent: alarmAccent),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AlarmTimeWheel(
+                hour: _alarm.hour,
+                minute: _alarm.minute,
+                onChanged: (hour, minute) =>
+                    _update(_alarm.copyWith(hour: hour, minute: minute)),
+              ),
+              if (_sunrise != null)
+                Text(
+                  '${l10n.prayerSunrise} '
+                  '${alarmTimeLabel(context, _sunrise!.hour, _sunrise!.minute)}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: ThalabPalette.muted(context),
+                    fontSize: 13,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
           decoration: moreCornerCardDecoration(context, accent: alarmAccent),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Text(
-                l10n.alarmTime,
-                style: const TextStyle(
-                  fontSize: 14,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-              AlarmTimeWheel(
-                hour: _alarm.hour,
-                minute: _alarm.minute,
-                onChanged: (hour, minute) => _update(
-                  _alarm.copyWith(
-                    hour: hour,
-                    minute: minute,
-                    clearAnchor: _alarm.repeat == AlarmRepeat.once,
-                  ),
-                ),
-              ),
-              Divider(height: 1, color: ThalabPalette.border(context)),
-              const SizedBox(height: 14),
-              Text(
                 l10n.alarmRepeat,
                 style: const TextStyle(
-                  fontSize: 14,
+                  fontSize: 15,
                   fontWeight: FontWeight.w900,
                 ),
               ),
               const SizedBox(height: 10),
               _segmented(l10n),
-              if (_alarm.repeat == AlarmRepeat.weekdays ||
-                  _alarm.repeat == AlarmRepeat.custom) ...[
-                const SizedBox(height: 12),
-                _weekdayCircles(l10n),
-              ],
-              const SizedBox(height: 12),
-              _extraRepeat(l10n),
-              if (_alarm.repeat == AlarmRepeat.interval) ...[
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(child: Text(l10n.alarmIntervalDays)),
-                    IconButton(
-                      tooltip: l10n.commonDecrease,
-                      onPressed: _alarm.intervalDays > 2
-                          ? () => _update(
-                              _alarm.copyWith(
-                                intervalDays: _alarm.intervalDays - 1,
-                              ),
-                            )
-                          : null,
-                      icon: const Icon(Icons.remove_circle_outline_rounded),
-                    ),
-                    Text(
-                      '${_alarm.intervalDays}',
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.commonIncrease,
-                      onPressed: _alarm.intervalDays < 30
-                          ? () => _update(
-                              _alarm.copyWith(
-                                intervalDays: _alarm.intervalDays + 1,
-                              ),
-                            )
-                          : null,
-                      icon: const Icon(Icons.add_circle_outline_rounded),
-                    ),
-                  ],
-                ),
-              ],
-              if (_alarm.repeat == AlarmRepeat.date) ...[
-                const SizedBox(height: 8),
-                OutlinedButton.icon(
-                  onPressed: () => _pickDate(specific: true),
-                  icon: const Icon(Icons.calendar_month_rounded),
-                  label: Text(
-                    _alarm.specificDate == null
-                        ? l10n.alarmPickDate
-                        : '${_alarm.specificDate!.day}/${_alarm.specificDate!.month}/${_alarm.specificDate!.year}',
-                  ),
-                ),
-              ],
+              if (_alarm.repeat == AlarmRepeat.once)
+                _oncePanel(l10n)
+              else
+                _customPanel(l10n),
             ],
           ),
         ),
@@ -485,18 +722,26 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
         AlarmCard(
           children: [
             AlarmRow(
-              icon: Icons.label_rounded,
+              icon: Icons.edit_rounded,
               title: l10n.alarmNameShort,
+              value: _label.text.trim().isEmpty ? null : _label.text.trim(),
               onTap: _editName,
             ),
             AlarmRow(
               icon: Icons.music_note_rounded,
               title: l10n.alarmSound,
+              value: alarmSoundName(l10n, _alarm.soundId),
               onTap: _openSound,
             ),
             AlarmRow(
               icon: Icons.vibration_rounded,
               title: l10n.alarmVibration,
+              value: switch (_alarm.vibration) {
+                AlarmVibration.off => l10n.alarmVibrationOff,
+                AlarmVibration.light => l10n.alarmVibrationLight,
+                AlarmVibration.pulse => l10n.alarmVibrationPulse,
+                AlarmVibration.strong => l10n.alarmVibrationStrong,
+              },
               onTap: _vibrationSheet,
               trailing: Switch(
                 value: _alarm.vibration != AlarmVibration.off,
@@ -512,17 +757,18 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
             AlarmRow(
               icon: Icons.snooze_rounded,
               title: l10n.alarmSnoozeShort,
+              value: _alarm.snoozeMax == 0
+                  ? l10n.alarmNoSnooze
+                  : l10n.alarmSnooze(_alarm.snoozeMinutes.toString()),
               onTap: _snoozeSheet,
             ),
             AlarmRow(
               icon: Icons.wb_sunny_rounded,
               title: l10n.alarmWake,
+              value: _alarm.gradualVolume
+                  ? l10n.alarmGradualShort
+                  : l10n.alarmSunriseShort,
               onTap: _openWake,
-            ),
-            AlarmRow(
-              icon: Icons.folder_rounded,
-              title: l10n.alarmProfiles,
-              onTap: _profileSheet,
             ),
           ],
         ),
@@ -763,7 +1009,7 @@ Future<FoxAlarm?> showAlarmSnoozeSheet(
                       label: Text(
                         minutes == 0
                             ? l10n.alarmNoSnooze
-                            : l10n.alarmSnoozeMinutes('$minutes'),
+                            : l10n.alarmSnooze('$minutes'),
                       ),
                       selected:
                           (current.snoozeMax == 0
@@ -1125,7 +1371,11 @@ class _AlarmSoundScreenState extends State<AlarmSoundScreen> {
                         height: 22,
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
-                    : null,
+                    : Icon(
+                        Icons.download_rounded,
+                        size: 20,
+                        color: ThalabPalette.muted(context),
+                      ),
                 onTap: _busySound == 'phone' ? null : _importPhone,
               ),
             ],
@@ -1178,16 +1428,6 @@ class _AlarmSoundScreenState extends State<AlarmSoundScreen> {
                       ),
                     ),
                   ],
-                ),
-              ),
-              AlarmRow(
-                icon: Icons.trending_up_rounded,
-                title: l10n.alarmGradualShort,
-                trailing: Switch(
-                  value: _alarm.gradualVolume,
-                  onChanged: (value) => setState(
-                    () => _alarm = _alarm.copyWith(gradualVolume: value),
-                  ),
                 ),
               ),
             ],
@@ -1288,41 +1528,11 @@ class _AlarmWakeScreenState extends State<AlarmWakeScreen> {
                       setState(() => _alarm = _alarm.copyWith(sunrise: value)),
                 ),
               ),
-              AlarmRow(
-                icon: Icons.vibration_rounded,
-                title: l10n.alarmVibration,
-                onTap: () async {
-                  final result = await showAlarmVibrationSheet(context, _alarm);
-                  if (result != null && mounted) {
-                    setState(() => _alarm = result);
-                  }
-                },
-                trailing: Switch(
-                  value: _alarm.vibration != AlarmVibration.off,
-                  onChanged: (value) => setState(
-                    () => _alarm = _alarm.copyWith(
-                      vibration: value
-                          ? AlarmVibration.pulse
-                          : AlarmVibration.off,
-                    ),
-                  ),
-                ),
-              ),
             ],
           ),
           AlarmSectionLabel(l10n.alarmAfterRing),
           AlarmCard(
             children: [
-              AlarmRow(
-                icon: Icons.snooze_rounded,
-                title: l10n.alarmSnoozeShort,
-                onTap: () async {
-                  final result = await showAlarmSnoozeSheet(context, _alarm);
-                  if (result != null && mounted) {
-                    setState(() => _alarm = result);
-                  }
-                },
-              ),
               AlarmRow(
                 icon: Icons.extension_rounded,
                 title: l10n.alarmChallengeStop,

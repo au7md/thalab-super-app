@@ -67,9 +67,8 @@ const Set<String> _allowedStringKeys = <String>{
   'ramadan_khatma_plan',
   // ملاحظات سريعة (محتوى مستخدم، لا أسرار)
   'more_quick_notes_v1',
-  // منبّه الثعلب: المنبّهات والإعدادات والسجل (أصوات الهاتف نفسها لا تسافر)
+  // منبّه الثعلب: المنبّهات والسجل (أصوات الهاتف نفسها لا تسافر)
   'alarm_alarms_v1',
-  'alarm_settings_v1',
   'alarm_history_v1',
   // موسيقى باقية (قوائم/عناوين/إحصاء/رف طويل/محطة/فصول)
   'audio_custom_playlists',

@@ -16325,12 +16325,6 @@ abstract class AppLocalizations {
   /// **'القادم'**
   String get alarmNextShort;
 
-  /// No description provided for @alarmTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'الوقت'**
-  String get alarmTime;
-
   /// No description provided for @alarmDetails.
   ///
   /// In ar, this message translates to:
@@ -16342,30 +16336,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاسم'**
   String get alarmNameShort;
-
-  /// No description provided for @alarmRepeatOnceLong.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرة واحدة'**
-  String get alarmRepeatOnceLong;
-
-  /// No description provided for @alarmRepeatWeekdaysLong.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام الأسبوع'**
-  String get alarmRepeatWeekdaysLong;
-
-  /// No description provided for @alarmRepeatCustomShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'مخصص'**
-  String get alarmRepeatCustomShort;
-
-  /// No description provided for @alarmSleepVacation.
-  ///
-  /// In ar, this message translates to:
-  /// **'النوم والإجازة'**
-  String get alarmSleepVacation;
 
   /// No description provided for @alarmNoAlarmsYet.
   ///
@@ -16421,18 +16391,6 @@ abstract class AppLocalizations {
   /// **'تخطّي العطل'**
   String get alarmSkipHolidaysShort;
 
-  /// No description provided for @alarmSleepGoal.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف النوم'**
-  String get alarmSleepGoal;
-
-  /// No description provided for @alarmEveryNight.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل ليلة'**
-  String get alarmEveryNight;
-
   /// No description provided for @alarmSnoozeShort.
   ///
   /// In ar, this message translates to:
@@ -16445,12 +16403,6 @@ abstract class AppLocalizations {
   /// **'نسخ المنبّه'**
   String get alarmDuplicateLong;
 
-  /// No description provided for @alarmCustomSkipShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام تخطٍّ خاصة'**
-  String get alarmCustomSkipShort;
-
   /// No description provided for @alarmSunriseShort.
   ///
   /// In ar, this message translates to:
@@ -16462,12 +16414,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أنا صحيت ✓'**
   String get alarmAwakeDone;
-
-  /// No description provided for @alarmHoursShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{hours} س'**
-  String alarmHoursShort(String hours);
 
   /// No description provided for @alarmTitle.
   ///
@@ -16511,54 +16457,6 @@ abstract class AppLocalizations {
   /// **'بعد {minutes} دقيقة'**
   String alarmInMinutes(String minutes);
 
-  /// No description provided for @alarmProfiles.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملفاتي'**
-  String get alarmProfiles;
-
-  /// No description provided for @alarmProfileAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get alarmProfileAll;
-
-  /// No description provided for @alarmProfileStudy.
-  ///
-  /// In ar, this message translates to:
-  /// **'دراسة'**
-  String get alarmProfileStudy;
-
-  /// No description provided for @alarmProfileWork.
-  ///
-  /// In ar, this message translates to:
-  /// **'شغل'**
-  String get alarmProfileWork;
-
-  /// No description provided for @alarmProfileLate.
-  ///
-  /// In ar, this message translates to:
-  /// **'سهر'**
-  String get alarmProfileLate;
-
-  /// No description provided for @alarmProfileTravel.
-  ///
-  /// In ar, this message translates to:
-  /// **'سفر'**
-  String get alarmProfileTravel;
-
-  /// No description provided for @alarmProfileGeneral.
-  ///
-  /// In ar, this message translates to:
-  /// **'عام'**
-  String get alarmProfileGeneral;
-
-  /// No description provided for @alarmEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا منبّهات في هذا الملف بعد'**
-  String get alarmEmpty;
-
   /// No description provided for @alarmNew.
   ///
   /// In ar, this message translates to:
@@ -16592,7 +16490,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmRepeatOnce.
   ///
   /// In ar, this message translates to:
-  /// **'مرة'**
+  /// **'مرة واحدة'**
   String get alarmRepeatOnce;
 
   /// No description provided for @alarmRepeatDaily.
@@ -16601,41 +16499,11 @@ abstract class AppLocalizations {
   /// **'كل يوم'**
   String get alarmRepeatDaily;
 
-  /// No description provided for @alarmRepeatWeekdays.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام الدراسة'**
-  String get alarmRepeatWeekdays;
-
   /// No description provided for @alarmRepeatCustom.
   ///
   /// In ar, this message translates to:
-  /// **'أيام مخصصة'**
+  /// **'مخصص'**
   String get alarmRepeatCustom;
-
-  /// No description provided for @alarmRepeatInterval.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل {days} أيام'**
-  String alarmRepeatInterval(String days);
-
-  /// No description provided for @alarmRepeatDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'تاريخ محدد'**
-  String get alarmRepeatDate;
-
-  /// No description provided for @alarmIntervalDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفاصل بالأيام'**
-  String get alarmIntervalDays;
-
-  /// No description provided for @alarmPickDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر التاريخ'**
-  String get alarmPickDate;
 
   /// No description provided for @alarmWake.
   ///
@@ -16678,12 +16546,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نبضات'**
   String get alarmVibrationPulse;
-
-  /// No description provided for @alarmSnoozeMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'غفوة {minutes} دقائق'**
-  String alarmSnoozeMinutes(String minutes);
 
   /// No description provided for @alarmSnoozeMax.
   ///
@@ -16762,48 +16624,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سيُتخطّى الموعد القادم'**
   String get alarmSkippedNext;
-
-  /// No description provided for @alarmVacation.
-  ///
-  /// In ar, this message translates to:
-  /// **'وضع الإجازة'**
-  String get alarmVacation;
-
-  /// No description provided for @alarmAddSkipDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة يوم'**
-  String get alarmAddSkipDay;
-
-  /// No description provided for @alarmNoSkipDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا أيام خاصة بعد'**
-  String get alarmNoSkipDays;
-
-  /// No description provided for @alarmBedtime.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكير النوم'**
-  String get alarmBedtime;
-
-  /// No description provided for @alarmBedtimeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقت النوم'**
-  String get alarmBedtimeTitle;
-
-  /// No description provided for @alarmBedtimeBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'منبّهك القادم {time} — نوم هادئ'**
-  String alarmBedtimeBody(String time);
-
-  /// No description provided for @alarmStatAverage.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوسط الاستيقاظ'**
-  String get alarmStatAverage;
 
   /// No description provided for @alarmSoundMarimbaMorning.
   ///
@@ -16946,43 +16766,43 @@ abstract class AppLocalizations {
   /// No description provided for @alarmWeekdayShortSat.
   ///
   /// In ar, this message translates to:
-  /// **'س'**
+  /// **'سبت'**
   String get alarmWeekdayShortSat;
 
   /// No description provided for @alarmWeekdayShortSun.
   ///
   /// In ar, this message translates to:
-  /// **'ح'**
+  /// **'أحد'**
   String get alarmWeekdayShortSun;
 
   /// No description provided for @alarmWeekdayShortMon.
   ///
   /// In ar, this message translates to:
-  /// **'ن'**
+  /// **'اثن'**
   String get alarmWeekdayShortMon;
 
   /// No description provided for @alarmWeekdayShortTue.
   ///
   /// In ar, this message translates to:
-  /// **'ث'**
+  /// **'ثلا'**
   String get alarmWeekdayShortTue;
 
   /// No description provided for @alarmWeekdayShortWed.
   ///
   /// In ar, this message translates to:
-  /// **'ر'**
+  /// **'أرب'**
   String get alarmWeekdayShortWed;
 
   /// No description provided for @alarmWeekdayShortThu.
   ///
   /// In ar, this message translates to:
-  /// **'خ'**
+  /// **'خمي'**
   String get alarmWeekdayShortThu;
 
   /// No description provided for @alarmWeekdayShortFri.
   ///
   /// In ar, this message translates to:
-  /// **'ج'**
+  /// **'جمع'**
   String get alarmWeekdayShortFri;
 
   /// No description provided for @alarmSourceNote.
@@ -19024,6 +18844,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النسخ الاحتياطي باختيارك وبكلمة مرورك'**
   String get privacyOnDeviceSub;
+
+  /// No description provided for @alarmEditShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get alarmEditShort;
+
+  /// No description provided for @alarmOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get alarmOptions;
+
+  /// No description provided for @alarmCustomDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام محددة'**
+  String get alarmCustomDays;
+
+  /// No description provided for @alarmCustomInterval.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل كام يوم'**
+  String get alarmCustomInterval;
+
+  /// No description provided for @alarmIntervalSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتكرر بنفس الفاصل من يوم بدايته'**
+  String get alarmIntervalSummary;
+
+  /// No description provided for @alarmDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get alarmDate;
+
+  /// No description provided for @alarmOnceRings.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيرن'**
+  String get alarmOnceRings;
+
+  /// No description provided for @alarmNameOnCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كده هيبان اسمه في كارت المنبّه من بره'**
+  String get alarmNameOnCard;
+
+  /// No description provided for @alarmPresetStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دراسة'**
+  String get alarmPresetStudy;
+
+  /// No description provided for @alarmPresetWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغل'**
+  String get alarmPresetWork;
+
+  /// No description provided for @alarmPresetFajrLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه الفجر'**
+  String get alarmPresetFajrLong;
+
+  /// No description provided for @alarmPresetMedicine.
+  ///
+  /// In ar, this message translates to:
+  /// **'دواء'**
+  String get alarmPresetMedicine;
+
+  /// No description provided for @alarmPresetQiyam.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيام الليل'**
+  String get alarmPresetQiyam;
+
+  /// No description provided for @alarmWeekdaySat.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get alarmWeekdaySat;
+
+  /// No description provided for @alarmWeekdaySun.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get alarmWeekdaySun;
+
+  /// No description provided for @alarmWeekdayMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get alarmWeekdayMon;
+
+  /// No description provided for @alarmWeekdayTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get alarmWeekdayTue;
+
+  /// No description provided for @alarmWeekdayWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get alarmWeekdayWed;
+
+  /// No description provided for @alarmWeekdayThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get alarmWeekdayThu;
+
+  /// No description provided for @alarmWeekdayFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get alarmWeekdayFri;
+
+  /// No description provided for @alarmDayOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} إجازة'**
+  String alarmDayOff(String day);
 }
 
 class _AppLocalizationsDelegate

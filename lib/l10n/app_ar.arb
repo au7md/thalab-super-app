@@ -6093,13 +6093,8 @@
   "moreToolAlarmTitle": "منبّه الثعلب",
   "moreToolAlarmSubtitle": "استيقاظ دقيق بأصوات قوية وتحدّيات",
   "alarmNextShort": "القادم",
-  "alarmTime": "الوقت",
   "alarmDetails": "التفاصيل",
   "alarmNameShort": "الاسم",
-  "alarmRepeatOnceLong": "مرة واحدة",
-  "alarmRepeatWeekdaysLong": "أيام الأسبوع",
-  "alarmRepeatCustomShort": "مخصص",
-  "alarmSleepVacation": "النوم والإجازة",
   "alarmNoAlarmsYet": "لا منبّهات بعد",
   "alarmPresetFajr": "فجر",
   "alarmSoundTitle": "صوت المنبّه",
@@ -6109,21 +6104,10 @@
   "alarmAfterRing": "بعد ما يرن",
   "alarmChallengeStop": "تحدي الإيقاف",
   "alarmSkipHolidaysShort": "تخطّي العطل",
-  "alarmSleepGoal": "هدف النوم",
-  "alarmEveryNight": "كل ليلة",
   "alarmSnoozeShort": "الغفوة",
   "alarmDuplicateLong": "نسخ المنبّه",
-  "alarmCustomSkipShort": "أيام تخطٍّ خاصة",
   "alarmSunriseShort": "شروق الشاشة",
   "alarmAwakeDone": "أنا صحيت ✓",
-  "alarmHoursShort": "{hours} س",
-  "@alarmHoursShort": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTitle": "المنبّه",
   "alarmToday": "اليوم",
   "alarmTomorrow": "غدًا",
@@ -6148,34 +6132,14 @@
       }
     }
   },
-  "alarmProfiles": "ملفاتي",
-  "alarmProfileAll": "الكل",
-  "alarmProfileStudy": "دراسة",
-  "alarmProfileWork": "شغل",
-  "alarmProfileLate": "سهر",
-  "alarmProfileTravel": "سفر",
-  "alarmProfileGeneral": "عام",
-  "alarmEmpty": "لا منبّهات في هذا الملف بعد",
   "alarmNew": "منبّه جديد",
   "alarmEdit": "تعديل المنبّه",
   "alarmLabel": "اسم المنبّه",
   "alarmLabelHint": "محاضرة الصبح",
   "alarmRepeat": "التكرار",
-  "alarmRepeatOnce": "مرة",
+  "alarmRepeatOnce": "مرة واحدة",
   "alarmRepeatDaily": "كل يوم",
-  "alarmRepeatWeekdays": "أيام الدراسة",
-  "alarmRepeatCustom": "أيام مخصصة",
-  "alarmRepeatInterval": "كل {days} أيام",
-  "@alarmRepeatInterval": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmRepeatDate": "تاريخ محدد",
-  "alarmIntervalDays": "الفاصل بالأيام",
-  "alarmPickDate": "اختر التاريخ",
+  "alarmRepeatCustom": "مخصص",
   "alarmWake": "الاستيقاظ",
   "alarmSound": "الصوت",
   "alarmVibration": "الاهتزاز",
@@ -6183,14 +6147,6 @@
   "alarmVibrationLight": "خفيف",
   "alarmVibrationStrong": "قوي",
   "alarmVibrationPulse": "نبضات",
-  "alarmSnoozeMinutes": "غفوة {minutes} دقائق",
-  "@alarmSnoozeMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "alarmSnoozeMax": "{count} مرات كحد أقصى",
   "@alarmSnoozeMax": {
     "placeholders": {
@@ -6211,20 +6167,6 @@
   "alarmUndo": "تراجع",
   "alarmSkipNext": "تخطّي المرة القادمة",
   "alarmSkippedNext": "سيُتخطّى الموعد القادم",
-  "alarmVacation": "وضع الإجازة",
-  "alarmAddSkipDay": "إضافة يوم",
-  "alarmNoSkipDays": "لا أيام خاصة بعد",
-  "alarmBedtime": "تذكير النوم",
-  "alarmBedtimeTitle": "وقت النوم",
-  "alarmBedtimeBody": "منبّهك القادم {time} — نوم هادئ",
-  "@alarmBedtimeBody": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmStatAverage": "متوسط الاستيقاظ",
   "alarmSoundMarimbaMorning": "ماريمبا الصباح",
   "alarmSoundGlassBells": "أجراس زجاجية",
   "alarmSoundKalimbaWalk": "كاليمبا هادئة",
@@ -6276,13 +6218,13 @@
       }
     }
   },
-  "alarmWeekdayShortSat": "س",
-  "alarmWeekdayShortSun": "ح",
-  "alarmWeekdayShortMon": "ن",
-  "alarmWeekdayShortTue": "ث",
-  "alarmWeekdayShortWed": "ر",
-  "alarmWeekdayShortThu": "خ",
-  "alarmWeekdayShortFri": "ج",
+  "alarmWeekdayShortSat": "سبت",
+  "alarmWeekdayShortSun": "أحد",
+  "alarmWeekdayShortMon": "اثن",
+  "alarmWeekdayShortTue": "ثلا",
+  "alarmWeekdayShortWed": "أرب",
+  "alarmWeekdayShortThu": "خمي",
+  "alarmWeekdayShortFri": "جمع",
   "alarmSourceNote": "نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.",
   "recitationsTitle": "التلاوات القرآنية",
   "recitationsBrand": "الثعلب رفيق",
@@ -6725,5 +6667,33 @@
   "privacyNoAccountTitle": "بلا حساب وبلا إعلانات",
   "privacyNoAccountSub": "ومفيش تتبع",
   "privacyOnDeviceTitle": "بياناتك على جهازك",
-  "privacyOnDeviceSub": "النسخ الاحتياطي باختيارك وبكلمة مرورك"
+  "privacyOnDeviceSub": "النسخ الاحتياطي باختيارك وبكلمة مرورك",
+  "alarmEditShort": "تعديل",
+  "alarmOptions": "خيارات",
+  "alarmCustomDays": "أيام محددة",
+  "alarmCustomInterval": "كل كام يوم",
+  "alarmIntervalSummary": "يتكرر بنفس الفاصل من يوم بدايته",
+  "alarmDate": "التاريخ",
+  "alarmOnceRings": "هيرن",
+  "alarmNameOnCard": "كده هيبان اسمه في كارت المنبّه من بره",
+  "alarmPresetStudy": "دراسة",
+  "alarmPresetWork": "شغل",
+  "alarmPresetFajrLong": "منبّه الفجر",
+  "alarmPresetMedicine": "دواء",
+  "alarmPresetQiyam": "قيام الليل",
+  "alarmWeekdaySat": "السبت",
+  "alarmWeekdaySun": "الأحد",
+  "alarmWeekdayMon": "الاثنين",
+  "alarmWeekdayTue": "الثلاثاء",
+  "alarmWeekdayWed": "الأربعاء",
+  "alarmWeekdayThu": "الخميس",
+  "alarmWeekdayFri": "الجمعة",
+  "alarmDayOff": "{day} إجازة",
+  "@alarmDayOff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

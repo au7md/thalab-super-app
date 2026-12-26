@@ -11,20 +11,14 @@ import 'alarm_models.dart';
 import 'alarm_sounds.dart';
 
 class AlarmBundle {
-  const AlarmBundle({
-    required this.alarms,
-    required this.settings,
-    required this.history,
-  });
+  const AlarmBundle({required this.alarms, required this.history});
   final List<FoxAlarm> alarms;
-  final AlarmSettings settings;
   final List<AlarmHistoryEvent> history;
 }
 
 class AlarmService {
   AlarmService._();
   static const alarmsKey = 'alarm_alarms_v1';
-  static const settingsKey = 'alarm_settings_v1';
   static const historyKey = 'alarm_history_v1';
   static const _channel = MethodChannel('com.au7md.thalab_app/alarm');
 
@@ -76,9 +70,6 @@ class AlarmService {
     }
     return AlarmBundle(
       alarms: alarms,
-      settings: AlarmSettings.fromJson(
-        _decodeJson(prefs.getString(settingsKey), 'alarm:settings'),
-      ),
       history: _decodeHistory(prefs.getString(historyKey)),
     );
   }
@@ -124,7 +115,6 @@ class AlarmService {
   /// الواجهة اليوم المثبّت نفسه لا حسابًا يزحف.
   static Future<List<FoxAlarm>> save({
     required List<FoxAlarm> alarms,
-    required AlarmSettings settings,
     Set<String> cancelTransientIds = const {},
   }) async {
     final normalized = [for (final a in alarms) anchorOnceAlarm(a)];
@@ -133,10 +123,8 @@ class AlarmService {
       alarmsKey,
       jsonEncode(normalized.map((a) => a.toJson()).toList()),
     );
-    await prefs.setString(settingsKey, jsonEncode(settings.toJson()));
     await syncNative(
       alarms: normalized,
-      settings: settings,
       cancelTransientIds: cancelTransientIds,
     );
     return normalized;
@@ -159,13 +147,11 @@ class AlarmService {
   /// كانا يتسابقان فيكتب الأقدم فوق الأحدث في النظام الأصلي.
   static Future<void> syncNative({
     required List<FoxAlarm> alarms,
-    required AlarmSettings settings,
     Set<String> cancelTransientIds = const {},
   }) {
     final run = _syncQueue.then(
       (_) => _syncNativeNow(
         alarms: alarms,
-        settings: settings,
         cancelTransientIds: cancelTransientIds,
       ),
     );
@@ -177,18 +163,15 @@ class AlarmService {
 
   static Future<void> _syncNativeNow({
     required List<FoxAlarm> alarms,
-    required AlarmSettings settings,
     required Set<String> cancelTransientIds,
   }) async {
     final l10n = lookupAppLocalizations(LocaleController.instance.locale.value);
     final now = DateTime.now();
     final entries = <Map<String, Object?>>[];
-    final bedtimeSeen = <int>{};
     for (final alarm in alarms) {
-      final occurrences = alarmOccurrences(alarm, settings, now: now);
+      final occurrences = alarmOccurrences(alarm, now: now);
       if (occurrences.isEmpty) continue;
       final source = await AlarmSounds.nativeSource(alarm.soundId);
-      var bedtimeCount = 0;
       for (final when in occurrences) {
         entries.add({
           'occurrenceId': _occurrenceId(alarm.id, when, 'alarm'),
@@ -217,42 +200,6 @@ class AlarmService {
           'confirmBody': l10n.alarmConfirmBody,
           'confirmLabel': l10n.alarmConfirmAwake,
         });
-        // سقف تذكيرات النوم لكل منبّه لا عالميًا: كان أول منبّه
-        // يستهلك الأربعة عشر كلها فلا يصل الباقي أي تذكير.
-        if (settings.bedtimeEnabled && bedtimeCount < 14) {
-          final bedtime = when.subtract(
-            Duration(minutes: (settings.bedtimeHours * 60).round()),
-          );
-          if (bedtime.isAfter(now) &&
-              bedtimeSeen.add(bedtime.millisecondsSinceEpoch)) {
-            bedtimeCount++;
-            entries.add({
-              'occurrenceId': _occurrenceId(alarm.id, bedtime, 'bedtime'),
-              'alarmId': alarm.id,
-              'kind': 'bedtime',
-              'whenMs': bedtime.millisecondsSinceEpoch,
-              'wall': bedtime.toIso8601String(),
-              'title': l10n.alarmBedtimeTitle,
-              'body': l10n.alarmBedtimeBody(_timeLabel(when)),
-              'soundKind': 'none',
-              'soundValue': '',
-              'gradualVolume': false,
-              'volumePct': 100,
-              'sunrise': false,
-              'vibration': 'off',
-              'snoozeMinutes': 0,
-              'snoozeMax': 0,
-              'snoozeCount': 0,
-              'challenge': 'none',
-              'wakeConfirmation': false,
-              'stopLabel': l10n.commonClose,
-              'snoozeLabel': '',
-              'confirmTitle': '',
-              'confirmBody': '',
-              'confirmLabel': '',
-            });
-          }
-        }
       }
     }
     entries.sort((a, b) => (a['whenMs'] as int).compareTo(b['whenMs'] as int));
@@ -274,9 +221,6 @@ class AlarmService {
       );
     }
   }
-
-  static String _timeLabel(DateTime when) =>
-      '${when.hour.toString().padLeft(2, '0')}:${when.minute.toString().padLeft(2, '0')}';
 
   static Future<List<AlarmHistoryEvent>> _consumeNativeEvents(
     SharedPreferences prefs,
