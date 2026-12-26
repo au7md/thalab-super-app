@@ -12,8 +12,10 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../core/app_routes.dart';
 import '../../../core/backup_crypto.dart';
 import '../../../core/haptics.dart';
+import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
@@ -32,10 +34,50 @@ String backupExportFileName(DateTime now, {bool encrypted = false}) {
       '-${p(now.hour)}${p(now.minute)}${p(now.second)}-$millis$suffix.json';
 }
 
-/// النسخ الاحتياطي بلغة «لوحة حية»: كارت حالة صادق (آخر نسخة
-/// ووقتها وتشفيرها)، تصدير فعلي مشاركةً ملفًا أو نسخًا للحافظة
-/// مع تشفير افتراضي بكلمة مرور، واستيراد فعلي من ملف الجهاز أو بلصق
-/// المحتوى — وكل خطوة في كارت مستقل بسهم فتح.
+/// قوة كلمة مرور النسخة 0..3 للعرض فقط: الطول وتنوع
+/// الحروف والأرقام والرموز. لا تُحفظ ولا تُرسل لأي مكان.
+@visibleForTesting
+int backupPasswordStrength(String password) {
+  if (password.length < BackupCrypto.minPasswordLength) return 0;
+  var classes = 0;
+  if (RegExp(r'[a-z]').hasMatch(password)) classes++;
+  if (RegExp(r'[A-Z]').hasMatch(password)) classes++;
+  if (RegExp(r'[0-9]').hasMatch(password)) classes++;
+  if (RegExp(r'[^A-Za-z0-9]').hasMatch(password)) classes++;
+  if (password.length >= 12 && classes >= 3) return 3;
+  if (password.length >= 10 || classes >= 3) return 2;
+  return 1;
+}
+
+/// موعد تذكير النسخ الشهري: بعد 30 يومًا من آخر نسخة
+/// (أو من الآن بلا نسخة)، وإن فات الموعد فبعد 30 يومًا من الآن.
+@visibleForTesting
+DateTime backupReminderNext(DateTime now, DateTime? lastBackup) {
+  final base = lastBackup ?? now;
+  var next = DateTime(
+    base.year,
+    base.month,
+    base.day,
+    10,
+  ).add(const Duration(days: 30));
+  if (!next.isAfter(now)) {
+    next = DateTime(
+      now.year,
+      now.month,
+      now.day,
+      10,
+    ).add(const Duration(days: 30));
+  }
+  return next;
+}
+
+enum _BackupView { home, create, ready, contents, restore, success }
+
+/// النسخ الاحتياطي بالتصور المعتمد (2026-12-26): رئيسية بحالة
+/// آخر نسخة الحقيقية، إنشاء بتشفير افتراضي وقوة كلمة مرور،
+/// نسخة جاهزة للمشاركة أو النسخ، محتوى النسخة جوه وبرّه،
+/// استعادة من ملف أو لصق بملخص وتأكيد قبل أي تغيير، وتذكير
+/// شهري اختياري. كل خطوة شاشة واحدة هادئة بهوية سماوية.
 class BackupScreen extends StatefulWidget {
   const BackupScreen({super.key});
 
@@ -53,32 +95,74 @@ class _BackupScreenState extends State<BackupScreen> {
   final _pasteCtrl = TextEditingController();
   final _passwordCtrl = TextEditingController();
   final _passwordConfirmCtrl = TextEditingController();
+  _BackupView _view = _BackupView.home;
   bool _encrypt = true;
   bool _showPassword = false;
   bool _busy = false;
-  String? _lastInfo;
+  bool _reminderOn = false;
+  DateTime? _lastAt;
+  bool _lastEncrypted = false;
+  double? _lastSizeKb;
+  String? _generatedJson;
+  bool _generatedEncrypted = false;
+  String? _generatedName;
+  String? _lastSeenName;
+  String? _lastSeenInfo;
   Timer? _clipTimer;
 
   @override
   void initState() {
     super.initState();
-    _loadLastBackup();
+    _passwordCtrl.addListener(_onPasswordChanged);
+    _loadState();
   }
 
-  /// حالة آخر نسخة من التفضيلات (وقت وتشفير فقط، بلا محتوى):
-  /// تظهر في كارت الحالة حتى يعرف المستخدم أين يقف فعلًا.
-  Future<void> _loadLastBackup() async {
+  void _onPasswordChanged() {
+    if (mounted && _view == _BackupView.create) setState(() {});
+  }
+
+  /// حالة آخر نسخة والتذكير وآخر ملف شوهد: وقت وحجم واسم
+  /// فقط، بلا محتوى وبلا كلمة مرور.
+  Future<void> _loadState() async {
     final prefs = await SharedPreferences.getInstance();
+    if (!mounted) return;
     final atMs = prefs.getInt('last_backup_at_ms');
-    if (atMs == null || !mounted) return;
-    final at = DateTime.fromMillisecondsSinceEpoch(atMs);
+    setState(() {
+      _lastAt = atMs == null ? null : DateTime.fromMillisecondsSinceEpoch(atMs);
+      _lastEncrypted = prefs.getBool('last_backup_encrypted') ?? false;
+      _lastSizeKb = prefs.getDouble('last_backup_size_kb');
+      _reminderOn = prefs.getBool('backup_reminder_enabled') ?? false;
+      _lastSeenName = prefs.getString('backup_last_seen_name');
+      _lastSeenInfo = prefs.getString('backup_last_seen_info');
+    });
+  }
+
+  String _dateText(DateTime at) {
     String p(int v) => v.toString().padLeft(2, '0');
-    final encrypted = prefs.getBool('last_backup_encrypted') ?? false;
+    return '${at.year}/${p(at.month)}/${p(at.day)} ${p(at.hour)}:${p(at.minute)}';
+  }
+
+  String _lastInfoText(AppLocalizations l10n) {
+    final at = _lastAt;
+    if (at == null) return l10n.backupNoneThisSession;
+    final parts = <String>[_dateText(at)];
+    if (_lastEncrypted) parts.add(l10n.backupEncryptedTag);
+    if (_lastSizeKb != null) {
+      parts.add(l10n.backupSizeKb(_lastSizeKb!.toStringAsFixed(1)));
+    }
+    return parts.join(' • ');
+  }
+
+  Future<void> _setReminder(bool on) async {
     final l10n = AppLocalizations.of(context);
-    setState(
-      () => _lastInfo =
-          '${at.year}/${p(at.month)}/${p(at.day)} ${p(at.hour)}:${p(at.minute)}'
-          '${encrypted ? ' • ${l10n.backupEncryptTitle}' : ''}',
+    setState(() => _reminderOn = on);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('backup_reminder_enabled', on);
+    await RafiqNotificationsService.instance.syncBackupReminder(
+      enabled: on,
+      title: l10n.backupReminderTitle,
+      body: l10n.backupReminderBody,
+      nextAt: backupReminderNext(DateTime.now(), _lastAt),
     );
   }
 
@@ -96,6 +180,23 @@ class _BackupScreenState extends State<BackupScreen> {
       if (picked.isEmpty || !mounted) return;
       final raw = await File(picked.first.path).readAsString();
       if (!mounted) return;
+      // آخر ملف شوهد: اسم وحجم وتاريخ وتشفير فقط حتى يتعرف
+      // عليه المستخدم، بلا محتوى وبلا مسار جهاز.
+      final l10n = AppLocalizations.of(context);
+      final info = <String>[
+        _dateText(DateTime.now()),
+        l10n.backupSizeKb((picked.first.size / 1024).toStringAsFixed(1)),
+        if (BackupCrypto.isEncryptedBackupJson(raw)) l10n.backupEncryptedTag,
+      ].join(' • ');
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString('backup_last_seen_name', picked.first.name);
+      await prefs.setString('backup_last_seen_info', info);
+      if (mounted) {
+        setState(() {
+          _lastSeenName = picked.first.name;
+          _lastSeenInfo = info;
+        });
+      }
       // النص الخام يمر مباشرة للاستعادة، لا عبر حقل اللصق:
       // وضع ملف كامل في TextField كان يعيد تخطيطه ورسمه كله.
       await _restore(raw);
@@ -120,6 +221,7 @@ class _BackupScreenState extends State<BackupScreen> {
   void dispose() {
     // مؤقّت مسح الحافظة مش بيتلغي هنا قصدًا: النسخة نص عادي،
     // ولازم تتمسح حتى لو المستخدم ساب الشاشة قبل الدقيقتين.
+    _passwordCtrl.removeListener(_onPasswordChanged);
     _pasteCtrl.dispose();
     _passwordCtrl.dispose();
     _passwordConfirmCtrl.dispose();
@@ -144,11 +246,12 @@ class _BackupScreenState extends State<BackupScreen> {
   }) async {
     final now = DateTime.now();
     try {
-      // وقت آخر نسخة وحالة تشفيرها فقط لويدجت النسخ الاحتياطي؛
-      // لا محتوى ولا كلمة مرور تُحفظ.
+      // وقت آخر نسخة وحالة تشفيرها وحجمها فقط لويدجت النسخ
+      // الاحتياطي؛ لا محتوى ولا كلمة مرور تُحفظ.
       final prefs = await SharedPreferences.getInstance();
       await prefs.setInt('last_backup_at_ms', now.millisecondsSinceEpoch);
       await prefs.setBool('last_backup_encrypted', encrypted);
+      await prefs.setDouble('last_backup_size_kb', jsonLength / 1024);
     } catch (e) {
       ErrorLog.instance.record(
         'backup: recording last backup failed',
@@ -161,16 +264,28 @@ class _BackupScreenState extends State<BackupScreen> {
     }
     Haptics.mediumImpact();
     if (mounted) {
-      setState(
-        () => _lastInfo = l10n.backupLastInfo(
-          '${now.hour.toString().padLeft(2, '0')}:${now.minute.toString().padLeft(2, '0')}',
-          (jsonLength / 1024).toStringAsFixed(1),
-        ),
+      setState(() {
+        _lastAt = now;
+        _lastEncrypted = encrypted;
+        _lastSizeKb = jsonLength / 1024;
+      });
+    }
+    // التذكير الشهري يتحرك مع كل نسخة ناجحة حتى لا يزعج
+    // بعد نسخة حديثة.
+    if (_reminderOn) {
+      await RafiqNotificationsService.instance.syncBackupReminder(
+        enabled: true,
+        title: l10n.backupReminderTitle,
+        body: l10n.backupReminderBody,
+        nextAt: backupReminderNext(now, now),
       );
     }
   }
 
-  Future<void> _export({required bool share}) async {
+  /// إنشاء النسخة فعليًا والانتقال لشاشة «نسختك جاهزة»:
+  /// المحتوى في الذاكرة فقط حتى يشاركه المستخدم أو ينسخه،
+  /// ولا يُسجَّل «آخر نسخة» قبل نجاح المشاركة أو النسخ.
+  Future<void> _create() async {
     if (_busy) return;
     final l10n = AppLocalizations.of(context);
     if (_encrypt) {
@@ -183,8 +298,6 @@ class _BackupScreenState extends State<BackupScreen> {
         return;
       }
     }
-    // التقط حالة التشفير قبل أي await: التسجيل والاسم يصفان
-    // النسخة التي أُنشئت فعلًا لا حالة مبدّل قد تتغير أثناءها.
     final encrypted = _encrypt;
     setState(() => _busy = true);
     try {
@@ -194,11 +307,46 @@ class _BackupScreenState extends State<BackupScreen> {
           ? await _hub.exportEncryptedBackupJson(_passwordCtrl.text)
           : await _hub.exportBackupJson();
       if (encrypted && mounted) {
-        // الخروج من الشاشة أثناء التشفير يخلّص المتحكمات في
-        // dispose؛ مسحها بعدها يرمي على متحكم منتهٍ.
         _passwordCtrl.clear();
         _passwordConfirmCtrl.clear();
       }
+      if (!mounted) return;
+      setState(() {
+        _generatedJson = json;
+        _generatedEncrypted = encrypted;
+        _generatedName = backupExportFileName(
+          DateTime.now(),
+          encrypted: encrypted,
+        );
+        _view = _BackupView.ready;
+      });
+    } catch (e) {
+      ErrorLog.instance.record(
+        'backup create failed',
+        StackTrace.current,
+        kind: 'backup',
+        where: 'backup:create',
+        errorType: '${e.runtimeType}',
+      );
+      // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم،
+      // كما في مسار الاستيراد نفسه.
+      _toast(l10n.backupCreateFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _export({required bool share}) async {
+    if (_busy) return;
+    final l10n = AppLocalizations.of(context);
+    final json = _generatedJson;
+    if (json == null) {
+      setState(() => _view = _BackupView.create);
+      return;
+    }
+    final encrypted = _generatedEncrypted;
+    setState(() => _busy = true);
+    try {
       if (share) {
         // الملف المؤقت بيتكتب بس عند المشاركة، مش عند النسخ للحافظة،
         // ويُحذف دائمًا بعدها — نجاحًا أو إلغاءً أو فشلًا — فلا
@@ -206,9 +354,7 @@ class _BackupScreenState extends State<BackupScreen> {
         File? tempFile;
         try {
           final dir = await getTemporaryDirectory();
-          tempFile = File(
-            '${dir.path}/${backupExportFileName(DateTime.now(), encrypted: encrypted)}',
-          );
+          tempFile = File('${dir.path}/${_generatedName!}');
           await tempFile.writeAsString(json, flush: true);
           final result = await Share.shareXFiles([
             XFile(tempFile.path),
@@ -273,8 +419,6 @@ class _BackupScreenState extends State<BackupScreen> {
         where: 'backup:export',
         errorType: '${e.runtimeType}',
       );
-      // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم،
-      // كما في مسار الاستيراد نفسه.
       _toast(l10n.backupCreateFailed);
     } finally {
       if (mounted) setState(() => _busy = false);
@@ -321,9 +465,10 @@ class _BackupScreenState extends State<BackupScreen> {
     }
   }
 
-  /// يطلب كلمة مرور نسخة مشفّرة. يعيد null عند الإلغاء.
+  /// يطلب كلمة مرور نسخة مشفّرة، ويعيد المحاولة داخل الحوار
+  /// نفسه عند الخطأ بدل طرد المستخدم. يعيد null عند الإلغاء.
   /// كلمة المرور لا تُحفظ؛ الحقل يُمسح مع إغلاق الحوار.
-  Future<String?> _askRestorePassword() async {
+  Future<String?> _askRestorePassword({String? error}) async {
     final l10n = AppLocalizations.of(context);
     final ctrl = TextEditingController();
     var show = false;
@@ -370,6 +515,24 @@ class _BackupScreenState extends State<BackupScreen> {
                   ),
                 ),
               ),
+              if (error != null) ...[
+                const SizedBox(height: 10),
+                Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    error,
+                    style: TextStyle(
+                      color: ThalabPalette.readable(
+                        ctx,
+                        ThalabPalette.emberDeep,
+                      ),
+                      fontSize: ThalabType.bodySm,
+                      fontWeight: ThalabType.bold,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
           actions: [
@@ -379,7 +542,7 @@ class _BackupScreenState extends State<BackupScreen> {
             ),
             TextButton(
               onPressed: () => Navigator.pop(ctx, ctrl.text),
-              child: Text(l10n.backupRestoreAction),
+              child: Text(l10n.backupOpenBackup),
             ),
           ],
         ),
@@ -411,24 +574,31 @@ class _BackupScreenState extends State<BackupScreen> {
     final originalRaw = raw;
     String? restorePassword;
     if (BackupCrypto.isEncryptedBackupJson(raw)) {
-      final password = await _askRestorePassword();
-      if (password == null || !mounted) return;
-      restorePassword = password;
-      setState(() => _busy = true);
-      try {
-        // الفك كاملاً قبل أي خطوة استعادة؛ خطأ هنا = لا شيء تغيّر.
-        // (للعرض والملخص فقط؛ الاستيراد يعيد الفك من الأصل.)
-        raw = await BackupCrypto.decryptBackupJsonAsync(raw, password);
-      } on BackupCryptoException catch (e) {
-        if (mounted) setState(() => _busy = false);
-        _toast(
-          e.error == BackupCryptoError.unsupported
-              ? l10n.backupUnsupportedEncrypted
-              : e.error == BackupCryptoError.wrongPasswordOrTampered
-              ? l10n.backupWrongPassword
-              : l10n.backupNotThalab,
-        );
-        return;
+      String? error;
+      while (true) {
+        final password = await _askRestorePassword(error: error);
+        if (password == null || !mounted) return;
+        restorePassword = password;
+        setState(() => _busy = true);
+        try {
+          // الفك كاملاً قبل أي خطوة استعادة؛ خطأ هنا = لا شيء تغيّر.
+          // (للعرض والملخص فقط؛ الاستيراد يعيد الفك من الأصل.)
+          raw = await BackupCrypto.decryptBackupJsonAsync(raw, password);
+          break;
+        } on BackupCryptoException catch (e) {
+          if (mounted) setState(() => _busy = false);
+          if (e.error == BackupCryptoError.wrongPasswordOrTampered) {
+            // كلمة غلط: نعيد السؤال داخل الحوار نفسه.
+            error = l10n.backupWrongPassword;
+            continue;
+          }
+          _toast(
+            e.error == BackupCryptoError.unsupported
+                ? l10n.backupUnsupportedEncrypted
+                : l10n.backupNotThalab,
+          );
+          return;
+        }
       }
       if (mounted) setState(() => _busy = false);
     }
@@ -447,10 +617,29 @@ class _BackupScreenState extends State<BackupScreen> {
         backgroundColor: ThalabPalette.card(ctx),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         title: Text(l10n.backupRestoreTitle),
-        content: Text(
-          l10n.backupRestoreBody(
-            sum.entries.map((e) => '${e.key}: ${e.value}').join('\n'),
-          ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              sum.entries.map((e) => '${e.key}: ${e.value}').join('\n'),
+              style: const TextStyle(
+                fontSize: ThalabType.bodyLg,
+                fontWeight: ThalabType.heavy,
+              ),
+            ),
+            const SizedBox(height: 10),
+            Text(l10n.backupRestoreReplace),
+            const SizedBox(height: 8),
+            Text(
+              l10n.backupRestoreNoUndo,
+              style: TextStyle(
+                color: ThalabPalette.readable(ctx, ThalabPalette.emberDeep),
+                fontWeight: ThalabType.bold,
+                height: 1.55,
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
@@ -459,10 +648,13 @@ class _BackupScreenState extends State<BackupScreen> {
           ),
           TextButton(
             style: TextButton.styleFrom(
-              foregroundColor: moreCornerReadable(ctx, MoreCornerColors.backup),
+              foregroundColor: ThalabPalette.readable(
+                ctx,
+                ThalabPalette.emberDeep,
+              ),
             ),
             onPressed: () => Navigator.pop(ctx, true),
-            child: Text(l10n.backupRestoreAction),
+            child: Text(l10n.backupRestoreNow),
           ),
         ],
       ),
@@ -477,7 +669,7 @@ class _BackupScreenState extends State<BackupScreen> {
     setState(() => _busy = false);
     if (done) {
       _pasteCtrl.clear();
-      _toast(l10n.backupRestored);
+      setState(() => _view = _BackupView.success);
     } else {
       _toast(l10n.backupRestoreFailed);
     }
@@ -512,277 +704,660 @@ class _BackupScreenState extends State<BackupScreen> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return MoreCornerScaffold(
-      title: l10n.backupTitle,
-      // سماوي هوية النسخ: نفس لون بطاقته في «المزيد»،
-      // والثعلب يحتفل مطمئنًا في الترويسة.
-      accent: MoreCornerColors.backup,
-      foxAsset: 'assets/images/onboarding/fox_celebrate.webp',
-      children: [
-        // كارت الحالة: آخر نسخة فعلية ووقتها، لا شعارًا عامًا.
-        Container(
-          decoration: moreCornerCardDecoration(
-            context,
+  Widget _statusCard(AppLocalizations l10n) {
+    final has = _lastAt != null;
+    return Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.backup,
+        emphasized: true,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
+      child: Row(
+        children: [
+          MoreCornerIcon(
+            icon: has ? Icons.cloud_done_rounded : Icons.cloud_upload_rounded,
             accent: MoreCornerColors.backup,
-            emphasized: true,
+            size: 54,
           ),
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
-          child: Row(
-            children: [
-              MoreCornerIcon(
-                icon: _encrypt ? Icons.lock_rounded : Icons.cloud_done_rounded,
-                accent: MoreCornerColors.backup,
-                size: 54,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.backupDataSafe,
-                      style: TextStyle(
-                        fontSize: ThalabType.bodyLg,
-                        fontWeight: ThalabType.heavy,
-                        color: ThalabPalette.text(context),
-                        height: 1.3,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      _lastInfo ?? l10n.backupNoneThisSession,
-                      style: TextStyle(
-                        fontSize: ThalabType.bodySm,
-                        color: ThalabPalette.muted(context),
-                        height: ThalabType.captionLineHeight,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              if (_busy)
-                SizedBox(
-                  width: 20,
-                  height: 20,
-                  child: CircularProgressIndicator(
-                    strokeWidth: 2.4,
-                    color: moreCornerReadable(context, MoreCornerColors.backup),
-                  ),
-                ),
-            ],
-          ),
-        ),
-        moreCornerGap,
-        Padding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
-          child: Text(
-            l10n.backupIncludes +
-                (_encrypt ? '' : l10n.backupUnencryptedWarning),
-            style: TextStyle(
-              color: ThalabPalette.muted(context),
-              fontSize: ThalabType.bodySm,
-              height: 1.6,
-            ),
-          ),
-        ),
-        moreCornerGap,
-        MoreCornerSettingRow(
-          icon: _encrypt ? Icons.lock_rounded : Icons.lock_open_rounded,
-          accent: MoreCornerColors.backup,
-          title: l10n.backupEncryptTitle,
-          subtitle: l10n.backupEncryptSubtitle,
-          onTap: _busy
-              ? null
-              : () => setState(() {
-                  _encrypt = !_encrypt;
-                  if (!_encrypt) {
-                    _passwordCtrl.clear();
-                    _passwordConfirmCtrl.clear();
-                  }
-                }),
-          trailing: Switch(
-            value: _encrypt,
-            onChanged: _busy
-                ? null
-                : (v) => setState(() {
-                    _encrypt = v;
-                    if (!v) {
-                      _passwordCtrl.clear();
-                      _passwordConfirmCtrl.clear();
-                    }
-                  }),
-          ),
-        ),
-        if (_encrypt) ...[
-          moreCornerGap,
-          Container(
-            decoration: moreCornerCardDecoration(
-              context,
-              accent: MoreCornerColors.backup,
-            ),
-            padding: const EdgeInsets.all(16),
+          const SizedBox(width: 12),
+          Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  l10n.backupEncryptedNote,
+                  has ? l10n.backupDataSafe : l10n.backupFirstTitle,
                   style: TextStyle(
-                    color: ThalabPalette.muted(context),
+                    fontSize: ThalabType.bodyLg,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(context),
+                    height: 1.3,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  has ? _lastInfoText(l10n) : l10n.backupFirstBody,
+                  style: TextStyle(
                     fontSize: ThalabType.bodySm,
-                    height: 1.6,
+                    color: ThalabPalette.muted(context),
+                    height: ThalabType.captionLineHeight,
                   ),
                 ),
-                const SizedBox(height: 12),
-                TextField(
-                  controller: _passwordCtrl,
-                  obscureText: !_showPassword,
-                  autofillHints: const [AutofillHints.newPassword],
-                  textInputAction: TextInputAction.next,
-                  decoration: _passwordDecoration(
-                    l10n.backupPasswordLabel,
-                    hint: l10n.backupPasswordHint,
-                    suffixIcon: IconButton(
-                      tooltip: _showPassword
-                          ? l10n.backupHidePassword
-                          : l10n.backupShowPassword,
-                      icon: Icon(
-                        _showPassword
-                            ? Icons.visibility_off_rounded
-                            : Icons.visibility_rounded,
-                      ),
-                      color: ThalabPalette.muted(context),
-                      onPressed: () =>
-                          setState(() => _showPassword = !_showPassword),
-                    ),
+              ],
+            ),
+          ),
+          if (_busy)
+            SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2.4,
+                color: moreCornerReadable(context, MoreCornerColors.backup),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _noteCard(IconData icon, String title, String body) {
+    return Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.backup,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          MoreCornerIcon(icon: icon, accent: MoreCornerColors.backup),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: TextStyle(
+                    fontSize: ThalabType.bodyLg,
+                    fontWeight: ThalabType.heavy,
+                    color: ThalabPalette.text(context),
+                    height: 1.35,
                   ),
                 ),
-                const SizedBox(height: 10),
-                TextField(
-                  controller: _passwordConfirmCtrl,
-                  obscureText: !_showPassword,
-                  autofillHints: const [AutofillHints.newPassword],
-                  textInputAction: TextInputAction.done,
-                  decoration: _passwordDecoration(
-                    l10n.backupPasswordConfirmLabel,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                Semantics(
-                  liveRegion: true,
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Icon(
-                        Icons.warning_amber_rounded,
-                        size: 18,
-                        color: ThalabPalette.readable(
-                          context,
-                          ThalabPalette.goldDeep,
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          l10n.backupPasswordWarning,
-                          style: TextStyle(
-                            fontSize: ThalabType.bodySm,
-                            fontWeight: ThalabType.bold,
-                            color: ThalabPalette.text(context),
-                            height: 1.55,
-                          ),
-                        ),
-                      ),
-                    ],
+                const SizedBox(height: 2),
+                Text(
+                  body,
+                  style: TextStyle(
+                    fontSize: ThalabType.bodySm,
+                    color: ThalabPalette.muted(context),
+                    height: 1.55,
                   ),
                 ),
               ],
             ),
           ),
         ],
-        moreCornerGap,
-        Opacity(
-          opacity: _busy ? 0.55 : 1,
-          child: MoreCornerCard(
-            icon: Icons.share_rounded,
-            accent: MoreCornerColors.backup,
-            title: l10n.backupShareFile,
-            emphasized: true,
-            onTap: _busy ? null : () => _export(share: true),
+      ),
+    );
+  }
+
+  List<Widget> _homeChildren(AppLocalizations l10n) => [
+    _statusCard(l10n),
+    moreCornerGap,
+    MoreCornerCard(
+      icon: Icons.add_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupCreateNew,
+      subtitle: l10n.backupCreateNewSub,
+      emphasized: true,
+      onTap: _busy ? null : () => setState(() => _view = _BackupView.create),
+    ),
+    moreCornerGap,
+    MoreCornerCard(
+      icon: Icons.restore_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupRestoreSection,
+      subtitle: l10n.backupRestoreSub,
+      onTap: _busy ? null : () => setState(() => _view = _BackupView.restore),
+    ),
+    moreCornerGap,
+    MoreCornerCard(
+      icon: Icons.receipt_long_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupContentsTitle,
+      subtitle: l10n.backupContentsSub,
+      onTap: () => setState(() => _view = _BackupView.contents),
+    ),
+    if (_lastAt != null) ...[
+      moreCornerGap,
+      _noteCard(
+        Icons.cloud_done_rounded,
+        l10n.backupLastYours,
+        _lastInfoText(l10n),
+      ),
+    ],
+    moreCornerGap,
+    MoreCornerSettingRow(
+      icon: Icons.alarm_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupReminderTitle,
+      subtitle: l10n.backupReminderSub,
+      onTap: () => _setReminder(!_reminderOn),
+      trailing: Switch(value: _reminderOn, onChanged: (v) => _setReminder(v)),
+    ),
+    moreCornerGap,
+    Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+      child: Text(
+        l10n.backupOnYourDevice,
+        style: TextStyle(
+          color: ThalabPalette.muted(context),
+          fontSize: ThalabType.bodySm,
+          height: 1.6,
+        ),
+      ),
+    ),
+  ];
+
+  Widget _strengthMeter(AppLocalizations l10n) {
+    final strength = backupPasswordStrength(_passwordCtrl.text);
+    final label = switch (strength) {
+      0 => l10n.backupStrengthTooShort,
+      1 => l10n.backupStrengthWeak,
+      2 => l10n.backupStrengthMedium,
+      _ => l10n.backupStrengthStrong,
+    };
+    final color = switch (strength) {
+      0 || 1 => ThalabPalette.emberDeep,
+      2 => ThalabPalette.goldDeep,
+      _ => ThalabPalette.sageDeep,
+    };
+    return Semantics(
+      liveRegion: true,
+      label: '${l10n.backupStrengthTitle}: $label',
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              for (var i = 0; i < 3; i++) ...[
+                Expanded(
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(3),
+                      color: i < strength
+                          ? ThalabPalette.readable(context, color)
+                          : ThalabPalette.border(context),
+                    ),
+                  ),
+                ),
+                if (i < 2) const SizedBox(width: 6),
+              ],
+            ],
           ),
-        ),
-        moreCornerGap,
-        Opacity(
-          opacity: _busy ? 0.55 : 1,
-          child: MoreCornerCard(
-            icon: Icons.copy_rounded,
-            accent: MoreCornerColors.backup,
-            title: l10n.backupCopyToClipboard,
-            onTap: _busy ? null : () => _export(share: false),
-          ),
-        ),
-        MoreCornerSectionTitle(
-          title: l10n.backupRestoreSection,
-          icon: Icons.restore_rounded,
-        ),
-        Opacity(
-          opacity: _busy ? 0.55 : 1,
-          child: MoreCornerCard(
-            icon: Icons.upload_file_rounded,
-            accent: MoreCornerColors.backup,
-            title: l10n.vaultAddFile,
-            emphasized: true,
-            onTap: _busy ? null : _importFromFile,
-          ),
-        ),
-        moreCornerGap,
-        Padding(
-          padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
-          child: Text(
-            l10n.backupRestoreHint,
+          const SizedBox(height: 6),
+          Text(
+            '${l10n.backupStrengthTitle}: $label',
             style: TextStyle(
-              color: ThalabPalette.muted(context),
               fontSize: ThalabType.bodySm,
-              height: 1.6,
-            ),
-          ),
-        ),
-        moreCornerGap,
-        Container(
-          decoration: moreCornerCardDecoration(
-            context,
-            accent: MoreCornerColors.backup,
-          ),
-          child: TextField(
-            controller: _pasteCtrl,
-            maxLines: 6,
-            minLines: 4,
-            style: TextStyle(
-              fontSize: ThalabType.bodySm,
-              fontFamily: 'monospace',
+              fontWeight: ThalabType.bold,
               color: ThalabPalette.text(context),
             ),
-            decoration: InputDecoration(
-              hintText: '{ "app": "Thalab Super App", ... }',
-              hintStyle: TextStyle(color: ThalabPalette.muted(context)),
-              border: InputBorder.none,
-              contentPadding: const EdgeInsets.all(14),
+          ),
+          Text(
+            l10n.backupStrengthHint,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              color: ThalabPalette.muted(context),
+              height: 1.5,
             ),
           ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _createChildren(AppLocalizations l10n) => [
+    MoreCornerSettingRow(
+      icon: _encrypt ? Icons.lock_rounded : Icons.lock_open_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupEncryptTitle,
+      subtitle: l10n.backupEncryptSubtitle,
+      onTap: _busy
+          ? null
+          : () => setState(() {
+              _encrypt = !_encrypt;
+              if (!_encrypt) {
+                _passwordCtrl.clear();
+                _passwordConfirmCtrl.clear();
+              }
+            }),
+      trailing: Switch(
+        value: _encrypt,
+        onChanged: _busy
+            ? null
+            : (v) => setState(() {
+                _encrypt = v;
+                if (!v) {
+                  _passwordCtrl.clear();
+                  _passwordConfirmCtrl.clear();
+                }
+              }),
+      ),
+    ),
+    if (_encrypt) ...[
+      moreCornerGap,
+      Container(
+        decoration: moreCornerCardDecoration(
+          context,
+          accent: MoreCornerColors.backup,
         ),
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            TextField(
+              controller: _passwordCtrl,
+              obscureText: !_showPassword,
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.next,
+              decoration: _passwordDecoration(
+                l10n.backupPasswordLabel,
+                hint: l10n.backupPasswordHint,
+                suffixIcon: IconButton(
+                  tooltip: _showPassword
+                      ? l10n.backupHidePassword
+                      : l10n.backupShowPassword,
+                  icon: Icon(
+                    _showPassword
+                        ? Icons.visibility_off_rounded
+                        : Icons.visibility_rounded,
+                  ),
+                  color: ThalabPalette.muted(context),
+                  onPressed: () =>
+                      setState(() => _showPassword = !_showPassword),
+                ),
+              ),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _passwordConfirmCtrl,
+              obscureText: !_showPassword,
+              autofillHints: const [AutofillHints.newPassword],
+              textInputAction: TextInputAction.done,
+              decoration: _passwordDecoration(l10n.backupPasswordConfirmLabel),
+            ),
+            const SizedBox(height: 14),
+            _strengthMeter(l10n),
+            const SizedBox(height: 12),
+            Semantics(
+              liveRegion: true,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(
+                    Icons.warning_amber_rounded,
+                    size: 18,
+                    color: ThalabPalette.readable(
+                      context,
+                      ThalabPalette.goldDeep,
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.backupPasswordWarning,
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        fontWeight: ThalabType.bold,
+                        color: ThalabPalette.text(context),
+                        height: 1.55,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ] else ...[
+      moreCornerGap,
+      _noteCard(
+        Icons.lock_open_rounded,
+        l10n.backupUnencryptedTitle,
+        l10n.backupUnencryptedWarning.trim(),
+      ),
+    ],
+    moreCornerGap,
+    Opacity(
+      opacity: _busy ? 0.55 : 1,
+      child: MoreCornerCard(
+        icon: Icons.add_rounded,
+        accent: MoreCornerColors.backup,
+        title: l10n.backupCreateAction,
+        emphasized: true,
+        onTap: _busy ? null : _create,
+      ),
+    ),
+  ];
+
+  List<Widget> _readyChildren(AppLocalizations l10n) {
+    final json = _generatedJson ?? '';
+    return [
+      _noteCard(
+        Icons.folder_zip_rounded,
+        _generatedName ?? l10n.backupReadyTitle,
+        <String>[
+          l10n.backupSizeKb((json.length / 1024).toStringAsFixed(1)),
+          if (_generatedEncrypted) l10n.backupEncryptedTag,
+        ].join(' • '),
+      ),
+      moreCornerGap,
+      Opacity(
+        opacity: _busy ? 0.55 : 1,
+        child: MoreCornerCard(
+          icon: Icons.share_rounded,
+          accent: MoreCornerColors.backup,
+          title: l10n.backupShareFile,
+          emphasized: true,
+          onTap: _busy ? null : () => _export(share: true),
+        ),
+      ),
+      moreCornerGap,
+      Opacity(
+        opacity: _busy ? 0.55 : 1,
+        child: MoreCornerCard(
+          icon: Icons.copy_rounded,
+          accent: MoreCornerColors.backup,
+          title: l10n.backupCopyToClipboard,
+          subtitle: l10n.backupClipboardClearNote,
+          onTap: _busy ? null : () => _export(share: false),
+        ),
+      ),
+      moreCornerGap,
+      _noteCard(
+        Icons.lightbulb_outline_rounded,
+        l10n.backupSendWhereTitle,
+        l10n.backupSendWhereBody,
+      ),
+      if (_lastAt != null) ...[
         moreCornerGap,
-        Opacity(
-          opacity: _busy ? 0.55 : 1,
-          child: MoreCornerCard(
-            icon: Icons.restore_rounded,
-            accent: MoreCornerColors.backup,
-            title: l10n.backupRestoreData,
-            onTap: _busy ? null : _restore,
-          ),
+        _noteCard(
+          Icons.cloud_done_rounded,
+          l10n.backupLastRecorded,
+          _lastInfoText(l10n),
         ),
       ],
+      moreCornerGap,
+      MoreCornerCard(
+        icon: Icons.check_rounded,
+        accent: MoreCornerColors.backup,
+        title: l10n.backupDone,
+        onTap: () => setState(() {
+          _generatedJson = null;
+          _view = _BackupView.home;
+        }),
+      ),
+    ];
+  }
+
+  Widget _contentsList(String title, List<String> items, bool inside) {
+    return Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.backup,
+        emphasized: inside,
+      ),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                inside ? Icons.check_circle_rounded : Icons.cancel_rounded,
+                size: 20,
+                color: ThalabPalette.readable(
+                  context,
+                  inside ? ThalabPalette.sageDeep : ThalabPalette.emberDeep,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                title,
+                style: TextStyle(
+                  fontSize: ThalabType.bodyLg,
+                  fontWeight: ThalabType.heavy,
+                  color: ThalabPalette.text(context),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Wrap(
+            spacing: 8,
+            runSpacing: 8,
+            children: [
+              for (final item in items)
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 6,
+                  ),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(color: ThalabPalette.border(context)),
+                    color: ThalabPalette.card(context),
+                  ),
+                  child: Text(
+                    item,
+                    style: TextStyle(
+                      fontSize: ThalabType.bodySm,
+                      fontWeight: ThalabType.medium,
+                      color: ThalabPalette.text(context),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  List<Widget> _contentsChildren(AppLocalizations l10n) => [
+    _contentsList(l10n.backupInsideTitle, [
+      l10n.backupInsideProfile,
+      l10n.backupInsideNotes,
+      l10n.backupInsideAlarms,
+      l10n.backupInsidePrayer,
+      l10n.backupInsideAdhkar,
+      l10n.backupInsideKhatma,
+      l10n.backupInsideAppearance,
+      l10n.backupInsidePlaylists,
+      l10n.backupInsideSadaqah,
+    ], true),
+    moreCornerGap,
+    _contentsList(l10n.backupOutsideTitle, [
+      l10n.backupOutsideVault,
+      l10n.backupOutsideMedia,
+    ], false),
+    moreCornerGap,
+    _noteCard(
+      Icons.lock_rounded,
+      l10n.backupOutsideVault,
+      l10n.backupVaultOwnExport,
+    ),
+    moreCornerGap,
+    _noteCard(
+      Icons.phone_android_rounded,
+      l10n.backupDeviceOnlyTitle,
+      l10n.backupDeviceOnlyBody,
+    ),
+    moreCornerGap,
+    MoreCornerCard(
+      icon: Icons.lock_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupVaultExportAction,
+      subtitle: l10n.backupVaultExportSub,
+      onTap: () => AppRoutes.push(context, AppRoute.vault2),
+    ),
+  ];
+
+  List<Widget> _restoreChildren(AppLocalizations l10n) => [
+    Opacity(
+      opacity: _busy ? 0.55 : 1,
+      child: MoreCornerCard(
+        icon: Icons.upload_file_rounded,
+        accent: MoreCornerColors.backup,
+        title: l10n.backupPickFile,
+        emphasized: true,
+        onTap: _busy ? null : _importFromFile,
+      ),
+    ),
+    moreCornerGap,
+    Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+      child: Text(
+        l10n.backupOrPaste,
+        style: TextStyle(
+          color: ThalabPalette.muted(context),
+          fontSize: ThalabType.bodySm,
+          fontWeight: ThalabType.bold,
+        ),
+      ),
+    ),
+    moreCornerGap,
+    Container(
+      decoration: moreCornerCardDecoration(
+        context,
+        accent: MoreCornerColors.backup,
+      ),
+      child: TextField(
+        controller: _pasteCtrl,
+        maxLines: 6,
+        minLines: 4,
+        style: TextStyle(
+          fontSize: ThalabType.bodySm,
+          fontFamily: 'monospace',
+          color: ThalabPalette.text(context),
+        ),
+        decoration: InputDecoration(
+          hintText: '{ "app": "Thalab Super App", ... }',
+          hintStyle: TextStyle(color: ThalabPalette.muted(context)),
+          border: InputBorder.none,
+          contentPadding: const EdgeInsets.all(14),
+        ),
+      ),
+    ),
+    moreCornerGap,
+    Opacity(
+      opacity: _busy ? 0.55 : 1,
+      child: MoreCornerCard(
+        icon: Icons.restore_rounded,
+        accent: MoreCornerColors.backup,
+        title: l10n.backupRestoreFromPaste,
+        onTap: _busy ? null : _restore,
+      ),
+    ),
+    if (_lastSeenName != null) ...[
+      moreCornerGap,
+      MoreCornerCard(
+        icon: Icons.folder_zip_rounded,
+        accent: MoreCornerColors.backup,
+        title: l10n.backupLastSeenFile,
+        subtitle: '$_lastSeenName\n${_lastSeenInfo ?? ''}',
+        onTap: _busy ? null : _importFromFile,
+      ),
+    ],
+    moreCornerGap,
+    Padding(
+      padding: const EdgeInsetsDirectional.symmetric(horizontal: 4),
+      child: Text(
+        l10n.backupFileLimits,
+        style: TextStyle(
+          color: ThalabPalette.muted(context),
+          fontSize: ThalabType.bodySm,
+          height: 1.6,
+        ),
+      ),
+    ),
+    moreCornerGap,
+    _noteCard(
+      Icons.shield_rounded,
+      l10n.backupNoChangeYetTitle,
+      l10n.backupNoChangeYetBody,
+    ),
+  ];
+
+  List<Widget> _successChildren(AppLocalizations l10n) => [
+    _noteCard(
+      Icons.check_circle_rounded,
+      l10n.backupRestoredTitle,
+      l10n.backupRestoredBody,
+    ),
+    moreCornerGap,
+    _noteCard(
+      Icons.cloud_upload_rounded,
+      l10n.backupFirstTitle,
+      l10n.backupFirstBody,
+    ),
+    moreCornerGap,
+    MoreCornerCard(
+      icon: Icons.add_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupCreateNew,
+      subtitle: l10n.backupCreateNewSub,
+      emphasized: true,
+      onTap: () => setState(() => _view = _BackupView.create),
+    ),
+    moreCornerGap,
+    MoreCornerCard(
+      icon: Icons.check_rounded,
+      accent: MoreCornerColors.backup,
+      title: l10n.backupDone,
+      onTap: () => setState(() => _view = _BackupView.home),
+    ),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final (title, children) = switch (_view) {
+      _BackupView.home => (l10n.backupTitle, _homeChildren(l10n)),
+      _BackupView.create => (l10n.backupCreateTitle, _createChildren(l10n)),
+      _BackupView.ready => (l10n.backupReadyTitle, _readyChildren(l10n)),
+      _BackupView.contents => (
+        l10n.backupContentsTitle,
+        _contentsChildren(l10n),
+      ),
+      _BackupView.restore => (
+        l10n.backupRestoreSection,
+        _restoreChildren(l10n),
+      ),
+      _BackupView.success => (l10n.backupTitle, _successChildren(l10n)),
+    };
+    return PopScope(
+      canPop: _view == _BackupView.home,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _view != _BackupView.home) {
+          setState(() {
+            if (_view == _BackupView.ready) _generatedJson = null;
+            _view = _BackupView.home;
+          });
+        }
+      },
+      child: MoreCornerScaffold(
+        title: title,
+        // سماوي هوية النسخ: نفس لون بطاقته في «المزيد»،
+        // والثعلب يحتفل مطمئنًا في الترويسة.
+        accent: MoreCornerColors.backup,
+        foxAsset: 'assets/images/onboarding/fox_celebrate.webp',
+        children: children,
+      ),
     );
   }
 }

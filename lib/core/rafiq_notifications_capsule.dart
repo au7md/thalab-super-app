@@ -142,6 +142,62 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
     }
   }
 
+  /// جدولة/إلغاء تذكير النسخ الاحتياطي الشهري. الموعد يحسبه
+  /// المتصل من آخر نسخة؛ هنا الجدولة فقط، وتحترم المفتاح
+  /// الرئيسي للإشعارات كما باقي التذكيرات.
+  Future<void> syncBackupReminder({
+    required bool enabled,
+    required String title,
+    required String body,
+    required DateTime nextAt,
+  }) async {
+    await init();
+    if (!_initialized) return;
+    final prefs = await SharedPreferences.getInstance();
+    final masterOn = prefs.getBool('notif_master_enabled') ?? true;
+    if (!enabled || !masterOn || !nextAt.isAfter(DateTime.now())) {
+      await _plugin.cancel(
+        RafiqNotificationsService.backupReminderNotificationId,
+      );
+      return;
+    }
+    await _configureLocalTimeZone();
+    await _ensureChannel(
+      id: 'thalab_backup_${RafiqNotificationsService._cv}',
+      name: title,
+      importance: Importance.defaultImportance,
+    );
+    final exact = await canScheduleExactAlarms();
+    try {
+      await _plugin.zonedSchedule(
+        RafiqNotificationsService.backupReminderNotificationId,
+        title,
+        body,
+        tz.TZDateTime.from(nextAt, tz.local),
+        NotificationDetails(
+          android: AndroidNotificationDetails(
+            'thalab_backup_${RafiqNotificationsService._cv}',
+            title,
+            importance: Importance.defaultImportance,
+            priority: Priority.defaultPriority,
+          ),
+          iOS: const DarwinNotificationDetails(
+            presentAlert: true,
+            presentSound: true,
+          ),
+        ),
+        androidScheduleMode: exact
+            ? AndroidScheduleMode.exactAllowWhileIdle
+            : AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation:
+            UILocalNotificationDateInterpretation.absoluteTime,
+        payload: 'backup',
+      );
+    } catch (err) {
+      await _logError('backup reminder', err);
+    }
+  }
+
   /// إعادة جدولة ما مسحه cancelAll وليس من جدولات هذه الخدمة:
   /// كبسولات الجيب (من خريطتها المحفوظة، بلا فتح الجيب وبلا أي
   /// محتوى) وتنبيه انتهاء مرحلة التركيز الجارية (من حالة
@@ -172,6 +228,35 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
         }
       }
       await _restoreAdhanLaterReminder(prefs);
+      // تذكير النسخ الشهري يعود بعد cancelAll إن كان مفعّلًا:
+      // موعده من آخر نسخة محفوظة، ونصه من لغة التطبيق الحالية.
+      if (prefs.getBool('backup_reminder_enabled') ?? false) {
+        final lastMs = prefs.getInt('last_backup_at_ms');
+        final last = lastMs == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(lastMs);
+        final now = DateTime.now();
+        var next = DateTime(
+          (last ?? now).year,
+          (last ?? now).month,
+          (last ?? now).day,
+          10,
+        ).add(const Duration(days: 30));
+        if (!next.isAfter(now)) {
+          next = DateTime(
+            now.year,
+            now.month,
+            now.day,
+            10,
+          ).add(const Duration(days: 30));
+        }
+        await syncBackupReminder(
+          enabled: true,
+          title: _l10n.backupReminderTitle,
+          body: _l10n.backupReminderBody,
+          nextAt: next,
+        );
+      }
     } catch (e) {
       await _logError('restore foreign notifications', e);
     }

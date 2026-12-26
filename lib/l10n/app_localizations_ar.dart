@@ -11598,4 +11598,194 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vaultNotesFilesTitle => 'ملاحظات وملفات';
+
+  @override
+  String get backupEncryptedTag => 'مشفّرة';
+
+  @override
+  String backupSizeKb(String size) {
+    return '$size كيلوبايت';
+  }
+
+  @override
+  String get backupFirstTitle => 'لسه معملتش نسخة؟';
+
+  @override
+  String get backupFirstBody => 'نسخة واحدة مشفّرة تحفظ تعبك كله';
+
+  @override
+  String get backupCreateNew => 'إنشاء نسخة جديدة';
+
+  @override
+  String get backupCreateNewSub => 'مشفّرة بكلمة مرورك';
+
+  @override
+  String get backupRestoreSub => 'من ملف أو لصق';
+
+  @override
+  String get backupContentsTitle => 'محتوى النسخة';
+
+  @override
+  String get backupContentsSub => 'إيه اللي جوه النسخة؟ وإيه اللي برّه';
+
+  @override
+  String get backupLastYours => 'آخر نسخة عندك';
+
+  @override
+  String get backupReminderTitle => 'تذكير بالنسخ';
+
+  @override
+  String get backupReminderSub => 'كل شهر، عشان متنساش';
+
+  @override
+  String get backupReminderBody =>
+      'عدّى شهر على آخر نسخة. اعمل نسخة جديدة وحفظها برّه الهاتف.';
+
+  @override
+  String get backupOnYourDevice =>
+      'النسخة على جهازك أنت، مش عندنا. احفظها في مكان تفتكره.';
+
+  @override
+  String get backupCreateTitle => 'نسخة جديدة';
+
+  @override
+  String get backupStrengthTitle => 'قوة كلمة المرور';
+
+  @override
+  String get backupStrengthTooShort => 'قصيرة';
+
+  @override
+  String get backupStrengthWeak => 'ضعيفة';
+
+  @override
+  String get backupStrengthMedium => 'متوسطة';
+
+  @override
+  String get backupStrengthStrong => 'قوية';
+
+  @override
+  String get backupStrengthHint => 'حروف وأرقام ورمز، أأمن';
+
+  @override
+  String get backupUnencryptedTitle => 'من غير تشفير؟';
+
+  @override
+  String get backupCreateAction => 'إنشاء النسخة';
+
+  @override
+  String get backupReadyTitle => 'نسختك جاهزة';
+
+  @override
+  String get backupClipboardClearNote =>
+      'هنمسحها من الحافظة لوحدنا بعد دقيقتين';
+
+  @override
+  String get backupSendWhereTitle => 'ابعتها فين؟';
+
+  @override
+  String get backupSendWhereBody =>
+      'درايف، أو واتساب لنفسك، أو الإيميل، أو كمبيوترك — المهم برّه الهاتف.';
+
+  @override
+  String get backupLastRecorded => 'آخر نسخة اتسجلت';
+
+  @override
+  String get backupDone => 'تمام';
+
+  @override
+  String get backupInsideTitle => 'جوه النسخة';
+
+  @override
+  String get backupInsideProfile => 'الملف الشخصي';
+
+  @override
+  String get backupInsideNotes => 'الملاحظات';
+
+  @override
+  String get backupInsideAlarms => 'المنبّهات';
+
+  @override
+  String get backupInsidePrayer => 'مواقيت الصلاة والمؤذن';
+
+  @override
+  String get backupInsideAdhkar => 'الأذكار والورد';
+
+  @override
+  String get backupInsideKhatma => 'الختمة وعلامات الآيات';
+
+  @override
+  String get backupInsideAppearance => 'المظهر والخط';
+
+  @override
+  String get backupInsidePlaylists => 'قوائم التلاوات والصوتيات';
+
+  @override
+  String get backupInsideSadaqah => 'صدقة جارية';
+
+  @override
+  String get backupOutsideTitle => 'برّه النسخة';
+
+  @override
+  String get backupOutsideVault => 'خزنة الثعلب السرية';
+
+  @override
+  String get backupOutsideMedia => 'صور وملفات الجهاز';
+
+  @override
+  String get backupVaultOwnExport =>
+      'الخزنة ليها تصديرها المشفّر المستقل من جواها، برقمها هي.';
+
+  @override
+  String get backupDeviceOnlyTitle => 'حاجات الجهاز بس';
+
+  @override
+  String get backupDeviceOnlyBody =>
+      'مسارات الملفات وسجل الأخطاء وأذونات الجهاز مش بتسافر مع النسخة.';
+
+  @override
+  String get backupVaultExportAction => 'تصدير الخزنة';
+
+  @override
+  String get backupVaultExportSub => 'من داخل الخزنة نفسها';
+
+  @override
+  String get backupPickFile => 'اختيار ملف النسخة';
+
+  @override
+  String get backupOrPaste => '— أو الصق محتواها —';
+
+  @override
+  String get backupRestoreFromPaste => 'استعادة من اللصق';
+
+  @override
+  String get backupLastSeenFile => 'آخر ملف نسخة شفناه';
+
+  @override
+  String get backupFileLimits => 'الملف لازم يكون نسخة ثعلب، وأصغر من 10 ميجا.';
+
+  @override
+  String get backupNoChangeYetTitle => 'مش هنغيّر حاجة على طول';
+
+  @override
+  String get backupNoChangeYetBody => 'هنوريك ملخص النسخة الأول، وأنت تأكد.';
+
+  @override
+  String get backupOpenBackup => 'فتح النسخة';
+
+  @override
+  String get backupRestoreReplace =>
+      'هتستبدل بياناتك الحالية: إعداداتك وملاحظاتك ومنبّهاتك.';
+
+  @override
+  String get backupRestoreNoUndo =>
+      'الاستعادة مفيهاش تراجع. لو عايز، اعمل نسخة من بياناتك الحالية الأول.';
+
+  @override
+  String get backupRestoreNow => 'استعادة دلوقتي';
+
+  @override
+  String get backupRestoredTitle => 'تمت استعادة بياناتك';
+
+  @override
+  String get backupRestoredBody => 'كل حاجة رجعت زي ما كانت في النسخة.';
 }
