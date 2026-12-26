@@ -322,10 +322,10 @@ class _BackupScreenState extends State<BackupScreen> {
       });
     } catch (e) {
       ErrorLog.instance.record(
-        'backup export failed',
+        'backup create failed',
         StackTrace.current,
         kind: 'backup',
-        where: 'backup:export',
+        where: 'backup:create',
         errorType: '${e.runtimeType}',
       );
       // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم،
