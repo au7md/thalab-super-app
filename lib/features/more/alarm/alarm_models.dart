@@ -1,8 +1,11 @@
 import 'package:hijri/hijri_calendar.dart';
 
-enum AlarmProfile { general, study, work, late, travel }
+/// تكرار المنبّه اختيارين فقط كما اعتمد أحمد: مرة واحدة في
+/// تاريخ محدد، أو مخصص (أيام محددة أو كل كام يوم).
+enum AlarmRepeat { once, custom }
 
-enum AlarmRepeat { once, daily, weekdays, custom, interval, date }
+/// شكل التكرار المخصص.
+enum AlarmCustomMode { days, interval }
 
 enum AlarmChallenge { none, math, typing, memory }
 
@@ -15,12 +18,11 @@ class FoxAlarm {
     required this.minute,
     this.label = '',
     this.enabled = true,
-    this.profile = AlarmProfile.general,
     this.repeat = AlarmRepeat.once,
+    this.customMode = AlarmCustomMode.days,
     this.weekdays = const {7, 1, 2, 3, 4},
     this.intervalDays = 2,
     this.anchorDate,
-    this.specificDate,
     this.soundId = 'marimba_morning',
     this.gradualVolume = true,
     this.volumePct = 100,
@@ -37,14 +39,17 @@ class FoxAlarm {
   final String id;
   final int hour;
   final int minute;
+
+  /// اسم المنبّه: يظهر على كارته في الرئيسية كما كتبه المستخدم.
   final String label;
   final bool enabled;
-  final AlarmProfile profile;
   final AlarmRepeat repeat;
+  final AlarmCustomMode customMode;
   final Set<int> weekdays; // DateTime.weekday: Mon=1..Sun=7
   final int intervalDays;
+
+  /// يوم موعد «مرة واحدة»، أو مرساة بداية «كل كام يوم».
   final DateTime? anchorDate;
-  final DateTime? specificDate;
   final String soundId;
   final bool gradualVolume;
   final int volumePct;
@@ -63,12 +68,11 @@ class FoxAlarm {
     int? minute,
     String? label,
     bool? enabled,
-    AlarmProfile? profile,
     AlarmRepeat? repeat,
+    AlarmCustomMode? customMode,
     Set<int>? weekdays,
     int? intervalDays,
     DateTime? anchorDate,
-    DateTime? specificDate,
     String? soundId,
     bool? gradualVolume,
     int? volumePct,
@@ -88,12 +92,11 @@ class FoxAlarm {
     minute: minute ?? this.minute,
     label: label ?? this.label,
     enabled: enabled ?? this.enabled,
-    profile: profile ?? this.profile,
     repeat: repeat ?? this.repeat,
+    customMode: customMode ?? this.customMode,
     weekdays: weekdays ?? this.weekdays,
     intervalDays: intervalDays ?? this.intervalDays,
     anchorDate: clearAnchor ? null : (anchorDate ?? this.anchorDate),
-    specificDate: specificDate ?? this.specificDate,
     soundId: soundId ?? this.soundId,
     gradualVolume: gradualVolume ?? this.gradualVolume,
     volumePct: volumePct ?? this.volumePct,
@@ -113,12 +116,11 @@ class FoxAlarm {
     'minute': minute,
     'label': label,
     'enabled': enabled,
-    'profile': profile.name,
     'repeat': repeat.name,
+    'customMode': customMode.name,
     'weekdays': weekdays.toList()..sort(),
     'intervalDays': intervalDays,
     'anchorDate': anchorDate?.toIso8601String(),
-    'specificDate': specificDate?.toIso8601String(),
     'soundId': soundId,
     'gradualVolume': gradualVolume,
     'volumePct': volumePct,
@@ -143,18 +145,54 @@ class FoxAlarm {
       for (final d in (raw['weekdays'] as List? ?? const []))
         if (d is num && d.toInt() >= 1 && d.toInt() <= 7) d.toInt(),
     };
+    // ترحيل التكرارات القديمة للاختيارين بلا فقد أي موعد:
+    // كل يوم = مخصص بكل الأيام، أيام الأسبوع = مخصص بأيامه
+    // المحفوظة، كل كام يوم = مخصص بالفاصل، تاريخ محدد = مرة
+    // واحدة بتاريخه. و«ملفاتي» القديمة تُتجاهل نهائيًا.
+    final legacyRepeat = '${raw['repeat'] ?? 'once'}';
+    final (repeat, customMode, migratedDays, anchor) = switch (legacyRepeat) {
+      'daily' => (
+        AlarmRepeat.custom,
+        AlarmCustomMode.days,
+        const {1, 2, 3, 4, 5, 6, 7},
+        date(raw['anchorDate']),
+      ),
+      'weekdays' || 'custom' => (
+        AlarmRepeat.custom,
+        pick(AlarmCustomMode.values, raw['customMode'], AlarmCustomMode.days),
+        days.isEmpty ? const {7, 1, 2, 3, 4} : days,
+        date(raw['anchorDate']),
+      ),
+      'interval' => (
+        AlarmRepeat.custom,
+        AlarmCustomMode.interval,
+        days.isEmpty ? const {7, 1, 2, 3, 4} : days,
+        date(raw['anchorDate']),
+      ),
+      'date' => (
+        AlarmRepeat.once,
+        AlarmCustomMode.days,
+        days.isEmpty ? const {7, 1, 2, 3, 4} : days,
+        date(raw['specificDate']) ?? date(raw['anchorDate']),
+      ),
+      _ => (
+        AlarmRepeat.once,
+        AlarmCustomMode.days,
+        days.isEmpty ? const {7, 1, 2, 3, 4} : days,
+        date(raw['anchorDate']),
+      ),
+    };
     return FoxAlarm(
       id: id,
       hour: ((raw['hour'] as num?)?.toInt() ?? 7).clamp(0, 23),
       minute: ((raw['minute'] as num?)?.toInt() ?? 0).clamp(0, 59),
       label: '${raw['label'] ?? ''}'.trim(),
       enabled: raw['enabled'] != false,
-      profile: pick(AlarmProfile.values, raw['profile'], AlarmProfile.general),
-      repeat: pick(AlarmRepeat.values, raw['repeat'], AlarmRepeat.once),
-      weekdays: days.isEmpty ? const {7, 1, 2, 3, 4} : days,
+      repeat: repeat,
+      customMode: customMode,
+      weekdays: migratedDays,
       intervalDays: ((raw['intervalDays'] as num?)?.toInt() ?? 2).clamp(2, 30),
-      anchorDate: date(raw['anchorDate']),
-      specificDate: date(raw['specificDate']),
+      anchorDate: anchor,
       soundId: switch ('${raw['soundId'] ?? 'marimba_morning'}') {
         // أصوات قديمة محذوفة تُرحَّل للمدمج الجديد.
         'classic_digital' ||
@@ -185,65 +223,6 @@ class FoxAlarm {
       wakeConfirmation: raw['wakeConfirmation'] == true,
       skipHolidays: raw['skipHolidays'] == true,
       skipNextDate: date(raw['skipNextDate']),
-    );
-  }
-}
-
-class AlarmSettings {
-  const AlarmSettings({
-    this.vacationUntil,
-    this.customSkipDates = const {},
-    this.bedtimeEnabled = false,
-    this.bedtimeHours = 7.5,
-    this.skipHolidays = false,
-  });
-  final DateTime? vacationUntil;
-  final Set<String> customSkipDates; // yyyy-mm-dd
-  final bool bedtimeEnabled;
-  final double bedtimeHours;
-  final bool skipHolidays;
-
-  AlarmSettings copyWith({
-    DateTime? vacationUntil,
-    bool clearVacation = false,
-    Set<String>? customSkipDates,
-    bool? bedtimeEnabled,
-    double? bedtimeHours,
-    bool? skipHolidays,
-  }) => AlarmSettings(
-    vacationUntil: clearVacation ? null : (vacationUntil ?? this.vacationUntil),
-    customSkipDates: customSkipDates ?? this.customSkipDates,
-    bedtimeEnabled: bedtimeEnabled ?? this.bedtimeEnabled,
-    bedtimeHours: bedtimeHours ?? this.bedtimeHours,
-    skipHolidays: skipHolidays ?? this.skipHolidays,
-  );
-
-  Map<String, Object?> toJson() => {
-    'vacationUntil': vacationUntil?.toIso8601String(),
-    'customSkipDates': customSkipDates.toList()..sort(),
-    'bedtimeEnabled': bedtimeEnabled,
-    'bedtimeHours': bedtimeHours,
-    'skipHolidays': skipHolidays,
-  };
-
-  static AlarmSettings fromJson(Object? raw) {
-    if (raw is! Map) return const AlarmSettings();
-    return AlarmSettings(
-      vacationUntil: raw['vacationUntil'] is String
-          ? DateTime.tryParse(raw['vacationUntil'] as String)
-          : null,
-      customSkipDates: {
-        for (final d in (raw['customSkipDates'] as List? ?? const []))
-          if (d is String && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(d)) d,
-      },
-      bedtimeEnabled: raw['bedtimeEnabled'] == true,
-      // قديمًا كان عددًا صحيحًا + نصف ساعة عند الحساب.
-      bedtimeHours: switch (raw['bedtimeHours']) {
-        final int h => (h + 0.5).clamp(6.5, 8.5),
-        final num h => h.toDouble().clamp(6.5, 8.5),
-        _ => 7.5,
-      },
-      skipHolidays: raw['skipHolidays'] == true,
     );
   }
 }
@@ -303,7 +282,7 @@ bool isEgyptHoliday(DateTime date) {
 }
 
 /// فرق أيام تقويمي صرف: طرح منتصفَي ليل محليين عبر انتقال
-/// التوقيت الصيفي يعطي ٢٣/٢٥ ساعة فينزاح نمط «كل كذا يوم».
+/// التوقيت الصيفي يعطي ٢٣/٢٥ ساعة فينزاح نمط «كل كام يوم».
 int _calendarDayDiff(DateTime a, DateTime b) => DateTime.utc(
   a.year,
   a.month,
@@ -329,17 +308,15 @@ bool _matchesDay(FoxAlarm alarm, DateTime day, DateTime startDay) {
                       alarm.hour,
                       alarm.minute,
                     ).isAfter(day),
-    AlarmRepeat.daily => true,
-    AlarmRepeat.weekdays => alarm.weekdays.contains(d.weekday),
-    AlarmRepeat.custom => alarm.weekdays.contains(d.weekday),
-    AlarmRepeat.interval => () {
-      // بلا مرساة كان anchor=d فيطابق كل يوم (يومي متنكّر).
-      final anchor = alarmDateOnly(alarm.anchorDate ?? startDay);
-      final diff = _calendarDayDiff(d, anchor);
-      return diff >= 0 && diff % alarm.intervalDays == 0;
-    }(),
-    AlarmRepeat.date =>
-      alarm.specificDate != null && alarmDateOnly(alarm.specificDate!) == d,
+    AlarmRepeat.custom => switch (alarm.customMode) {
+      AlarmCustomMode.days => alarm.weekdays.contains(d.weekday),
+      AlarmCustomMode.interval => () {
+        // بلا مرساة كان anchor=d فيطابق كل يوم (يومي متنكّر).
+        final anchor = alarmDateOnly(alarm.anchorDate ?? startDay);
+        final diff = _calendarDayDiff(d, anchor);
+        return diff >= 0 && diff % alarm.intervalDays == 0;
+      }(),
+    },
   };
 }
 
@@ -374,9 +351,9 @@ FoxAlarm anchorOnceAlarm(FoxAlarm alarm, {DateTime? now}) {
   return alarm.copyWith(anchorDate: alarmDateOnly(intended));
 }
 
-/// هل انتهى منبّه «مرة واحدة»/بتاريخ ويجب إطفاؤه؟ ينتهي بحدث
-/// رنين فعلي من النظام الأصلي (إيقاف/غفوة/فوات/تأكيد) مهما
-/// كان يومه، أو بمرور موعده بأكثر من مهلة الرنين المتأخر
+/// هل انتهى منبّه «مرة واحدة» ويجب إطفاؤه؟ ينتهي بحدث رنين
+/// فعلي من النظام الأصلي (إيقاف/غفوة/فوات/تأكيد) مهما كان
+/// يومه، أو بمرور موعده بأكثر من مهلة الرنين المتأخر
 /// (١٥ دقيقة: جهاز كان مغلقًا فيرنّ فور إقلاعه). داخل المهلة
 /// لا يُطفأ قبل أن يرنّ، وإلا ألغت المزامنة رنينه المتأخر.
 bool isOneShotAlarmFinished(
@@ -384,13 +361,9 @@ bool isOneShotAlarmFinished(
   required DateTime now,
   Set<String> finishedIds = const {},
 }) {
-  if (alarm.repeat != AlarmRepeat.once && alarm.repeat != AlarmRepeat.date) {
-    return false;
-  }
+  if (alarm.repeat != AlarmRepeat.once) return false;
   if (finishedIds.contains(alarm.id)) return true;
-  final intendedDay = alarm.repeat == AlarmRepeat.once
-      ? alarm.anchorDate
-      : alarm.specificDate;
+  final intendedDay = alarm.anchorDate;
   if (intendedDay == null) return false;
   final intended = DateTime(
     intendedDay.year,
@@ -419,12 +392,11 @@ DateTime clampAlarmPickerDate(
   return day;
 }
 
-/// مواعيد المنبّه القادمة فعليًا بعد تطبيق الإجازة والتخطي
+/// مواعيد المنبّه القادمة فعليًا بعد تطبيق تخطّي المرة القادمة
 /// والعطلات. تُولَّد دفعة مستقبلية للنظام الأصلي حتى يرنّ بعد
 /// إعادة التشغيل ولو لم يُفتح التطبيق مدة طويلة.
 List<DateTime> alarmOccurrences(
-  FoxAlarm alarm,
-  AlarmSettings settings, {
+  FoxAlarm alarm, {
   DateTime? now,
   int maxCount = 60,
   int horizonDays = 370,
@@ -442,11 +414,6 @@ List<DateTime> alarmOccurrences(
     // التوقيت الصيفي كانت الإضافة تعود لليوم نفسه ٢٣:٠٠ فيتكرر
     // اليوم ويضيع موعد من الدفعة.
     final day = DateTime(start.year, start.month, start.day + offset);
-    if (alarm.repeat == AlarmRepeat.date &&
-        alarm.specificDate != null &&
-        day.isAfter(alarmDateOnly(alarm.specificDate!))) {
-      break;
-    }
     if (alarm.repeat == AlarmRepeat.once &&
         alarm.anchorDate != null &&
         day.isAfter(alarmDateOnly(alarm.anchorDate!))) {
@@ -461,37 +428,18 @@ List<DateTime> alarmOccurrences(
       alarm.minute,
     );
     if (!when.isAfter(start)) continue;
-    final repeating =
-        alarm.repeat != AlarmRepeat.once && alarm.repeat != AlarmRepeat.date;
-    if (repeating &&
-        settings.vacationUntil != null &&
-        !day.isAfter(alarmDateOnly(settings.vacationUntil!))) {
-      continue;
-    }
     if (alarm.skipNextDate != null &&
         alarmDateOnly(alarm.skipNextDate!) == day) {
       continue;
     }
-    // يوم خاص أضافه المستخدم صراحة في «نظامي» يُتخطّى دائمًا؛
-    // مفتاح العطلات للعطلات الرسمية وحدها. قبلها كان اليوم
-    // الخاص صامتًا ما لم يُفعَّل مفتاح العطلات لكل منبّه.
-    if (settings.customSkipDates.contains(alarmDayKey(day))) continue;
-    if ((alarm.skipHolidays || settings.skipHolidays) && isEgyptHoliday(day)) {
-      continue;
-    }
+    if (alarm.skipHolidays && isEgyptHoliday(day)) continue;
     out.add(when);
-    if (alarm.repeat == AlarmRepeat.once || alarm.repeat == AlarmRepeat.date) {
-      break;
-    }
+    if (alarm.repeat == AlarmRepeat.once) break;
   }
   return out;
 }
 
-DateTime? nextAlarmOccurrence(
-  FoxAlarm alarm,
-  AlarmSettings settings, {
-  DateTime? now,
-}) {
-  final list = alarmOccurrences(alarm, settings, now: now, maxCount: 1);
+DateTime? nextAlarmOccurrence(FoxAlarm alarm, {DateTime? now}) {
+  final list = alarmOccurrences(alarm, now: now, maxCount: 1);
   return list.isEmpty ? null : list.first;
 }

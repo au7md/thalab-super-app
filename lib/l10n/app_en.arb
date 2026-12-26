@@ -5046,13 +5046,8 @@
   "moreToolAlarmTitle": "Fox Alarm",
   "moreToolAlarmSubtitle": "Precise wake-ups with strong sounds and challenges",
   "alarmNextShort": "Next",
-  "alarmTime": "Time",
   "alarmDetails": "Details",
   "alarmNameShort": "Name",
-  "alarmRepeatOnceLong": "Once",
-  "alarmRepeatWeekdaysLong": "Weekdays",
-  "alarmRepeatCustomShort": "Custom",
-  "alarmSleepVacation": "Sleep & vacation",
   "alarmNoAlarmsYet": "No alarms yet",
   "alarmPresetFajr": "Fajr",
   "alarmSoundTitle": "Alarm sound",
@@ -5062,21 +5057,10 @@
   "alarmAfterRing": "After it rings",
   "alarmChallengeStop": "Stop challenge",
   "alarmSkipHolidaysShort": "Skip holidays",
-  "alarmSleepGoal": "Sleep goal",
-  "alarmEveryNight": "Every night",
   "alarmSnoozeShort": "Snooze",
   "alarmDuplicateLong": "Duplicate alarm",
-  "alarmCustomSkipShort": "Special skip days",
   "alarmSunriseShort": "Sunrise screen",
   "alarmAwakeDone": "I'm awake ✓",
-  "alarmHoursShort": "{hours}h",
-  "@alarmHoursShort": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTitle": "Alarm",
   "alarmToday": "Today",
   "alarmTomorrow": "Tomorrow",
@@ -5101,14 +5085,6 @@
       }
     }
   },
-  "alarmProfiles": "My profiles",
-  "alarmProfileAll": "All",
-  "alarmProfileStudy": "Study",
-  "alarmProfileWork": "Work",
-  "alarmProfileLate": "Late night",
-  "alarmProfileTravel": "Travel",
-  "alarmProfileGeneral": "General",
-  "alarmEmpty": "No alarms in this profile yet",
   "alarmNew": "New alarm",
   "alarmEdit": "Edit alarm",
   "alarmLabel": "Alarm name",
@@ -5116,19 +5092,7 @@
   "alarmRepeat": "Repeat",
   "alarmRepeatOnce": "Once",
   "alarmRepeatDaily": "Every day",
-  "alarmRepeatWeekdays": "Study days",
-  "alarmRepeatCustom": "Custom days",
-  "alarmRepeatInterval": "Every {days} days",
-  "@alarmRepeatInterval": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmRepeatDate": "Specific date",
-  "alarmIntervalDays": "Interval in days",
-  "alarmPickDate": "Pick a date",
+  "alarmRepeatCustom": "Custom",
   "alarmWake": "Wake-up",
   "alarmSound": "Sound",
   "alarmVibration": "Vibration",
@@ -5136,14 +5100,6 @@
   "alarmVibrationLight": "Light",
   "alarmVibrationStrong": "Strong",
   "alarmVibrationPulse": "Pulses",
-  "alarmSnoozeMinutes": "Snooze {minutes} minutes",
-  "@alarmSnoozeMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "alarmSnoozeMax": "Up to {count} times",
   "@alarmSnoozeMax": {
     "placeholders": {
@@ -5164,20 +5120,6 @@
   "alarmUndo": "Undo",
   "alarmSkipNext": "Skip next occurrence",
   "alarmSkippedNext": "The next occurrence will be skipped",
-  "alarmVacation": "Vacation mode",
-  "alarmAddSkipDay": "Add a day",
-  "alarmNoSkipDays": "No special days yet",
-  "alarmBedtime": "Bedtime reminder",
-  "alarmBedtimeTitle": "Bedtime",
-  "alarmBedtimeBody": "Your next alarm is {time} — sleep well",
-  "@alarmBedtimeBody": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmStatAverage": "Average wake-up",
   "alarmSoundMarimbaMorning": "Marimba morning",
   "alarmSoundGlassBells": "Glass bells",
   "alarmSoundKalimbaWalk": "Calm kalimba",
@@ -5229,13 +5171,13 @@
       }
     }
   },
-  "alarmWeekdayShortSat": "Sa",
-  "alarmWeekdayShortSun": "Su",
-  "alarmWeekdayShortMon": "Mo",
-  "alarmWeekdayShortTue": "Tu",
-  "alarmWeekdayShortWed": "We",
-  "alarmWeekdayShortThu": "Th",
-  "alarmWeekdayShortFri": "Fr",
+  "alarmWeekdayShortSat": "Sat",
+  "alarmWeekdayShortSun": "Sun",
+  "alarmWeekdayShortMon": "Mon",
+  "alarmWeekdayShortTue": "Tue",
+  "alarmWeekdayShortWed": "Wed",
+  "alarmWeekdayShortThu": "Thu",
+  "alarmWeekdayShortFri": "Fri",
   "alarmSourceNote": "The five alarm tones are from Clipabay under CC0 (public domain): one is built in and four download once, then work offline.",
   "recitationsTitle": "Quran Recitations",
   "recitationsBrand": "Thalab Rafiq",
@@ -5679,5 +5621,33 @@
   "privacyNoAccountTitle": "No account and no ads",
   "privacyNoAccountSub": "And no tracking",
   "privacyOnDeviceTitle": "Your data on your device",
-  "privacyOnDeviceSub": "Backups are your choice, with your password"
+  "privacyOnDeviceSub": "Backups are your choice, with your password",
+  "alarmEditShort": "Edit",
+  "alarmOptions": "Options",
+  "alarmCustomDays": "Specific days",
+  "alarmCustomInterval": "Every few days",
+  "alarmIntervalSummary": "Repeats at the same interval from its start day",
+  "alarmDate": "Date",
+  "alarmOnceRings": "Rings",
+  "alarmNameOnCard": "This is how its name will show on the alarm card",
+  "alarmPresetStudy": "Study",
+  "alarmPresetWork": "Work",
+  "alarmPresetFajrLong": "Fajr alarm",
+  "alarmPresetMedicine": "Medicine",
+  "alarmPresetQiyam": "Qiyam",
+  "alarmWeekdaySat": "Saturday",
+  "alarmWeekdaySun": "Sunday",
+  "alarmWeekdayMon": "Monday",
+  "alarmWeekdayTue": "Tuesday",
+  "alarmWeekdayWed": "Wednesday",
+  "alarmWeekdayThu": "Thursday",
+  "alarmWeekdayFri": "Friday",
+  "alarmDayOff": "{day} off",
+  "@alarmDayOff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  }
 }

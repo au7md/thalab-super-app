@@ -9532,25 +9532,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmNextShort => 'Next';
 
   @override
-  String get alarmTime => 'Time';
-
-  @override
   String get alarmDetails => 'Details';
 
   @override
   String get alarmNameShort => 'Name';
-
-  @override
-  String get alarmRepeatOnceLong => 'Once';
-
-  @override
-  String get alarmRepeatWeekdaysLong => 'Weekdays';
-
-  @override
-  String get alarmRepeatCustomShort => 'Custom';
-
-  @override
-  String get alarmSleepVacation => 'Sleep & vacation';
 
   @override
   String get alarmNoAlarmsYet => 'No alarms yet';
@@ -9580,30 +9565,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmSkipHolidaysShort => 'Skip holidays';
 
   @override
-  String get alarmSleepGoal => 'Sleep goal';
-
-  @override
-  String get alarmEveryNight => 'Every night';
-
-  @override
   String get alarmSnoozeShort => 'Snooze';
 
   @override
   String get alarmDuplicateLong => 'Duplicate alarm';
 
   @override
-  String get alarmCustomSkipShort => 'Special skip days';
-
-  @override
   String get alarmSunriseShort => 'Sunrise screen';
 
   @override
   String get alarmAwakeDone => 'I\'m awake ✓';
-
-  @override
-  String alarmHoursShort(String hours) {
-    return '${hours}h';
-  }
 
   @override
   String get alarmTitle => 'Alarm';
@@ -9632,30 +9603,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alarmProfiles => 'My profiles';
-
-  @override
-  String get alarmProfileAll => 'All';
-
-  @override
-  String get alarmProfileStudy => 'Study';
-
-  @override
-  String get alarmProfileWork => 'Work';
-
-  @override
-  String get alarmProfileLate => 'Late night';
-
-  @override
-  String get alarmProfileTravel => 'Travel';
-
-  @override
-  String get alarmProfileGeneral => 'General';
-
-  @override
-  String get alarmEmpty => 'No alarms in this profile yet';
-
-  @override
   String get alarmNew => 'New alarm';
 
   @override
@@ -9677,24 +9624,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmRepeatDaily => 'Every day';
 
   @override
-  String get alarmRepeatWeekdays => 'Study days';
-
-  @override
-  String get alarmRepeatCustom => 'Custom days';
-
-  @override
-  String alarmRepeatInterval(String days) {
-    return 'Every $days days';
-  }
-
-  @override
-  String get alarmRepeatDate => 'Specific date';
-
-  @override
-  String get alarmIntervalDays => 'Interval in days';
-
-  @override
-  String get alarmPickDate => 'Pick a date';
+  String get alarmRepeatCustom => 'Custom';
 
   @override
   String get alarmWake => 'Wake-up';
@@ -9716,11 +9646,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmVibrationPulse => 'Pulses';
-
-  @override
-  String alarmSnoozeMinutes(String minutes) {
-    return 'Snooze $minutes minutes';
-  }
 
   @override
   String alarmSnoozeMax(String count) {
@@ -9762,29 +9687,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmSkippedNext => 'The next occurrence will be skipped';
-
-  @override
-  String get alarmVacation => 'Vacation mode';
-
-  @override
-  String get alarmAddSkipDay => 'Add a day';
-
-  @override
-  String get alarmNoSkipDays => 'No special days yet';
-
-  @override
-  String get alarmBedtime => 'Bedtime reminder';
-
-  @override
-  String get alarmBedtimeTitle => 'Bedtime';
-
-  @override
-  String alarmBedtimeBody(String time) {
-    return 'Your next alarm is $time — sleep well';
-  }
-
-  @override
-  String get alarmStatAverage => 'Average wake-up';
 
   @override
   String get alarmSoundMarimbaMorning => 'Marimba morning';
@@ -9868,25 +9770,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alarmWeekdayShortSat => 'Sa';
+  String get alarmWeekdayShortSat => 'Sat';
 
   @override
-  String get alarmWeekdayShortSun => 'Su';
+  String get alarmWeekdayShortSun => 'Sun';
 
   @override
-  String get alarmWeekdayShortMon => 'Mo';
+  String get alarmWeekdayShortMon => 'Mon';
 
   @override
-  String get alarmWeekdayShortTue => 'Tu';
+  String get alarmWeekdayShortTue => 'Tue';
 
   @override
-  String get alarmWeekdayShortWed => 'We';
+  String get alarmWeekdayShortWed => 'Wed';
 
   @override
-  String get alarmWeekdayShortThu => 'Th';
+  String get alarmWeekdayShortThu => 'Thu';
 
   @override
-  String get alarmWeekdayShortFri => 'Fr';
+  String get alarmWeekdayShortFri => 'Fri';
 
   @override
   String get alarmSourceNote =>
@@ -10990,4 +10892,71 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyOnDeviceSub =>
       'Backups are your choice, with your password';
+
+  @override
+  String get alarmEditShort => 'Edit';
+
+  @override
+  String get alarmOptions => 'Options';
+
+  @override
+  String get alarmCustomDays => 'Specific days';
+
+  @override
+  String get alarmCustomInterval => 'Every few days';
+
+  @override
+  String get alarmIntervalSummary =>
+      'Repeats at the same interval from its start day';
+
+  @override
+  String get alarmDate => 'Date';
+
+  @override
+  String get alarmOnceRings => 'Rings';
+
+  @override
+  String get alarmNameOnCard =>
+      'This is how its name will show on the alarm card';
+
+  @override
+  String get alarmPresetStudy => 'Study';
+
+  @override
+  String get alarmPresetWork => 'Work';
+
+  @override
+  String get alarmPresetFajrLong => 'Fajr alarm';
+
+  @override
+  String get alarmPresetMedicine => 'Medicine';
+
+  @override
+  String get alarmPresetQiyam => 'Qiyam';
+
+  @override
+  String get alarmWeekdaySat => 'Saturday';
+
+  @override
+  String get alarmWeekdaySun => 'Sunday';
+
+  @override
+  String get alarmWeekdayMon => 'Monday';
+
+  @override
+  String get alarmWeekdayTue => 'Tuesday';
+
+  @override
+  String get alarmWeekdayWed => 'Wednesday';
+
+  @override
+  String get alarmWeekdayThu => 'Thursday';
+
+  @override
+  String get alarmWeekdayFri => 'Friday';
+
+  @override
+  String alarmDayOff(String day) {
+    return '$day off';
+  }
 }

@@ -138,15 +138,11 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     (FoxAlarm, DateTime)? next;
     try {
       final rawAlarms = prefs.getString(AlarmService.alarmsKey);
-      final rawSettings = prefs.getString(AlarmService.settingsKey);
-      final settings = AlarmSettings.fromJson(
-        rawSettings == null ? null : jsonDecode(rawSettings),
-      );
       final decoded = rawAlarms == null ? null : jsonDecode(rawAlarms);
       if (decoded is List) {
         for (final alarm
             in decoded.map(FoxAlarm.fromJson).whereType<FoxAlarm>()) {
-          final when = nextAlarmOccurrence(alarm, settings);
+          final when = nextAlarmOccurrence(alarm);
           if (when != null && (next == null || when.isBefore(next.$2))) {
             next = (alarm, when);
           }

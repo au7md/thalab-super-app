@@ -196,10 +196,7 @@ Future<void> _bootServices() {
     resyncAdhan: RafiqNotificationsService.instance.resyncFromSavedLocation,
     syncAlarm: () async {
       final alarmBundle = await AlarmService.load();
-      await AlarmService.syncNative(
-        alarms: alarmBundle.alarms,
-        settings: alarmBundle.settings,
-      );
+      await AlarmService.syncNative(alarms: alarmBundle.alarms);
     },
     onError: (label, e, stackTrace) {
       if (label == 'notifications-init') {

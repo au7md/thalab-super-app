@@ -22,29 +22,20 @@ void main() {
   group('منبّه الثعلب: المواعيد', () {
     final now = DateTime(2026, 12, 23, 1, 0); // الأربعاء
 
-    test('أيام الدراسة والإجازة وتخطي المرة القادمة', () {
+    test('أيام محددة وتخطي المرة القادمة', () {
       const alarm = FoxAlarm(
         id: 'study',
         hour: 6,
         minute: 30,
-        repeat: AlarmRepeat.weekdays,
+        repeat: AlarmRepeat.custom,
       );
       expect(
-        nextAlarmOccurrence(alarm, const AlarmSettings(), now: now),
+        nextAlarmOccurrence(alarm, now: now),
         DateTime(2026, 12, 23, 6, 30),
       );
       expect(
         nextAlarmOccurrence(
-          alarm,
-          AlarmSettings(vacationUntil: DateTime(2026, 12, 27)),
-          now: now,
-        ),
-        DateTime(2026, 12, 28, 6, 30),
-      );
-      expect(
-        nextAlarmOccurrence(
           alarm.copyWith(skipNextDate: DateTime(2026, 12, 23)),
-          const AlarmSettings(),
           now: now,
         ),
         DateTime(2026, 12, 24, 6, 30),
@@ -56,51 +47,38 @@ void main() {
         id: 'interval',
         hour: 5,
         minute: 45,
-        repeat: AlarmRepeat.interval,
+        repeat: AlarmRepeat.custom,
+        customMode: AlarmCustomMode.interval,
         intervalDays: 2,
         anchorDate: DateTime(2026, 12, 23),
       );
-      expect(
-        alarmOccurrences(
-          interval,
-          const AlarmSettings(),
-          now: now,
-          maxCount: 3,
-        ),
-        [
-          DateTime(2026, 12, 23, 5, 45),
-          DateTime(2026, 12, 25, 5, 45),
-          DateTime(2026, 12, 27, 5, 45),
-        ],
-      );
+      expect(alarmOccurrences(interval, now: now, maxCount: 3), [
+        DateTime(2026, 12, 23, 5, 45),
+        DateTime(2026, 12, 25, 5, 45),
+        DateTime(2026, 12, 27, 5, 45),
+      ]);
       final dated = FoxAlarm(
         id: 'dated',
         hour: 8,
         minute: 0,
-        repeat: AlarmRepeat.date,
-        specificDate: DateTime(2026, 12, 25),
+        anchorDate: DateTime(2026, 12, 25),
       );
-      expect(alarmOccurrences(dated, const AlarmSettings(), now: now), [
-        DateTime(2026, 12, 25, 8),
-      ]);
+      expect(alarmOccurrences(dated, now: now), [DateTime(2026, 12, 25, 8)]);
     });
 
-    test('تخطي عطلة مصرية ويوم خاص', () {
+    test('تخطي عطلة مصرية لكل منبّه', () {
       const alarm = FoxAlarm(
         id: 'holiday',
         hour: 7,
         minute: 0,
-        repeat: AlarmRepeat.daily,
+        repeat: AlarmRepeat.custom,
+        weekdays: {1, 2, 3, 4, 5, 6, 7},
         skipHolidays: true,
       );
-      // ٧ يناير عطلة ثابتة؛ اليوم الخاص ٨ يناير.
+      // ٧ يناير عطلة ثابتة تُتخطّى، فيرنّ ٨ يناير.
       expect(
-        nextAlarmOccurrence(
-          alarm,
-          const AlarmSettings(customSkipDates: {'2027-01-08'}),
-          now: DateTime(2027, 1, 6, 23),
-        ),
-        DateTime(2027, 1, 9, 7),
+        nextAlarmOccurrence(alarm, now: DateTime(2027, 1, 6, 23)),
+        DateTime(2027, 1, 8, 7),
       );
       expect(isEgyptHoliday(DateTime(2027, 1, 7)), isTrue);
       expect(isEgyptHoliday(DateTime(2027, 1, 9)), isFalse);
@@ -112,23 +90,16 @@ void main() {
         now: now,
       );
       expect(anchored.anchorDate, DateTime(2026, 12, 23));
-      expect(alarmOccurrences(anchored, const AlarmSettings(), now: now), [
-        DateTime(2026, 12, 23, 6),
-      ]);
+      expect(alarmOccurrences(anchored, now: now), [DateTime(2026, 12, 23, 6)]);
       // بعد الموعد بيوم: لا موعد جديد (كان يتجدّد يوميًا).
       expect(
-        alarmOccurrences(
-          anchored,
-          const AlarmSettings(),
-          now: DateTime(2026, 12, 24, 1),
-        ),
+        alarmOccurrences(anchored, now: DateTime(2026, 12, 24, 1)),
         isEmpty,
       );
       // تخطي المرة القادمة لموعد مرة واحدة يلغيه لا يؤجّله يومًا.
       expect(
         alarmOccurrences(
           anchored.copyWith(skipNextDate: DateTime(2026, 12, 23)),
-          const AlarmSettings(),
           now: now,
         ),
         isEmpty,
@@ -143,41 +114,20 @@ void main() {
       );
     });
 
-    test('يوم خاص يُتخطّى بلا مفتاح عطلات، وفاصل بلا مرساة ليس يوميًا', () {
-      const daily = FoxAlarm(
-        id: 'daily',
-        hour: 7,
-        minute: 0,
-        repeat: AlarmRepeat.daily,
-      );
-      expect(
-        nextAlarmOccurrence(
-          daily,
-          const AlarmSettings(customSkipDates: {'2026-12-23'}),
-          now: now,
-        ),
-        DateTime(2026, 12, 24, 7),
-      );
+    test('فاصل بلا مرساة ليس يوميًا متنكّرًا', () {
       const interval = FoxAlarm(
         id: 'interval2',
         hour: 5,
         minute: 0,
-        repeat: AlarmRepeat.interval,
+        repeat: AlarmRepeat.custom,
+        customMode: AlarmCustomMode.interval,
         intervalDays: 3,
       );
-      expect(
-        alarmOccurrences(
-          interval,
-          const AlarmSettings(),
-          now: now,
-          maxCount: 3,
-        ),
-        [
-          DateTime(2026, 12, 23, 5),
-          DateTime(2026, 12, 26, 5),
-          DateTime(2026, 12, 29, 5),
-        ],
-      );
+      expect(alarmOccurrences(interval, now: now, maxCount: 3), [
+        DateTime(2026, 12, 23, 5),
+        DateTime(2026, 12, 26, 5),
+        DateTime(2026, 12, 29, 5),
+      ]);
     });
 
     test('تحميل منبّه مرة واحدة منتهٍ يطفئه', () async {
@@ -303,13 +253,11 @@ void main() {
     expect(parseAlarmPayload('alarm:../x:123:alarm'), isNull);
     expect(parseAlarmPayload('alarm:study:0:alarm'), isNull);
     expect(MoreRegistry.byId('alarm'), isNotNull);
-    for (final key in [
-      'alarm_alarms_v1',
-      'alarm_settings_v1',
-      'alarm_history_v1',
-    ]) {
+    for (final key in ['alarm_alarms_v1', 'alarm_history_v1']) {
       expect(isBackupAllowedKey(key), isTrue, reason: key);
     }
+    // إعدادات النوم والإجازة حُذفت: مفتاحها لا يسافر في النسخ.
+    expect(isBackupAllowedKey('alarm_settings_v1'), isFalse);
     expect(isBackupAllowedKey('alarm_imported_sounds_v1'), isFalse);
   });
 
@@ -329,6 +277,9 @@ void main() {
     expect(kotlin, contains('isRingingNow'));
     expect(kotlin, contains('justDue'));
     expect(kotlin, contains('"missed"'));
+    // تذكير النوم محذوف، والقديم المجدول يُلغى صامتًا لا يرنّ.
+    expect(kotlin, contains('entry.kind == "bedtime"'));
+    expect(kotlin, isNot(contains('showBedtime')));
     final manifest = File('android/app/src/main/AndroidManifest.xml')
         .readAsStringSync();
     expect(manifest, contains('AlarmService'));
@@ -354,28 +305,23 @@ void main() {
       });
     }
 
-    test('أيام الدراسة أحد–خميس {7,1,2,3,4} باقية', () {
+    test('الأيام الافتراضية أحد–خميس {7,1,2,3,4} باقية', () {
       const alarm = FoxAlarm(
         id: 'study',
         hour: 6,
         minute: 30,
-        repeat: AlarmRepeat.weekdays,
+        repeat: AlarmRepeat.custom,
       );
       expect(alarm.weekdays, {7, 1, 2, 3, 4});
       // الخميس ٢٤ ديسمبر ٢٠٢٦ بعد الموعد: التالي الأحد ٢٧،
       // لا الجمعة ولا السبت.
       expect(
-        nextAlarmOccurrence(
-          alarm,
-          const AlarmSettings(),
-          now: DateTime(2026, 12, 24, 7),
-        ),
+        nextAlarmOccurrence(alarm, now: DateTime(2026, 12, 24, 7)),
         DateTime(2026, 12, 27, 6, 30),
       );
       expect(
         alarmOccurrences(
           alarm,
-          const AlarmSettings(),
           now: DateTime(2026, 12, 20, 1),
           maxCount: 5,
         ).map((d) => d.weekday),
@@ -396,11 +342,7 @@ void main() {
         DateTime(2026, 12, 22),
       );
       expect(
-        alarmOccurrences(
-          past,
-          const AlarmSettings(),
-          now: DateTime(2026, 12, 23, 6, 5),
-        ),
+        alarmOccurrences(past, now: DateTime(2026, 12, 23, 6, 5)),
         isEmpty,
       );
     });
@@ -434,7 +376,8 @@ void main() {
         id: 'daily',
         hour: 6,
         minute: 0,
-        repeat: AlarmRepeat.daily,
+        repeat: AlarmRepeat.custom,
+        weekdays: {1, 2, 3, 4, 5, 6, 7},
       );
       expect(
         isOneShotAlarmFinished(daily, now: now, finishedIds: {'daily'}),
@@ -636,12 +579,11 @@ void main() {
             id: 'dated',
             hour: 8,
             minute: 0,
-            repeat: AlarmRepeat.date,
-            specificDate: DateTime(2020, 1, 2),
+            anchorDate: DateTime(2020, 1, 2),
           ),
         ),
       );
-      final dateButton = find.widgetWithText(OutlinedButton, '2/1/2020');
+      final dateButton = find.text('2/1/2020');
       await tester.scrollUntilVisible(
         dateButton,
         300,
@@ -671,7 +613,7 @@ void main() {
             hour: 6,
             minute: 30,
             label: 'محاضرة الصبح',
-            repeat: AlarmRepeat.weekdays,
+            repeat: AlarmRepeat.custom,
             soundId: 'glass_bells',
           ).toJson(),
         ]),
@@ -710,35 +652,50 @@ void main() {
     );
   });
 
-  test('تخطّي العطل العام يخطّي العطلة الرسمية', () {
-    // ٧ يناير عطلة ثابتة في قائمة عطلات مصر.
-    const alarm = FoxAlarm(
-      id: 'h',
+  test('ترحيل التكرارات القديمة لمرة واحدة ومخصص بلا فقد', () {
+    FoxAlarm legacy(String repeat, [Map<String, Object?> extra = const {}]) =>
+        FoxAlarm.fromJson({
+          'id': 'legacy',
+          'hour': 6,
+          'minute': 0,
+          'repeat': repeat,
+          'profile': 'study',
+          ...extra,
+        })!;
+    final daily = legacy('daily');
+    expect(daily.repeat, AlarmRepeat.custom);
+    expect(daily.weekdays, {1, 2, 3, 4, 5, 6, 7});
+    final weekdays = legacy('weekdays', {
+      'weekdays': [7, 1, 2, 3, 4],
+    });
+    expect(weekdays.repeat, AlarmRepeat.custom);
+    expect(weekdays.customMode, AlarmCustomMode.days);
+    expect(weekdays.weekdays, {7, 1, 2, 3, 4});
+    final interval = legacy('interval', {'intervalDays': 3});
+    expect(interval.repeat, AlarmRepeat.custom);
+    expect(interval.customMode, AlarmCustomMode.interval);
+    expect(interval.intervalDays, 3);
+    final dated = legacy('date', {'specificDate': '2027-01-02T00:00:00.000'});
+    expect(dated.repeat, AlarmRepeat.once);
+    expect(dated.anchorDate, DateTime(2027, 1, 2));
+    // الجديد يبقى كما هو ذهابًا وعودة.
+    const fresh = FoxAlarm(
+      id: 'fresh',
       hour: 6,
       minute: 0,
-      repeat: AlarmRepeat.daily,
+      repeat: AlarmRepeat.custom,
+      customMode: AlarmCustomMode.interval,
+      intervalDays: 4,
     );
-    final now = DateTime(2026, 1, 6, 12);
-    expect(
-      nextAlarmOccurrence(alarm, const AlarmSettings(), now: now),
-      DateTime(2026, 1, 7, 6),
-    );
-    expect(
-      nextAlarmOccurrence(
-        alarm,
-        const AlarmSettings(skipHolidays: true),
-        now: now,
-      ),
-      DateTime(2026, 1, 8, 6),
-    );
+    final roundTrip = FoxAlarm.fromJson(fresh.toJson())!;
+    expect(roundTrip.customMode, AlarmCustomMode.interval);
+    expect(roundTrip.intervalDays, 4);
+    expect(fresh.toJson().containsKey('profile'), isFalse);
   });
 
-  test('هدف النوم القديم الصحيح يرحل لنصف ساعة', () {
-    expect(AlarmSettings.fromJson({'bedtimeHours': 7}).bedtimeHours, 7.5);
-    expect(AlarmSettings.fromJson({'bedtimeHours': 8.0}).bedtimeHours, 8.0);
-  });
-
-  testWidgets('شاشة المنبّه تعرض القادم والملفات والمنبّهات', (tester) async {
+  testWidgets('رئيسية المنبّه: القادم والاسم على الكارت بلا تبويبات ولا نوم', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues({
       'alarm_alarms_v1': jsonEncode([
         const FoxAlarm(
@@ -746,8 +703,7 @@ void main() {
           hour: 6,
           minute: 30,
           label: 'محاضرة الصبح',
-          profile: AlarmProfile.study,
-          repeat: AlarmRepeat.weekdays,
+          repeat: AlarmRepeat.custom,
         ).toJson(),
       ]),
     });
@@ -759,15 +715,43 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
     expect(find.text('المنبّه'), findsOneWidget);
     expect(find.textContaining('القادم'), findsOneWidget);
-    expect(find.text('أيام الدراسة'), findsWidgets);
-    // الملفات كلها في صف واحد مرتب كما التصور المعتمد.
-    final allDy = tester.getTopLeft(find.text('الكل')).dy;
-    expect(tester.getTopLeft(find.text('دراسة')).dy, closeTo(allDy, 3));
-    expect(tester.getTopLeft(find.text('عام')).dy, closeTo(allDy, 3));
-    await tester.drag(find.byType(ListView), const Offset(0, -600));
-    await tester.pump(const Duration(milliseconds: 400));
-    expect(find.text('النوم والإجازة'), findsOneWidget);
+    // الاسم مكتوب على الكارت من بره، والتكرار تحته.
+    expect(find.text('محاضرة الصبح'), findsOneWidget);
+    expect(find.textContaining('مخصص'), findsOneWidget);
+    // لا تبويبات ملفات ولا نوم وإجازة.
+    expect(find.text('الكل'), findsNothing);
+    expect(find.text('دراسة'), findsNothing);
+    expect(find.text('النوم والإجازة'), findsNothing);
+    expect(find.text('ملفاتي'), findsNothing);
+    expect(find.byIcon(Icons.more_horiz_rounded), findsOneWidget);
     expect(find.byKey(const ValueKey('alarm-add')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('محرر المنبّه: مرة واحدة ومخصص فقط وبلا ملفاتي', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final tmp = Directory.systemTemp.createTempSync('alarm_editor2_test');
+    AlarmSounds.testDirOverride = tmp;
+    addTearDown(() {
+      AlarmSounds.testDirOverride = null;
+      tmp.deleteSync(recursive: true);
+    });
+    await renderScreen(tester, const AlarmEditorScreen());
+    await tester.pump(const Duration(milliseconds: 300));
+    expect(find.text('مرة واحدة'), findsOneWidget);
+    expect(find.text('مخصص'), findsOneWidget);
+    expect(find.text('أيام الأسبوع'), findsNothing);
+    expect(find.text('كل يوم'), findsNothing);
+    expect(find.text('تاريخ محدد'), findsNothing);
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pump(const Duration(milliseconds: 400));
+    expect(find.text('ملفاتي'), findsNothing);
+    expect(find.text('الاسم'), findsOneWidget);
+    expect(find.text('الصوت'), findsOneWidget);
+    expect(find.text('الاهتزاز'), findsOneWidget);
+    expect(find.text('الغفوة'), findsOneWidget);
+    expect(find.text('الاستيقاظ'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
