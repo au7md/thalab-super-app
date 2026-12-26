@@ -18,90 +18,37 @@
   "commonSettings": "Settings",
   "commonNext": "Next",
   "commonSkip": "Skip",
-  "commonEnable": "Enable",
   "themeLight": "☀️ Light",
   "themeDark": "🌙 Dark",
-  "onboardingStartNow": "Open the door",
-  "onboardingWelcomeTitle": "Welcome to your new home",
-  "onboardingWelcomeSubtitle": "I'm the fox. I'll hand you your house keys step by step: your prayers, photos, audio, and tools — no hassle, no account.",
-  "onboardingFeaturesTitle": "These are your four doors",
   "onboardingFeatureRafiqTitle": "Rafiq",
-  "onboardingFeatureRafiqDesc": "Six corners and Rafiqi",
   "onboardingFeatureGalleryTitle": "Gallery",
-  "onboardingFeatureGalleryDesc": "Photos, video, and editing",
   "onboardingFeatureAudioTitle": "Audio",
-  "onboardingFeatureAudioDesc": "Player and recorder",
   "onboardingFeatureMoreTitle": "More",
-  "onboardingFeatureMoreDesc": "Your tools and secret vault",
-  "onboardingAboutTitle": "What shall we call you?",
-  "onboardingNameQuestion": "Your name (optional)",
-  "onboardingNameHint": "e.g. Ahmed",
-  "onboardingAppearance": "App appearance",
-  "onboardingPermissionsTitle": "Permissions with a clear reason",
-  "onboardingPermissionsSubtitle": "Enable them all at once, or pick each one on its own. Declining is safe and you can continue.",
   "onboardingPermNotificationsTitle": "Notifications",
   "onboardingPermNotificationsWhy": "So the adhan, adhkar, and your alerts reach you on time.",
   "onboardingPermBatteryTitle": "Battery exemption",
   "onboardingPermBatteryWhy": "So the system doesn't stop the app and make you miss the adhan.",
-  "onboardingPermBatteryButton": "Exempt",
   "onboardingPermAutoStartTitle": "Auto-start",
   "onboardingPermAutoStartWhy": "Important on Oppo, Xiaomi, and Samsung: allow background activity, then come back.",
-  "onboardingPermAutoStartButton": "Open",
   "onboardingPermLocationTitle": "Location for prayer times and qibla",
   "onboardingPermLocationWhy": "Pick the method shown in front of you; neither is forced.",
-  "onboardingMicNote": "The microphone is only requested at your first recording, and photos when you open the gallery. You can finish permissions later from adhan & notifications diagnostics in Rafiq.",
   "onboardingLocationDeniedForever": "Location is permanently denied — you can pick your city manually inside the app",
   "onboardingAutoStartFallback": "Open: Settings ← Apps ← Thalab ← Battery usage ← Allow background activity",
   "onboardingReadyDefaultName": "friend",
-  "onboardingAboutSubtitle": "Your name appears only in your greeting and profile, and never leaves your device.",
-  "onboardingReadySummary": "These are the keys you chose, and all of them can be changed later.",
-  "onboardingPromiseNoAccount": "No account",
   "onboardingPromiseOffline": "Works offline",
   "onboardingPromiseDataOnDevice": "Your data stays on your device",
-  "onboardingKeyDoors": "First key · House tour",
-  "onboardingDoorsSubtitle": "Tap any door to see exactly what is inside.",
-  "onboardingDoorRafiqDetail": "The scanned Mushaf, adhkar, tasbih, qibla, calendar, Ramadan — and the Rafiqi card orders your day around your prayers.",
-  "onboardingDoorGalleryDetail": "Your photos and videos with editing, organizing, and sharing, plus device volume by gesture in video.",
-  "onboardingDoorAudioDetail": "A real device player from notifications, and a voice recorder with cutting, editing, and clear waveforms.",
-  "onboardingDoorMoreDetail": "The secret fox vault, quick notes, alarm, small tools, backup, sharing, profile, and settings.",
-  "onboardingKeyName": "Second key · Your name on the door",
-  "onboardingKeyPerms": "Third key · No hassle",
-  "onboardingKeyReady": "Your house is ready",
-  "onboardingEnableAllSub": "Notifications, battery exemption, and location by your chosen method below",
-  "onboardingEnableAllDone": "All permissions enabled ✓",
   "onboardingLocationManual": "Manual",
   "onboardingLocationManualSub": "I pick my city myself",
   "onboardingLocationGps": "Actual",
   "onboardingLocationGpsSub": "GPS from the device",
   "onboardingLocationApply": "Apply location method",
   "onboardingCitySearchHint": "Search for your city",
-  "onboardingSummaryName": "Your name",
-  "onboardingSummaryLanguageAppearance": "Language and appearance",
-  "onboardingSummaryPerms": "Enabled permissions",
-  "onboardingSummaryLocation": "Location method",
-  "onboardingSummaryNotSet": "Not set",
-  "onboardingGreetingSub": "Your daily companion — your next prayer and your dhikr are waiting",
   "onboardingLocationApplied": "Location applied: {city}",
   "@onboardingLocationApplied": {
     "placeholders": {
       "city": {}
     }
   },
-  "onboardingPermsCount": "{done} of {total}",
-  "@onboardingPermsCount": {
-    "placeholders": {
-      "done": {},
-      "total": {}
-    }
-  },
-  "onboardingGreetingPreview": "Peace be upon you, {name}",
-  "@onboardingGreetingPreview": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "settingsTitle": "Settings & customization",
-  "settingsAppearanceGroup": "Appearance & accent color",
   "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
@@ -110,11 +57,8 @@
   "settingsAllNotificationsSub": "Adhan, adhkar, daily wird, and occasions",
   "settingsFollowRinger": "Adhan respects silent mode",
   "settingsFollowRingerSub": "When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position",
-  "settingsNotificationsCenter": "Notifications center",
-  "settingsNotificationsCenterSub": "Adhan, muezzin, sound, adhkar, and occasions",
   "settingsBackupTitle": "Backup & restore",
   "settingsBackupSub": "Export or restore your data from the backup screen",
-  "settingsExperienceGroup": "Experience",
   "settingsHaptics": "Interactive haptics",
   "settingsHapticsSub": "A light vibration for taps, navigation, and switches in the app",
   "settingsUpdateCheck": "Check for updates automatically",
@@ -124,22 +68,17 @@
   "settingsVaultHidden": "Hide the vault from More",
   "settingsVaultHiddenSub": "Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar",
   "settingsSearchHint": "Search all settings… (e.g. muezzin, backup, الليلي)",
-  "settingsSearchClear": "Clear search",
-  "settingsNoResultsTitle": "No setting by that name",
-  "settingsNoResultsSub": "Try another word or part of the name, in Arabic or English.",
   "settingsThemeModeTitle": "Appearance mode",
-  "settingsThemeModeSub": "Light or dark, confirmed before applying",
   "settingsAccentTitle": "Theme color",
   "settingsFontTitle": "App font",
   "settingsFontSub": "Cairo is official, with two comfort options",
-  "settingsFontOfficial": "Official",
   "settingsFontPreview": "Althalab, your companion in prayer and dhikr · 12:30",
   "settingsWidgetsTitle": "Home screen widgets",
-  "settingsWidgetsSub": "Practical navy: prayer, audio and shortcuts in their approved form and size",
+  "settingsWidgetsSub": "Practical navy: prayer and shortcuts in their approved form and size",
   "widgetCustomTitle": "Widget customization",
   "widgetCustomSub": "Live preview, and every choice reaches widgets already on your home screen",
   "widgetCustomPreview": "Preview",
-  "widgetCustomPreviewHint": "Prayer and Audio 4×2 · Shortcuts and Ramadan 2×2",
+  "widgetCustomPreviewHint": "Prayer 4×2 · Shortcuts 2×2",
   "widgetCustomSurface": "Surface",
   "widgetCustomSurfaceNavy": "Navy",
   "widgetCustomSurfaceLight": "Light",
@@ -186,8 +125,6 @@
   "widgetShortcutSadaqah": "Sadaqah",
   "widgetShortcutAlarm": "Alarm",
   "widgetShortcutNotes": "Quick notes",
-  "widgetCustomRamadanSection": "Ramadan widget",
-  "widgetCustomShowRamadanDua": "Dua line",
   "widgetCustomReset": "Reset to approved navy",
   "widgetCustomResetHint": "Restores the exact approved form, size and shortcuts",
   "widgetCustomApplied": "Applied immediately to placed widgets",
@@ -196,14 +133,10 @@
   "widgetPreviewHijri": "13 Rajab 1448 AH",
   "widgetPreviewPrayerTimes": "5:14|6:47|11:55|2:41|5:00|6:23",
   "widgetHijriSuffix": "AH",
-  "widgetPreviewRamadanDays": "58",
-  "widgetPreviewRamadanLabel": "days to Ramadan",
-  "widgetPreviewRamadanDua": "O Allah, let us reach Ramadan",
   "onboardingPermsRequired": "Enable these permissions so adhan and prayer times work correctly, then continue.",
   "settingsAccentSub": "The accent color used across the app",
   "settingsLanguageTitle": "Language",
   "settingsLanguageSub": "Arabic or English, confirmed before applying",
-  "settingsDataPrivacyGroup": "Data & privacy",
   "settingsAboutGroup": "About the app",
   "settingsLicensesTitle": "Licenses & attribution",
   "settingsLicensesSub": "Package licenses and content attribution and sources",
@@ -260,7 +193,6 @@
   "sourcesOpenLicenses": "Full licences and credits",
   "sourcesLinkCopied": "Link copied",
   "settingsVersionTitle": "App version",
-  "settingsHereBadge": "On this screen",
   "prayerFajr": "Fajr",
   "prayerSunrise": "Sunrise",
   "prayerDhuhr": "Dhuhr",
@@ -282,7 +214,6 @@
   "accentEmerald": "Emerald green",
   "accentAmethyst": "Luxury amethyst",
   "accentCrimson": "Warm crimson",
-  "onboardingReadyTitle": "You're all set, {name}!",
   "gallerySearchHint": "Search by name, folder, month, or type…",
   "gallerySearchEnd": "End search",
   "gallerySearchClear": "Clear search",
@@ -761,7 +692,6 @@
   "notifEvening": "Evening adhkar",
   "notifSleep": "Sleep adhkar",
   "notifWird": "Daily Quran wird",
-  "notifDailyAt": "Daily {time}",
   "notifHijriTitle": "Hijri occasions and white days",
   "notifHijriSub": "Ashura, Ramadan, Arafah, both Eids, and the white days every month",
   "notifChangeTimeTooltip": "Change {title} time",
@@ -923,7 +853,6 @@
   "vaultSearchNoResultsHint": "Try another word, or clear the search to see the whole vault",
   "vaultKindPhoto": "Photo",
   "vaultKindFile": "File",
-  "vaultKindNote": "Note",
   "vaultKindCapsule": "Time capsule",
   "vaultCapsuleLockedUntil": "Locked until {date}",
   "@vaultCapsuleLockedUntil": {
@@ -957,11 +886,9 @@
   "backupRestorePasswordBody": "Enter the password you chose when creating this backup. It will not be stored.",
   "backupWrongPassword": "Wrong password or modified file — no data was restored",
   "backupUnsupportedEncrypted": "This encrypted backup is from a newer version — update the app and try again",
-  "backupEncryptedNote": "The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.",
   "commonCopy": "Copy result",
   "commonShare": "Share",
   "commonCopied": "Copied ✓",
-  "quickAgeTitle": "Exact age calculator",
   "quickPasswordTitle": "Password generator",
   "passwordNotStored": "Generated on your device only; never stored, logged, or backed up.",
   "videoStudioTitle": "Video editor studio",
@@ -1204,29 +1131,6 @@
   "developerLinkCopied": "Couldn't open the link, so it was copied",
   "developerLinkFailed": "Couldn't open the link",
   "splashLoading": "Preparing Thalab",
-  "splashTagline": "Your calm companion every day",
-  "splashPreparing": "Preparing your companion…",
-  "splashDhikr": "Subhan Allah wa bihamdih",
-  "splashGreetingWithName": "{greeting}, {name}",
-  "@splashGreetingWithName": {
-    "placeholders": {
-      "greeting": {},
-      "name": {}
-    }
-  },
-  "splashRemainingHours": "{hours}h {minutes}m left",
-  "@splashRemainingHours": {
-    "placeholders": {
-      "hours": {},
-      "minutes": {}
-    }
-  },
-  "splashRemainingMinutes": "{minutes} minutes left",
-  "@splashRemainingMinutes": {
-    "placeholders": {
-      "minutes": {}
-    }
-  },
   "splashGreetFajr1": "Your dawn is light, {name}",
   "@splashGreetFajr1": {
     "placeholders": {
@@ -1361,13 +1265,7 @@
       "total": {}
     }
   },
-  "splashWirdDone": "Today's wird is complete ✓",
-  "splashDhikrDhuhrSource": "Agreed upon",
   "onboardingStepProgress": "Step {current} of {total}",
-  "onboardingLanguageQuestion": "App language",
-  "onboardingChoicesNote": "You can change your name, language, and appearance anytime in Settings and your profile.",
-  "onboardingPermGranted": "Enabled",
-  "onboardingPermActionLabel": "{action}: {title}",
   "galleryTagsCategory": "Tags",
   "galleryMemoriesCategory": "Memories",
   "galleryDuplicatesCategory": "Possible duplicates",
@@ -1624,16 +1522,11 @@
   "hubFutureMessageTitle": "Message to the future",
   "moreToolVaultTitle": "The Secret Fox Vault",
   "moreToolVaultSubtitle": "Notes, photos, files, and capsules — one PIN",
-  "moreToolAgeTitle": "Age calculator",
-  "moreToolAgeSubtitle": "Your age in years, months, and days",
-  "moreToolPasswordTitle": "Passwords",
   "moreToolPasswordSubtitle": "Strong password generator",
   "moreToolBackupTitle": "Backup",
   "moreToolBackupSubtitle": "Export and restore your data (excluding the vault)",
   "moreHubThemeLightTooltip": "Light mode",
   "moreHubThemeDarkTooltip": "Dark mode",
-  "moreHubToolbox": "Toolbox",
-  "moreHubShareApp": "Share the app",
   "moreHubShareText": "Thalab — a complete Arabic-first app: prayer times and adhan, the full Mushaf, adhkar and qibla, the Secret Fox Vault, gallery and audio, notes, alarm and small tools. Most features work offline.\nGet it here: https://au7md.github.io/thalab/",
   "moreHubShareSubject": "The Thalab app",
   "moreHubGreetingWithName": "{greeting}, {name}",
@@ -1652,8 +1545,6 @@
   "vaultBiometricReason": "Unlock the vault",
   "vaultEnterPinToOpen": "Enter your PIN to open the vault",
   "vaultPinReenter": "Re-enter the PIN to confirm",
-  "vaultPinWeakExplain": "That PIN repeats one digit and is too easy to guess, so it is not accepted. Choose 6 digits that are not all the same.",
-  "vaultPinInvalidExplain": "The PIN must be exactly 6 digits.",
   "vaultAlreadyExistsExplain": "A vault already exists on this device. Open it with its current PIN, or wipe it in settings if you are sure.",
   "vaultCryptoVerifyFailed": "Vault encryption could not be verified before saving, so nothing was saved. Try again.",
   "vaultIndexSaveFailedExplain": "The vault index could not be saved on this device, so the vault was not created. Check storage space and try again.",
@@ -1667,15 +1558,6 @@
   "mushafActionShare": "Share",
   "mushafTafsirTitle": "Tafsir al-Muyassar",
   "mushafTafsirRights": "Source: Tafsir al-Muyassar by the King Fahd Complex, via QUL/Tarteel, unmodified.",
-  "quranAudioTitle": "Recitation",
-  "quranAudioSurahLine": "Surah {name} — download the full surah",
-  "@quranAudioSurahLine": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "quranAudioReciterLine": "Reciter: {name}",
   "@quranAudioReciterLine": {
     "placeholders": {
@@ -1684,19 +1566,6 @@
       }
     }
   },
-  "quranAudioNote": "Audio is downloaded from AlQuran Cloud or MP3Quran and kept on your device; no audio is bundled in the app.",
-  "quranAudioDownloadSurah": "Download surah",
-  "quranAudioDeleteSurah": "Delete surah download",
-  "quranAudioDeleteAll": "Delete all downloads",
-  "quranAudioDownloadingPercent": "Downloading… {percent}%",
-  "@quranAudioDownloadingPercent": {
-    "placeholders": {
-      "percent": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioDownloadingUnknown": "Downloading…",
   "quranAudioCachedTotal": "On device: {size}",
   "@quranAudioCachedTotal": {
     "placeholders": {
@@ -1707,70 +1576,16 @@
   },
   "quranAudioMegabyte": "MB",
   "quranAudioKilobyte": "KB",
-  "quranAudioDownloadFailed": "Download didn't finish ({code}), try again",
-  "@quranAudioDownloadFailed": {
-    "placeholders": {
-      "code": {
-        "type": "String"
-      }
-    }
-  },
   "quranAudioPlay": "Play",
   "quranAudioPause": "Pause",
   "quranAudioPlayFailed": "Couldn't play — check your connection or download the surah",
   "quranAudioModeAyah": "Verse by verse",
   "quranAudioModeSurah": "Whole surah",
-  "quranAudioSurahLineAyah": "Surah {name} — verse by verse with tracking",
-  "@quranAudioSurahLineAyah": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioAyahLine": "Verse {verse} of {total}",
-  "@quranAudioAyahLine": {
-    "placeholders": {
-      "verse": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "quranAudioAyahPrev": "Previous verse",
   "quranAudioAyahNext": "Next verse",
-  "quranAudioAyahCached": "{done} of {total} verses saved",
-  "@quranAudioAyahCached": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioAyahDownload": "Download the surah's verses",
-  "quranAudioAyahDelete": "Delete the surah's verses",
-  "quranAudioAyahDownloading": "Downloading… {done} of {total}",
-  "@quranAudioAyahDownloading": {
-    "placeholders": {
-      "done": {
-        "type": "String"
-      },
-      "total": {
-        "type": "String"
-      }
-    }
-  },
-  "searchTitle": "Search everything",
   "searchHint": "Search in Rafiq…",
   "searchGroupAyahs": "Verses",
   "searchGroupAdhkar": "Adhkar",
-  "searchGroupNotes": "Notes",
-  "searchGroupTools": "Tools and sections",
   "searchSeeAll": "See all",
   "searchRecentTitle": "Recent searches",
   "searchRecentClear": "Clear recent searches",
@@ -1796,12 +1611,8 @@
     }
   },
   "quranAudioOpen": "Recitation",
-  "mushafTafsirCopy": "Copy tafsir",
   "mushafTafsir": "Tafsir",
-  "mushafTafsirShare": "Tafsir card",
-  "mushafTafsirShareTitle": "Edit tafsir card",
   "mushafTafsirRightsLink": "Complex rights statement",
-  "mushafTafsirRightsCopied": "Rights link copied",
   "mushafTafsirLoadFailed": "Couldn't load the tafsir, try again",
   "verseToolbarCopy": "Copy",
   "verseCopiedToast": "Verse copied",
@@ -1813,7 +1624,6 @@
   "vaultCreated": "Vault created ✓",
   "vaultSetupSubtitle": "First-time vault setup",
   "vaultChooseMethodTitle": "Choose how to lock your vault",
-  "vaultChooseMethodSub": "Pick what suits you; you can change it later after opening the vault.",
   "vaultMethodPin4": "4 digits",
   "vaultMethodPin4Desc": "Fast, easy to remember",
   "vaultMethodPin5": "5 digits",
@@ -1839,7 +1649,6 @@
       }
     }
   },
-  "vaultNextEnterConfirm": "Next: enter your code, then confirm it once more",
   "vaultEnterCodeTitle": "Enter your code",
   "vaultConfirmCodeTitle": "Confirm your code",
   "vaultCodeInvalidExplain": "The code does not match the chosen method: a PIN of its length, a pattern of at least 4 points, or text of at least 8 characters.",
@@ -1849,7 +1658,6 @@
   "vaultDrawPatternHint": "Draw the pattern by sliding your finger over the dots",
   "vaultTextCodeHint": "Type your secret text or phrase",
   "vaultSearchInsideHint": "Search inside the vault…",
-  "vaultEncryptedOnDevice": "Encrypted on your device",
   "vaultItemsInDrawers": "{count} items saved in 4 drawers",
   "@vaultItemsInDrawers": {
     "placeholders": {
@@ -1859,12 +1667,10 @@
     }
   },
   "vaultYourDrawers": "Your four drawers",
-  "vaultEachDrawerPlace": "Each drawer has its place",
   "vaultDrawerAccountsDesc": "Passwords and sign-in details",
   "vaultDrawerNotesDesc": "Private texts and ideas",
   "vaultDrawerFilesDesc": "Important photos and documents",
   "vaultDrawerCapsulesDesc": "Messages that open on time",
-  "vaultNextCapsule": "Next capsule",
   "vaultRecentItems": "Recently saved",
   "vaultFilterPinned": "Pinned",
   "vaultFilterLocked": "Locked",
@@ -2104,7 +1910,6 @@
   "mushafDownloadStartedBg": "Mushaf pages started downloading in the background",
   "mushafDownloadNow": "Download now",
   "mushafPageAppearance": "Page appearance",
-  "mushafAppearanceAuto": "Auto",
   "mushafAppearanceLight": "Light",
   "mushafAppearanceDark": "Dark",
   "mushafDownloadStartedOffline": "Started downloading the imaged mushaf pages for offline use",
@@ -2131,19 +1936,7 @@
       }
     }
   },
-  "mushafBookmarkTooltip": "Save bookmark",
   "mushafSharePageTooltip": "Share page",
-  "mushafSharePageText": "I'm reading Surah {name} - page {page} in the Thalab app.",
-  "@mushafSharePageText": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      },
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafPageOf": "Page ⁦{page} / 604⁩",
   "@mushafPageOf": {
     "placeholders": {
@@ -2223,14 +2016,6 @@
       }
     }
   },
-  "mushafDownloadingOffline": "Downloading for offline reading: {count} / 604",
-  "@mushafDownloadingOffline": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "mushafFilterFavorites": "Favorites",
   "mushafJuzTitle": "Juz {juz}",
   "@mushafJuzTitle": {
@@ -2263,7 +2048,6 @@
   },
   "mushafSavedPages": "Saved pages",
   "mushafSavedVerseBadge": "Saved bookmark",
-  "mushafFavoritesTitle": "My marks and favourites",
   "mushafFavoritesEmptyTitle": "Nothing in favorites yet",
   "mushafFavoritesEmptyBody": "Tap the star in the reader to save a surah, or bookmark a verse to keep it here.",
   "mushafRemoveBookmark": "Remove bookmark",
@@ -2282,7 +2066,6 @@
   "mushafKhatmaStartReading": "Start reading",
   "mushafKhatmaCompleteWard": "Complete ward",
   "mushafKhatmaFinishedTitle": "Khatma complete",
-  "mushafKhatmaFinishedBody": "You have read the whole Quran in this khatma.",
   "mushafKhatmaEdit": "Edit this khatma",
   "mushafKhatmaDelete": "Delete this khatma",
   "mushafKhatmaDeleteTitle": "Delete khatma?",
@@ -3406,23 +3189,6 @@
   },
   "musicSleepWillStopAtEnd": "Playback will stop at the end of the current track",
   "agePickHint": "Pick your birth date; it will be saved on your device for next time and included in your backup if you export one yourself.",
-  "ageSummary": "I am {years} years, {months} months, and {days} days old ({totalDays} days in total)",
-  "@ageSummary": {
-    "placeholders": {
-      "years": {
-        "type": "int"
-      },
-      "months": {
-        "type": "int"
-      },
-      "days": {
-        "type": "int"
-      },
-      "totalDays": {
-        "type": "int"
-      }
-    }
-  },
   "ageNowTitle": "Your age now",
   "ageValue": "{years} years  •  {months} months  •  {days} days",
   "@ageValue": {
@@ -3463,8 +3229,6 @@
     }
   },
   "ageBornOn": "Born on",
-  "ageBirthDate": "Birth date",
-  "ageTapToPick": "Tap to pick",
   "ageBirthdayReminder": "Birthday reminder",
   "ageBirthdayReminderSub": "A cheerful yearly notification on your birthday, on your device only",
   "ageBirthdayReminderTime": "Reminder time",
@@ -3554,7 +3318,6 @@
   "profileAddName": "Add your name",
   "profilePersonalName": "Personal name",
   "profileNameHint": "Leave empty if you do not want a name",
-  "profileGender": "Gender",
   "profileMale": "Male",
   "profileFemale": "Female",
   "profileSaveChanges": "Save changes",
@@ -3574,21 +3337,9 @@
   "licensesAdhkarTitle": "Adhkar and supplications",
   "licensesAdhkarBody": "The source of each dhikr is stated with it inside the app.",
   "licensesLegalese": "All rights reserved to the developer, except as covered by the third-party licenses below.",
-  "backupLastInfo": "Last backup: {time}  •  {size} KB",
-  "@backupLastInfo": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      },
-      "size": {
-        "type": "String"
-      }
-    }
-  },
   "backupShareSubject": "Backup - Thalab app",
   "backupCopied": "Data copied to clipboard ✓ (auto-cleared after two minutes)",
   "backupCreateFailed": "Could not create the backup",
-  "backupRestoreAction": "Restore",
   "backupPasteFirst": "Paste the backup file content first",
   "backupImportTooLarge": "The backup content is larger than the allowed limit (10 MB) — nothing was restored",
   "backupNotThalab": "This file is not a Thalab backup",
@@ -3601,7 +3352,6 @@
       }
     }
   },
-  "backupRestored": "Data restored ✓",
   "backupRestoreFailed": "Restore failed; check the file content",
   "backupTitle": "Backup",
   "backupDataSafe": "Your data is safe",
@@ -3612,7 +3362,6 @@
   "backupCopyToClipboard": "Copy to clipboard",
   "backupRestoreSection": "Restore a backup",
   "backupRestoreHint": "Open the backup file (JSON) in any text editor, copy its content, and paste it here.",
-  "backupRestoreData": "Restore data",
   "backupCryptoOutOfRange": "Out of range",
   "releaseNote120Sky": "A calm sky-gradient background and a consistent dark mode across all sections.",
   "releaseNote120Fajr": "A pre-Fajr alarm with three sounds, and adhan that respects silent mode and the volume button.",
@@ -3758,10 +3507,6 @@
   "rafiqBannerPhrase9": "May your evening be tranquility 🤎",
   "rafiqBannerPhrase10": "I seek Allah's forgiveness ☘️",
   "rafiqBannerPhrase11": "May your night be calm and restful 🌱",
-  "rafiqBannerKindTime": "Time phrase",
-  "rafiqBannerKindDhikr": "Remembrance",
-  "rafiqBannerKindDua": "Supplication",
-  "rafiqBannerKindSalawat": "Blessings on the Prophet",
   "rafiqHomeArkanak": "Your corners",
   "rafiqHomeTimelyMiddayShort": "Midday adhkar",
   "rafiqHomeMushafSurahSub": "{surah} • Continue your wird",
@@ -3863,14 +3608,6 @@
   "notifSoundsDesignNote": "Bundled muezzins work offline; Fajr muezzins are Fajr-only.",
   "notifAdhkarSection": "Adhkar",
   "notifAfterPrayer": "Adhkar after prayer",
-  "notifAfterPrayerSub": "{minutes} minutes after each prayer",
-  "@notifAfterPrayerSub": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "notifDailyDhikr": "A daily dhikr from your companion",
   "notifDailyDhikrSub": "One dhikr every morning",
   "notifRamadan": "Ramadan",
@@ -4329,17 +4066,6 @@
       }
     }
   },
-  "adhkarStatusDone": "Completed {done} of {total} adhkar",
-  "@adhkarStatusDone": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
   "adhkarRepeatLine": "{count, plural, =1{Said once} other{Said {count} times}}",
   "@adhkarRepeatLine": {
     "placeholders": {
@@ -4518,20 +4244,9 @@
   "mushafSearchWordNoResultsHint": "Try one word from the verse text without diacritics, or a short phrase from it.",
   "mushafSearchOfflineNote": "Search works offline from the verse text already kept for the verse card and sharing; highlighting is on the result snippet only, and tapping a result opens its scanned page with the verse card.",
   "mushafSearchQuickPages": "Quick pages",
-  "mushafSharePageCard": "Share page as image",
   "mushafSettingsTitle": "Mushaf settings",
   "mushafKeepAwake": "Keep the screen on while reading",
-  "mushafShowPageNumber": "Show the page number",
   "mushafPageVersesStrip": "Verses on this page",
-  "mushafTapVerseNumber": "Tap a verse number to view it",
-  "mushafVerseNumberTitle": "Verse {verse}",
-  "@mushafVerseNumberTitle": {
-    "placeholders": {
-      "verse": {
-        "type": "int"
-      }
-    }
-  },
   "mushafCompletePage": "Complete page ✓",
   "mushafCompleteWard": "Complete wird ✓",
   "mushafICompletedPage": "I completed the page",
@@ -4540,19 +4255,10 @@
   "mushafGoToPageLabel": "Page number",
   "mushafGoToPageAction": "Go",
   "mushafGoToPageError": "Enter a number from 1 to 604",
-  "mushafPageCompleted": "Page {page} completed ✓",
-  "@mushafPageCompleted": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafWardCompletedToast": "Today's wird is complete, may Allah bless you ✓",
   "mushafShareCardEdit": "Edit share card",
   "mushafShareCardBrand": "Thalab — Rafiq",
   "mushafCardTemplate": "Card template",
-  "mushafCardSize": "Card size",
   "mushafCardFontSize": "Verse font size",
   "mushafCardLineHeight": "Line spacing",
   "mushafCardPadding": "Card padding",
@@ -4571,18 +4277,11 @@
   "mushafCardReset": "Reset edits",
   "mushafCardSaved": "Card saved as an image ✓",
   "mushafCardSaveFailed": "Could not save the card; try sharing instead.",
-  "mushafTplGold": "Gold",
-  "mushafTplGreen": "Green",
-  "mushafTplNight": "Night",
-  "mushafTplWhite": "White",
-  "mushafTplRose": "Rose",
-  "mushafTplMint": "Mint",
   "mushafSizeSquare": "Square 1:1",
   "mushafSizePost": "Post 4:5",
   "mushafSizeStory": "Story 9:16",
   "mushafSizeWide": "Wide 16:9",
   "mushafKhatmaAddNew": "+ New khatma",
-  "mushafKhatmaOfTotal": "of the khatma",
   "mushafKhatmaWardRange": "Today's wird: pages {start} – {end}",
   "@mushafKhatmaWardRange": {
     "placeholders": {
@@ -4590,23 +4289,6 @@
         "type": "int"
       },
       "end": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaWardSummary": "You completed {done} of {total} pages today • You are in {juz} • {days} days left in your plan",
-  "@mushafKhatmaWardSummary": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      },
-      "juz": {
-        "type": "String"
-      },
-      "days": {
         "type": "int"
       }
     }
@@ -4619,7 +4301,6 @@
       }
     }
   },
-  "mushafKhatmaTasks": "Today's tasks",
   "mushafKhatmaTasksCount": "{done} of {total}",
   "@mushafKhatmaTasksCount": {
     "placeholders": {
@@ -4627,83 +4308,6 @@
         "type": "int"
       },
       "total": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskFirstPages": "Read the first {count} pages of the wird",
-  "@mushafTaskFirstPages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskFirstPagesSub": "Pages {start} – {end}",
-  "@mushafTaskFirstPagesSub": {
-    "placeholders": {
-      "start": {
-        "type": "int"
-      },
-      "end": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskDoneSub": "Done",
-  "mushafTaskRemaining": "Complete the remaining {count} pages",
-  "@mushafTaskRemaining": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskRemainingSub": "Pages {start} – {end} • Tap “Complete page” in khatma mode",
-  "@mushafTaskRemainingSub": {
-    "placeholders": {
-      "start": {
-        "type": "int"
-      },
-      "end": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafTaskBookmark": "Bookmark where you stop",
-  "mushafTaskBookmarkSub": "So you can continue tomorrow from the same place",
-  "mushafTaskFinishJuz": "Finish {juz}",
-  "@mushafTaskFinishJuz": {
-    "placeholders": {
-      "juz": {
-        "type": "String"
-      }
-    }
-  },
-  "mushafTaskFinishJuzSub": "Ends at page {page} • Within today's wird",
-  "@mushafTaskFinishJuzSub": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaPlanDetails": "Plan details",
-  "mushafKhatmaDonePages": "{count} pages",
-  "@mushafKhatmaDonePages": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaDoneOf": "completed of {total} ({percent}%)",
-  "@mushafKhatmaDoneOf": {
-    "placeholders": {
-      "total": {
-        "type": "int"
-      },
-      "percent": {
         "type": "int"
       }
     }
@@ -4716,23 +4320,6 @@
       }
     }
   },
-  "mushafKhatmaRemainingOf": "left to finish",
-  "mushafKhatmaDailyWard": "{count} pages",
-  "@mushafKhatmaDailyWard": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaDailyWardSub": "your daily wird in a {days}-day plan",
-  "@mushafKhatmaDailyWardSub": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "mushafKhatmaDaysLeft": "{count} days",
   "@mushafKhatmaDaysLeft": {
     "placeholders": {
@@ -4741,41 +4328,7 @@
       }
     }
   },
-  "mushafKhatmaDaysLeftSub": "left • started {age} days ago",
-  "@mushafKhatmaDaysLeftSub": {
-    "placeholders": {
-      "age": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaWardsRatio": "{done} of {total}",
-  "@mushafKhatmaWardsRatio": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaWardsRatioSub": "days with a completed wird",
-  "mushafKhatmaStreak": "{count} days",
-  "@mushafKhatmaStreak": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaStreakSub": "longest completion streak",
-  "mushafKhatmaLastSeven": "Last 7 days",
-  "mushafKhatmaCompensateNote": "Any missed wird is made up automatically by spreading it over the following days without losing your progress.",
   "mushafKhatmaDuration": "Khatma duration",
-  "mushafKhatmaDurationNote": "Changing the duration redistributes the wird and does not touch your progress.",
-  "mushafKhatmaJuzGrid": "The thirty ajzaa",
-  "mushafKhatmaJuzLegend": "Green is done • orange is current • white is upcoming — tap any juz to read from it.",
   "mushafKhatmaNewTitle": "New khatma",
   "mushafKhatmaNewNote": "Your current khatma stays as it is with its progress and tasks; the new one is added beside it and you can switch between them.",
   "mushafKhatmaName": "Khatma name",
@@ -4805,18 +4358,9 @@
       }
     }
   },
-  "mushafKhatmaDailyComputedSub": "604 pages over {days} days • You can change the duration later without losing progress.",
-  "@mushafKhatmaDailyComputedSub": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
   "mushafKhatmaReminderDaily": "Remind me every day",
   "mushafKhatmaCreateStart": "Create the khatma and start the wird",
   "mushafKhatmaSaveChanges": "Save changes",
-  "mushafTodayLabel": "Today",
   "notifTabPrayers": "Prayers",
   "notifTabAdhkar": "Adhkar",
   "notifTabQuiet": "More",
@@ -4954,7 +4498,6 @@
   "rafiqiSubMaghrib": "Maghrib is near — let us close the day gently.",
   "rafiqiSubNight": "The day is ending — your last steps, calmly, before sleep.",
   "rafiqiNextStepLabel": "Your next step now",
-  "rafiqiHeroFajrTitle": "Morning adhkar and your wird before sunrise",
   "rafiqiHeroFajrBody": "Ten minutes now can set your whole day right. Start with adhkar, then pages from your wird.",
   "rafiqiHeroFajrGo": "Start morning adhkar",
   "rafiqiHeroMorningTitle": "Pages from your wird now",
@@ -4973,14 +4516,9 @@
   "rafiqiHeroAsrTitle": "Evening adhkar after Asr",
   "rafiqiHeroAsrBody": "Their time is now. Finish them, then your tasbih, and close your afternoon well.",
   "rafiqiHeroAsrGo": "Start evening adhkar",
-  "rafiqiHeroMaghribTitle": "Prepare for Maghrib and continue your wird",
-  "rafiqiHeroMaghribBody": "Little time remains until the adhan. Read from your wird, then the after-prayer adhkar right away.",
-  "rafiqiHeroMaghribGo": "Continue your wird",
   "rafiqiHeroNightTitle": "Sleep adhkar and your Witr",
   "rafiqiHeroNightBody": "Read the sleep adhkar, pray Witr, and tomorrow we continue your khatma from where you stopped.",
   "rafiqiHeroNightGo": "Sleep adhkar",
-  "rafiqiLater": "Later",
-  "rafiqiLaterToast": "Okay, leave it for a little while",
   "rafiqiPrayerWhen": "{name} adhan {time} • {location}",
   "@rafiqiPrayerWhen": {
     "placeholders": {
@@ -5021,24 +4559,8 @@
   },
   "rafiqiStepSabahSub": "After Fajr",
   "rafiqiStepWirdTitle": "Quran wird",
-  "rafiqiStepWirdSub": "{total} pages across the day",
-  "@rafiqiStepWirdSub": {
-    "placeholders": {
-      "total": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqiStepMasaaSub": "After Asr",
   "rafiqiStepTasbihTitle": "Tasbih",
-  "rafiqiStepTasbihSub": "{target} times",
-  "@rafiqiStepTasbihSub": {
-    "placeholders": {
-      "target": {
-        "type": "String"
-      }
-    }
-  },
   "rafiqiStepNightTitle": "Sleep adhkar and Witr",
   "rafiqiStepNightSub": "Before sleep",
   "rafiqiNowBadge": "Now",
@@ -5078,8 +4600,6 @@
     }
   },
   "rafiqiDhikrDone": "Your dhikr is complete — may Allah accept it",
-  "rafiqiCardsTitle": "Your wird and khatma",
-  "rafiqiWirdCardTitle": "Today’s wird",
   "rafiqiWirdCardValue": "{done} of {total} pages • Surah {surah}",
   "@rafiqiWirdCardValue": {
     "placeholders": {
@@ -5105,8 +4625,6 @@
       }
     }
   },
-  "rafiqiCompletePage": "Complete a page",
-  "rafiqiKhatmaCardTitle": "Your khatma",
   "rafiqiKhatmaCardValue": "{juz} • {percent}%",
   "@rafiqiKhatmaCardValue": {
     "placeholders": {
@@ -5119,7 +4637,6 @@
     }
   },
   "rafiqiKhatmaNone": "Start a new khatma",
-  "rafiqiOpenKhatma": "Open khatma",
   "rafiqiTasbihCardTitle": "Your tasbih",
   "rafiqiTasbihCardValue": "{count} of {target} • {phrase}",
   "@rafiqiTasbihCardValue": {
@@ -5137,7 +4654,6 @@
   },
   "rafiqiTasbihOnce": "Count once",
   "rafiqiTasbihRoundDone": "Your round is complete",
-  "rafiqiAdhkarCardTitle": "Adhkar for your time",
   "rafiqiAdhkarCardValue": "{category} • {done} of {total}",
   "@rafiqiAdhkarCardValue": {
     "placeholders": {
@@ -5152,7 +4668,6 @@
       }
     }
   },
-  "rafiqiCompleteAdhkar": "Complete them",
   "rafiqiNote": "Rafiqi does not repeat the corners; it arranges your day around them:\nit wakes you to your wird, reminds you of your dhikr, and follows your khatma and tasbih.",
   "rafiqiTasbihPhrase1": "SubhanAllah",
   "rafiqiTasbihPhrase2": "Alhamdulillah",
@@ -5162,13 +4677,10 @@
   "rafiqiTasbihPhrase6": "Allahumma salli wa sallim ala nabiyyina Muhammad",
   "rafiqiTasbihPhrase7": "SubhanAllahi wa bihamdih, SubhanAllahil-Azim",
   "rafiqiTasbihPhrase8": "La hawla wa la quwwata illa billah",
-  "moreSmallToolsTitle": "Small tools",
-  "ageDeleteBirthDate": "Delete saved birth date",
   "passwordClipboardClears": "It will be cleared from the clipboard after a minute",
   "pocketExport": "Encrypted vault export",
   "pocketImport": "Import encrypted vault",
   "profileBio": "Bio",
-  "profileMoodTitle": "Fox expression",
   "profileMoodLaughing": "Laughing",
   "profileMoodSad": "Sad",
   "profileMoodTender": "Tender",
@@ -5177,19 +4689,9 @@
   "profileMoodSurprised": "Surprised",
   "profileMoodConfident": "Confident",
   "profileMoodShy": "Shy",
-  "profileMoodToday": "{mood} today",
-  "@profileMoodToday": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileAddPhotoOptional": "Add a profile photo (optional)",
-  "profileKeepFox": "Or stay with your expressive fox",
   "profileDetailsTitle": "Your details",
   "profileBirthdate": "Birthday (optional)",
-  "profileBirthdateAdd": "Add your birthday",
   "profileBirthdateClear": "Remove birthday",
   "profileIdCard": "ID card",
   "profileIdCardBrand": "Althalab — ID card",
@@ -5208,9 +4710,6 @@
     }
   },
   "profileBirthdateOptionalHint": "Optional — add it if you like",
-  "settingsAccentApply": "Apply color",
-  "settingsAccentActive": "Current color",
-  "moreHubShareSubtitle": "Share Thalab with someone you love",
   "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
   "moreSadaqahIdea1": "Smile at someone you meet and greet them warmly",
@@ -5236,12 +4735,10 @@
   "moreNotesSubtitle": "Your sheets organized, image, drawing and voice",
   "moreNotesEmpty": "Your notebook is empty",
   "moreNotesEmptyHint": "Your sheets start here, tap ＋ and pick a sheet type",
-  "moreNotesAdd": "New note",
   "moreNotesHint": "Write your note...",
   "moreNotesSearchHint": "Search your notes",
   "moreNotesPin": "Pin",
   "moreNotesUnpin": "Unpin",
-  "moreNotesEdit": "Edit",
   "moreNotesNoResults": "No notes match your search",
   "moreSadaqahStreakDays": "{count} days in a row",
   "@moreSadaqahStreakDays": {
@@ -5278,28 +4775,11 @@
   "moreSadaqahSuggestion4": "Teach something useful",
   "moreSadaqahSuggestion5": "Feed or give water",
   "moreSadaqahSuggestion6": "Check on a relative",
-  "moreSadaqahReminderSection": "Daily reminder",
   "moreSadaqahReminderDaily": "Remind me daily",
-  "moreSadaqahReminderAt": "Reminder arrives at {time}",
-  "@moreSadaqahReminderAt": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "moreSadaqahReminderOptional": "Off — turn it on for a daily reminder",
   "moreSadaqahReminderMasterOff": "App notifications are off in Rafiq settings — enable them first",
   "moreSadaqahReminderNoPermission": "Reminder not enabled: notification permission not granted",
   "moreNotesComposerHint": "New sheet…",
-  "moreNotesCount": "Your notes ({count})",
-  "@moreNotesCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "moreNotesDeleted": "Note deleted",
   "moreNotesUndo": "Undo",
   "moreNotesLimit": "You reached {count} notes — delete old ones first",
@@ -5323,18 +4803,7 @@
   "licensesFoxTitle": "Fox artwork and app icon",
   "licensesFoxBody": "The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.",
   "adhanScreenBrand": "Thalab — Rafiq",
-  "adhanScreenKicker": "It is now time for",
-  "adhanScreenPhraseFajr": "Prayer is better than sleep",
   "adhanScreenPhrase": "Come to prayer, come to success",
-  "adhanScreenMuezzin": "By muezzin {name}",
-  "@adhanScreenMuezzin": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "adhanScreenRunning": "Adhan playing now",
   "adhanScreenRemains": "{time} left",
   "@adhanScreenRemains": {
     "placeholders": {
@@ -5346,29 +4815,19 @@
   "adhanScreenSilent": "Phone is silent — the adhan continues without sound",
   "adhanScreenAudioMuted": "Muted — the adhan continues",
   "adhanScreenCallMuted": "Call in progress — sound returns after it",
-  "adhanScreenFinished": "Adhan finished — may Allah accept your prayer",
   "adhanScreenStop": "Stop adhan",
   "adhanScreenStoppedToast": "Adhan stopped",
   "adhanScreenPlayingToast": "Playing the adhan",
   "adhanScreenDefaultLocation": "Cairo, Egypt",
   "adhanScreenClose": "Close adhan screen",
   "adhanScreenCompleted": "Adhan complete",
-  "adhanScreenVerseLabel": "From the Holy Qur'an",
   "adhanScreenVerseFajr": "…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.",
-  "adhanScreenVerseFajrSource": "Qur'an 17:78",
   "adhanScreenVerseDhuhr": "So glorify Allah when you reach the evening and when you reach the morning.",
-  "adhanScreenVerseDhuhrSource": "Qur'an 30:17",
   "adhanScreenVerseAsr": "By time, indeed mankind is in loss.",
-  "adhanScreenVerseAsrSource": "Qur'an 103:1-2",
   "adhanScreenVerseMaghrib": "…and glorify the praises of your Lord before sunrise and before sunset.",
-  "adhanScreenVerseMaghribSource": "Qur'an 20:130",
   "adhanScreenVerseIsha": "And during the night, pray Tahajjud with it as an additional prayer for you.",
-  "adhanScreenVerseIshaSource": "Qur'an 17:79",
-  "adhanScreenAfterDuaLabel": "Dua after the adhan",
   "adhanScreenAfterDua": "O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.",
-  "adhanScreenAfterDuaSource": "Narrated by al-Bukhari",
   "adhanScreenAdhkarAfter": "Adhkar after prayer",
-  "adhanScreenCloseShort": "Close",
   "adhanPeriodMorning": "AM",
   "adhanPeriodMidday": "PM",
   "adhanPeriodAfternoon": "PM",
@@ -5404,45 +4863,14 @@
       }
     }
   },
-  "mushafNextPage": "Next page",
-  "mushafPreviousPage": "Previous page",
-  "mushafKhatmaCompleteInReader": "Complete page by page in the reader: completing a page moves to the next, and the last ward page completes the ward",
-  "mushafKhatmaWardPage": "Page {page}",
-  "@mushafKhatmaWardPage": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
-  "mushafKhatmaPageDone": "Done",
-  "mushafKhatmaPageCurrent": "Current",
-  "mushafKhatmaPageNext": "Next",
   "mushafCardCopyText": "Copy text",
-  "mushafCardFontSmaller": "Smaller text",
-  "mushafCardFontBigger": "Bigger text",
   "quranAudioSpeed": "Recitation speed",
   "quranAudioRepeat": "Repeat",
   "quranAudioRepeatNone": "No repeat",
   "quranAudioRepeatAyah": "Repeat ayah",
   "quranAudioRepeatSurah": "Repeat surah",
-  "quranAudioRepeatTimes": "Ayah repeat count",
-  "quranAudioRepeatForever": "Endless",
-  "quranAudioPauseBetween": "Pause after each ayah",
-  "quranAudioPauseSeconds": "{seconds}s",
-  "@quranAudioPauseSeconds": {
-    "placeholders": {
-      "seconds": {
-        "type": "int"
-      }
-    }
-  },
-  "quranAudioShowText": "Show ayah text while listening",
   "quranAudioBack": "Back 10 seconds",
   "quranAudioForward": "Forward 10 seconds",
-  "quranAudioStopDownload": "Stop download",
-  "quranAudioAyahDownloadCurrent": "Download current ayah",
-  "quranAudioAyahDeleteCurrent": "Delete saved current ayah",
   "mushafKhatmaActive": "Active",
   "mushafKhatmaCompletedSection": "Completed",
   "mushafKhatmaLate": "Late",
@@ -5538,14 +4966,12 @@
   "settingsConfirmApply": "Confirm & apply",
   "settingsCurrentChoice": "Current",
   "settingsPendingHint": "Choose, then confirm — nothing changes before that",
-  "settingsSubtitle": "Six calm, arranged groups",
   "settingsResetDefaults": "Reset settings",
   "settingsResetDefaultsSub": "Appearance, notifications and experience to defaults, without touching your data or language",
   "settingsResetConfirmTitle": "Reset to defaults?",
   "settingsResetConfirmBody": "Appearance, color, font and its size, notifications, haptics, reduce motion, update checks and vault protection return to their defaults. Your data, language and files are untouched.",
   "settingsResetDone": "Settings are back to defaults",
   "settingsAwaitingConfirmation": "Awaiting confirmation",
-  "settingsEnabled": "Enabled",
   "settingsDisabled": "Disabled",
   "settingsTextSizeTitle": "Text size",
   "settingsTextSizeSub": "Applies everywhere right after you confirm",
@@ -5557,12 +4983,6 @@
   "settingsReduceMotionSub": "Calmer, shorter motion in the app, on top of your device setting",
   "settingsVaultOpenTitle": "Secret fox vault",
   "settingsVaultOpenSub": "Your accounts, notes, files and capsules behind their lock",
-  "settingsGroupAppearanceSub": "Mode, color, font, text size and widgets",
-  "settingsGroupLanguageSub": "Arabic or English, with confirmation",
-  "settingsGroupNotificationsSub": "Adhan, adhkar and notifications",
-  "settingsGroupDataSub": "Backup, vault and privacy",
-  "settingsGroupExperienceSub": "Haptics, motion and updates",
-  "settingsGroupAboutSub": "Sources, licenses, help and version",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{Open now — locks after 1 idle minute} other{Open now — locks after {minutes} idle minutes}}",
   "@vaultOpenSubtitleMinutes": {
     "placeholders": {
@@ -5635,21 +5055,8 @@
     }
   },
   "alarmTitle": "Alarm",
-  "alarmSubtitleCalm": "Precise wake-ups, uncluttered",
   "alarmToday": "Today",
   "alarmTomorrow": "Tomorrow",
-  "alarmSystemCalm": "Your system, calmly",
-  "alarmCount": "{count, plural, =0{No alarms} =1{1 alarm} other{{count} alarms}}",
-  "@alarmCount": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "alarmLongPressNote": "Works locked and after reboot. Long-press to skip next, duplicate, or delete.",
-  "alarmVacationOff": "Off · holiday skip follows each alarm",
-  "alarmNext": "Next alarm",
   "alarmNoNext": "No upcoming alarm",
   "alarmNoNextSub": "Add an alarm and the nearest time will appear here",
   "alarmIn": "In {hours}h {minutes}m",
@@ -5672,7 +5079,6 @@
     }
   },
   "alarmProfiles": "My profiles",
-  "alarmMyAlarms": "My alarms",
   "alarmProfileAll": "All",
   "alarmProfileStudy": "Study",
   "alarmProfileWork": "Work",
@@ -5680,7 +5086,6 @@
   "alarmProfileTravel": "Travel",
   "alarmProfileGeneral": "General",
   "alarmEmpty": "No alarms in this profile yet",
-  "alarmEmptySub": "Tap + to create your first alarm",
   "alarmNew": "New alarm",
   "alarmEdit": "Edit alarm",
   "alarmLabel": "Alarm name",
@@ -5703,17 +5108,11 @@
   "alarmPickDate": "Pick a date",
   "alarmWake": "Wake-up",
   "alarmSound": "Sound",
-  "alarmSoundSub": "Five real alarm tones or a sound from your phone",
-  "alarmGradual": "Gradual volume",
-  "alarmGradualSub": "Starts clearer step by step until full strength",
-  "alarmSunrise": "Sunrise light",
-  "alarmSunriseSub": "The ringing screen brightens gradually",
   "alarmVibration": "Vibration",
   "alarmVibrationOff": "No vibration",
   "alarmVibrationLight": "Light",
   "alarmVibrationStrong": "Strong",
   "alarmVibrationPulse": "Pulses",
-  "alarmSnoozeChallenge": "Snooze and challenge",
   "alarmSnoozeMinutes": "Snooze {minutes} minutes",
   "@alarmSnoozeMinutes": {
     "placeholders": {
@@ -5736,39 +5135,16 @@
   "alarmChallengeTyping": "Type a sentence",
   "alarmChallengeMemory": "Remember the digits",
   "alarmWakeConfirm": "Wake confirmation",
-  "alarmWakeConfirmSub": "Rings after 10 minutes so you do not fall back asleep",
-  "alarmSkipHolidays": "Skip holidays",
-  "alarmSkipHolidaysSub": "Egypt public holidays and your special days",
   "alarmSave": "Save alarm",
   "alarmSaved": "Alarm saved",
   "alarmDeleted": "Alarm deleted",
   "alarmUndo": "Undo",
-  "alarmDuplicate": "Duplicate",
   "alarmSkipNext": "Skip next occurrence",
   "alarmSkippedNext": "The next occurrence will be skipped",
-  "alarmSystem": "My system and stats",
   "alarmVacation": "Vacation mode",
-  "alarmVacationSub": "Repeating alarms rest until the chosen date",
-  "alarmVacationUntil": "Vacation until {date}",
-  "@alarmVacationUntil": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmCustomSkipDays": "Special skip days",
   "alarmAddSkipDay": "Add a day",
   "alarmNoSkipDays": "No special days yet",
   "alarmBedtime": "Bedtime reminder",
-  "alarmBedtimeSub": "{hours}.5 hours before the next alarm",
-  "@alarmBedtimeSub": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
   "alarmBedtimeTitle": "Bedtime",
   "alarmBedtimeBody": "Your next alarm is {time} — sleep well",
   "@alarmBedtimeBody": {
@@ -5778,39 +5154,17 @@
       }
     }
   },
-  "alarmStats": "My wake-ups",
-  "alarmStatStreak": "No-snooze streak",
   "alarmStatAverage": "Average wake-up",
-  "alarmStatWeek": "Stops this week",
-  "alarmStatSnoozes": "Snoozes this week",
-  "alarmDaysUnit": "{count} days",
-  "@alarmDaysUnit": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmNoStats": "Your stats will appear after you first stop an alarm",
   "alarmSoundMarimbaMorning": "Marimba morning",
   "alarmSoundGlassBells": "Glass bells",
   "alarmSoundKalimbaWalk": "Calm kalimba",
   "alarmSoundMusicBox": "Music box",
   "alarmSoundClassicRing": "Strong classic ring",
-  "alarmSoundBundled": "Built in — works offline",
-  "alarmSoundDownload": "Download once",
-  "alarmSoundDownloaded": "Downloaded — works offline",
-  "alarmSoundDownloading": "Downloading…",
   "alarmSoundDownloadFailed": "Download failed — the built-in sound will ring instead",
   "alarmSoundUnavailableFallback": "Chosen sound unavailable — built-in will ring",
   "alarmPreviewWhileRinging": "Alarm is ringing — preview is paused until it ends",
   "alarmSoundFromPhone": "Sound from phone",
-  "alarmSoundFromPhoneSub": "Choose an audio file from your device",
   "alarmSoundPreview": "Preview",
-  "alarmSoundDeleteDownload": "Delete download",
-  "alarmSoundImported": "From your phone",
-  "alarmSoundTooLarge": "The file is larger than the allowed limit",
-  "alarmSoundUnsupported": "Unsupported audio format",
   "alarmSoundImportFailed": "Could not import the sound",
   "alarmRinging": "Time to wake up",
   "alarmSnooze": "Snooze {minutes} minutes",
@@ -5821,27 +5175,7 @@
       }
     }
   },
-  "alarmSnoozeLeft": "{count} left",
-  "@alarmSnoozeLeft": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
   "alarmStop": "Stop",
-  "alarmStopAfterChallenge": "Stop after solving the challenge",
-  "alarmMathPrompt": "Solve to stop: {a} + {b} = ?",
-  "@alarmMathPrompt": {
-    "placeholders": {
-      "a": {
-        "type": "String"
-      },
-      "b": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTypingPrompt": "Type the sentence to stop: {phrase}",
   "@alarmTypingPrompt": {
     "placeholders": {
@@ -5864,20 +5198,10 @@
   "alarmConfirmTitle": "Are you really awake?",
   "alarmConfirmBody": "Confirm you are awake, or take one last snooze",
   "alarmConfirmAwake": "I am awake",
-  "alarmPermissionNote": "Works while the app is closed and after restart. If the ringing screen does not appear over the lock screen, allow Thalab full-screen notifications in system settings.",
-  "alarmOnceDone": "Done",
   "alarmEveryDaysShort": "Every {days} days",
   "@alarmEveryDaysShort": {
     "placeholders": {
       "days": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmOnDate": "{date}",
-  "@alarmOnDate": {
-    "placeholders": {
-      "date": {
         "type": "String"
       }
     }
@@ -5892,14 +5216,11 @@
   "alarmSourceNote": "The five alarm tones are from Clipabay under CC0 (public domain): one is built in and four download once, then work offline.",
   "recitationsTitle": "Quran Recitations",
   "recitationsBrand": "Thalab Rafiq",
-  "recitationsTagline": "Listen calmly",
   "recitationsSearchHint": "Search a reciter or surah…",
   "recitationsContinue": "Continue listening",
-  "recitationsStoppedHere": "Stopped here",
   "recitationsReciters": "Reciters",
   "recitationsAllReciters": "All reciters",
   "recitationsExplore": "Explore",
-  "recitationsBySurah": "By surah",
   "recitationsFavorites": "My favorites",
   "recitationsPlaylists": "Playlists",
   "recitationsDownloaded": "Downloaded",
@@ -5915,7 +5236,6 @@
   "recitationsSurahs": "Surahs",
   "recitationsSurahsNote": "From Al-Fatiha to An-Nas · choose a reciter per surah",
   "recitationsSearchSurah": "Search a surah…",
-  "recitationsSearchReciter": "Search a reciter…",
   "recitationsDownloadedMark": "Downloaded ✓",
   "recitationsDownload": "Download",
   "recitationsStorageNote": "On-device storage is shown at its real size; downloads are complete or nothing, with a clear storage cap.",
@@ -6041,7 +5361,6 @@
   "moreNotesArchived": "Note archived",
   "moreNotesUnarchived": "Restored from archive",
   "moreNotesColor": "Note color",
-  "moreNotesLabelAdd": "Add label",
   "moreNotesLabelHint": "Label name",
   "moreNotesReminder": "Reminder",
   "moreNotesReminderSet": "Reminder set",
@@ -6073,7 +5392,6 @@
   "moreHubAlarmSub": "A gentle wake-up before Fajr",
   "moreHubNotesSub": "Sheets, images, drawing and voice",
   "moreHubVaultSub": "Your accounts and files, safe",
-  "moreHubPasswordSub": "Secure generator, nothing saved",
   "moreHubBackupSub": "Encrypted, automatic, on your device",
   "moreHubAboutTitle": "About the app",
   "moreHubAboutSub": "Your calm companion every day",
@@ -6102,14 +5420,6 @@
   "settingsFontOfficialClear": "The clear official one",
   "settingsFontComfortable": "Comfortable to read",
   "settingsFontSample": "Althalab",
-  "moreHubBirthdayIn": "Your birthday is in {days} days",
-  "@moreHubBirthdayIn": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
   "moreHubAboutVersion": "Althalab {version}",
   "@moreHubAboutVersion": {
     "placeholders": {
@@ -6118,9 +5428,7 @@
       }
     }
   },
-  "moreHubBirthdayToday": "Your birthday is today",
   "moreHubYesterday": "Yesterday",
-  "moreHubAgeSub": "Your exact age",
   "moreNotesAddImage": "From your device",
   "moreNotesAddToSheet": "Add to sheet",
   "moreNotesAllPapers": "All sheets",

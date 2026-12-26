@@ -64,69 +64,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonSkip => 'Skip';
 
   @override
-  String get commonEnable => 'Enable';
-
-  @override
   String get themeLight => '☀️ Light';
 
   @override
   String get themeDark => '🌙 Dark';
 
   @override
-  String get onboardingStartNow => 'Open the door';
-
-  @override
-  String get onboardingWelcomeTitle => 'Welcome to your new home';
-
-  @override
-  String get onboardingWelcomeSubtitle =>
-      'I\'m the fox. I\'ll hand you your house keys step by step: your prayers, photos, audio, and tools — no hassle, no account.';
-
-  @override
-  String get onboardingFeaturesTitle => 'These are your four doors';
-
-  @override
   String get onboardingFeatureRafiqTitle => 'Rafiq';
-
-  @override
-  String get onboardingFeatureRafiqDesc => 'Six corners and Rafiqi';
 
   @override
   String get onboardingFeatureGalleryTitle => 'Gallery';
 
   @override
-  String get onboardingFeatureGalleryDesc => 'Photos, video, and editing';
-
-  @override
   String get onboardingFeatureAudioTitle => 'Audio';
 
   @override
-  String get onboardingFeatureAudioDesc => 'Player and recorder';
-
-  @override
   String get onboardingFeatureMoreTitle => 'More';
-
-  @override
-  String get onboardingFeatureMoreDesc => 'Your tools and secret vault';
-
-  @override
-  String get onboardingAboutTitle => 'What shall we call you?';
-
-  @override
-  String get onboardingNameQuestion => 'Your name (optional)';
-
-  @override
-  String get onboardingNameHint => 'e.g. Ahmed';
-
-  @override
-  String get onboardingAppearance => 'App appearance';
-
-  @override
-  String get onboardingPermissionsTitle => 'Permissions with a clear reason';
-
-  @override
-  String get onboardingPermissionsSubtitle =>
-      'Enable them all at once, or pick each one on its own. Declining is safe and you can continue.';
 
   @override
   String get onboardingPermNotificationsTitle => 'Notifications';
@@ -143,17 +96,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'So the system doesn\'t stop the app and make you miss the adhan.';
 
   @override
-  String get onboardingPermBatteryButton => 'Exempt';
-
-  @override
   String get onboardingPermAutoStartTitle => 'Auto-start';
 
   @override
   String get onboardingPermAutoStartWhy =>
       'Important on Oppo, Xiaomi, and Samsung: allow background activity, then come back.';
-
-  @override
-  String get onboardingPermAutoStartButton => 'Open';
 
   @override
   String get onboardingPermLocationTitle =>
@@ -162,10 +109,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingPermLocationWhy =>
       'Pick the method shown in front of you; neither is forced.';
-
-  @override
-  String get onboardingMicNote =>
-      'The microphone is only requested at your first recording, and photos when you open the gallery. You can finish permissions later from adhan & notifications diagnostics in Rafiq.';
 
   @override
   String get onboardingLocationDeniedForever =>
@@ -179,60 +122,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingReadyDefaultName => 'friend';
 
   @override
-  String get onboardingAboutSubtitle =>
-      'Your name appears only in your greeting and profile, and never leaves your device.';
-
-  @override
-  String get onboardingReadySummary =>
-      'These are the keys you chose, and all of them can be changed later.';
-
-  @override
-  String get onboardingPromiseNoAccount => 'No account';
-
-  @override
   String get onboardingPromiseOffline => 'Works offline';
 
   @override
   String get onboardingPromiseDataOnDevice => 'Your data stays on your device';
-
-  @override
-  String get onboardingKeyDoors => 'First key · House tour';
-
-  @override
-  String get onboardingDoorsSubtitle =>
-      'Tap any door to see exactly what is inside.';
-
-  @override
-  String get onboardingDoorRafiqDetail =>
-      'The scanned Mushaf, adhkar, tasbih, qibla, calendar, Ramadan — and the Rafiqi card orders your day around your prayers.';
-
-  @override
-  String get onboardingDoorGalleryDetail =>
-      'Your photos and videos with editing, organizing, and sharing, plus device volume by gesture in video.';
-
-  @override
-  String get onboardingDoorAudioDetail =>
-      'A real device player from notifications, and a voice recorder with cutting, editing, and clear waveforms.';
-
-  @override
-  String get onboardingDoorMoreDetail =>
-      'The secret fox vault, quick notes, alarm, small tools, backup, sharing, profile, and settings.';
-
-  @override
-  String get onboardingKeyName => 'Second key · Your name on the door';
-
-  @override
-  String get onboardingKeyPerms => 'Third key · No hassle';
-
-  @override
-  String get onboardingKeyReady => 'Your house is ready';
-
-  @override
-  String get onboardingEnableAllSub =>
-      'Notifications, battery exemption, and location by your chosen method below';
-
-  @override
-  String get onboardingEnableAllDone => 'All permissions enabled ✓';
 
   @override
   String get onboardingLocationManual => 'Manual';
@@ -253,44 +146,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingCitySearchHint => 'Search for your city';
 
   @override
-  String get onboardingSummaryName => 'Your name';
-
-  @override
-  String get onboardingSummaryLanguageAppearance => 'Language and appearance';
-
-  @override
-  String get onboardingSummaryPerms => 'Enabled permissions';
-
-  @override
-  String get onboardingSummaryLocation => 'Location method';
-
-  @override
-  String get onboardingSummaryNotSet => 'Not set';
-
-  @override
-  String get onboardingGreetingSub =>
-      'Your daily companion — your next prayer and your dhikr are waiting';
-
-  @override
   String onboardingLocationApplied(Object city) {
     return 'Location applied: $city';
   }
-
-  @override
-  String onboardingPermsCount(Object done, Object total) {
-    return '$done of $total';
-  }
-
-  @override
-  String onboardingGreetingPreview(Object name) {
-    return 'Peace be upon you, $name';
-  }
-
-  @override
-  String get settingsTitle => 'Settings & customization';
-
-  @override
-  String get settingsAppearanceGroup => 'Appearance & accent color';
 
   @override
   String get settingsLanguageGroup => 'اللغة / Language';
@@ -319,21 +177,11 @@ class AppLocalizationsEn extends AppLocalizations {
       'When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position';
 
   @override
-  String get settingsNotificationsCenter => 'Notifications center';
-
-  @override
-  String get settingsNotificationsCenterSub =>
-      'Adhan, muezzin, sound, adhkar, and occasions';
-
-  @override
   String get settingsBackupTitle => 'Backup & restore';
 
   @override
   String get settingsBackupSub =>
       'Export or restore your data from the backup screen';
-
-  @override
-  String get settingsExperienceGroup => 'Experience';
 
   @override
   String get settingsHaptics => 'Interactive haptics';
@@ -368,20 +216,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Search all settings… (e.g. muezzin, backup, الليلي)';
 
   @override
-  String get settingsSearchClear => 'Clear search';
-
-  @override
-  String get settingsNoResultsTitle => 'No setting by that name';
-
-  @override
-  String get settingsNoResultsSub =>
-      'Try another word or part of the name, in Arabic or English.';
-
-  @override
   String get settingsThemeModeTitle => 'Appearance mode';
-
-  @override
-  String get settingsThemeModeSub => 'Light or dark, confirmed before applying';
 
   @override
   String get settingsAccentTitle => 'Theme color';
@@ -393,9 +228,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontSub => 'Cairo is official, with two comfort options';
 
   @override
-  String get settingsFontOfficial => 'Official';
-
-  @override
   String get settingsFontPreview =>
       'Althalab, your companion in prayer and dhikr · 12:30';
 
@@ -404,7 +236,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsWidgetsSub =>
-      'Practical navy: prayer, audio and shortcuts in their approved form and size';
+      'Practical navy: prayer and shortcuts in their approved form and size';
 
   @override
   String get widgetCustomTitle => 'Widget customization';
@@ -417,8 +249,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetCustomPreview => 'Preview';
 
   @override
-  String get widgetCustomPreviewHint =>
-      'Prayer and Audio 4×2 · Shortcuts and Ramadan 2×2';
+  String get widgetCustomPreviewHint => 'Prayer 4×2 · Shortcuts 2×2';
 
   @override
   String get widgetCustomSurface => 'Surface';
@@ -559,12 +390,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetShortcutNotes => 'Quick notes';
 
   @override
-  String get widgetCustomRamadanSection => 'Ramadan widget';
-
-  @override
-  String get widgetCustomShowRamadanDua => 'Dua line';
-
-  @override
   String get widgetCustomReset => 'Reset to approved navy';
 
   @override
@@ -590,15 +415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetHijriSuffix => 'AH';
 
   @override
-  String get widgetPreviewRamadanDays => '58';
-
-  @override
-  String get widgetPreviewRamadanLabel => 'days to Ramadan';
-
-  @override
-  String get widgetPreviewRamadanDua => 'O Allah, let us reach Ramadan';
-
-  @override
   String get onboardingPermsRequired =>
       'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
@@ -611,9 +427,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsLanguageSub =>
       'Arabic or English, confirmed before applying';
-
-  @override
-  String get settingsDataPrivacyGroup => 'Data & privacy';
 
   @override
   String get settingsAboutGroup => 'About the app';
@@ -740,9 +553,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsVersionTitle => 'App version';
 
   @override
-  String get settingsHereBadge => 'On this screen';
-
-  @override
   String get prayerFajr => 'Fajr';
 
   @override
@@ -804,11 +614,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accentCrimson => 'Warm crimson';
-
-  @override
-  String onboardingReadyTitle(String name) {
-    return 'You\'re all set, $name!';
-  }
 
   @override
   String get gallerySearchHint => 'Search by name, folder, month, or type…';
@@ -2126,11 +1931,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifWird => 'Daily Quran wird';
 
   @override
-  String notifDailyAt(String time) {
-    return 'Daily $time';
-  }
-
-  @override
   String get notifHijriTitle => 'Hijri occasions and white days';
 
   @override
@@ -2582,9 +2382,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultKindFile => 'File';
 
   @override
-  String get vaultKindNote => 'Note';
-
-  @override
   String get vaultKindCapsule => 'Time capsule';
 
   @override
@@ -2653,10 +2450,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'This encrypted backup is from a newer version — update the app and try again';
 
   @override
-  String get backupEncryptedNote =>
-      'The encrypted backup holds the same content as the plain one (without the vault and secrets), but only your password can read it.';
-
-  @override
   String get commonCopy => 'Copy result';
 
   @override
@@ -2664,9 +2457,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commonCopied => 'Copied ✓';
-
-  @override
-  String get quickAgeTitle => 'Exact age calculator';
 
   @override
   String get quickPasswordTitle => 'Password generator';
@@ -3272,30 +3062,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get splashLoading => 'Preparing Thalab';
 
   @override
-  String get splashTagline => 'Your calm companion every day';
-
-  @override
-  String get splashPreparing => 'Preparing your companion…';
-
-  @override
-  String get splashDhikr => 'Subhan Allah wa bihamdih';
-
-  @override
-  String splashGreetingWithName(Object greeting, Object name) {
-    return '$greeting, $name';
-  }
-
-  @override
-  String splashRemainingHours(Object hours, Object minutes) {
-    return '${hours}h ${minutes}m left';
-  }
-
-  @override
-  String splashRemainingMinutes(Object minutes) {
-    return '$minutes minutes left';
-  }
-
-  @override
   String splashGreetFajr1(Object name) {
     return 'Your dawn is light, $name';
   }
@@ -3420,29 +3186,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get splashWirdDone => 'Today\'s wird is complete ✓';
-
-  @override
-  String get splashDhikrDhuhrSource => 'Agreed upon';
-
-  @override
   String onboardingStepProgress(int current, int total) {
     return 'Step $current of $total';
-  }
-
-  @override
-  String get onboardingLanguageQuestion => 'App language';
-
-  @override
-  String get onboardingChoicesNote =>
-      'You can change your name, language, and appearance anytime in Settings and your profile.';
-
-  @override
-  String get onboardingPermGranted => 'Enabled';
-
-  @override
-  String onboardingPermActionLabel(String action, String title) {
-    return '$action: $title';
   }
 
   @override
@@ -4103,15 +3848,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Notes, photos, files, and capsules — one PIN';
 
   @override
-  String get moreToolAgeTitle => 'Age calculator';
-
-  @override
-  String get moreToolAgeSubtitle => 'Your age in years, months, and days';
-
-  @override
-  String get moreToolPasswordTitle => 'Passwords';
-
-  @override
   String get moreToolPasswordSubtitle => 'Strong password generator';
 
   @override
@@ -4126,12 +3862,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubThemeDarkTooltip => 'Dark mode';
-
-  @override
-  String get moreHubToolbox => 'Toolbox';
-
-  @override
-  String get moreHubShareApp => 'Share the app';
 
   @override
   String get moreHubShareText =>
@@ -4159,13 +3889,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultPinReenter => 'Re-enter the PIN to confirm';
-
-  @override
-  String get vaultPinWeakExplain =>
-      'That PIN repeats one digit and is too easy to guess, so it is not accepted. Choose 6 digits that are not all the same.';
-
-  @override
-  String get vaultPinInvalidExplain => 'The PIN must be exactly 6 digits.';
 
   @override
   String get vaultAlreadyExistsExplain =>
@@ -4214,38 +3937,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Source: Tafsir al-Muyassar by the King Fahd Complex, via QUL/Tarteel, unmodified.';
 
   @override
-  String get quranAudioTitle => 'Recitation';
-
-  @override
-  String quranAudioSurahLine(String name) {
-    return 'Surah $name — download the full surah';
-  }
-
-  @override
   String quranAudioReciterLine(String name) {
     return 'Reciter: $name';
   }
-
-  @override
-  String get quranAudioNote =>
-      'Audio is downloaded from AlQuran Cloud or MP3Quran and kept on your device; no audio is bundled in the app.';
-
-  @override
-  String get quranAudioDownloadSurah => 'Download surah';
-
-  @override
-  String get quranAudioDeleteSurah => 'Delete surah download';
-
-  @override
-  String get quranAudioDeleteAll => 'Delete all downloads';
-
-  @override
-  String quranAudioDownloadingPercent(String percent) {
-    return 'Downloading… $percent%';
-  }
-
-  @override
-  String get quranAudioDownloadingUnknown => 'Downloading…';
 
   @override
   String quranAudioCachedTotal(String size) {
@@ -4257,11 +3951,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioKilobyte => 'KB';
-
-  @override
-  String quranAudioDownloadFailed(String code) {
-    return 'Download didn\'t finish ($code), try again';
-  }
 
   @override
   String get quranAudioPlay => 'Play';
@@ -4280,39 +3969,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranAudioModeSurah => 'Whole surah';
 
   @override
-  String quranAudioSurahLineAyah(String name) {
-    return 'Surah $name — verse by verse with tracking';
-  }
-
-  @override
-  String quranAudioAyahLine(String verse, String total) {
-    return 'Verse $verse of $total';
-  }
-
-  @override
   String get quranAudioAyahPrev => 'Previous verse';
 
   @override
   String get quranAudioAyahNext => 'Next verse';
-
-  @override
-  String quranAudioAyahCached(String done, String total) {
-    return '$done of $total verses saved';
-  }
-
-  @override
-  String get quranAudioAyahDownload => 'Download the surah\'s verses';
-
-  @override
-  String get quranAudioAyahDelete => 'Delete the surah\'s verses';
-
-  @override
-  String quranAudioAyahDownloading(String done, String total) {
-    return 'Downloading… $done of $total';
-  }
-
-  @override
-  String get searchTitle => 'Search everything';
 
   @override
   String get searchHint => 'Search in Rafiq…';
@@ -4322,12 +3982,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get searchGroupAdhkar => 'Adhkar';
-
-  @override
-  String get searchGroupNotes => 'Notes';
-
-  @override
-  String get searchGroupTools => 'Tools and sections';
 
   @override
   String get searchSeeAll => 'See all';
@@ -4358,22 +4012,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranAudioOpen => 'Recitation';
 
   @override
-  String get mushafTafsirCopy => 'Copy tafsir';
-
-  @override
   String get mushafTafsir => 'Tafsir';
 
   @override
-  String get mushafTafsirShare => 'Tafsir card';
-
-  @override
-  String get mushafTafsirShareTitle => 'Edit tafsir card';
-
-  @override
   String get mushafTafsirRightsLink => 'Complex rights statement';
-
-  @override
-  String get mushafTafsirRightsCopied => 'Rights link copied';
 
   @override
   String get mushafTafsirLoadFailed => 'Couldn\'t load the tafsir, try again';
@@ -4411,10 +4053,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultChooseMethodTitle => 'Choose how to lock your vault';
-
-  @override
-  String get vaultChooseMethodSub =>
-      'Pick what suits you; you can change it later after opening the vault.';
 
   @override
   String get vaultMethodPin4 => '4 digits';
@@ -4474,10 +4112,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultNextEnterConfirm =>
-      'Next: enter your code, then confirm it once more';
-
-  @override
   String get vaultEnterCodeTitle => 'Enter your code';
 
   @override
@@ -4508,18 +4142,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get vaultSearchInsideHint => 'Search inside the vault…';
 
   @override
-  String get vaultEncryptedOnDevice => 'Encrypted on your device';
-
-  @override
   String vaultItemsInDrawers(int count) {
     return '$count items saved in 4 drawers';
   }
 
   @override
   String get vaultYourDrawers => 'Your four drawers';
-
-  @override
-  String get vaultEachDrawerPlace => 'Each drawer has its place';
 
   @override
   String get vaultDrawerAccountsDesc => 'Passwords and sign-in details';
@@ -4532,9 +4160,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vaultDrawerCapsulesDesc => 'Messages that open on time';
-
-  @override
-  String get vaultNextCapsule => 'Next capsule';
 
   @override
   String get vaultRecentItems => 'Recently saved';
@@ -4988,9 +4613,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafPageAppearance => 'Page appearance';
 
   @override
-  String get mushafAppearanceAuto => 'Auto';
-
-  @override
   String get mushafAppearanceLight => 'Light';
 
   @override
@@ -5024,15 +4646,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafBookmarkTooltip => 'Save bookmark';
-
-  @override
   String get mushafSharePageTooltip => 'Share page';
-
-  @override
-  String mushafSharePageText(String name, int page) {
-    return 'I\'m reading Surah $name - page $page in the Thalab app.';
-  }
 
   @override
   String mushafPageOf(int page) {
@@ -5101,11 +4715,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mushafDownloadingOffline(int count) {
-    return 'Downloading for offline reading: $count / 604';
-  }
-
-  @override
   String get mushafFilterFavorites => 'Favorites';
 
   @override
@@ -5143,9 +4752,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSavedVerseBadge => 'Saved bookmark';
-
-  @override
-  String get mushafFavoritesTitle => 'My marks and favourites';
 
   @override
   String get mushafFavoritesEmptyTitle => 'Nothing in favorites yet';
@@ -5188,10 +4794,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafKhatmaFinishedTitle => 'Khatma complete';
-
-  @override
-  String get mushafKhatmaFinishedBody =>
-      'You have read the whole Quran in this khatma.';
 
   @override
   String get mushafKhatmaEdit => 'Edit this khatma';
@@ -6835,11 +6437,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Pick your birth date; it will be saved on your device for next time and included in your backup if you export one yourself.';
 
   @override
-  String ageSummary(int years, int months, int days, int totalDays) {
-    return 'I am $years years, $months months, and $days days old ($totalDays days in total)';
-  }
-
-  @override
   String get ageNowTitle => 'Your age now';
 
   @override
@@ -6865,12 +6462,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get ageBornOn => 'Born on';
-
-  @override
-  String get ageBirthDate => 'Birth date';
-
-  @override
-  String get ageTapToPick => 'Tap to pick';
 
   @override
   String get ageBirthdayReminder => 'Birthday reminder';
@@ -6972,9 +6563,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNameHint => 'Leave empty if you do not want a name';
 
   @override
-  String get profileGender => 'Gender';
-
-  @override
   String get profileMale => 'Male';
 
   @override
@@ -7038,11 +6626,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'All rights reserved to the developer, except as covered by the third-party licenses below.';
 
   @override
-  String backupLastInfo(String time, String size) {
-    return 'Last backup: $time  •  $size KB';
-  }
-
-  @override
   String get backupShareSubject => 'Backup - Thalab app';
 
   @override
@@ -7051,9 +6634,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupCreateFailed => 'Could not create the backup';
-
-  @override
-  String get backupRestoreAction => 'Restore';
 
   @override
   String get backupPasteFirst => 'Paste the backup file content first';
@@ -7072,9 +6652,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String backupRestoreBody(String summary) {
     return 'Your current data will be replaced by the backup:\n$summary\n\nThis cannot be undone.';
   }
-
-  @override
-  String get backupRestored => 'Data restored ✓';
 
   @override
   String get backupRestoreFailed => 'Restore failed; check the file content';
@@ -7108,9 +6685,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get backupRestoreHint =>
       'Open the backup file (JSON) in any text editor, copy its content, and paste it here.';
-
-  @override
-  String get backupRestoreData => 'Restore data';
 
   @override
   String get backupCryptoOutOfRange => 'Out of range';
@@ -7375,18 +6949,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqBannerPhrase11 => 'May your night be calm and restful 🌱';
 
   @override
-  String get rafiqBannerKindTime => 'Time phrase';
-
-  @override
-  String get rafiqBannerKindDhikr => 'Remembrance';
-
-  @override
-  String get rafiqBannerKindDua => 'Supplication';
-
-  @override
-  String get rafiqBannerKindSalawat => 'Blessings on the Prophet';
-
-  @override
   String get rafiqHomeArkanak => 'Your corners';
 
   @override
@@ -7536,11 +7098,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifAfterPrayer => 'Adhkar after prayer';
-
-  @override
-  String notifAfterPrayerSub(String minutes) {
-    return '$minutes minutes after each prayer';
-  }
 
   @override
   String get notifDailyDhikr => 'A daily dhikr from your companion';
@@ -8283,11 +7840,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String adhkarStatusDone(int done, int total) {
-    return 'Completed $done of $total adhkar';
-  }
-
-  @override
   String adhkarRepeatLine(int count) {
     String _temp0 = intl.Intl.pluralLogic(
       count,
@@ -8507,27 +8059,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafSearchQuickPages => 'Quick pages';
 
   @override
-  String get mushafSharePageCard => 'Share page as image';
-
-  @override
   String get mushafSettingsTitle => 'Mushaf settings';
 
   @override
   String get mushafKeepAwake => 'Keep the screen on while reading';
 
   @override
-  String get mushafShowPageNumber => 'Show the page number';
-
-  @override
   String get mushafPageVersesStrip => 'Verses on this page';
-
-  @override
-  String get mushafTapVerseNumber => 'Tap a verse number to view it';
-
-  @override
-  String mushafVerseNumberTitle(int verse) {
-    return 'Verse $verse';
-  }
 
   @override
   String get mushafCompletePage => 'Complete page ✓';
@@ -8554,11 +8092,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafGoToPageError => 'Enter a number from 1 to 604';
 
   @override
-  String mushafPageCompleted(int page) {
-    return 'Page $page completed ✓';
-  }
-
-  @override
   String get mushafWardCompletedToast =>
       'Today\'s wird is complete, may Allah bless you ✓';
 
@@ -8570,9 +8103,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafCardTemplate => 'Card template';
-
-  @override
-  String get mushafCardSize => 'Card size';
 
   @override
   String get mushafCardFontSize => 'Verse font size';
@@ -8630,24 +8160,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not save the card; try sharing instead.';
 
   @override
-  String get mushafTplGold => 'Gold';
-
-  @override
-  String get mushafTplGreen => 'Green';
-
-  @override
-  String get mushafTplNight => 'Night';
-
-  @override
-  String get mushafTplWhite => 'White';
-
-  @override
-  String get mushafTplRose => 'Rose';
-
-  @override
-  String get mushafTplMint => 'Mint';
-
-  @override
   String get mushafSizeSquare => 'Square 1:1';
 
   @override
@@ -8663,16 +8175,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafKhatmaAddNew => '+ New khatma';
 
   @override
-  String get mushafKhatmaOfTotal => 'of the khatma';
-
-  @override
   String mushafKhatmaWardRange(int start, int end) {
     return 'Today\'s wird: pages $start – $end';
-  }
-
-  @override
-  String mushafKhatmaWardSummary(int done, int total, String juz, int days) {
-    return 'You completed $done of $total pages today • You are in $juz • $days days left in your plan';
   }
 
   @override
@@ -8681,64 +8185,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafKhatmaTasks => 'Today\'s tasks';
-
-  @override
   String mushafKhatmaTasksCount(int done, int total) {
     return '$done of $total';
-  }
-
-  @override
-  String mushafTaskFirstPages(int count) {
-    return 'Read the first $count pages of the wird';
-  }
-
-  @override
-  String mushafTaskFirstPagesSub(int start, int end) {
-    return 'Pages $start – $end';
-  }
-
-  @override
-  String get mushafTaskDoneSub => 'Done';
-
-  @override
-  String mushafTaskRemaining(int count) {
-    return 'Complete the remaining $count pages';
-  }
-
-  @override
-  String mushafTaskRemainingSub(int start, int end) {
-    return 'Pages $start – $end • Tap “Complete page” in khatma mode';
-  }
-
-  @override
-  String get mushafTaskBookmark => 'Bookmark where you stop';
-
-  @override
-  String get mushafTaskBookmarkSub =>
-      'So you can continue tomorrow from the same place';
-
-  @override
-  String mushafTaskFinishJuz(String juz) {
-    return 'Finish $juz';
-  }
-
-  @override
-  String mushafTaskFinishJuzSub(int page) {
-    return 'Ends at page $page • Within today\'s wird';
-  }
-
-  @override
-  String get mushafKhatmaPlanDetails => 'Plan details';
-
-  @override
-  String mushafKhatmaDonePages(int count) {
-    return '$count pages';
-  }
-
-  @override
-  String mushafKhatmaDoneOf(int total, int percent) {
-    return 'completed of $total ($percent%)';
   }
 
   @override
@@ -8747,64 +8195,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafKhatmaRemainingOf => 'left to finish';
-
-  @override
-  String mushafKhatmaDailyWard(int count) {
-    return '$count pages';
-  }
-
-  @override
-  String mushafKhatmaDailyWardSub(int days) {
-    return 'your daily wird in a $days-day plan';
-  }
-
-  @override
   String mushafKhatmaDaysLeft(int count) {
     return '$count days';
   }
 
   @override
-  String mushafKhatmaDaysLeftSub(int age) {
-    return 'left • started $age days ago';
-  }
-
-  @override
-  String mushafKhatmaWardsRatio(int done, int total) {
-    return '$done of $total';
-  }
-
-  @override
-  String get mushafKhatmaWardsRatioSub => 'days with a completed wird';
-
-  @override
-  String mushafKhatmaStreak(int count) {
-    return '$count days';
-  }
-
-  @override
-  String get mushafKhatmaStreakSub => 'longest completion streak';
-
-  @override
-  String get mushafKhatmaLastSeven => 'Last 7 days';
-
-  @override
-  String get mushafKhatmaCompensateNote =>
-      'Any missed wird is made up automatically by spreading it over the following days without losing your progress.';
-
-  @override
   String get mushafKhatmaDuration => 'Khatma duration';
-
-  @override
-  String get mushafKhatmaDurationNote =>
-      'Changing the duration redistributes the wird and does not touch your progress.';
-
-  @override
-  String get mushafKhatmaJuzGrid => 'The thirty ajzaa';
-
-  @override
-  String get mushafKhatmaJuzLegend =>
-      'Green is done • orange is current • white is upcoming — tap any juz to read from it.';
 
   @override
   String get mushafKhatmaNewTitle => 'New khatma';
@@ -8848,11 +8244,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String mushafKhatmaDailyComputedSub(int days) {
-    return '604 pages over $days days • You can change the duration later without losing progress.';
-  }
-
-  @override
   String get mushafKhatmaReminderDaily => 'Remind me every day';
 
   @override
@@ -8860,9 +8251,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafKhatmaSaveChanges => 'Save changes';
-
-  @override
-  String get mushafTodayLabel => 'Today';
 
   @override
   String get notifTabPrayers => 'Prayers';
@@ -9220,10 +8608,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiNextStepLabel => 'Your next step now';
 
   @override
-  String get rafiqiHeroFajrTitle =>
-      'Morning adhkar and your wird before sunrise';
-
-  @override
   String get rafiqiHeroFajrBody =>
       'Ten minutes now can set your whole day right. Start with adhkar, then pages from your wird.';
 
@@ -9252,17 +8636,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiHeroAsrGo => 'Start evening adhkar';
 
   @override
-  String get rafiqiHeroMaghribTitle =>
-      'Prepare for Maghrib and continue your wird';
-
-  @override
-  String get rafiqiHeroMaghribBody =>
-      'Little time remains until the adhan. Read from your wird, then the after-prayer adhkar right away.';
-
-  @override
-  String get rafiqiHeroMaghribGo => 'Continue your wird';
-
-  @override
   String get rafiqiHeroNightTitle => 'Sleep adhkar and your Witr';
 
   @override
@@ -9271,12 +8644,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rafiqiHeroNightGo => 'Sleep adhkar';
-
-  @override
-  String get rafiqiLater => 'Later';
-
-  @override
-  String get rafiqiLaterToast => 'Okay, leave it for a little while';
 
   @override
   String rafiqiPrayerWhen(String name, String time, String location) {
@@ -9306,20 +8673,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiStepWirdTitle => 'Quran wird';
 
   @override
-  String rafiqiStepWirdSub(String total) {
-    return '$total pages across the day';
-  }
-
-  @override
   String get rafiqiStepMasaaSub => 'After Asr';
 
   @override
   String get rafiqiStepTasbihTitle => 'Tasbih';
-
-  @override
-  String rafiqiStepTasbihSub(String target) {
-    return '$target times';
-  }
 
   @override
   String get rafiqiStepNightTitle => 'Sleep adhkar and Witr';
@@ -9386,12 +8743,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiDhikrDone => 'Your dhikr is complete — may Allah accept it';
 
   @override
-  String get rafiqiCardsTitle => 'Your wird and khatma';
-
-  @override
-  String get rafiqiWirdCardTitle => 'Today’s wird';
-
-  @override
   String rafiqiWirdCardValue(String done, String total, String surah) {
     return '$done of $total pages • Surah $surah';
   }
@@ -9402,21 +8753,12 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get rafiqiCompletePage => 'Complete a page';
-
-  @override
-  String get rafiqiKhatmaCardTitle => 'Your khatma';
-
-  @override
   String rafiqiKhatmaCardValue(String juz, String percent) {
     return '$juz • $percent%';
   }
 
   @override
   String get rafiqiKhatmaNone => 'Start a new khatma';
-
-  @override
-  String get rafiqiOpenKhatma => 'Open khatma';
 
   @override
   String get rafiqiTasbihCardTitle => 'Your tasbih';
@@ -9433,15 +8775,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiTasbihRoundDone => 'Your round is complete';
 
   @override
-  String get rafiqiAdhkarCardTitle => 'Adhkar for your time';
-
-  @override
   String rafiqiAdhkarCardValue(String category, String done, String total) {
     return '$category • $done of $total';
   }
-
-  @override
-  String get rafiqiCompleteAdhkar => 'Complete them';
 
   @override
   String get rafiqiNote =>
@@ -9475,12 +8811,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rafiqiTasbihPhrase8 => 'La hawla wa la quwwata illa billah';
 
   @override
-  String get moreSmallToolsTitle => 'Small tools';
-
-  @override
-  String get ageDeleteBirthDate => 'Delete saved birth date';
-
-  @override
   String get passwordClipboardClears =>
       'It will be cleared from the clipboard after a minute';
 
@@ -9492,9 +8822,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileBio => 'Bio';
-
-  @override
-  String get profileMoodTitle => 'Fox expression';
 
   @override
   String get profileMoodLaughing => 'Laughing';
@@ -9521,24 +8848,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileMoodShy => 'Shy';
 
   @override
-  String profileMoodToday(String mood) {
-    return '$mood today';
-  }
-
-  @override
   String get profileAddPhotoOptional => 'Add a profile photo (optional)';
-
-  @override
-  String get profileKeepFox => 'Or stay with your expressive fox';
 
   @override
   String get profileDetailsTitle => 'Your details';
 
   @override
   String get profileBirthdate => 'Birthday (optional)';
-
-  @override
-  String get profileBirthdateAdd => 'Add your birthday';
 
   @override
   String get profileBirthdateClear => 'Remove birthday';
@@ -9574,15 +8890,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileBirthdateOptionalHint => 'Optional — add it if you like';
-
-  @override
-  String get settingsAccentApply => 'Apply color';
-
-  @override
-  String get settingsAccentActive => 'Current color';
-
-  @override
-  String get moreHubShareSubtitle => 'Share Thalab with someone you love';
 
   @override
   String get moreSadaqahTitle => 'Ongoing charity';
@@ -9668,9 +8975,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Your sheets start here, tap ＋ and pick a sheet type';
 
   @override
-  String get moreNotesAdd => 'New note';
-
-  @override
   String get moreNotesHint => 'Write your note...';
 
   @override
@@ -9681,9 +8985,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreNotesUnpin => 'Unpin';
-
-  @override
-  String get moreNotesEdit => 'Edit';
 
   @override
   String get moreNotesNoResults => 'No notes match your search';
@@ -9738,15 +9039,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSadaqahSuggestion6 => 'Check on a relative';
 
   @override
-  String get moreSadaqahReminderSection => 'Daily reminder';
-
-  @override
   String get moreSadaqahReminderDaily => 'Remind me daily';
-
-  @override
-  String moreSadaqahReminderAt(String time) {
-    return 'Reminder arrives at $time';
-  }
 
   @override
   String get moreSadaqahReminderOptional =>
@@ -9762,11 +9055,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreNotesComposerHint => 'New sheet…';
-
-  @override
-  String moreNotesCount(int count) {
-    return 'Your notes ($count)';
-  }
 
   @override
   String get moreNotesDeleted => 'Note deleted';
@@ -9823,21 +9111,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenBrand => 'Thalab — Rafiq';
 
   @override
-  String get adhanScreenKicker => 'It is now time for';
-
-  @override
-  String get adhanScreenPhraseFajr => 'Prayer is better than sleep';
-
-  @override
   String get adhanScreenPhrase => 'Come to prayer, come to success';
-
-  @override
-  String adhanScreenMuezzin(String name) {
-    return 'By muezzin $name';
-  }
-
-  @override
-  String get adhanScreenRunning => 'Adhan playing now';
 
   @override
   String adhanScreenRemains(String time) {
@@ -9854,10 +9128,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get adhanScreenCallMuted =>
       'Call in progress — sound returns after it';
-
-  @override
-  String get adhanScreenFinished =>
-      'Adhan finished — may Allah accept your prayer';
 
   @override
   String get adhanScreenStop => 'Stop adhan';
@@ -9878,57 +9148,30 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenCompleted => 'Adhan complete';
 
   @override
-  String get adhanScreenVerseLabel => 'From the Holy Qur\'an';
-
-  @override
   String get adhanScreenVerseFajr =>
       '…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.';
-
-  @override
-  String get adhanScreenVerseFajrSource => 'Qur\'an 17:78';
 
   @override
   String get adhanScreenVerseDhuhr =>
       'So glorify Allah when you reach the evening and when you reach the morning.';
 
   @override
-  String get adhanScreenVerseDhuhrSource => 'Qur\'an 30:17';
-
-  @override
   String get adhanScreenVerseAsr => 'By time, indeed mankind is in loss.';
-
-  @override
-  String get adhanScreenVerseAsrSource => 'Qur\'an 103:1-2';
 
   @override
   String get adhanScreenVerseMaghrib =>
       '…and glorify the praises of your Lord before sunrise and before sunset.';
 
   @override
-  String get adhanScreenVerseMaghribSource => 'Qur\'an 20:130';
-
-  @override
   String get adhanScreenVerseIsha =>
       'And during the night, pray Tahajjud with it as an additional prayer for you.';
-
-  @override
-  String get adhanScreenVerseIshaSource => 'Qur\'an 17:79';
-
-  @override
-  String get adhanScreenAfterDuaLabel => 'Dua after the adhan';
 
   @override
   String get adhanScreenAfterDua =>
       'O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.';
 
   @override
-  String get adhanScreenAfterDuaSource => 'Narrated by al-Bukhari';
-
-  @override
   String get adhanScreenAdhkarAfter => 'Adhkar after prayer';
-
-  @override
-  String get adhanScreenCloseShort => 'Close';
 
   @override
   String get adhanPeriodMorning => 'AM';
@@ -9961,37 +9204,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mushafNextPage => 'Next page';
-
-  @override
-  String get mushafPreviousPage => 'Previous page';
-
-  @override
-  String get mushafKhatmaCompleteInReader =>
-      'Complete page by page in the reader: completing a page moves to the next, and the last ward page completes the ward';
-
-  @override
-  String mushafKhatmaWardPage(int page) {
-    return 'Page $page';
-  }
-
-  @override
-  String get mushafKhatmaPageDone => 'Done';
-
-  @override
-  String get mushafKhatmaPageCurrent => 'Current';
-
-  @override
-  String get mushafKhatmaPageNext => 'Next';
-
-  @override
   String get mushafCardCopyText => 'Copy text';
-
-  @override
-  String get mushafCardFontSmaller => 'Smaller text';
-
-  @override
-  String get mushafCardFontBigger => 'Bigger text';
 
   @override
   String get quranAudioSpeed => 'Recitation speed';
@@ -10009,36 +9222,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get quranAudioRepeatSurah => 'Repeat surah';
 
   @override
-  String get quranAudioRepeatTimes => 'Ayah repeat count';
-
-  @override
-  String get quranAudioRepeatForever => 'Endless';
-
-  @override
-  String get quranAudioPauseBetween => 'Pause after each ayah';
-
-  @override
-  String quranAudioPauseSeconds(int seconds) {
-    return '${seconds}s';
-  }
-
-  @override
-  String get quranAudioShowText => 'Show ayah text while listening';
-
-  @override
   String get quranAudioBack => 'Back 10 seconds';
 
   @override
   String get quranAudioForward => 'Forward 10 seconds';
-
-  @override
-  String get quranAudioStopDownload => 'Stop download';
-
-  @override
-  String get quranAudioAyahDownloadCurrent => 'Download current ayah';
-
-  @override
-  String get quranAudioAyahDeleteCurrent => 'Delete saved current ayah';
 
   @override
   String get mushafKhatmaActive => 'Active';
@@ -10174,9 +9361,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Choose, then confirm — nothing changes before that';
 
   @override
-  String get settingsSubtitle => 'Six calm, arranged groups';
-
-  @override
   String get settingsResetDefaults => 'Reset settings';
 
   @override
@@ -10195,9 +9379,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsAwaitingConfirmation => 'Awaiting confirmation';
-
-  @override
-  String get settingsEnabled => 'Enabled';
 
   @override
   String get settingsDisabled => 'Disabled';
@@ -10234,25 +9415,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsVaultOpenSub =>
       'Your accounts, notes, files and capsules behind their lock';
-
-  @override
-  String get settingsGroupAppearanceSub =>
-      'Mode, color, font, text size and widgets';
-
-  @override
-  String get settingsGroupLanguageSub => 'Arabic or English, with confirmation';
-
-  @override
-  String get settingsGroupNotificationsSub => 'Adhan, adhkar and notifications';
-
-  @override
-  String get settingsGroupDataSub => 'Backup, vault and privacy';
-
-  @override
-  String get settingsGroupExperienceSub => 'Haptics, motion and updates';
-
-  @override
-  String get settingsGroupAboutSub => 'Sources, licenses, help and version';
 
   @override
   String vaultOpenSubtitleMinutes(int minutes) {
@@ -10423,38 +9585,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmTitle => 'Alarm';
 
   @override
-  String get alarmSubtitleCalm => 'Precise wake-ups, uncluttered';
-
-  @override
   String get alarmToday => 'Today';
 
   @override
   String get alarmTomorrow => 'Tomorrow';
-
-  @override
-  String get alarmSystemCalm => 'Your system, calmly';
-
-  @override
-  String alarmCount(int count) {
-    String _temp0 = intl.Intl.pluralLogic(
-      count,
-      locale: localeName,
-      other: '$count alarms',
-      one: '1 alarm',
-      zero: 'No alarms',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String get alarmLongPressNote =>
-      'Works locked and after reboot. Long-press to skip next, duplicate, or delete.';
-
-  @override
-  String get alarmVacationOff => 'Off · holiday skip follows each alarm';
-
-  @override
-  String get alarmNext => 'Next alarm';
 
   @override
   String get alarmNoNext => 'No upcoming alarm';
@@ -10477,9 +9611,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmProfiles => 'My profiles';
 
   @override
-  String get alarmMyAlarms => 'My alarms';
-
-  @override
   String get alarmProfileAll => 'All';
 
   @override
@@ -10499,9 +9630,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmEmpty => 'No alarms in this profile yet';
-
-  @override
-  String get alarmEmptySub => 'Tap + to create your first alarm';
 
   @override
   String get alarmNew => 'New alarm';
@@ -10551,23 +9679,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmSound => 'Sound';
 
   @override
-  String get alarmSoundSub =>
-      'Five real alarm tones or a sound from your phone';
-
-  @override
-  String get alarmGradual => 'Gradual volume';
-
-  @override
-  String get alarmGradualSub =>
-      'Starts clearer step by step until full strength';
-
-  @override
-  String get alarmSunrise => 'Sunrise light';
-
-  @override
-  String get alarmSunriseSub => 'The ringing screen brightens gradually';
-
-  @override
   String get alarmVibration => 'Vibration';
 
   @override
@@ -10581,9 +9692,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmVibrationPulse => 'Pulses';
-
-  @override
-  String get alarmSnoozeChallenge => 'Snooze and challenge';
 
   @override
   String alarmSnoozeMinutes(String minutes) {
@@ -10614,17 +9722,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmWakeConfirm => 'Wake confirmation';
 
   @override
-  String get alarmWakeConfirmSub =>
-      'Rings after 10 minutes so you do not fall back asleep';
-
-  @override
-  String get alarmSkipHolidays => 'Skip holidays';
-
-  @override
-  String get alarmSkipHolidaysSub =>
-      'Egypt public holidays and your special days';
-
-  @override
   String get alarmSave => 'Save alarm';
 
   @override
@@ -10637,30 +9734,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmUndo => 'Undo';
 
   @override
-  String get alarmDuplicate => 'Duplicate';
-
-  @override
   String get alarmSkipNext => 'Skip next occurrence';
 
   @override
   String get alarmSkippedNext => 'The next occurrence will be skipped';
 
   @override
-  String get alarmSystem => 'My system and stats';
-
-  @override
   String get alarmVacation => 'Vacation mode';
-
-  @override
-  String get alarmVacationSub => 'Repeating alarms rest until the chosen date';
-
-  @override
-  String alarmVacationUntil(String date) {
-    return 'Vacation until $date';
-  }
-
-  @override
-  String get alarmCustomSkipDays => 'Special skip days';
 
   @override
   String get alarmAddSkipDay => 'Add a day';
@@ -10672,11 +9752,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmBedtime => 'Bedtime reminder';
 
   @override
-  String alarmBedtimeSub(String hours) {
-    return '$hours.5 hours before the next alarm';
-  }
-
-  @override
   String get alarmBedtimeTitle => 'Bedtime';
 
   @override
@@ -10685,28 +9760,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alarmStats => 'My wake-ups';
-
-  @override
-  String get alarmStatStreak => 'No-snooze streak';
-
-  @override
   String get alarmStatAverage => 'Average wake-up';
-
-  @override
-  String get alarmStatWeek => 'Stops this week';
-
-  @override
-  String get alarmStatSnoozes => 'Snoozes this week';
-
-  @override
-  String alarmDaysUnit(String count) {
-    return '$count days';
-  }
-
-  @override
-  String get alarmNoStats =>
-      'Your stats will appear after you first stop an alarm';
 
   @override
   String get alarmSoundMarimbaMorning => 'Marimba morning';
@@ -10724,18 +9778,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmSoundClassicRing => 'Strong classic ring';
 
   @override
-  String get alarmSoundBundled => 'Built in — works offline';
-
-  @override
-  String get alarmSoundDownload => 'Download once';
-
-  @override
-  String get alarmSoundDownloaded => 'Downloaded — works offline';
-
-  @override
-  String get alarmSoundDownloading => 'Downloading…';
-
-  @override
   String get alarmSoundDownloadFailed =>
       'Download failed — the built-in sound will ring instead';
 
@@ -10751,22 +9793,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmSoundFromPhone => 'Sound from phone';
 
   @override
-  String get alarmSoundFromPhoneSub => 'Choose an audio file from your device';
-
-  @override
   String get alarmSoundPreview => 'Preview';
-
-  @override
-  String get alarmSoundDeleteDownload => 'Delete download';
-
-  @override
-  String get alarmSoundImported => 'From your phone';
-
-  @override
-  String get alarmSoundTooLarge => 'The file is larger than the allowed limit';
-
-  @override
-  String get alarmSoundUnsupported => 'Unsupported audio format';
 
   @override
   String get alarmSoundImportFailed => 'Could not import the sound';
@@ -10780,20 +9807,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String alarmSnoozeLeft(String count) {
-    return '$count left';
-  }
-
-  @override
   String get alarmStop => 'Stop';
-
-  @override
-  String get alarmStopAfterChallenge => 'Stop after solving the challenge';
-
-  @override
-  String alarmMathPrompt(String a, String b) {
-    return 'Solve to stop: $a + $b = ?';
-  }
 
   @override
   String alarmTypingPrompt(String phrase) {
@@ -10825,20 +9839,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmConfirmAwake => 'I am awake';
 
   @override
-  String get alarmPermissionNote =>
-      'Works while the app is closed and after restart. If the ringing screen does not appear over the lock screen, allow Thalab full-screen notifications in system settings.';
-
-  @override
-  String get alarmOnceDone => 'Done';
-
-  @override
   String alarmEveryDaysShort(String days) {
     return 'Every $days days';
-  }
-
-  @override
-  String alarmOnDate(String date) {
-    return '$date';
   }
 
   @override
@@ -10873,16 +9875,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recitationsBrand => 'Thalab Rafiq';
 
   @override
-  String get recitationsTagline => 'Listen calmly';
-
-  @override
   String get recitationsSearchHint => 'Search a reciter or surah…';
 
   @override
   String get recitationsContinue => 'Continue listening';
-
-  @override
-  String get recitationsStoppedHere => 'Stopped here';
 
   @override
   String get recitationsReciters => 'Reciters';
@@ -10892,9 +9888,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationsExplore => 'Explore';
-
-  @override
-  String get recitationsBySurah => 'By surah';
 
   @override
   String get recitationsFavorites => 'My favorites';
@@ -10942,9 +9935,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationsSearchSurah => 'Search a surah…';
-
-  @override
-  String get recitationsSearchReciter => 'Search a reciter…';
 
   @override
   String get recitationsDownloadedMark => 'Downloaded ✓';
@@ -11224,9 +10214,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreNotesColor => 'Note color';
 
   @override
-  String get moreNotesLabelAdd => 'Add label';
-
-  @override
   String get moreNotesLabelHint => 'Label name';
 
   @override
@@ -11299,9 +10286,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubVaultSub => 'Your accounts and files, safe';
-
-  @override
-  String get moreHubPasswordSub => 'Secure generator, nothing saved';
 
   @override
   String get moreHubBackupSub => 'Encrypted, automatic, on your device';
@@ -11392,23 +10376,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontSample => 'Althalab';
 
   @override
-  String moreHubBirthdayIn(String days) {
-    return 'Your birthday is in $days days';
-  }
-
-  @override
   String moreHubAboutVersion(String version) {
     return 'Althalab $version';
   }
 
   @override
-  String get moreHubBirthdayToday => 'Your birthday is today';
-
-  @override
   String get moreHubYesterday => 'Yesterday';
-
-  @override
-  String get moreHubAgeSub => 'Your exact age';
 
   @override
   String get moreNotesAddImage => 'From your device';
