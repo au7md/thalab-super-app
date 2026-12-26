@@ -38,7 +38,6 @@ void main() {
     final screen = libSource(
       'lib/features/more/system/app_settings_screen.dart',
     );
-    expect(screen, contains('SettingsDestination.sourcesRights'));
     expect(screen, contains('showSourcesRights'));
     expect(
       File('lib/features/more/sources_rights_screen.dart').existsSync(),

@@ -632,7 +632,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsNotificationsGroup.
   ///
   /// In ar, this message translates to:
-  /// **'الأذان والتنبيهات'**
+  /// **'الإشعارات'**
   String get settingsNotificationsGroup;
 
   /// No description provided for @settingsAllNotifications.
@@ -1208,7 +1208,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageTitle.
   ///
   /// In ar, this message translates to:
-  /// **'لغة التطبيق'**
+  /// **'اللغة'**
   String get settingsLanguageTitle;
 
   /// No description provided for @settingsLanguageSub.
@@ -1226,7 +1226,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAboutGroup.
   ///
   /// In ar, this message translates to:
-  /// **'حول التطبيق والمساعدة'**
+  /// **'حول التطبيق'**
   String get settingsAboutGroup;
 
   /// No description provided for @settingsLicensesTitle.
@@ -11888,7 +11888,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileTitle.
   ///
   /// In ar, this message translates to:
-  /// **'الملف الشخصي والهوية'**
+  /// **'الملف الشخصي'**
   String get profileTitle;
 
   /// No description provided for @profileAddName.
@@ -11930,7 +11930,7 @@ abstract class AppLocalizations {
   /// No description provided for @profileSaveChanges.
   ///
   /// In ar, this message translates to:
-  /// **'حفظ التغييرات الجديدة'**
+  /// **'حفظ التغييرات'**
   String get profileSaveChanges;
 
   /// No description provided for @licensesFontAmiri.
@@ -16331,6 +16331,42 @@ abstract class AppLocalizations {
   /// **'تعذّرت مشاركة كارت التعريف'**
   String get profileIdCardShareFailed;
 
+  /// No description provided for @profileStepPhotoTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورتك أو ثعلبك'**
+  String get profileStepPhotoTitle;
+
+  /// No description provided for @profileStepDataTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'بياناتك'**
+  String get profileStepDataTitle;
+
+  /// No description provided for @profileYourPhoto.
+  ///
+  /// In ar, this message translates to:
+  /// **'صورتك'**
+  String get profileYourPhoto;
+
+  /// No description provided for @profileIdCardShareable.
+  ///
+  /// In ar, this message translates to:
+  /// **'قابل للمشاركة'**
+  String get profileIdCardShareable;
+
+  /// No description provided for @profileYourFoxMood.
+  ///
+  /// In ar, this message translates to:
+  /// **'ثعلبك: {mood}'**
+  String profileYourFoxMood(String mood);
+
+  /// No description provided for @profileBirthdateOptionalHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختياري — أضفه لو حابب'**
+  String get profileBirthdateOptionalHint;
+
   /// No description provided for @settingsAccentApply.
   ///
   /// In ar, this message translates to:
@@ -17432,7 +17468,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizeTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حجم خط التطبيق'**
+  /// **'حجم الخط'**
   String get settingsTextSizeTitle;
 
   /// No description provided for @settingsTextSizeSub.
@@ -17674,6 +17710,156 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استيقاظ دقيق بأصوات قوية وتحدّيات'**
   String get moreToolAlarmSubtitle;
+
+  /// No description provided for @alarmNextShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'القادم'**
+  String get alarmNextShort;
+
+  /// No description provided for @alarmTime.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوقت'**
+  String get alarmTime;
+
+  /// No description provided for @alarmDetails.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفاصيل'**
+  String get alarmDetails;
+
+  /// No description provided for @alarmNameShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاسم'**
+  String get alarmNameShort;
+
+  /// No description provided for @alarmRepeatOnceLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'مرة واحدة'**
+  String get alarmRepeatOnceLong;
+
+  /// No description provided for @alarmRepeatWeekdaysLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام الأسبوع'**
+  String get alarmRepeatWeekdaysLong;
+
+  /// No description provided for @alarmRepeatCustomShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'مخصص'**
+  String get alarmRepeatCustomShort;
+
+  /// No description provided for @alarmSleepVacation.
+  ///
+  /// In ar, this message translates to:
+  /// **'النوم والإجازة'**
+  String get alarmSleepVacation;
+
+  /// No description provided for @alarmNoAlarmsYet.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا منبّهات بعد'**
+  String get alarmNoAlarmsYet;
+
+  /// No description provided for @alarmPresetFajr.
+  ///
+  /// In ar, this message translates to:
+  /// **'فجر'**
+  String get alarmPresetFajr;
+
+  /// No description provided for @alarmSoundTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت المنبّه'**
+  String get alarmSoundTitle;
+
+  /// No description provided for @alarmVolumeLevel.
+  ///
+  /// In ar, this message translates to:
+  /// **'مستوى الصوت'**
+  String get alarmVolumeLevel;
+
+  /// No description provided for @alarmGradualShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'صوت تدريجي'**
+  String get alarmGradualShort;
+
+  /// No description provided for @alarmWakeHow.
+  ///
+  /// In ar, this message translates to:
+  /// **'يصحّيك إزاي'**
+  String get alarmWakeHow;
+
+  /// No description provided for @alarmAfterRing.
+  ///
+  /// In ar, this message translates to:
+  /// **'بعد ما يرن'**
+  String get alarmAfterRing;
+
+  /// No description provided for @alarmChallengeStop.
+  ///
+  /// In ar, this message translates to:
+  /// **'تحدي الإيقاف'**
+  String get alarmChallengeStop;
+
+  /// No description provided for @alarmSkipHolidaysShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تخطّي العطل'**
+  String get alarmSkipHolidaysShort;
+
+  /// No description provided for @alarmSleepGoal.
+  ///
+  /// In ar, this message translates to:
+  /// **'هدف النوم'**
+  String get alarmSleepGoal;
+
+  /// No description provided for @alarmEveryNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل ليلة'**
+  String get alarmEveryNight;
+
+  /// No description provided for @alarmSnoozeShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الغفوة'**
+  String get alarmSnoozeShort;
+
+  /// No description provided for @alarmDuplicateLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'نسخ المنبّه'**
+  String get alarmDuplicateLong;
+
+  /// No description provided for @alarmCustomSkipShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام تخطٍّ خاصة'**
+  String get alarmCustomSkipShort;
+
+  /// No description provided for @alarmSunriseShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'شروق الشاشة'**
+  String get alarmSunriseShort;
+
+  /// No description provided for @alarmAwakeDone.
+  ///
+  /// In ar, this message translates to:
+  /// **'أنا صحيت ✓'**
+  String get alarmAwakeDone;
+
+  /// No description provided for @alarmHoursShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'{hours} س'**
+  String alarmHoursShort(String hours);
 
   /// No description provided for @alarmTitle.
   ///
@@ -19216,6 +19402,246 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الملاحظات'**
   String get backupSummaryNotes;
+
+  /// No description provided for @moreDailyTools.
+  ///
+  /// In ar, this message translates to:
+  /// **'أدواتك اليومية'**
+  String get moreDailyTools;
+
+  /// No description provided for @moreProtection.
+  ///
+  /// In ar, this message translates to:
+  /// **'حمايتك'**
+  String get moreProtection;
+
+  /// No description provided for @moreYourApp.
+  ///
+  /// In ar, this message translates to:
+  /// **'تطبيقك'**
+  String get moreYourApp;
+
+  /// No description provided for @moreHubAlarmSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'إيقاظ هادي قبل الفجر'**
+  String get moreHubAlarmSub;
+
+  /// No description provided for @moreHubNotesSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'ملوّنة ومثبّتة وتذكيرات'**
+  String get moreHubNotesSub;
+
+  /// No description provided for @moreHubVaultSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'حساباتك وملفاتك في أمان'**
+  String get moreHubVaultSub;
+
+  /// No description provided for @moreHubPasswordSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مولّد آمن بلا حفظ'**
+  String get moreHubPasswordSub;
+
+  /// No description provided for @moreHubBackupSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشفّر وتلقائي على جهازك'**
+  String get moreHubBackupSub;
+
+  /// No description provided for @moreHubAboutTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'حول التطبيق'**
+  String get moreHubAboutTitle;
+
+  /// No description provided for @moreHubAboutSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'رفيقك الهادي كل يوم'**
+  String get moreHubAboutSub;
+
+  /// No description provided for @moreHubDeveloperShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'المطوّر'**
+  String get moreHubDeveloperShort;
+
+  /// No description provided for @moreHubShareShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك'**
+  String get moreHubShareShort;
+
+  /// No description provided for @moreHubReportShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'بلّغ'**
+  String get moreHubReportShort;
+
+  /// No description provided for @moreHubLocked.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة'**
+  String get moreHubLocked;
+
+  /// No description provided for @moreHubProfileShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الملف الشخصي'**
+  String get moreHubProfileShort;
+
+  /// No description provided for @settingsGroupAppearanceLanguage.
+  ///
+  /// In ar, this message translates to:
+  /// **'المظهر واللغة'**
+  String get settingsGroupAppearanceLanguage;
+
+  /// No description provided for @settingsGroupAppearanceLanguageSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع والخط واللغة'**
+  String get settingsGroupAppearanceLanguageSub;
+
+  /// No description provided for @settingsGroupPrayerAdhan.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصلاة والأذان'**
+  String get settingsGroupPrayerAdhan;
+
+  /// No description provided for @settingsGroupPrayerAdhanSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع والمؤذن والتنبيه قبل/بعد'**
+  String get settingsGroupPrayerAdhanSub;
+
+  /// No description provided for @settingsGroupNotificationsSub2.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار والتنبيهات اليومية'**
+  String get settingsGroupNotificationsSub2;
+
+  /// No description provided for @settingsGroupPrivacyData.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخصوصية والبيانات'**
+  String get settingsGroupPrivacyData;
+
+  /// No description provided for @settingsGroupPrivacyDataSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'النسخ والخزنة والأذونات'**
+  String get settingsGroupPrivacyDataSub;
+
+  /// No description provided for @settingsGroupAboutSub2.
+  ///
+  /// In ar, this message translates to:
+  /// **'عن المطوّر والمشاركة والمصادر'**
+  String get settingsGroupAboutSub2;
+
+  /// No description provided for @settingsProtected.
+  ///
+  /// In ar, this message translates to:
+  /// **'محمية'**
+  String get settingsProtected;
+
+  /// No description provided for @settingsEnabledF.
+  ///
+  /// In ar, this message translates to:
+  /// **'مفعّلة'**
+  String get settingsEnabledF;
+
+  /// No description provided for @settingsHintSectionOwn.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعدادات كل قسم جوه قسمه: إخفاء الخزنة في الخزنة، وتذكير الملاحظات في الملاحظات، وأصوات المنبّه في المنبّه.'**
+  String get settingsHintSectionOwn;
+
+  /// No description provided for @settingsPrayerCenterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مواقيت الصلاة والمؤذن'**
+  String get settingsPrayerCenterTitle;
+
+  /// No description provided for @settingsPrayerCenterSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الموقع والمؤذن والتنبيه قبل/بعد لكل صلاة'**
+  String get settingsPrayerCenterSub;
+
+  /// No description provided for @settingsAdhkarCenterTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأذكار والتنبيهات اليومية'**
+  String get settingsAdhkarCenterTitle;
+
+  /// No description provided for @settingsAdhkarCenterSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أذكار الصباح والمساء والتذكيرات'**
+  String get settingsAdhkarCenterSub;
+
+  /// No description provided for @settingsShareAppTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'مشاركة التطبيق'**
+  String get settingsShareAppTitle;
+
+  /// No description provided for @settingsShareAppSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'شارك الثعلب مع من تحب'**
+  String get settingsShareAppSub;
+
+  /// No description provided for @settingsFontOfficialClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'الرسمي الواضح'**
+  String get settingsFontOfficialClear;
+
+  /// No description provided for @settingsFontComfortable.
+  ///
+  /// In ar, this message translates to:
+  /// **'مريح للقراءة'**
+  String get settingsFontComfortable;
+
+  /// No description provided for @settingsFontSample.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب'**
+  String get settingsFontSample;
+
+  /// No description provided for @moreHubBirthdayIn.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد ميلادك بعد {days} يوم'**
+  String moreHubBirthdayIn(String days);
+
+  /// No description provided for @moreHubAboutVersion.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثعلب {version}'**
+  String moreHubAboutVersion(String version);
+
+  /// No description provided for @moreHubBirthdayToday.
+  ///
+  /// In ar, this message translates to:
+  /// **'عيد ميلادك اليوم'**
+  String get moreHubBirthdayToday;
+
+  /// No description provided for @moreHubYesterday.
+  ///
+  /// In ar, this message translates to:
+  /// **'أمس'**
+  String get moreHubYesterday;
+
+  /// No description provided for @moreHubAgeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'عمرك بدقة'**
+  String get moreHubAgeSub;
 }
 
 class _AppLocalizationsDelegate

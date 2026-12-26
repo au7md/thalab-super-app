@@ -17,7 +17,6 @@ import '../../../core/fox_expression.dart';
 import '../../../core/image_guard.dart';
 import '../../../core/user_gender.dart';
 import '../../../core/haptics.dart';
-import '../../../core/motion.dart';
 import '../../../core/thalab_hub_service.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
@@ -64,11 +63,11 @@ Uint8List? profileThumbJob(Uint8List bytes) {
 }
 
 // =========================================================================
-// الملف الشخصي «أ · بطاقة هوية حية» المعتمد: هوية عريضة بتدرج
-// دافئ فوق، تعبيرات ثعلب اللوجو نفسه تحتها، اسم ونبذة وصورة
-// اختيارية، تفاصيل (ذكر/أنثى فقط، يوم ميلاد اختياري)، هدف
-// تركيز، وكارت تعريف قابل للمشاركة. بلا دوائر ألوان وبلا
-// خيار ثالث نهائيًا.
+// الملف الشخصي «٢ · ثلاث خطوات» المعتمد من أحمد 2026-12-26:
+// ١ صورتك أو ثعلبك (أول بلاطة صورة من الجهاز، بعدها تعبيرات
+// الثعلب الثمانية)، ٢ بياناتك (الاسم والنبذة بعدّادها)،
+// ٣ تفاصيلك (ذكر/أنثى فقط بلا خيار ثالث، يوم ميلاد اختياري)،
+// ثم كارت التعريف القابل للمشاركة وزر الحفظ ثابت تحت.
 // =========================================================================
 class UserProfileScreen extends StatefulWidget {
   const UserProfileScreen({super.key});
@@ -289,206 +288,237 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return discard == true;
   }
 
-  Widget _card({required Widget child, EdgeInsets? padding}) {
+  Widget _stepCard({
+    required int step,
+    required String title,
+    required Widget child,
+  }) {
+    final primary = Theme.of(context).colorScheme.primary;
+    final ar = Localizations.localeOf(context).languageCode == 'ar';
     return Container(
-      padding: padding ?? const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: Theme.of(context).cardColor,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.circular(20),
         border: Border.all(color: Theme.of(context).dividerColor),
       ),
-      child: child,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 26,
+                height: 26,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: primary,
+                  shape: BoxShape.circle,
+                ),
+                child: Text(
+                  ar ? String.fromCharCode(0x660 + step) : '$step',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 9),
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          child,
+        ],
+      ),
     );
   }
-
-  Widget _sectionTitle(String text) => Text(
-    text,
-    style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 15),
-  );
 
   /// صورة المستخدم إن وُجدت، وإلا ثعلب اللوجو بتعبيره المختار.
   Widget _avatar(double size) {
     final photo = _photoBytes;
     if (photo != null) {
-      return Stack(
-        alignment: AlignmentDirectional.bottomEnd,
-        children: [
-          CircleAvatar(
-            radius: size / 2,
-            backgroundColor: Color(_colorValue),
-            backgroundImage: MemoryImage(photo),
-          ),
-          Container(
-            width: size * 0.34,
-            height: size * 0.34,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: Theme.of(context).cardColor,
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: _expression.badgeColor.withValues(alpha: 0.45),
-              ),
-            ),
-            child: Icon(
-              _expression.badgeIcon,
-              size: size * 0.20,
-              color: _expression.badgeColor,
-            ),
-          ),
-        ],
+      return CircleAvatar(
+        radius: size / 2,
+        backgroundColor: Color(_colorValue),
+        backgroundImage: MemoryImage(photo),
       );
     }
     return FoxExpressionAvatar(expression: _expression, size: size);
   }
 
-  Widget _identityCard() {
+  /// ترتيب التعبيرات كما في التصور المعتمد.
+  static const _expressionOrder = [
+    FoxExpression.laughing,
+    FoxExpression.tender,
+    FoxExpression.confident,
+    FoxExpression.shy,
+    FoxExpression.surprised,
+    FoxExpression.sleepy,
+    FoxExpression.sad,
+    FoxExpression.angry,
+  ];
+
+  Widget _photoTile() {
     final primary = Theme.of(context).colorScheme.primary;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 22, 20, 18),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(28),
-        gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: dark
-              ? [const Color(0xFF3A2418), const Color(0xFF241A14)]
-              : [const Color(0xFFFFE3C7), const Color(0xFFFFF3E4)],
-        ),
-        border: Border.all(color: primary.withValues(alpha: 0.25)),
-      ),
-      child: Column(
-        children: [
-          _avatar(104),
-          const SizedBox(height: 10),
-          Text(
-            _displayName,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(fontWeight: FontWeight.w900, fontSize: 19),
+    final photo = _photoBytes;
+    final selected = photo != null;
+    return PressableScale(
+      onTap: _picking ? null : _pickPhoto,
+      semanticLabel: l10n.profileAddPhotoOptional,
+      selected: selected,
+      child: Container(
+        width: 62,
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        decoration: BoxDecoration(
+          color: primary.withValues(alpha: 0.07),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: primary.withValues(alpha: selected ? 1 : 0.5),
+            width: selected ? 2 : 1.5,
           ),
-          if (_bioCtrl.text.trim().isNotEmpty) ...[
-            const SizedBox(height: 4),
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            SizedBox(
+              width: 40,
+              height: 40,
+              child: _picking
+                  ? const Center(
+                      child: SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      ),
+                    )
+                  : photo != null
+                  ? ClipOval(
+                      child: Image.memory(
+                        photo,
+                        width: 40,
+                        height: 40,
+                        fit: BoxFit.cover,
+                      ),
+                    )
+                  : Icon(Icons.photo_camera_rounded, size: 26, color: primary),
+            ),
+            const SizedBox(height: 2),
             Text(
-              _bioCtrl.text.trim(),
-              maxLines: 2,
+              l10n.profileYourPhoto,
+              maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(color: thalabMuted(context)),
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                color: primary,
+              ),
             ),
           ],
-          const SizedBox(height: 10),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-            decoration: BoxDecoration(
-              color: _expression.badgeColor.withValues(alpha: 0.14),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Icon(
-                  _expression.badgeIcon,
-                  size: 16,
-                  color: _expression.badgeColor,
-                ),
-                const SizedBox(width: 6),
-                Text(
-                  l10n.profileMoodToday(_expression.labelFor(l10n)),
-                  style: TextStyle(
-                    fontWeight: FontWeight.w800,
-                    color: _expression.badgeColor,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _expressionsCard() {
-    return _card(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _sectionTitle(l10n.profileMoodTitle),
-          const SizedBox(height: 12),
-          GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: FoxExpression.values.length,
-            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 4,
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 0.82,
-            ),
-            itemBuilder: (context, i) {
-              final e = FoxExpression.values[i];
-              final selected = e == _expression;
-              return PressableScale(
-                onTap: () {
-                  Haptics.selectionClick();
-                  setState(() => _expression = e);
-                  _markDirty();
-                },
-                semanticLabel: e.labelFor(l10n),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? e.badgeColor.withValues(alpha: 0.13)
-                        : ThalabPalette.background(context),
-                    borderRadius: BorderRadius.circular(18),
-                    border: Border.all(
-                      color: selected
-                          ? e.badgeColor
-                          : Theme.of(context).dividerColor,
-                      width: selected ? 2 : 1,
-                    ),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      FoxExpressionAvatar(
-                        expression: e,
-                        size: 46,
-                        showBadge: false,
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        e.labelFor(l10n),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          fontSize: 12,
-                          fontWeight: selected
-                              ? FontWeight.w900
-                              : FontWeight.w600,
-                          color: selected ? e.badgeColor : null,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              );
-            },
+  Widget _expressionTile(FoxExpression e) {
+    final selected = _photoBytes == null && e == _expression;
+    return PressableScale(
+      onTap: () {
+        Haptics.selectionClick();
+        setState(() {
+          _expression = e;
+          // «صورتك أو ثعلبك»: اختيار تعبير يرجع بالثعلب ويشيل الصورة.
+          _photoB64 = '';
+        });
+        _markDirty();
+      },
+      semanticLabel: e.labelFor(l10n),
+      selected: selected,
+      child: Container(
+        width: 62,
+        padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 2),
+        decoration: BoxDecoration(
+          color: selected
+              ? e.badgeColor.withValues(alpha: 0.13)
+              : ThalabPalette.background(context),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: selected ? e.badgeColor : Theme.of(context).dividerColor,
+            width: selected ? 2 : 1,
           ),
-        ],
+        ),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            FoxExpressionAvatar(expression: e, size: 40, showBadge: false),
+            const SizedBox(height: 2),
+            Text(
+              e.labelFor(l10n),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(
+                fontSize: 11,
+                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                color: selected ? e.badgeColor : null,
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
 
-  Widget _fieldsCard() {
+  Widget _stepPhoto() {
+    return _stepCard(
+      step: 1,
+      title: l10n.profileStepPhotoTitle,
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          children: [
+            _photoTile(),
+            for (final e in _expressionOrder) ...[
+              const SizedBox(width: 8),
+              _expressionTile(e),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _fieldLabel(String text) => Padding(
+    padding: const EdgeInsets.only(bottom: 4),
+    child: Text(
+      text,
+      style: TextStyle(
+        fontSize: 12,
+        fontWeight: FontWeight.w800,
+        color: thalabMuted(context),
+      ),
+    ),
+  );
+
+  Widget _stepData() {
     final inputFill = ThalabPalette.background(context);
-    OutlineInputBorder border() =>
-        OutlineInputBorder(borderRadius: BorderRadius.circular(16));
-    return _card(
+    OutlineInputBorder border() => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(13),
+      borderSide: BorderSide(color: Theme.of(context).dividerColor),
+    );
+    return _stepCard(
+      step: 2,
+      title: l10n.profileStepDataTitle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          _fieldLabel(l10n.profilePersonalName),
           TextField(
             controller: _nameCtrl,
             textInputAction: TextInputAction.next,
@@ -497,73 +527,49 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               setState(() {});
             },
             decoration: InputDecoration(
-              labelText: l10n.profilePersonalName,
               hintText: l10n.profileNameHint,
-              prefixIcon: const Icon(Icons.person_rounded),
               filled: true,
               fillColor: inputFill,
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 11,
+                vertical: 11,
+              ),
               border: border(),
+              enabledBorder: border(),
             ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
+          _fieldLabel(l10n.profileBio),
           TextField(
             controller: _bioCtrl,
             maxLines: 2,
+            minLines: 2,
             maxLength: 120,
             onChanged: (_) {
               _markDirty();
               setState(() {});
             },
             decoration: InputDecoration(
-              labelText: l10n.profileBio,
-              prefixIcon: const Icon(Icons.short_text_rounded),
               filled: true,
               fillColor: inputFill,
-              border: border(),
-            ),
-          ),
-          const SizedBox(height: 4),
-          Row(
-            children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  onPressed: _picking ? null : _pickPhoto,
-                  icon: _picking
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.photo_camera_rounded, size: 18),
-                  label: Text(l10n.profileAddPhotoOptional),
-                ),
+              isDense: true,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 11,
+                vertical: 11,
               ),
-              if (_photoBytes != null) ...[
-                const SizedBox(width: 8),
-                IconButton(
-                  tooltip: l10n.commonDelete,
-                  onPressed: () {
-                    setState(() => _photoB64 = '');
-                    _markDirty();
-                  },
-                  icon: const Icon(Icons.delete_outline_rounded),
-                ),
-              ],
-            ],
-          ),
-          const SizedBox(height: 6),
-          Text(
-            l10n.profileKeepFox,
-            style: TextStyle(color: thalabMuted(context), fontSize: 12.5),
+              border: border(),
+              enabledBorder: border(),
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _detailsCard() {
+  Widget _stepDetails() {
     final primary = Theme.of(context).colorScheme.primary;
-    Widget genderChip(UserGender g, String label, IconData icon) {
+    Widget genderSeg(UserGender g, String label) {
       final selected = _gender == g;
       return Expanded(
         child: PressableScale(
@@ -573,31 +579,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             _markDirty();
           },
           semanticLabel: label,
+          selected: selected,
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: 8),
+            alignment: Alignment.center,
             decoration: BoxDecoration(
               color: selected
-                  ? primary.withValues(alpha: 0.14)
-                  : ThalabPalette.background(context),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: selected ? primary : Theme.of(context).dividerColor,
-                width: selected ? 2 : 1,
-              ),
+                  ? primary.withValues(alpha: 0.15)
+                  : Colors.transparent,
+              borderRadius: BorderRadius.circular(10),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(icon, size: 18, color: selected ? primary : null),
-                const SizedBox(width: 6),
-                Text(
-                  label,
-                  style: TextStyle(
-                    fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
-                    color: selected ? primary : null,
-                  ),
-                ),
-              ],
+            child: Text(
+              label,
+              style: TextStyle(
+                fontSize: 13.5,
+                fontWeight: selected ? FontWeight.w900 : FontWeight.w600,
+                color: selected ? primary : thalabMuted(context),
+              ),
             ),
           ),
         ),
@@ -605,114 +603,141 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     }
 
     final birth = _birthdate;
-    return _card(
-      padding: const EdgeInsets.all(18),
+    return _stepCard(
+      step: 3,
+      title: l10n.profileDetailsTitle,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          _sectionTitle(l10n.profileDetailsTitle),
-          const SizedBox(height: 14),
-          Text(
-            l10n.profileGender,
-            style: const TextStyle(fontWeight: FontWeight.bold),
-          ),
-          const SizedBox(height: 8),
           // ذكر/أنثى فقط بأمر أحمد — بلا خيار ثالث نهائيًا.
-          Row(
-            children: [
-              genderChip(UserGender.male, l10n.profileMale, Icons.man_rounded),
-              const SizedBox(width: 10),
-              genderChip(
-                UserGender.female,
-                l10n.profileFemale,
-                Icons.woman_rounded,
-              ),
-            ],
+          Container(
+            padding: const EdgeInsets.all(3),
+            decoration: BoxDecoration(
+              color: ThalabPalette.background(context),
+              borderRadius: BorderRadius.circular(13),
+              border: Border.all(color: Theme.of(context).dividerColor),
+            ),
+            child: Row(
+              children: [
+                genderSeg(UserGender.male, l10n.profileMale),
+                const SizedBox(width: 3),
+                genderSeg(UserGender.female, l10n.profileFemale),
+              ],
+            ),
           ),
-          const SizedBox(height: 16),
-          Row(
-            children: [
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      l10n.profileBirthdate,
-                      style: const TextStyle(fontWeight: FontWeight.bold),
-                    ),
-                    const SizedBox(height: 3),
-                    Text(
-                      birth == null
-                          ? l10n.profileBirthdateAdd
-                          : ThalabHubService.dayKey(birth),
-                      style: TextStyle(color: thalabMuted(context)),
-                    ),
-                  ],
+          const SizedBox(height: 10),
+          PressableScale(
+            onTap: _pickBirthdate,
+            semanticLabel: l10n.profileBirthdate,
+            child: Row(
+              children: [
+                Container(
+                  width: 36,
+                  height: 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF2A93B).withValues(alpha: 0.14),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.cake_rounded,
+                    size: 20,
+                    color: Color(0xFFC77F14),
+                  ),
                 ),
-              ),
-              if (birth != null)
-                IconButton(
-                  tooltip: l10n.profileBirthdateClear,
-                  onPressed: () {
-                    setState(() => _birthdate = null);
-                    _markDirty();
-                  },
-                  icon: const Icon(Icons.close_rounded),
+                const SizedBox(width: 11),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.profileBirthdate,
+                        style: const TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w800,
+                        ),
+                      ),
+                      Text(
+                        birth == null
+                            ? l10n.profileBirthdateOptionalHint
+                            : ThalabHubService.dayKey(birth),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: thalabMuted(context),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
-              IconButton.filledTonal(
-                tooltip: l10n.profileBirthdate,
-                onPressed: _pickBirthdate,
-                icon: const Icon(Icons.cake_rounded),
-              ),
-            ],
+                if (birth != null)
+                  IconButton(
+                    tooltip: l10n.profileBirthdateClear,
+                    onPressed: () {
+                      setState(() => _birthdate = null);
+                      _markDirty();
+                    },
+                    icon: const Icon(Icons.close_rounded, size: 18),
+                  ),
+                Icon(
+                  Icons.chevron_left_rounded,
+                  size: 20,
+                  color: thalabMuted(context),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
 
-  Widget _idCard() {
+  Widget _idCardSection() {
     final primary = Theme.of(context).colorScheme.primary;
     final dark = Theme.of(context).brightness == Brightness.dark;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Row(
-          children: [
-            Expanded(child: _sectionTitle(l10n.profileIdCard)),
-            IconButton.filledTonal(
-              tooltip: l10n.profileIdCardShare,
-              onPressed: _sharing ? null : _shareIdCard,
-              icon: _sharing
-                  ? const SizedBox(
-                      width: 16,
-                      height: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Icon(Icons.share_rounded, size: 18),
-            ),
-          ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 2),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  l10n.profileIdCard,
+                  style: const TextStyle(
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+              ),
+              Text(
+                l10n.profileIdCardShareable,
+                style: TextStyle(fontSize: 11.5, color: thalabMuted(context)),
+              ),
+            ],
+          ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 8),
         RepaintBoundary(
           key: _idCardKey,
           child: Container(
-            padding: const EdgeInsets.all(18),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(24),
+              borderRadius: BorderRadius.circular(20),
               gradient: LinearGradient(
                 begin: AlignmentDirectional.topStart,
                 end: AlignmentDirectional.bottomEnd,
                 colors: dark
-                    ? [const Color(0xFF3A2418), const Color(0xFF1E150F)]
-                    : [const Color(0xFFFFE3C7), const Color(0xFFFFF8EF)],
+                    ? [const Color(0xFF3A2418), const Color(0xFF241A14)]
+                    : [const Color(0xFFFFE3C7), const Color(0xFFFFF3E4)],
               ),
               border: Border.all(color: primary.withValues(alpha: 0.30)),
             ),
             child: Row(
               children: [
-                _avatar(72),
-                const SizedBox(width: 14),
+                _avatar(58),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -723,40 +748,46 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
                           fontWeight: FontWeight.w900,
-                          fontSize: 17,
+                          fontSize: 15,
                         ),
                       ),
                       if (_bioCtrl.text.trim().isNotEmpty) ...[
-                        const SizedBox(height: 3),
+                        const SizedBox(height: 2),
                         Text(
                           _bioCtrl.text.trim(),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: thalabMuted(context)),
+                          style: TextStyle(
+                            fontSize: 12.5,
+                            color: thalabMuted(context),
+                          ),
                         ),
                       ],
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 3),
                       Text(
-                        l10n.profileMoodToday(_expression.labelFor(l10n)),
+                        l10n.profileYourFoxMood(_expression.labelFor(l10n)),
                         style: TextStyle(
                           fontWeight: FontWeight.w800,
-                          fontSize: 12.5,
+                          fontSize: 12,
                           color: _expression.badgeColor,
                         ),
                       ),
                     ],
                   ),
                 ),
+                IconButton(
+                  tooltip: l10n.profileIdCardShare,
+                  onPressed: _sharing ? null : _shareIdCard,
+                  icon: _sharing
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.share_rounded, size: 19),
+                ),
               ],
             ),
-          ),
-        ),
-        const SizedBox(height: 8),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: Text(
-            l10n.profileIdCardBrand,
-            style: TextStyle(color: thalabMuted(context), fontSize: 12),
           ),
         ),
       ],
@@ -776,53 +807,41 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(title: Text(l10n.profileTitle)),
-        body: Stack(
+        body: ListView(
+          padding: const EdgeInsets.fromLTRB(14, 6, 14, 14),
           children: [
-            ListView(
-              padding: const EdgeInsets.fromLTRB(18, 8, 18, 110),
-              children: [
-                _identityCard(),
-                const SizedBox(height: 14),
-                _expressionsCard(),
-                const SizedBox(height: 14),
-                _fieldsCard(),
-                const SizedBox(height: 14),
-                _detailsCard(),
-                const SizedBox(height: 14),
-                _card(child: _idCard()),
-              ],
-            ),
-            AnimatedPositioned(
-              duration: ThalabMotion.effective(
-                context,
-                const Duration(milliseconds: 300),
-              ),
-              curve: Curves.easeOutCubic,
-              left: 18,
-              right: 18,
-              bottom: _hasChanges ? 20 : -85,
-              child: ElevatedButton.icon(
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: primary,
-                  foregroundColor: ThalabTheme.onAccent,
-                  elevation: 8,
-                  padding: const EdgeInsets.symmetric(vertical: 15),
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                ),
-                onPressed: _save,
-                icon: const Icon(Icons.check_circle_rounded),
-                label: Text(
-                  l10n.profileSaveChanges,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w900,
-                  ),
-                ),
-              ),
-            ),
+            _stepPhoto(),
+            const SizedBox(height: 11),
+            _stepData(),
+            const SizedBox(height: 11),
+            _stepDetails(),
+            const SizedBox(height: 11),
+            _idCardSection(),
           ],
+        ),
+        bottomNavigationBar: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(14, 4, 14, 12),
+            child: ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: primary,
+                foregroundColor: ThalabTheme.onAccent,
+                elevation: 6,
+                padding: const EdgeInsets.symmetric(vertical: 13),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+              ),
+              onPressed: _save,
+              child: Text(
+                l10n.profileSaveChanges,
+                style: const TextStyle(
+                  fontSize: 15,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+            ),
+          ),
         ),
       ),
     );

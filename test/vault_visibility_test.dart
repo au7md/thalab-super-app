@@ -36,7 +36,7 @@ void main() {
         .readAsStringSync();
     expect(more, contains('VaultVisibility.hidden'));
     expect(more, contains('vaultHidden'));
-    expect(more, contains('MoreSceneKind.vault'));
+    expect(more, contains('_VaultCard'));
 
     final main = libSource('lib/main.dart');
     expect(main, contains('tab == 3 && VaultVisibility.hidden.value'));
