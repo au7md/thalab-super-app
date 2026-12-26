@@ -9654,17 +9654,18 @@ class AppLocalizationsEn extends AppLocalizations {
       'No donation collection here — just a small daily good-deed habit, with its data on your device.';
 
   @override
-  String get moreNotesTitle => 'Quick notes';
+  String get moreNotesTitle => 'Fox Notebook';
 
   @override
-  String get moreNotesSubtitle => 'A note in one tap, pin what matters';
+  String get moreNotesSubtitle =>
+      'Your sheets organized, image, drawing and voice';
 
   @override
-  String get moreNotesEmpty => 'No notes yet';
+  String get moreNotesEmpty => 'Your notebook is empty';
 
   @override
   String get moreNotesEmptyHint =>
-      'Write your first note and it will stay here on your device';
+      'Your sheets start here, tap ＋ and pick a sheet type';
 
   @override
   String get moreNotesAdd => 'New note';
@@ -9760,7 +9761,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Reminder not enabled: notification permission not granted';
 
   @override
-  String get moreNotesComposerHint => 'Write what you do not want to forget…';
+  String get moreNotesComposerHint => 'New sheet…';
 
   @override
   String moreNotesCount(int count) {
@@ -11294,7 +11295,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubAlarmSub => 'A gentle wake-up before Fajr';
 
   @override
-  String get moreHubNotesSub => 'Colors, pins and reminders';
+  String get moreHubNotesSub => 'Sheets, images, drawing and voice';
 
   @override
   String get moreHubVaultSub => 'Your accounts and files, safe';
@@ -11408,4 +11409,250 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubAgeSub => 'Your exact age';
+
+  @override
+  String get moreNotesAddImage => 'From your device';
+
+  @override
+  String get moreNotesAddToSheet => 'Add to sheet';
+
+  @override
+  String get moreNotesAllPapers => 'All sheets';
+
+  @override
+  String get moreNotesAudioFailed => 'Audio failed, try again';
+
+  @override
+  String get moreNotesAudioSaved => 'Voice sheet saved';
+
+  @override
+  String get moreNotesBrush => 'Brush';
+
+  @override
+  String moreNotesChecklistProgress(int done, int total) {
+    return '$done of $total done';
+  }
+
+  @override
+  String get moreNotesClearDrawing => 'Clear drawing';
+
+  @override
+  String get moreNotesDefaultColor => 'New sheet color';
+
+  @override
+  String get moreNotesDeleteForever => 'Delete forever';
+
+  @override
+  String get moreNotesDictate => 'Dictate';
+
+  @override
+  String get moreNotesDictateFailed => 'No clear speech heard, try again';
+
+  @override
+  String get moreNotesDrawHint => 'Draw on the sheet by hand';
+
+  @override
+  String get moreNotesDrawers => 'Notebook drawers';
+
+  @override
+  String get moreNotesDuplicate => 'Make a copy';
+
+  @override
+  String get moreNotesDuplicated => 'Sheet copied';
+
+  @override
+  String get moreNotesEditDrawing => 'Edit drawing';
+
+  @override
+  String get moreNotesEmptyTrash => 'Trash is empty';
+
+  @override
+  String get moreNotesEraser => 'Eraser';
+
+  @override
+  String get moreNotesFilterTrash => 'Trash';
+
+  @override
+  String get moreNotesImageFailed => 'Could not add the image';
+
+  @override
+  String get moreNotesImageTooLarge => 'Image is too large';
+
+  @override
+  String moreNotesImagesLimit(int count) {
+    return 'At most $count images per sheet';
+  }
+
+  @override
+  String get moreNotesKindAudio => 'Voice';
+
+  @override
+  String get moreNotesKindAudioHint => 'Record, speech is written';
+
+  @override
+  String get moreNotesKindChecklistHint => 'Steps checked one by one';
+
+  @override
+  String get moreNotesKindDrawing => 'Drawing';
+
+  @override
+  String get moreNotesKindDrawingHint => 'Draw on the sheet';
+
+  @override
+  String get moreNotesKindImage => 'Image';
+
+  @override
+  String get moreNotesKindImageHint => 'From device or camera';
+
+  @override
+  String get moreNotesKindText => 'Note';
+
+  @override
+  String get moreNotesKindTextHint => 'Write on a ruled sheet';
+
+  @override
+  String get moreNotesNewSheet => 'New sheet';
+
+  @override
+  String get moreNotesNotebookSettings => 'Notebook settings';
+
+  @override
+  String get moreNotesOrganize => 'Reminder, color and labels';
+
+  @override
+  String get moreNotesPause => 'Pause';
+
+  @override
+  String get moreNotesPen => 'Pen';
+
+  @override
+  String get moreNotesPinnedSection => 'Your top sheets';
+
+  @override
+  String get moreNotesPlay => 'Play';
+
+  @override
+  String get moreNotesReRecord => 'Re-record';
+
+  @override
+  String get moreNotesRecord => 'Record';
+
+  @override
+  String get moreNotesRecording => 'Recording…';
+
+  @override
+  String get moreNotesRecordingPaused => 'Recording paused';
+
+  @override
+  String get moreNotesRedo => 'Redo';
+
+  @override
+  String get moreNotesReminderNextWeek => 'Next week';
+
+  @override
+  String get moreNotesReminderPick => 'Pick a time…';
+
+  @override
+  String get moreNotesReminderTodayEvening => 'Today 6 PM';
+
+  @override
+  String get moreNotesReminderTomorrowMorning => 'Tomorrow 9 AM';
+
+  @override
+  String get moreNotesRestore => 'Restore';
+
+  @override
+  String get moreNotesRestored => 'Sheet restored from trash';
+
+  @override
+  String get moreNotesResume => 'Resume';
+
+  @override
+  String get moreNotesSheetOptions => 'Sheet options';
+
+  @override
+  String get moreNotesSortNewest => 'Newest first';
+
+  @override
+  String get moreNotesSortOldest => 'Oldest first';
+
+  @override
+  String get moreNotesSortReminder => 'Next reminder first';
+
+  @override
+  String get moreNotesStopSave => 'Stop and save';
+
+  @override
+  String get moreNotesTakePhoto => 'Camera';
+
+  @override
+  String get moreNotesTemplateDiary => 'Diary';
+
+  @override
+  String get moreNotesTemplateDiaryBody =>
+      'Today…\nBest moment…\nTomorrow I want…';
+
+  @override
+  String get moreNotesTemplateMeeting => 'Meeting';
+
+  @override
+  String get moreNotesTemplateMeetingBody =>
+      'Attendees…\nWe agreed…\nNext step…';
+
+  @override
+  String get moreNotesTemplateRecipe => 'Recipe';
+
+  @override
+  String get moreNotesTemplateRecipeBody => 'Ingredients…\nMethod…\nNote…';
+
+  @override
+  String get moreNotesTemplateStudy => 'Study plan';
+
+  @override
+  String get moreNotesTemplateStudy1 => 'Review the lesson';
+
+  @override
+  String get moreNotesTemplateStudy2 => 'Solve exercises';
+
+  @override
+  String get moreNotesTemplateStudy3 => 'Summarize on one sheet';
+
+  @override
+  String get moreNotesTemplateTravel => 'Travel list';
+
+  @override
+  String get moreNotesTemplateTravel1 => 'Important papers';
+
+  @override
+  String get moreNotesTemplateTravel2 => 'Clothes for the days';
+
+  @override
+  String get moreNotesTemplateTravel3 => 'Charger and earphones';
+
+  @override
+  String get moreNotesTemplates => 'Ready templates';
+
+  @override
+  String get moreNotesTranscript => 'Your speech, written';
+
+  @override
+  String get moreNotesTranscriptHint =>
+      'Dictation writes here, and you can edit it…';
+
+  @override
+  String moreNotesTrashHint(int days) {
+    return 'Deleted forever after $days days';
+  }
+
+  @override
+  String get moreNotesTrashed => 'Sheet moved to trash';
+
+  @override
+  String get moreNotesUntitled => 'Untitled sheet';
+
+  @override
+  String get moreNotesViewGrid => 'Grid';
+
+  @override
+  String get moreNotesViewList => 'Sheet list';
 }

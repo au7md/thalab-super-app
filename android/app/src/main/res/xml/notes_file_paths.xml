@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- مسارات FileProvider لصور كاميرا «دفتر الثعلب» فقط:
+     مجلد notes_camera داخل كاش التطبيق، لا شيء غيره مكشوف. -->
+<paths>
+    <cache-path
+        name="notes_camera"
+        path="notes_camera/" />
+</paths>

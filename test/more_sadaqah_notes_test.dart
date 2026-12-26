@@ -443,9 +443,9 @@ void main() {
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       await renderScreen(tester, const QuickNotesScreen());
-      expect(find.text('لا ملاحظات بعد'), findsOneWidget);
+      expect(find.text('دفترك فاضي لسه'), findsOneWidget);
 
-      await tester.tap(find.text('ملاحظة جديدة'));
+      await tester.tap(find.text('ورقة جديدة…'));
       for (var i = 0; i < 20; i++) {
         await tester.pump(const Duration(milliseconds: 100));
       }
@@ -467,11 +467,15 @@ void main() {
       saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
       expect(saved.single.pinned, isTrue);
 
-      await tester.tap(find.byIcon(Icons.delete_outline_rounded));
+      await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('اشتري خبزًا'), findsNothing);
       prefs = await SharedPreferences.getInstance();
-      expect(quickNotesDecode(prefs.getString(quickNotesPrefsKey)), isEmpty);
+      // الحذف في دفتر الثعلب نقل للسلة، لا حذف نهائي.
+      expect(
+        quickNotesDecode(prefs.getString(quickNotesPrefsKey)).single.trashed,
+        isTrue,
+      );
 
       await tester.pump(const Duration(milliseconds: 700));
       await tester.tap(find.text('تراجع'));
