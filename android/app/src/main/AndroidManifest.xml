@@ -33,6 +33,12 @@
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <!-- الوصول الجزئي Android 14+: بدونه لا يعرض النظام خيار
+         «اختيار صور بعينها» أصلًا فيبدو المعرض فاقدًا للإذن
+         مرارًا. photo_manager تطلبه وتعيد limited، والمعرض
+         يعرض بانر إدارة الوصول عندها. -->
+    <uses-permission
+        android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 
