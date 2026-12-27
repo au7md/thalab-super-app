@@ -20,12 +20,9 @@ void main() {
       );
       expect(cancel, greaterThanOrEqualTo(0));
       expect(restore, greaterThan(cancel));
-      // قبل خروج «الإشعارات مقفولة» المبكر حتى لا تضيع الكبسولات.
-      final masterOff = service.indexOf(
-        "if (!(prefs.getBool('notif_master_enabled')",
-        cancel,
-      );
-      expect(restore, lessThan(masterOff));
+      // M-01: لا خروج مبكر بمفتاح عام قديم أصلًا — البوابة
+      // أُزيلت جذريًا فلا تضيع الكبسولات ولا تصمت الجدولة.
+      expect(service, isNot(contains('notif_master_enabled')));
     });
 
     test('الكبسولات تُعاد بفرض الجدولة من خريطتها المحفوظة', () {

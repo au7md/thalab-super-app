@@ -59,12 +59,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     });
   }
 
-  Future<void> _setMaster(bool v) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('notif_master_enabled', v);
-    RafiqNotificationsService.instance.requestResyncFromSavedLocation();
-  }
-
   Future<void> _setFollowRinger(bool v) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('adhan_follow_ringer', v);
@@ -110,7 +104,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       force: true,
     );
     await WidgetSnapshotService.push();
-    await _setMaster(true);
+    // لا مفتاح إشعارات عام يُعاد ضبطه (M-01 أزاله جذريًا)؛
+    // إعادة متابعة وضع الصامت تُعيد مزامنة الإشعارات كما كانت.
     await _setFollowRinger(true);
     await _setHaptic(true);
     await _setVaultSecure(true);

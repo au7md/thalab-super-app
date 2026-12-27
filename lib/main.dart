@@ -139,6 +139,41 @@ Future<void> main() async {
   });
 }
 
+/// نقطة دخول تجديد جدولة الأذان بلا واجهة (ADH-01): يوقظها
+/// منبّه التجديد الأصلي أسبوعيًا في محرك Flutter منفصل، فتعيد
+/// المزامنة الكاملة من الموقع المحفوظ بنفس مسار إعادة جدولة
+/// الإقلاع، ويُبنى أفق أذان (30 يومًا) وتنبيهات (14 يومًا)
+/// جديد قبل انقضاء الحالي ولو لم يُفتح التطبيق لأسابيع.
+/// إعدادات المواقيت واللغة تُحمَّل أولًا وإلا جُدولت النصوص
+/// والمواقيت بافتراضيات لا باختيارات المستخدم. مهلة 45 ثانية
+/// وإشارة done دائمًا في النهاية حتى يُدمَّر المحرك فورًا ولا
+/// يبقى حيًا؛ فشل التجديد لا يقطع السلسلة لأن المستقبل الأصلي
+/// أعاد تسليح الأسبوع التالي قبل تشغيل المحرك.
+@pragma('vm:entry-point')
+Future<void> adhanRenewalEntrypoint() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try {
+    await Future.wait([
+      PrayerSettings.load(),
+      LocaleController.instance.load(),
+    ]);
+    await RafiqNotificationsService.instance.resyncFromSavedLocation().timeout(
+      const Duration(seconds: 45),
+    );
+  } catch (e) {
+    debugPrint('Adhan renewal sync failed: $e');
+  } finally {
+    try {
+      await const MethodChannel('com.au7md.thalab_app/adhan_renewal')
+          .invokeMethod('done');
+    } catch (e) {
+      // لا مستقبل على الطرف الآخر (تشغيل يدوي): الحارس الأصلي
+      // يدمّر المحرك بعد مهلته على أي حال.
+      debugPrint('Adhan renewal done signal failed: $e');
+    }
+  }
+}
+
 /// سقف تكبير خط النظام على مستوى التطبيق كله.
 const double textScaleCap = 1.6;
 

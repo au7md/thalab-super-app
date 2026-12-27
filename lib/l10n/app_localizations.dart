@@ -15263,12 +15263,6 @@ abstract class AppLocalizations {
   /// **'موقوف — فعّله ليصلك كل يوم'**
   String get moreSadaqahReminderOptional;
 
-  /// No description provided for @moreSadaqahReminderMasterOff.
-  ///
-  /// In ar, this message translates to:
-  /// **'إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا'**
-  String get moreSadaqahReminderMasterOff;
-
   /// No description provided for @moreSadaqahReminderNoPermission.
   ///
   /// In ar, this message translates to:

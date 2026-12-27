@@ -8929,10 +8929,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Off — turn it on for a daily reminder';
 
   @override
-  String get moreSadaqahReminderMasterOff =>
-      'App notifications are off in Rafiq settings — enable them first';
-
-  @override
   String get moreSadaqahReminderNoPermission =>
       'Reminder not enabled: notification permission not granted';
 

@@ -45,34 +45,31 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
         // خريطة تالفة: نبدأ من صفر بدل التعطل.
       }
     }
-    final masterOn = prefs.getBool('notif_master_enabled') ?? true;
     final now = DateTime.now();
     final next = <String, (int, int)>{};
     final usedIds = <int>{};
-    if (masterOn) {
-      for (final e in reminders.entries) {
-        if (!e.value.isAfter(now)) continue;
-        var id = previous[e.key]?.$1 ?? -1;
-        if (id < 0 || usedIds.contains(id)) {
-          // معرّف مستقر من بصمة معرّف الكبسولة، مع تفادي التصادم.
+    for (final e in reminders.entries) {
+      if (!e.value.isAfter(now)) continue;
+      var id = previous[e.key]?.$1 ?? -1;
+      if (id < 0 || usedIds.contains(id)) {
+        // معرّف مستقر من بصمة معرّف الكبسولة، مع تفادي التصادم.
+        id =
+            RafiqNotificationsService.pocketCapsuleIdBase +
+            (e.key.hashCode.abs() %
+                RafiqNotificationsService.pocketCapsuleIdCount);
+        var guard = 0;
+        while (usedIds.contains(id) &&
+            guard < RafiqNotificationsService.pocketCapsuleIdCount) {
           id =
               RafiqNotificationsService.pocketCapsuleIdBase +
-              (e.key.hashCode.abs() %
+              ((id - RafiqNotificationsService.pocketCapsuleIdBase + 1) %
                   RafiqNotificationsService.pocketCapsuleIdCount);
-          var guard = 0;
-          while (usedIds.contains(id) &&
-              guard < RafiqNotificationsService.pocketCapsuleIdCount) {
-            id =
-                RafiqNotificationsService.pocketCapsuleIdBase +
-                ((id - RafiqNotificationsService.pocketCapsuleIdBase + 1) %
-                    RafiqNotificationsService.pocketCapsuleIdCount);
-            guard++;
-          }
-          if (usedIds.contains(id)) continue; // النطاق ممتلئ: بلا إشعار
+          guard++;
         }
-        usedIds.add(id);
-        next[e.key] = (id, e.value.millisecondsSinceEpoch);
+        if (usedIds.contains(id)) continue; // النطاق ممتلئ: بلا إشعار
       }
+      usedIds.add(id);
+      next[e.key] = (id, e.value.millisecondsSinceEpoch);
     }
     // إلغاء ما لم يعد مطلوبًا أو تغيّر موعده/معرّفه.
     for (final e in previous.entries) {
@@ -143,8 +140,8 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
   }
 
   /// جدولة/إلغاء تذكير النسخ الاحتياطي الشهري. الموعد يحسبه
-  /// المتصل من آخر نسخة؛ هنا الجدولة فقط، وتحترم المفتاح
-  /// الرئيسي للإشعارات كما باقي التذكيرات.
+  /// المتصل من آخر نسخة؛ هنا الجدولة فقط، ومفتاحه الفردي
+  /// ([enabled]) وحده يحكمه.
   Future<void> syncBackupReminder({
     required bool enabled,
     required String title,
@@ -153,9 +150,7 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
   }) async {
     await init();
     if (!_initialized) return;
-    final prefs = await SharedPreferences.getInstance();
-    final masterOn = prefs.getBool('notif_master_enabled') ?? true;
-    if (!enabled || !masterOn || !nextAt.isAfter(DateTime.now())) {
+    if (!enabled || !nextAt.isAfter(DateTime.now())) {
       await _plugin.cancel(
         RafiqNotificationsService.backupReminderNotificationId,
       );
@@ -205,26 +200,21 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
   Future<void> _restoreForeignNotificationsAfterCancelAll() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      // الكبسولات تحترم المفتاح الرئيسي كما في جدولتها الأصلية؛
-      // عند إقفاله تبقى الخريطة محفوظة لتعود عند إعادة فتحه
-      // (استدعاء المزامنة وهو مقفول كان سيمسح الخريطة نفسها).
-      if (prefs.getBool('notif_master_enabled') ?? true) {
-        final raw = prefs.getString(
-          RafiqNotificationsService._pocketCapsuleKey,
-        );
-        if (raw != null && raw.isNotEmpty) {
-          final stored = RafiqNotificationsService._decodePocketCapsuleMap(raw);
-          if (stored.isNotEmpty) {
-            await syncPocketCapsuleReminders(
-              {
-                for (final e in stored.entries)
-                  e.key: DateTime.fromMillisecondsSinceEpoch(e.value.$2),
-              },
-              title: _l10n.vaultKindCapsule,
-              body: _l10n.vaultCapsuleOpen,
-              forceReschedule: true,
-            );
-          }
+      // الكبسولات تعود دائمًا من خريطتها المحفوظة (لا مفتاح
+      // عام يبوّبها — M-01).
+      final raw = prefs.getString(RafiqNotificationsService._pocketCapsuleKey);
+      if (raw != null && raw.isNotEmpty) {
+        final stored = RafiqNotificationsService._decodePocketCapsuleMap(raw);
+        if (stored.isNotEmpty) {
+          await syncPocketCapsuleReminders(
+            {
+              for (final e in stored.entries)
+                e.key: DateTime.fromMillisecondsSinceEpoch(e.value.$2),
+            },
+            title: _l10n.vaultKindCapsule,
+            body: _l10n.vaultCapsuleOpen,
+            forceReschedule: true,
+          );
         }
       }
       await _restoreAdhanLaterReminder(prefs);
