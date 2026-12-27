@@ -198,19 +198,14 @@ extension _VoiceRecorderViewsPart on _VoiceRecorderScreenState {
                   ),
                   onPressed: () {
                     HapticFeedback.selectionClick();
-                    final sec = _stopwatch.elapsed.inSeconds;
-                    if (_bookmarksSec.length >= 200 ||
-                        _bookmarksSec.contains(sec)) {
+                    final sec = _rec.elapsedNow.inSeconds;
+                    if (!_rec.addBookmark(sec)) {
                       _toast(
                         AppLocalizations.of(context).recorderChapterExists,
                       );
                       return;
                     }
-                    setState(() {
-                      _bookmarksSec
-                        ..add(sec)
-                        ..sort();
-                    });
+                    setState(() {});
                   },
                 ),
             ],

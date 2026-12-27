@@ -140,7 +140,13 @@ void main() {
     test('العدّاد لا ينتظر قناة النظام والموجة بسعة خام', () {
       expect(recorder, contains("invokeMethod<int>('getAmplitude')"));
       expect(recorder, contains('amplitudeToWaveLevel(raw ?? 0)'));
-      expect(recorder, contains('_elapsed.value = _stopwatch.elapsed'));
+      // AUD-06: العدّاد وساعة الإيقاف في RecorderController،
+      // والشاشة تنبضه محليًا بلا انتظار رد القناة.
+      expect(recorder, contains('_rec.refreshElapsed()'));
+      final controller = File('lib/features/music/recorder_controller.dart')
+          .readAsStringSync();
+      expect(controller, contains('elapsed.value = elapsedNow'));
+      expect(controller, contains('_elapsedBase + _stopwatch.elapsed'));
       // النبضة القديمة الجامعة خلف await لا تعود.
       expect(recorder, isNot(contains('invokeMethod<double>')));
       expect(kotlin, contains('result.success(amp.coerceIn(0, 32767))'));
