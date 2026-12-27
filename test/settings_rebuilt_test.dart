@@ -70,9 +70,9 @@ void main() {
     expect(effectiveTextScale(1, 0.85), 0.85);
     expect(effectiveTextScale(0.85, 0.85), closeTo(0.8, 0.001));
     expect(effectiveTextScale(1.15, 0.85), lessThan(1.15));
-    expect(effectiveTextScale(1, 1.3), 1.3);
-    expect(effectiveTextScale(1.4, 1.3), 1.6);
-    expect(ThemeController.textScaleChoices, [0.85, 1.0, 1.15, 1.3]);
+    expect(effectiveTextScale(1, 1.15), 1.15);
+    expect(effectiveTextScale(1.4, 1.15), 1.6);
+    expect(ThemeController.textScaleChoices, [0.85, 1.0, 1.15]);
   });
 
   setUpAll(loadFonts);
@@ -249,6 +249,17 @@ void main() {
     expect(prefs.getString('app_theme_mode'), isIn(['light', 'dark']));
     expect(ThemeController.instance.textScale.value, 1.15);
     expect(ThemeController.instance.reduceMotion.value, isTrue);
+  });
+
+  test('درجة الخط ١٫٣ اليتيمة تُرحَّل إلى «أكبر» ١٫١٥ وتُحفظ', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'app_theme_mode': 'light',
+      'app_text_scale': 1.3,
+    });
+    await ThemeController.instance.load();
+    expect(ThemeController.instance.textScale.value, 1.15);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('app_text_scale'), 1.15);
   });
 
   testWidgets('إعادة الضبط ترجع الافتراضي بعد تأكيد وبلا مساس باللغة', (
