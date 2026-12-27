@@ -32,6 +32,7 @@ import 'gallery_trash_screen.dart';
 import 'gallery_collage_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'gallery_paging.dart';
 import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
@@ -61,7 +62,6 @@ class GalleryScreen extends StatefulWidget {
 class _GalleryScreenState extends State<GalleryScreen> {
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
-  static const int _pageSize = 240;
   static const String _favKey = 'gallery_favorite_ids';
 
   late int _selectedCategory;
