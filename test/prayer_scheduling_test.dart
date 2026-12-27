@@ -11,7 +11,7 @@ import 'package:timezone/timezone.dart' as tz;
 /// - «الصلاة القادمة» والعدّاد (prayer_times_screen وmain_rafiq_tab)
 ///   يعتمدوا على nextPrayer/timeForPrayer، وعلى إن بعد العشاء النتيجة
 ///   Prayer.none ووقتها null، فبيتحسب فجر بكرة لوحده.
-/// - جدولة 30 يوم أذان و7 أيام ويدجت (rafiq_notifications_service)
+/// - جدولة 30 يوم أذان و30 يومًا ويدجت (rafiq_notifications_service)
 ///   تعتمد على ترتيب المواقيت الستة كل يوم وعلى تحويل اللحظة لمنطقة
 ///   الجهاز (TZDateTime.from) من غير ما اللحظة نفسها تتغيّر.
 /// - التذكيرات اليومية تُبنى كوقت حائطي (TZDateTime بالساعة والدقيقة)
