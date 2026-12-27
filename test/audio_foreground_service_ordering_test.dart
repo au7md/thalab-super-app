@@ -11,9 +11,11 @@ import 'package:flutter_test/flutter_test.dart';
 /// المستخدم التشغيل أو التسجيل. و`stopSelf()` بلا `startId` كان
 /// يقتل الخدمة حتى لو نية بدء أحدث مرتبة بعد نية الإيقاف.
 ///
-/// الإصلاح عقدًا: رغبة (`desiredMode`) تُسجَّل متزامنًا لحظة الأمر
-/// قبل إرسال النية، والخدمة تطبق أحدث رغبة عند معالجة كل نية،
-/// والإيقاف الذاتي دائمًا بـ`stopSelf(startId)`.
+/// الإصلاح عقدًا: رغبة تُسجَّل متزامنًا لحظة الأمر قبل إرسال
+/// النية، والخدمة تطبق أحدث رغبة عند معالجة كل نية، والإيقاف
+/// الذاتي دائمًا بـ`stopSelf(startId)`. منذ AUD-02 الرغبة مجموعة
+/// أنماط (`desiredModes`) لا نمط وحيد، فبدء موسيقى أثناء تسجيل
+/// يُسجَّل ولا يُسقَط، وبقيت ثوابت الترتيب نفسها.
 void main() {
   final source = File(
     'android/app/src/main/kotlin/com/au7md/thalab_app/'
@@ -29,9 +31,9 @@ void main() {
   });
 
   test('الرغبة تُسجَّل متزامنًا قبل إرسال نية الإيقاف أو الفصل', () {
-    expect(source.contains('desiredMode'), isTrue);
+    expect(source.contains('desiredModes'), isTrue);
     expect(source.contains('synchronized'), isTrue);
-    final clearAt = source.indexOf('desiredMode = ""');
+    final clearAt = source.indexOf('desiredModes.remove(mode)');
     final sendAt = source.indexOf('ctx.startService');
     expect(clearAt, greaterThanOrEqualTo(0));
     expect(
@@ -41,11 +43,12 @@ void main() {
     );
   });
 
-  test('كسب التسجيل يُحسم بالرغبة المتزامنة لا بالنمط المطبق', () {
+  test('بدء نمط أثناء آخر يُسجَّل في المجموعة ولا يُسقَط', () {
+    expect(source.contains('desiredModes.add(mode)'), isTrue);
     expect(
-      source.contains('mode == MODE_PLAY && desiredMode == MODE_REC'),
-      isTrue,
-      reason: 'بدء موسيقى بعد بدء تسجيل غير معالج بعد كان يخطف الإشعار',
+      source.contains('desiredMode == MODE_REC) return'),
+      isFalse,
+      reason: 'إسقاط بدء الموسيقى أثناء التسجيل يتركها بلا حماية بعده',
     );
   });
 
@@ -57,14 +60,14 @@ void main() {
     );
     expect(
       'stopSelf(startId)'.allMatches(source).length,
-      greaterThanOrEqualTo(4),
+      greaterThanOrEqualTo(3),
     );
   });
 
   test('معالجة START تطبق رغبة إيقاف أو فصل سبقتها', () {
     expect(source.contains('desiredDetach'), isTrue);
     expect(
-      source.contains('if (desired != mode)'),
+      source.contains('if (desired.isNotEmpty())'),
       isTrue,
       reason: 'نية بدء عولجت بعد تسجيل إيقافها كانت تترك إشعارًا شبحيًا',
     );
