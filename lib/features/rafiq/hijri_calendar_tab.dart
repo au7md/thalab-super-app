@@ -10,28 +10,28 @@ part of 'hijri_events_screen.dart';
 extension _HijriCalendarTab on _HijriEventsScreenState {
   Widget _buildInteractiveCalendarTab(HijriCalendar todayH) {
     final l10n = AppLocalizations.of(context);
-    final monthName = LocaleFormat.hijriMonthName(
-      l10n,
-      _viewHijriMonth.clamp(1, 12),
-    );
-    final daysInMonth = HijriCalendar().getDaysInMonth(
-      _viewHijriYear,
-      _viewHijriMonth,
-    );
+    // قصّ دفاعي: مهما وصلت حالة العرض (تنقّل، قفز، مناسبة)، لا
+    // تُبنى الشبكة بسنة خارج جدول أم القرى 1356–1500 فترمي الحزمة.
+    final viewYear = HijriDates.clampYear(_viewHijriYear);
+    final viewMonth = _viewHijriMonth.clamp(1, 12);
+    final atFirstMonth = viewYear == HijriDates.minHijriYear && viewMonth == 1;
+    final atLastMonth = viewYear == HijriDates.maxHijriYear && viewMonth == 12;
+    final monthName = LocaleFormat.hijriMonthName(l10n, viewMonth);
+    final daysInMonth = HijriCalendar().getDaysInMonth(viewYear, viewMonth);
     // أول يوم معروض بعد إزاحة الرؤية، حتى تصطف الأعمدة مع أيام الأسبوع.
     final firstDayGregorian = HijriCalendar()
-        .hijriToGregorian(_viewHijriYear, _viewHijriMonth, 1)
+        .hijriToGregorian(viewYear, viewMonth, 1)
         .subtract(Duration(days: _hijriOffset));
     final int startOffset = (firstDayGregorian.weekday - _weekStart + 7) % 7;
     final selectedDaySafe = (_selectedHijriDay ?? 1).clamp(1, daysInMonth);
     final selectedGregorian = HijriCalendar()
-        .hijriToGregorian(_viewHijriYear, _viewHijriMonth, selectedDaySafe)
+        .hijriToGregorian(viewYear, viewMonth, selectedDaySafe)
         .subtract(Duration(days: _hijriOffset));
     final matchingEvents = _HijriEventsScreenState._events
-        .where((e) => e.month == _viewHijriMonth && e.day == selectedDaySafe)
+        .where((e) => e.month == viewMonth && e.day == selectedDaySafe)
         .toList();
     final gToday = DateTime.now();
-    final nextMonth = _viewHijriMonth == 12 ? 1 : _viewHijriMonth + 1;
+    final nextMonth = viewMonth == 12 ? 1 : viewMonth + 1;
     final daysToNextMonth = daysInMonth - selectedDaySafe;
 
     Widget segButton(bool gregorian, String label) {
@@ -73,7 +73,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
       );
     }
 
-    Widget arrowButton(IconData icon, String tooltip, VoidCallback onTap) {
+    Widget arrowButton(IconData icon, String tooltip, VoidCallback? onTap) {
       return IconButton(
         tooltip: tooltip,
         style: IconButton.styleFrom(
@@ -83,7 +83,13 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
           fixedSize: const Size(38, 38),
           minimumSize: const Size(48, 48),
         ),
-        icon: Icon(icon, color: const Color(0xFFD85412), size: 20),
+        icon: Icon(
+          icon,
+          color: onTap == null
+              ? thalabMuted(context).withValues(alpha: 0.4)
+              : const Color(0xFFD85412),
+          size: 20,
+        ),
         onPressed: onTap,
       );
     }
@@ -180,17 +186,24 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            arrowButton(thalabBackChevron(context), l10n.hijriPrevMonth, () {
-              setState(() {
-                if (_viewHijriMonth == 1) {
-                  _viewHijriMonth = 12;
-                  _viewHijriYear--;
-                } else {
-                  _viewHijriMonth--;
-                }
-                _selectedHijriDay = 1;
-              });
-            }),
+            arrowButton(
+              thalabBackChevron(context),
+              l10n.hijriPrevMonth,
+              atFirstMonth
+                  ? null
+                  : () {
+                      final target = HijriDates.shiftMonth(
+                        viewYear,
+                        viewMonth,
+                        -1,
+                      );
+                      setState(() {
+                        _viewHijriYear = target.year;
+                        _viewHijriMonth = target.month;
+                        _selectedHijriDay = 1;
+                      });
+                    },
+            ),
             InkWell(
               borderRadius: BorderRadius.circular(12),
               onTap: () => _openJumpMonth(todayH),
@@ -207,7 +220,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                               ),
                               firstDayGregorian.year,
                             )
-                          : l10n.hijriMonthYear(monthName, _viewHijriYear),
+                          : l10n.hijriMonthYear(monthName, viewYear),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -215,7 +228,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                     ),
                     Text(
                       _gregorianMode
-                          ? l10n.hijriMonthYear(monthName, _viewHijriYear)
+                          ? l10n.hijriMonthYear(monthName, viewYear)
                           : l10n.hijriCorrespondsMonth(
                               LocaleFormat.monthName(
                                 l10n,
@@ -232,17 +245,24 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                 ),
               ),
             ),
-            arrowButton(thalabForwardChevron(context), l10n.hijriNextMonth, () {
-              setState(() {
-                if (_viewHijriMonth == 12) {
-                  _viewHijriMonth = 1;
-                  _viewHijriYear++;
-                } else {
-                  _viewHijriMonth++;
-                }
-                _selectedHijriDay = 1;
-              });
-            }),
+            arrowButton(
+              thalabForwardChevron(context),
+              l10n.hijriNextMonth,
+              atLastMonth
+                  ? null
+                  : () {
+                      final target = HijriDates.shiftMonth(
+                        viewYear,
+                        viewMonth,
+                        1,
+                      );
+                      setState(() {
+                        _viewHijriYear = target.year;
+                        _viewHijriMonth = target.month;
+                        _selectedHijriDay = 1;
+                      });
+                    },
+            ),
           ],
         ),
         const SizedBox(height: 10),
@@ -301,11 +321,11 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                   if (index < startOffset) return const SizedBox.shrink();
                   final hDay = index - startOffset + 1;
                   final gDate = HijriCalendar()
-                      .hijriToGregorian(_viewHijriYear, _viewHijriMonth, hDay)
+                      .hijriToGregorian(viewYear, viewMonth, hDay)
                       .subtract(Duration(days: _hijriOffset));
                   final isToday =
-                      _viewHijriYear == todayH.hYear &&
-                      _viewHijriMonth == todayH.hMonth &&
+                      viewYear == todayH.hYear &&
+                      viewMonth == todayH.hMonth &&
                       hDay == todayH.hDay;
                   final isSelected = hDay == selectedDaySafe;
                   final isWhite =
@@ -314,13 +334,13 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                   final hasEvent =
                       _showEvents &&
                       _HijriEventsScreenState._events.any(
-                        (e) => e.month == _viewHijriMonth && e.day == hDay,
+                        (e) => e.month == viewMonth && e.day == hDay,
                       );
                   final cellLabel =
                       l10n.hijriCellSemantic(
                         hDay,
                         monthName,
-                        _viewHijriYear,
+                        viewYear,
                         _formatGregorian(l10n, gDate),
                       ) +
                       (isToday ? l10n.hijriCellTodaySuffix : '') +
@@ -479,7 +499,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                     l10n.rafiqHomeHijriDate(
                       selectedDaySafe,
                       monthName,
-                      _viewHijriYear,
+                      viewYear,
                     ),
                     style: const TextStyle(
                       fontSize: 16.5,
