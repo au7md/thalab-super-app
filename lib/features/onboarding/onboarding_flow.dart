@@ -24,6 +24,12 @@ extension _OnboardingFlow on _OnboardingScreenState {
   Future<void> _next() async {
     // الأذونات إجبارية: «التالي» في صفحتها يفعّل الناقص بطلبات
     // النظام بالترتيب الآمن، ولا يتقدم حتى تكتمل فعلًا.
+    // شاشة الموقع والاسم: «التالي» يعتمد الطريقة المختارة فعلًا
+    // (يدوي بمدينته أو موقعي الحالي بـGPS) قبل الانتقال.
+    if (_page == 2 && !_locationAppliedForChosen) {
+      final ok = await _applyChosenLocation();
+      if (!mounted || !ok) return;
+    }
     if (_page == 3 && !_allPermsDone) {
       await _enableAll();
       await _refreshPerms();
@@ -210,12 +216,11 @@ extension _OnboardingFlow on _OnboardingScreenState {
     }
   }
 
-  Future<void> _applyChosenLocation() async {
+  Future<bool> _applyChosenLocation() async {
     if (_locMethod == _LocationMethod.manual) {
-      await _applyManualCity();
-    } else {
-      await _applyGps();
+      return _applyManualCity();
     }
+    return _applyGps();
   }
 
   /// تفعيل أذونات الدفعة بطلبات نظام حقيقية بالترتيب الآمن:

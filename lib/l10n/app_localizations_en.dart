@@ -128,16 +128,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingPromiseDataOnDevice => 'Your data stays on your device';
 
   @override
-  String get onboardingLocationManual => 'Manual';
+  String get onboardingLocationManual => 'Manual choice';
 
   @override
-  String get onboardingLocationManualSub => 'I pick my city myself';
+  String get onboardingLocationManualSub => 'Search and pick my city';
 
   @override
-  String get onboardingLocationGps => 'Actual';
+  String get onboardingLocationGps => 'My current location';
 
   @override
-  String get onboardingLocationGpsSub => 'GPS from the device';
+  String get onboardingLocationGpsSub => 'Straight from your device';
 
   @override
   String get onboardingLocationApply => 'Apply location method';
@@ -9857,7 +9857,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTourWelcomeSub =>
-      'I\'m the fox. I\'ll show you the app in five small steps, then everything is ready your way.';
+      'I\'m the fox. I\'ll show you the app in four small steps, then everything is ready your way.';
 
   @override
   String get onboardingTourStart => 'Let\'s start';
@@ -9884,14 +9884,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Every section is calm and organized — you\'ll feel at home fast 🐾';
 
   @override
-  String get onboardingTourNameBubble =>
-      'What shall I call you? And pick the font your eyes love';
-
-  @override
   String get onboardingTourNameHint => 'Your name, if you like…';
-
-  @override
-  String get onboardingTourFontsTab => '✒️ Fonts tab';
 
   @override
   String get onboardingFontAsil => 'Al-Asil';
@@ -9906,15 +9899,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFontWaraqaDesc => 'Easy for reading';
 
   @override
-  String get onboardingTourFontPreview => 'Welcome to Thalab';
-
-  @override
-  String get onboardingTourFontHint =>
-      'The font changes across the whole app right away, and you can change it anytime in Settings';
-
-  @override
   String get onboardingTourPermsBubble =>
-      'Last step before we go in! Tap each key and I\'ll open it with you';
+      'Last step before entering! Tap Next and I will open them with you one by one';
+
+  @override
+  String get onboardingTourLocationNameBubble =>
+      'Your name and city, so I can greet you and prayer times and qibla stay exact';
 
   @override
   String get onboardingTourPermsNote =>
@@ -9922,13 +9912,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTourEnter => 'Let\'s go in 🐾';
-
-  @override
-  String get onboardingTourEnableAll => 'Enable them all at once';
-
-  @override
-  String get onboardingTourEnableAllSub =>
-      'I\'ll open them with you, one by one, in order';
 
   @override
   String get onboardingTourMicTitle => 'Microphone';
@@ -9939,10 +9922,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingTourBubbleNotif =>
       'Bravo! The adhan will reach you right on time 🔔';
-
-  @override
-  String get onboardingTourBubbleLocation =>
-      'Nice! Your prayer times and qibla will match your place 📍';
 
   @override
   String get onboardingTourBubbleBattery =>
@@ -9963,16 +9942,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get onboardingTourBubbleAllReady =>
       'All ready! Let\'s go in and start 🎉';
-
-  @override
-  String get onboardingTourArrivalTitle => 'We made it!';
-
-  @override
-  String get onboardingTourArrivalSub =>
-      'Everything is ready: your sections, your name and font, and the keys you opened yourself.';
-
-  @override
-  String get onboardingTourEnterApp => 'Enter Thalab';
 
   @override
   String get moreNotesTitleHint => 'Title';

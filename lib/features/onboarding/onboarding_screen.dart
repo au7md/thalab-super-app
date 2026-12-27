@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/design/thalab_design.dart';
 import '../../core/location_places.dart';
+import '../../core/locale_controller.dart';
 import '../../core/motion.dart';
 import '../../core/prayer_calc.dart';
 import '../../l10n/app_localizations.dart';
@@ -22,7 +23,6 @@ part 'onboarding_pages.dart';
 part 'onboarding_about.dart';
 part 'onboarding_permissions.dart';
 part 'onboarding_location.dart';
-part 'onboarding_ready.dart';
 
 /// شاشات البداية «جولة الثعلب» المعتمدة من أحمد (v12): خمس
 /// خطوات — ترحيب، الأقسام الأربعة، الاسم وتبويب الخطوط،
@@ -214,9 +214,8 @@ class _OnboardingScreenState extends State<OnboardingScreen>
                   children: [
                     _welcomePage(muted),
                     _sectionsPage(muted),
-                    _nameFontPage(muted),
+                    _locationNamePage(muted),
                     _permissionsPage(muted),
-                    _arrivalPage(muted),
                   ],
                 ),
               ),

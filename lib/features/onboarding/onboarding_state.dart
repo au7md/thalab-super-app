@@ -10,8 +10,8 @@ abstract final class OnboardingState {
   static const String permFlowKey = 'perm_flow_done_v2';
   static const String userNameKey = 'user_name';
 
-  /// عدد خطوات «مفاتيح بيت الثعلب»: افتتاحية، أبواب، اسم ولغة ومظهر، أذونات، ملخص.
-  static const int pageCount = 5;
+  /// عدد خطوات «جولة الثعلب»: ترحيب، الأقسام الأربعة، الموقع والاسم، الأذونات.
+  static const int pageCount = 4;
 
   /// هل هذه أول مرة؟ غياب المفتاح يعني أول مرة (مستخدم جديد أو بيانات
   /// مُعادة من نسخة لا تحمل المفتاح)، وقيمته `false` وحدها تعني الإتمام.
