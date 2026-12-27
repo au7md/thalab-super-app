@@ -128,6 +128,28 @@ List<MushafVersePolygon> parseMushafVersePolygons(String jsonText) {
   return out;
 }
 
+/// هل تغطي المضلعات آيات الصفحة كلها فعلًا؟ بوابة القبول
+/// الوحيدة لأي مضلعات «حقيقية» — محفوظة على الجهاز أو
+/// مجلوبة للتو: الناقصة آية واحدة ليست حقيقية، فآيتها
+/// الغائبة لا تُضغط أو تُختار أقرب حاضرة مكانها (R-03).
+/// يستعملها محرك التنزيل والقارئ معًا حتى لا يقبل أحدهما
+/// ما يرفضه الآخر.
+bool mushafPolygonsCoverPage(List<MushafVersePolygon> polygons, int page) {
+  if (polygons.isEmpty) return false;
+  final found = {for (final p in polygons) '${p.surah}:${p.verse}'};
+  for (final segment in quran.getPageData(page)) {
+    final surah = segment['surah'] as int;
+    for (
+      var verse = segment['start'] as int;
+      verse <= (segment['end'] as int);
+      verse++
+    ) {
+      if (!found.contains('$surah:$verse')) return false;
+    }
+  }
+  return true;
+}
+
 /// فضاء إحداثيات مضلعات الصفحة في المصدر.
 Size mushafPolygonSpace(int pageNum) =>
     pageNum <= 2 ? const Size(242, 242) : const Size(337.75, 548.72);
@@ -385,7 +407,7 @@ abstract final class MushafDownloadEngine {
       if (!await file.exists() || await file.length() > 512 * 1024) {
         return false;
       }
-      return _polygonsCoverPage(
+      return mushafPolygonsCoverPage(
         parseMushafVersePolygons(await file.readAsString()),
         page,
       );
@@ -393,22 +415,6 @@ abstract final class MushafDownloadEngine {
       ErrorLog.recordSwallowed(e, where: 'mushaf');
       return false;
     }
-  }
-
-  static bool _polygonsCoverPage(List<MushafVersePolygon> polygons, int page) {
-    if (polygons.isEmpty) return false;
-    final found = {for (final p in polygons) '${p.surah}:${p.verse}'};
-    for (final segment in quran.getPageData(page)) {
-      final surah = segment['surah'] as int;
-      for (
-        var verse = segment['start'] as int;
-        verse <= (segment['end'] as int);
-        verse++
-      ) {
-        if (!found.contains('$surah:$verse')) return false;
-      }
-    }
-    return true;
   }
 
   /// يجلب مضلعات صفحة ويحفظها ذريًا إن لم تكن صالحة محليًا.
@@ -437,7 +443,7 @@ abstract final class MushafDownloadEngine {
         if (bytes.length > 512 * 1024) return false;
       }
       final text = utf8.decode(bytes);
-      if (!_polygonsCoverPage(parseMushafVersePolygons(text), page)) {
+      if (!mushafPolygonsCoverPage(parseMushafVersePolygons(text), page)) {
         return false;
       }
       final file = polygonFile(docsPath, page);
