@@ -294,11 +294,14 @@ void main() {
     });
   });
   test('توقيتات الآيات تُفك وتزامن الآية مع الموضع', () {
+    // R-08: تغطية كاملة فقط؛ الجزئية كانت تُحفظ للأبد.
     final timings = parseQuranAyahTimings(
       '{"data":{"surah":1,"ayahs":[[0,0,100],[1,169,3200],'
-      '[2,3369,9320],[7,32194,48013]]}}',
+      '[2,3369,9320],[3,9500,14000],[4,14200,18000],'
+      '[5,18200,23000],[6,23200,30000],[7,32194,48013]]}}',
+      maxVerse: 7,
     );
-    expect(timings.map((t) => t.verse), [1, 2, 7]);
+    expect(timings.map((t) => t.verse), [1, 2, 3, 4, 5, 6, 7]);
     expect(quranVerseAtPosition(timings, Duration.zero), 1);
     expect(
       quranVerseAtPosition(timings, const Duration(milliseconds: 5000)),
@@ -306,13 +309,21 @@ void main() {
     );
     expect(quranVerseAtPosition(timings, const Duration(seconds: 60)), 7);
     expect(parseQuranAyahTimings('not json'), isEmpty);
-    // آية خارج عدد سورها أو توقيت عبثي لا تصل الواجهة.
+    // جزئية أو آية خارج عدد سورها أو توقيت عبثي: رفض كامل.
+    expect(
+      parseQuranAyahTimings(
+        '{"data":{"ayahs":[[1,169,3200],[2,3369,9320],'
+        '[7,32194,48013]]}}',
+        maxVerse: 7,
+      ),
+      isEmpty,
+    );
     final bounded = parseQuranAyahTimings(
       '{"data":{"ayahs":[[1,0,100],[99,100,200],[2,-5,50],'
       '[3,200,999999999]]}}',
       maxVerse: 7,
     );
-    expect(bounded.map((t) => t.verse), [1]);
+    expect(bounded, isEmpty);
     expect(parseQuranAyahTimings('x' * (1024 * 1024 + 1)), isEmpty);
   });
 }
