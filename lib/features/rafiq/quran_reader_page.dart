@@ -252,10 +252,20 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
     }
   }
 
+  /// هل هذا التحميل ما يزال تحميل الصفحة المعروضة الآن؟
+  /// الجيل والصفحة معًا: جيل وحده لا يكفي إن تغيّرت الصفحة
+  /// دون تحميل جديد (مضلعاتها جاهزة مخزّنة أو افتتاحية).
+  bool _isCurrentLoad(int generation, int pageNum) =>
+      generation == _loadGeneration && widget.pageNum == pageNum;
+
   Future<void> _loadPolygons() async {
+    // رفع الجيل دائمًا أولًا، قبل أي رجوع مبكر: الانتقال
+    // لصفحة مضلعاتها جاهزة كان يرجع هنا بلا رفع، فلا يُبطل
+    // تحميل الصفحة السابقة وتركّب مضلعاتها على الحالية
+    // عند اكتماله، فتُنسخ آية غير المضغوطة (R-02).
+    final generation = ++_loadGeneration;
     if (_hasRealPolygons) return;
     final pageNum = widget.pageNum;
-    final generation = ++_loadGeneration;
     // قبل حسم مسار الجهاز لا شبكة: النسخة المحفوظة قد تكون
     // موجودة، والجلب الأعمى كان يفشل دون اتصال رغم وجودها.
     if (!widget.docsPathReady) return;
@@ -264,9 +274,11 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       if (widget.docsPath.isNotEmpty) {
         final file = MushafDownloadEngine.polygonFile(widget.docsPath, pageNum);
         if (await file.exists()) {
+          if (!_isCurrentLoad(generation, pageNum)) return;
           parsed = parseMushafVersePolygons(await file.readAsString());
         }
         if (parsed.isEmpty) {
+          if (!_isCurrentLoad(generation, pageNum)) return;
           final client = HttpClient()
             ..connectionTimeout = const Duration(seconds: 10);
           try {
@@ -282,12 +294,16 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
           }
         }
       }
+      // الكاش بمفتاح صفحة التحميل نفسها دائمًا، حتى لو بطل
+      // للعرض: نتيجته صالحة لصفحته عند العودة إليها.
+      if (parsed.isNotEmpty) _cache[pageNum] = parsed;
+      // بائت للعرض: لا تركيب على صفحة أخرى، ولا مسح لضغطة
+      // معلّقة تخص الصفحة أو التحميل الأحدث.
+      if (!mounted || !_isCurrentLoad(generation, pageNum)) return;
       if (parsed.isEmpty) {
         _pendingTap = null;
         return;
       }
-      _cache[pageNum] = parsed;
-      if (!mounted || generation != _loadGeneration) return;
       setState(() {
         _polygons = parsed;
         _hasRealPolygons = true;
@@ -296,7 +312,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       _pendingTap = null;
       if (pending != null) _selectAt(pending.$1, pending.$2);
     } catch (e) {
-      _pendingTap = null;
+      if (_isCurrentLoad(generation, pageNum)) _pendingTap = null;
       debugPrint('mushaf polygons $pageNum: $e');
     }
   }
