@@ -104,7 +104,9 @@ const Set<String> _allowedBoolKeys = <String>{
   // إعدادا تشغيل يسافران مع النسخة كباقي إعدادات الأذان.
   'adhan_media_channel',
   'adhan_volume_key_stop',
-  'notif_master_enabled',
+  // مفتاح الإشعارات العام القديم أُزيل جذريًا (M-01): بلا واجهة
+  // كان يوقف الأذان صامتًا، فلا يُصدَّر ولا يُستعاد من نسخة
+  // قديمة؛ التفضيلات الفردية وحدها تسافر وتحكم.
   'notif_after_prayer',
   'notif_azkar_evening',
   'notif_azkar_morning',
