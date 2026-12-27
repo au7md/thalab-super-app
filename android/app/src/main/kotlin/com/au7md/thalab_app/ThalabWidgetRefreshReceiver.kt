@@ -7,6 +7,10 @@ import android.content.Intent
 /** يصحّى عند وقت الصلاة القادمة، وبعد إعادة التشغيل، وعند تغيير الوقت/المنطقة. */
 class ThalabWidgetRefreshReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
+        // تغيير المنطقة: إعادة تفسير مواضع الصلاة المحفوظة في
+        // المنطقة الجديدة قبل الرسم، فلا تعرض الويدجت مواقيت
+        // بلد سابق حتى يُفتح التطبيق (ADH-02).
+        ThalabWidgetStore.reinterpretSlotsForTimezone(context)
         ThalabWidgetUpdater.updateAll(context)
     }
 }

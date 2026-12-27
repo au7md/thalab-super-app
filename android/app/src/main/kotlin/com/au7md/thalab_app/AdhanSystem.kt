@@ -31,6 +31,8 @@ import android.media.MediaPlayer
 import android.media.RingtoneManager
 import android.net.Uri
 import java.io.File
+import java.util.Calendar
+import java.util.TimeZone
 import android.os.Build
 import android.os.IBinder
 import android.os.Process
@@ -159,7 +161,12 @@ data class AdhanEntry(
     // وقت الجدولة) حتى تعرض الشاشة ما يُشغَّل فعلًا ولو تغيّر
     // الاختيار بعد الجدولة. فارغان في مداخل قديمة/قبل الفجر.
     val prayerName: String = "",
-    val muezzinName: String = ""
+    val muezzinName: String = "",
+    // وقت الحائط المحلي وقت الجدولة (yyyy-MM-ddTHH:mm:ss):
+    // منه يُعاد حساب whenMs عند تغيير المنطقة الزمنية، على
+    // نمط منبّه الثعلب، فلا يؤذّن بتوقيت بلد سابق حتى يُفتح
+    // التطبيق. فارغ في مداخل إصدار أقدم.
+    val wall: String = ""
 ) {
     fun toJson(): JSONObject = JSONObject().apply {
         put("id", id)
@@ -176,6 +183,7 @@ data class AdhanEntry(
         put("stopLabel", stopLabel)
         put("prayerName", prayerName)
         put("muezzinName", muezzinName)
+        put("wall", wall)
     }
 
     companion object {
@@ -195,7 +203,8 @@ data class AdhanEntry(
             // مداخل محفوظة من إصدار أقدم بلا الحقلين: optString
             // يعيدهما فارغين فلا تنكسر إعادة التسليح بعد التحديث.
             o.optString("prayerName"),
-            o.optString("muezzinName")
+            o.optString("muezzinName"),
+            o.optString("wall")
         )
     }
 }
@@ -383,6 +392,7 @@ internal object AdhanScreenVisibility {
 object AdhanScheduler {
     private const val PREFS = "thalab_adhan"
     private const val KEY_ENTRIES = "entries"
+    private const val KEY_TZ_ID = "tz_id"
     const val ACTION_FIRE = "com.au7md.thalab_app.ADHAN_FIRE"
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
@@ -479,14 +489,103 @@ object AdhanScheduler {
             e.whenMs > now ||
                 (now - e.whenMs <= JUST_DUE_WINDOW_MS &&
                     previous.any {
-                        it.prayerKey == e.prayerKey && it.whenMs == e.whenMs
+                        // بعد إعادة تفسير منطقة قد يختلف whenMs
+                        // المحفوظ عن المحسوب شمسيًا لنفس الصلاة؛
+                        // وقت الحائط يطابقها فلا يضيع المستحق.
+                        it.prayerKey == e.prayerKey &&
+                            (it.whenMs == e.whenMs || it.wall == wallOf(e.whenMs))
                     })
         }
             .distinctBy { it.id }
             .sortedBy { it.whenMs }
+            // ختم وقت الحائط والمنطقة لحظة الجدولة: مرجع إعادة
+            // الحساب لو تغيّرت المنطقة قبل فتح التطبيق التالي.
+            .map { it.copy(wall = wallOf(it.whenMs)) }
+        stampTimezone(ctx)
         save(ctx, kept)
         kept.forEach { arm(ctx, it) }
         return kept.size
+    }
+
+    /** وقت الحائط المحلي للحظة مطلقة بصيغة yyyy-MM-ddTHH:mm:ss. */
+    private fun wallOf(whenMs: Long): String {
+        val c = Calendar.getInstance().apply { timeInMillis = whenMs }
+        return String.format(
+            java.util.Locale.US, "%04d-%02d-%02dT%02d:%02d:%02d",
+            c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1,
+            c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.HOUR_OF_DAY),
+            c.get(Calendar.MINUTE), c.get(Calendar.SECOND)
+        )
+    }
+
+    /** لحظة وقت الحائط في المنطقة الحالية؛ فشل التحليل يبقي
+     *  الموعد الأصلي فلا يضيع أذان بسبب صيغة تالفة. */
+    fun wallEpoch(wall: String, fallbackMs: Long): Long {
+        if (wall.isEmpty()) return fallbackMs
+        return try {
+            val (date, time) = wall.substringBefore('.').split('T')
+            val (y, mo, d) = date.split('-').map { it.toInt() }
+            val parts = time.split(':').map { it.toInt() }
+            Calendar.getInstance().apply {
+                clear()
+                set(y, mo - 1, d, parts[0], parts[1], parts.getOrElse(2) { 0 })
+            }.timeInMillis
+        } catch (ex: Exception) {
+            Log.w(TAG, "wall parse failed: " + wall, ex)
+            fallbackMs
+        }
+    }
+
+    private fun stampTimezone(ctx: Context) {
+        prefs(ctx).edit().putString(KEY_TZ_ID, TimeZone.getDefault().id).commit()
+    }
+
+    /**
+     * تغيير المنطقة الزمنية (سفر/ضبط تلقائي): المواعيد المطلقة
+     * المحفوظة محسوبة لبلد سابق، وإعادة تسليحها كما هي تؤذّن
+     * بتوقيته حتى يُفتح التطبيق. تُعاد قراءة وقت حائط كل مدخل
+     * في المنطقة الجديدة — نفس ساعة الصلاة على حائط البلد
+     * الجديد — ثم يُختم اسمها فلا تتكرر إعادة التفسير. فتح
+     * التطبيق بعدها يعيد الجدولة كاملة من الموقع المحفوظ/
+     * المحدّث فيحلّ الحساب الشمسي الدقيق محل هذا التقريب.
+     * تغيير الساعة وحده بنفس المنطقة لا يحرّك شيئًا: اللحظة
+     * الشمسية المطلقة صحيحة أصلًا وتصحيح الساعة لا ينقلها.
+     * مداخل إصدار أقدم بلا حائط/ختم: تُختم وتُشتق حيطانها من
+     * مواعيدها الحالية فتعمل من التغيير التالي، ومواعيدها
+     * الحالية تبقى كما هي حتى المزامنة التالية.
+     */
+    private fun reinterpretForTimezone(
+        ctx: Context,
+        entries: List<AdhanEntry>
+    ): List<AdhanEntry> {
+        val currentTz = TimeZone.getDefault().id
+        val stampedTz = prefs(ctx).getString(KEY_TZ_ID, null)
+        if (stampedTz == currentTz) return entries
+        stampTimezone(ctx)
+        if (stampedTz == null) {
+            return entries.map {
+                if (it.wall.isEmpty()) it.copy(wall = wallOf(it.whenMs)) else it
+            }
+        }
+        Log.i(TAG, "timezone changed " + stampedTz + " -> " + currentTz +
+            ", reinterpreting " + entries.size + " adhan entries")
+        return entries.map {
+            it.copy(whenMs = wallEpoch(it.wall, it.whenMs))
+        }
+    }
+
+    /** إلغاء منبّهات مداخل سقطت من القائمة: تغيير المنطقة لا
+     *  يمسح منبّهات النظام، فالساقط بلا إلغاء يطلق بموعد
+     *  البلد السابق رغم حذفه — أذان شبحي مكرر. */
+    private fun cancelDropped(ctx: Context, dropped: List<AdhanEntry>) {
+        if (dropped.isEmpty()) return
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        dropped.forEach { e ->
+            pending(ctx, e, false)?.let {
+                am.cancel(it)
+                it.cancel()
+            }
+        }
     }
 
     fun rearm(ctx: Context, excludeId: Int? = null) {
@@ -494,9 +593,14 @@ object AdhanScheduler {
         // إعادة تشغيل/تحديث بعد الصلاة بدقائق: المستحق داخل مهلة
         // المستقبِل يُسلَّح بموعد ماضٍ فيُطلق فورًا بدل حذفه.
         // المستقبِل نفسه يستثني من أطلق للتو حتى لا يدور.
-        val kept = load(ctx).filter {
+        // إعادة تفسير الحائط عند تغيير المنطقة قبل الترشيح:
+        // صلاة فاتت في المنطقة الجديدة تسقط (لا أذان متأخر
+        // بلا معنى) وداخل المهلة تطلق فورًا كالمستحق تمامًا.
+        val all = reinterpretForTimezone(ctx, load(ctx))
+        val kept = all.filter {
             it.id != excludeId && it.whenMs > now - JUST_DUE_WINDOW_MS
         }
+        cancelDropped(ctx, all.filter { e -> kept.none { it.id == e.id } })
         save(ctx, kept)
         kept.forEach { arm(ctx, it) }
     }
@@ -519,6 +623,7 @@ object AdhanScheduler {
             am.cancel(it)
             it.cancel()
         }
+        prefs(ctx).edit().remove(KEY_TZ_ID).commit()
         save(ctx, emptyList())
     }
 
