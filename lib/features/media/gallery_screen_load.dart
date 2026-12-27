@@ -90,8 +90,8 @@ extension _GalleryScreenLoad on _GalleryScreenState {
           loadedFromPath = diff.loadedFromPath;
         } else {
           final want = silent
-              ? math.max(_allAssets.length, _GalleryScreenState._pageSize)
-              : _GalleryScreenState._pageSize;
+              ? math.max(_allAssets.length, galleryScrollPageSize)
+              : galleryScrollPageSize;
           final end = math.min(total, want);
           if (end > 0) {
             loaded = await allPath.getAssetListRange(start: 0, end: end);
@@ -198,7 +198,10 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     }
   }
 
-  Future<void> _loadMore() async {
+  /// [bulk] للتحميل الكلي وحده: صفحة كبيرة فلا تتحول مكتبة
+  /// 20 ألفًا إلى نحو 84 جلبًا وإعادة بناء (GAL-03). نداء
+  /// التمرير الافتراضي يبقى بصفحة التمرير الصغيرة.
+  Future<void> _loadMore({bool bulk = false}) async {
     if (_loadingMore) return;
     final inAlbum = _selectedCategory == 3 && _selectedAlbum != null;
     final path = inAlbum ? _selectedAlbum!.path : _allPath;
@@ -207,7 +210,11 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     if (path == null || have >= total) return;
     _loadingMore = true;
     try {
-      final end = math.min(total, have + _GalleryScreenState._pageSize);
+      final end = galleryNextPageEnd(
+        have: have,
+        total: total,
+        pageSize: bulk ? galleryBulkPageSize : galleryScrollPageSize,
+      );
       final more = await path.getAssetListRange(start: have, end: end);
       if (!mounted) return;
       // تبديل الألبوم أثناء التحميل: نتيجة الألبوم القديم لا
@@ -235,13 +242,28 @@ extension _GalleryScreenLoad on _GalleryScreenState {
 
   Future<void> _loadEverything() async {
     final inAlbum = _selectedCategory == 3 && _selectedAlbum != null;
-    // بلا سقف صامت: المكتبة كلها مهما كبرت، والتوقف فقط
-    // عند الاكتمال أو غياب أي تقدم (حماية من حلقة لا تنتهي).
+    final albumId = inAlbum ? _selectedAlbum!.path.id : null;
+    // بلا سقف صامت: المكتبة كلها مهما كبرت، بدفعات كبيرة
+    // (GAL-03)، والتوقف فقط عند الاكتمال أو غياب أي تقدم
+    // (حماية من حلقة لا تنتهي) أو تبديل الألبوم أثناء التحميل.
+    // جلب تمرير جارٍ لا يلغي التحميل الكلي: ننتظره بسقف ثم نكمل،
+    // وإلا بقي الفرز/الفلترة على مكتبة ناقصة بصمت.
+    var waits = 0;
     while (mounted) {
+      if (inAlbum &&
+          (_selectedCategory != 3 || _selectedAlbum?.path.id != albumId)) {
+        break;
+      }
       final have = inAlbum ? _albumLoadedFromPath : _allLoadedFromPath;
       final total = inAlbum ? _albumTotal : _allTotal;
-      if (have >= total || _loadingMore) break;
-      await _loadMore();
+      if (have >= total) break;
+      if (_loadingMore) {
+        if (++waits > 200) break;
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+        continue;
+      }
+      waits = 0;
+      await _loadMore(bulk: true);
       final after = inAlbum ? _albumLoadedFromPath : _allLoadedFromPath;
       if (after <= have) break;
     }
@@ -283,8 +305,8 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       return;
     }
     final want = silent
-        ? math.max(_albumAssets.length, _GalleryScreenState._pageSize)
-        : _GalleryScreenState._pageSize;
+        ? math.max(_albumAssets.length, galleryScrollPageSize)
+        : galleryScrollPageSize;
     final end = math.min(total, want);
     final list = end > 0
         ? await meta.path.getAssetListRange(start: 0, end: end)
