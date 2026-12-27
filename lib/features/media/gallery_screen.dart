@@ -32,6 +32,7 @@ import 'gallery_trash_screen.dart';
 import 'gallery_collage_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'gallery_refresh_diff.dart';
 import 'media_file_info.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
