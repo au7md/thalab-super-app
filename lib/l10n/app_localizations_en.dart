@@ -225,100 +225,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsFontTitle => 'App font';
 
   @override
-  String get settingsFontSub => 'Cairo is official, with two comfort options';
-
-  @override
-  String get settingsFontPreview =>
-      'Althalab, your companion in prayer and dhikr · 12:30';
+  String get settingsFontSub => 'Al-Asil is official, Al-Waraqa for reading';
 
   @override
   String get settingsWidgetsTitle => 'Home screen widgets';
 
   @override
   String get settingsWidgetsSub =>
-      'Practical navy: prayer and shortcuts in their approved form and size';
+      'Practical navy: prayer, audio and shortcuts in their approved form and size';
 
   @override
   String get widgetCustomTitle => 'Widget customization';
-
-  @override
-  String get widgetCustomSub =>
-      'Live preview, and every choice reaches widgets already on your home screen';
-
-  @override
-  String get widgetCustomPreview => 'Preview';
-
-  @override
-  String get widgetCustomPreviewHint => 'Prayer 4×2 · Shortcuts 2×2';
-
-  @override
-  String get widgetCustomSurface => 'Surface';
-
-  @override
-  String get widgetCustomSurfaceNavy => 'Navy';
-
-  @override
-  String get widgetCustomSurfaceLight => 'Light';
-
-  @override
-  String get widgetCustomSurfaceDark => 'Dark';
-
-  @override
-  String get widgetCustomOpacity => 'Surface opacity';
-
-  @override
-  String get widgetCustomOpacitySolid => 'Solid';
-
-  @override
-  String get widgetCustomOpacitySoft => 'Soft';
-
-  @override
-  String get widgetCustomOpacityTranslucent => 'Translucent';
-
-  @override
-  String get widgetCustomAccent => 'Accent color';
-
-  @override
-  String get widgetCustomAccentOrange => 'Orange';
-
-  @override
-  String get widgetCustomAccentGold => 'Gold';
-
-  @override
-  String get widgetCustomAccentTeal => 'Teal';
-
-  @override
-  String get widgetCustomAccentBlue => 'Blue';
-
-  @override
-  String get widgetCustomAccentRose => 'Rose';
-
-  @override
-  String get widgetCustomAccentPurple => 'Purple';
-
-  @override
-  String get widgetCustomRadius => 'Corner radius';
-
-  @override
-  String get widgetCustomRadiusCompact => 'Compact';
-
-  @override
-  String get widgetCustomRadiusBalanced => 'Balanced';
-
-  @override
-  String get widgetCustomRadiusRound => 'Round';
-
-  @override
-  String get widgetCustomTextSize => 'Text size';
-
-  @override
-  String get widgetCustomTextCompact => 'Compact';
-
-  @override
-  String get widgetCustomTextBalanced => 'Balanced';
-
-  @override
-  String get widgetCustomTextLarge => 'Large';
 
   @override
   String get widgetCustomPrayerSection => 'Prayer widget';
@@ -340,21 +257,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get widgetCustomShortcutsSection => 'Shortcuts';
-
-  @override
-  String get widgetCustomShowShortcutLabels => 'Shortcut labels';
-
-  @override
-  String get widgetCustomShortcutFirst => 'First shortcut';
-
-  @override
-  String get widgetCustomShortcutSecond => 'Second shortcut';
-
-  @override
-  String get widgetCustomShortcutThird => 'Third shortcut';
-
-  @override
-  String get widgetCustomShortcutFourth => 'Fourth shortcut';
 
   @override
   String get widgetShortcutMushaf => 'Mushaf';
@@ -390,16 +292,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetShortcutNotes => 'Quick notes';
 
   @override
-  String get widgetCustomReset => 'Reset to approved navy';
-
-  @override
-  String get widgetCustomResetHint =>
-      'Restores the exact approved form, size and shortcuts';
-
-  @override
-  String get widgetCustomApplied => 'Applied immediately to placed widgets';
-
-  @override
   String get widgetPreviewNext => 'Fajr in';
 
   @override
@@ -419,14 +311,13 @@ class AppLocalizationsEn extends AppLocalizations {
       'Enable these permissions so adhan and prayer times work correctly, then continue.';
 
   @override
-  String get settingsAccentSub => 'The accent color used across the app';
+  String get settingsAccentSub => 'Tap a color and it applies at once';
 
   @override
   String get settingsLanguageTitle => 'Language';
 
   @override
-  String get settingsLanguageSub =>
-      'Arabic or English, confirmed before applying';
+  String get settingsLanguageSub => 'Switches instantly, no confirmation';
 
   @override
   String get settingsAboutGroup => 'About the app';
@@ -6587,6 +6478,20 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileNameHint => 'Leave empty if you do not want a name';
 
   @override
+  String get profileNotebookCardSub => 'Your card in Thalab';
+
+  @override
+  String get profileNameBioTitle => 'Your name and bio';
+
+  @override
+  String profileBirthdayRemaining(int days) {
+    return '$days days left';
+  }
+
+  @override
+  String get profileBirthdateLabel => 'Birth date';
+
+  @override
   String get profileMale => 'Male';
 
   @override
@@ -8884,9 +8789,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileBirthdateClear => 'Remove birthday';
 
   @override
-  String get profileIdCard => 'ID card';
-
-  @override
   String get profileIdCardBrand => 'Althalab — ID card';
 
   @override
@@ -8899,18 +8801,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileStepPhotoTitle => 'Your photo or your fox';
 
   @override
-  String get profileStepDataTitle => 'Your info';
-
-  @override
   String get profileYourPhoto => 'Your photo';
-
-  @override
-  String get profileIdCardShareable => 'Shareable';
-
-  @override
-  String profileYourFoxMood(String mood) {
-    return 'Your fox: $mood';
-  }
 
   @override
   String get profileBirthdateOptionalHint => 'Optional — add it if you like';
@@ -9375,16 +9266,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get settingsConfirmApply => 'Confirm & apply';
-
-  @override
-  String get settingsCurrentChoice => 'Current';
-
-  @override
-  String get settingsPendingHint =>
-      'Choose, then confirm — nothing changes before that';
-
-  @override
   String get settingsResetDefaults => 'Reset settings';
 
   @override
@@ -9402,29 +9283,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetDone => 'Settings are back to defaults';
 
   @override
-  String get settingsAwaitingConfirmation => 'Awaiting confirmation';
-
-  @override
   String get settingsDisabled => 'Disabled';
 
   @override
   String get settingsTextSizeTitle => 'Text size';
 
   @override
-  String get settingsTextSizeSub =>
-      'Applies everywhere right after you confirm';
+  String get settingsTextSizeSub => 'Smaller or larger only, applied instantly';
 
   @override
   String get settingsTextSizeSmall => 'Smaller';
 
   @override
-  String get settingsTextSizeNormal => 'Normal';
-
-  @override
   String get settingsTextSizeLarge => 'Larger';
-
-  @override
-  String get settingsTextSizeLargest => 'Largest';
 
   @override
   String get settingsReduceMotion => 'Reduce motion';
@@ -9532,25 +9403,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmNextShort => 'Next';
 
   @override
-  String get alarmTime => 'Time';
-
-  @override
   String get alarmDetails => 'Details';
 
   @override
   String get alarmNameShort => 'Name';
-
-  @override
-  String get alarmRepeatOnceLong => 'Once';
-
-  @override
-  String get alarmRepeatWeekdaysLong => 'Weekdays';
-
-  @override
-  String get alarmRepeatCustomShort => 'Custom';
-
-  @override
-  String get alarmSleepVacation => 'Sleep & vacation';
 
   @override
   String get alarmNoAlarmsYet => 'No alarms yet';
@@ -9580,30 +9436,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmSkipHolidaysShort => 'Skip holidays';
 
   @override
-  String get alarmSleepGoal => 'Sleep goal';
-
-  @override
-  String get alarmEveryNight => 'Every night';
-
-  @override
   String get alarmSnoozeShort => 'Snooze';
 
   @override
   String get alarmDuplicateLong => 'Duplicate alarm';
 
   @override
-  String get alarmCustomSkipShort => 'Special skip days';
-
-  @override
   String get alarmSunriseShort => 'Sunrise screen';
 
   @override
   String get alarmAwakeDone => 'I\'m awake ✓';
-
-  @override
-  String alarmHoursShort(String hours) {
-    return '${hours}h';
-  }
 
   @override
   String get alarmTitle => 'Alarm';
@@ -9632,30 +9474,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alarmProfiles => 'My profiles';
-
-  @override
-  String get alarmProfileAll => 'All';
-
-  @override
-  String get alarmProfileStudy => 'Study';
-
-  @override
-  String get alarmProfileWork => 'Work';
-
-  @override
-  String get alarmProfileLate => 'Late night';
-
-  @override
-  String get alarmProfileTravel => 'Travel';
-
-  @override
-  String get alarmProfileGeneral => 'General';
-
-  @override
-  String get alarmEmpty => 'No alarms in this profile yet';
-
-  @override
   String get alarmNew => 'New alarm';
 
   @override
@@ -9677,24 +9495,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get alarmRepeatDaily => 'Every day';
 
   @override
-  String get alarmRepeatWeekdays => 'Study days';
-
-  @override
-  String get alarmRepeatCustom => 'Custom days';
-
-  @override
-  String alarmRepeatInterval(String days) {
-    return 'Every $days days';
-  }
-
-  @override
-  String get alarmRepeatDate => 'Specific date';
-
-  @override
-  String get alarmIntervalDays => 'Interval in days';
-
-  @override
-  String get alarmPickDate => 'Pick a date';
+  String get alarmRepeatCustom => 'Custom';
 
   @override
   String get alarmWake => 'Wake-up';
@@ -9716,11 +9517,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmVibrationPulse => 'Pulses';
-
-  @override
-  String alarmSnoozeMinutes(String minutes) {
-    return 'Snooze $minutes minutes';
-  }
 
   @override
   String alarmSnoozeMax(String count) {
@@ -9762,29 +9558,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alarmSkippedNext => 'The next occurrence will be skipped';
-
-  @override
-  String get alarmVacation => 'Vacation mode';
-
-  @override
-  String get alarmAddSkipDay => 'Add a day';
-
-  @override
-  String get alarmNoSkipDays => 'No special days yet';
-
-  @override
-  String get alarmBedtime => 'Bedtime reminder';
-
-  @override
-  String get alarmBedtimeTitle => 'Bedtime';
-
-  @override
-  String alarmBedtimeBody(String time) {
-    return 'Your next alarm is $time — sleep well';
-  }
-
-  @override
-  String get alarmStatAverage => 'Average wake-up';
 
   @override
   String get alarmSoundMarimbaMorning => 'Marimba morning';
@@ -9868,25 +9641,25 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get alarmWeekdayShortSat => 'Sa';
+  String get alarmWeekdayShortSat => 'Sat';
 
   @override
-  String get alarmWeekdayShortSun => 'Su';
+  String get alarmWeekdayShortSun => 'Sun';
 
   @override
-  String get alarmWeekdayShortMon => 'Mo';
+  String get alarmWeekdayShortMon => 'Mon';
 
   @override
-  String get alarmWeekdayShortTue => 'Tu';
+  String get alarmWeekdayShortTue => 'Tue';
 
   @override
-  String get alarmWeekdayShortWed => 'We';
+  String get alarmWeekdayShortWed => 'Wed';
 
   @override
-  String get alarmWeekdayShortThu => 'Th';
+  String get alarmWeekdayShortThu => 'Thu';
 
   @override
-  String get alarmWeekdayShortFri => 'Fr';
+  String get alarmWeekdayShortFri => 'Fri';
 
   @override
   String get alarmSourceNote =>
@@ -10284,6 +10057,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreHubBackupSub => 'Encrypted, automatic, on your device';
 
   @override
+  String get moreHubAppearanceSub =>
+      'Mode, font, language and home-screen widget';
+
+  @override
   String get moreHubAboutTitle => 'About the app';
 
   @override
@@ -10358,15 +10135,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsShareAppSub => 'Share Althalab with someone you love';
-
-  @override
-  String get settingsFontOfficialClear => 'The clear official one';
-
-  @override
-  String get settingsFontComfortable => 'Comfortable to read';
-
-  @override
-  String get settingsFontSample => 'Althalab';
 
   @override
   String moreHubAboutVersion(String version) {
@@ -10955,4 +10723,80 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get privacyOnDeviceSub =>
       'Backups are your choice, with your password';
+
+  @override
+  String get alarmEditShort => 'Edit';
+
+  @override
+  String get alarmOptions => 'Options';
+
+  @override
+  String get alarmCustomDays => 'Specific days';
+
+  @override
+  String get alarmCustomInterval => 'Every few days';
+
+  @override
+  String get alarmIntervalSummary =>
+      'Repeats at the same interval from its start day';
+
+  @override
+  String get alarmDate => 'Date';
+
+  @override
+  String get alarmOnceRings => 'Rings';
+
+  @override
+  String get alarmNameOnCard =>
+      'This is how its name will show on the alarm card';
+
+  @override
+  String get alarmPresetStudy => 'Study';
+
+  @override
+  String get alarmPresetWork => 'Work';
+
+  @override
+  String get alarmPresetFajrLong => 'Fajr alarm';
+
+  @override
+  String get alarmPresetMedicine => 'Medicine';
+
+  @override
+  String get alarmPresetQiyam => 'Qiyam';
+
+  @override
+  String get alarmWeekdaySat => 'Saturday';
+
+  @override
+  String get alarmWeekdaySun => 'Sunday';
+
+  @override
+  String get alarmWeekdayMon => 'Monday';
+
+  @override
+  String get alarmWeekdayTue => 'Tuesday';
+
+  @override
+  String get alarmWeekdayWed => 'Wednesday';
+
+  @override
+  String get alarmWeekdayThu => 'Thursday';
+
+  @override
+  String get alarmWeekdayFri => 'Friday';
+
+  @override
+  String alarmDayOff(String day) {
+    return '$day off';
+  }
+
+  @override
+  String get settingsWidgetsShort => 'Widget';
+
+  @override
+  String get widgetCustomShortcutsHint => 'Pick 4 to show on your home screen';
+
+  @override
+  String get settingsThemeModeSub => 'Changes instantly, no confirmation';
 }

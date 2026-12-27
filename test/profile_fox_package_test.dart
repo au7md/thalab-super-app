@@ -137,11 +137,9 @@ void main() {
       await unmountScreen(t);
     });
 
-    testWidgets('معاينة اللون لا تفعّله حتى زر التفعيل', (t) async {
+    testWidgets('دوس اللون يفعّله فورًا بلا تأكيد', (t) async {
       await _pump(t, const AppSettingsScreen());
-      await t.tap(find.text('المظهر واللغة'));
-      await t.pumpAndSettle();
-      // اختيار نقطة الأزرق يعاين فقط: اللون الحالي لا يتغير.
+      // اختيار نقطة الأزرق يطبّقه على طول.
       await t.scrollUntilVisible(
         find.bySemanticsLabel('الأزرق الملكي'),
         300,
@@ -153,18 +151,10 @@ void main() {
       await t.pumpAndSettle();
       expect(
         ThemeController.instance.accent.value,
-        ThalabAccentPreset.foxOrange,
-      );
-      expect(find.textContaining('بانتظار التأكيد'), findsWidgets);
-      await t.ensureVisible(find.text('تأكيد وتفعيل').first);
-      await t.pumpAndSettle();
-      await t.tap(find.text('تأكيد وتفعيل').first);
-      await t.pumpAndSettle();
-      expect(
-        ThemeController.instance.accent.value,
         ThalabAccentPreset.royalBlue,
       );
       expect(find.textContaining('بانتظار التأكيد'), findsNothing);
+      expect(find.text('تأكيد وتفعيل'), findsNothing);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });

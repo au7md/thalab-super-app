@@ -84,12 +84,9 @@ void main() {
 
   testWidgets('الإعدادات بالعربية افتراضيًا مع اختيار اللغة', (t) async {
     await _pump(t, const AppSettingsScreen());
-    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsNothing);
     expect(find.text('المظهر واللغة'), findsOneWidget);
     expect(find.byType(TextField), findsNothing);
-    // خمس مجموعات، وفتح المظهر واللغة يعرض اختياري اللغة.
-    await t.tap(find.text('المظهر واللغة'));
-    await t.pumpAndSettle();
     await t.scrollUntilVisible(
       find.text('English'),
       300,
@@ -103,9 +100,9 @@ void main() {
 
   testWidgets('الإعدادات بالإنجليزية عند اختيارها', (t) async {
     await _pump(t, const AppSettingsScreen(), locale: LocaleController.english);
-    expect(find.text('Settings'), findsOneWidget);
+    expect(find.text('Settings'), findsNothing);
     expect(find.text('Appearance & language'), findsOneWidget);
-    expect(find.text('Prayer & adhan'), findsOneWidget);
+    expect(find.text('Prayer & adhan'), findsNothing);
     // ملاحظة «اللغة التجريبية» المضللة حُذفت مع إعادة بناء الإعدادات.
     expect(
       find.textContaining('Experimental: English is expanding'),
@@ -118,12 +115,9 @@ void main() {
   testWidgets('التبديل من الإعدادات يغيّر اللغة ويُحفظ', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     await _pump(t, const AppSettingsScreen());
-    expect(find.text('الإعدادات'), findsOneWidget);
+    expect(find.text('الإعدادات'), findsNothing);
 
-    // افتح مجموعة المظهر واللغة، اختر English معلّقة، ثم أكّد —
-    // مجرد الضغط لا يغيّر اللغة بأمر أحمد.
-    await t.tap(find.text('المظهر واللغة'));
-    await t.pumpAndSettle();
+    // دوس English يبدّل اللغة فورًا بلا أي تأكيد.
     await t.scrollUntilVisible(
       find.text('English'),
       300,
@@ -132,14 +126,10 @@ void main() {
     await t.ensureVisible(find.text('English'));
     await t.pumpAndSettle();
     await t.tap(find.text('English'));
-    await t.pumpAndSettle();
-    expect(LocaleController.instance.locale.value, LocaleController.arabic);
-    await t.ensureVisible(find.text('تأكيد وتفعيل'));
-    await t.pumpAndSettle();
-    await t.tap(find.text('تأكيد وتفعيل'));
     for (var i = 0; i < 5; i++) {
       await t.pump(const Duration(milliseconds: 200));
     }
+    expect(find.text('تأكيد وتفعيل'), findsNothing);
     expect(LocaleController.instance.locale.value, LocaleController.english);
     // العنوان أعلى القائمة وقد خرج من الشاشة بعد التمرير للغة.
     await t.scrollUntilVisible(

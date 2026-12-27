@@ -494,14 +494,8 @@ abstract class AppLocalizations {
   /// No description provided for @settingsFontSub.
   ///
   /// In ar, this message translates to:
-  /// **'Cairo الرسمي، وخياران لراحة عينك'**
+  /// **'الأصيل رسمي، والورقة للقراءة'**
   String get settingsFontSub;
-
-  /// No description provided for @settingsFontPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثعلب رفيقك في الصلاة والذكر · 12:30'**
-  String get settingsFontPreview;
 
   /// No description provided for @settingsWidgetsTitle.
   ///
@@ -512,170 +506,14 @@ abstract class AppLocalizations {
   /// No description provided for @settingsWidgetsSub.
   ///
   /// In ar, this message translates to:
-  /// **'الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين'**
+  /// **'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين'**
   String get settingsWidgetsSub;
 
   /// No description provided for @widgetCustomTitle.
   ///
   /// In ar, this message translates to:
-  /// **'قاعدة تخصيص الويدجت'**
+  /// **'تخصيص الويدجت'**
   String get widgetCustomTitle;
-
-  /// No description provided for @widgetCustomSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا'**
-  String get widgetCustomSub;
-
-  /// No description provided for @widgetCustomPreview.
-  ///
-  /// In ar, this message translates to:
-  /// **'المعاينة'**
-  String get widgetCustomPreview;
-
-  /// No description provided for @widgetCustomPreviewHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصلاة ٤×٢ · الاختصارات ٢×٢'**
-  String get widgetCustomPreviewHint;
-
-  /// No description provided for @widgetCustomSurface.
-  ///
-  /// In ar, this message translates to:
-  /// **'السطح'**
-  String get widgetCustomSurface;
-
-  /// No description provided for @widgetCustomSurfaceNavy.
-  ///
-  /// In ar, this message translates to:
-  /// **'كحلي'**
-  String get widgetCustomSurfaceNavy;
-
-  /// No description provided for @widgetCustomSurfaceLight.
-  ///
-  /// In ar, this message translates to:
-  /// **'فاتح'**
-  String get widgetCustomSurfaceLight;
-
-  /// No description provided for @widgetCustomSurfaceDark.
-  ///
-  /// In ar, this message translates to:
-  /// **'داكن'**
-  String get widgetCustomSurfaceDark;
-
-  /// No description provided for @widgetCustomOpacity.
-  ///
-  /// In ar, this message translates to:
-  /// **'شفافية السطح'**
-  String get widgetCustomOpacity;
-
-  /// No description provided for @widgetCustomOpacitySolid.
-  ///
-  /// In ar, this message translates to:
-  /// **'صلب'**
-  String get widgetCustomOpacitySolid;
-
-  /// No description provided for @widgetCustomOpacitySoft.
-  ///
-  /// In ar, this message translates to:
-  /// **'ناعم'**
-  String get widgetCustomOpacitySoft;
-
-  /// No description provided for @widgetCustomOpacityTranslucent.
-  ///
-  /// In ar, this message translates to:
-  /// **'شفاف'**
-  String get widgetCustomOpacityTranslucent;
-
-  /// No description provided for @widgetCustomAccent.
-  ///
-  /// In ar, this message translates to:
-  /// **'لون اللمسة'**
-  String get widgetCustomAccent;
-
-  /// No description provided for @widgetCustomAccentOrange.
-  ///
-  /// In ar, this message translates to:
-  /// **'برتقالي'**
-  String get widgetCustomAccentOrange;
-
-  /// No description provided for @widgetCustomAccentGold.
-  ///
-  /// In ar, this message translates to:
-  /// **'ذهبي'**
-  String get widgetCustomAccentGold;
-
-  /// No description provided for @widgetCustomAccentTeal.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخضر مائي'**
-  String get widgetCustomAccentTeal;
-
-  /// No description provided for @widgetCustomAccentBlue.
-  ///
-  /// In ar, this message translates to:
-  /// **'أزرق'**
-  String get widgetCustomAccentBlue;
-
-  /// No description provided for @widgetCustomAccentRose.
-  ///
-  /// In ar, this message translates to:
-  /// **'وردي'**
-  String get widgetCustomAccentRose;
-
-  /// No description provided for @widgetCustomAccentPurple.
-  ///
-  /// In ar, this message translates to:
-  /// **'بنفسجي'**
-  String get widgetCustomAccentPurple;
-
-  /// No description provided for @widgetCustomRadius.
-  ///
-  /// In ar, this message translates to:
-  /// **'استدارة الحواف'**
-  String get widgetCustomRadius;
-
-  /// No description provided for @widgetCustomRadiusCompact.
-  ///
-  /// In ar, this message translates to:
-  /// **'أقل'**
-  String get widgetCustomRadiusCompact;
-
-  /// No description provided for @widgetCustomRadiusBalanced.
-  ///
-  /// In ar, this message translates to:
-  /// **'معتمدة'**
-  String get widgetCustomRadiusBalanced;
-
-  /// No description provided for @widgetCustomRadiusRound.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكبر'**
-  String get widgetCustomRadiusRound;
-
-  /// No description provided for @widgetCustomTextSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الخط'**
-  String get widgetCustomTextSize;
-
-  /// No description provided for @widgetCustomTextCompact.
-  ///
-  /// In ar, this message translates to:
-  /// **'أصغر'**
-  String get widgetCustomTextCompact;
-
-  /// No description provided for @widgetCustomTextBalanced.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوازن'**
-  String get widgetCustomTextBalanced;
-
-  /// No description provided for @widgetCustomTextLarge.
-  ///
-  /// In ar, this message translates to:
-  /// **'أكبر'**
-  String get widgetCustomTextLarge;
 
   /// No description provided for @widgetCustomPrayerSection.
   ///
@@ -718,36 +556,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاختصارات'**
   String get widgetCustomShortcutsSection;
-
-  /// No description provided for @widgetCustomShowShortcutLabels.
-  ///
-  /// In ar, this message translates to:
-  /// **'أسماء الاختصارات'**
-  String get widgetCustomShowShortcutLabels;
-
-  /// No description provided for @widgetCustomShortcutFirst.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الأول'**
-  String get widgetCustomShortcutFirst;
-
-  /// No description provided for @widgetCustomShortcutSecond.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الثاني'**
-  String get widgetCustomShortcutSecond;
-
-  /// No description provided for @widgetCustomShortcutThird.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الثالث'**
-  String get widgetCustomShortcutThird;
-
-  /// No description provided for @widgetCustomShortcutFourth.
-  ///
-  /// In ar, this message translates to:
-  /// **'الاختصار الرابع'**
-  String get widgetCustomShortcutFourth;
 
   /// No description provided for @widgetShortcutMushaf.
   ///
@@ -815,24 +623,6 @@ abstract class AppLocalizations {
   /// **'ملاحظات سريعة'**
   String get widgetShortcutNotes;
 
-  /// No description provided for @widgetCustomReset.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرجوع للكحلي المعتمد'**
-  String get widgetCustomReset;
-
-  /// No description provided for @widgetCustomResetHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط'**
-  String get widgetCustomResetHint;
-
-  /// No description provided for @widgetCustomApplied.
-  ///
-  /// In ar, this message translates to:
-  /// **'يُطبق فورًا على الويدجت الموجودة'**
-  String get widgetCustomApplied;
-
   /// No description provided for @widgetPreviewNext.
   ///
   /// In ar, this message translates to:
@@ -872,7 +662,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsAccentSub.
   ///
   /// In ar, this message translates to:
-  /// **'لون التمييز المستخدم في التطبيق كله'**
+  /// **'دوس اللون ويتطبق على طول'**
   String get settingsAccentSub;
 
   /// No description provided for @settingsLanguageTitle.
@@ -884,7 +674,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsLanguageSub.
   ///
   /// In ar, this message translates to:
-  /// **'العربية أو الإنجليزية، بتأكيد قبل التفعيل'**
+  /// **'تتبدل فورًا بلا تأكيد'**
   String get settingsLanguageSub;
 
   /// No description provided for @settingsAboutGroup.
@@ -11243,6 +11033,30 @@ abstract class AppLocalizations {
   /// **'اتركه فارغًا لو لا تريد اسمًا'**
   String get profileNameHint;
 
+  /// No description provided for @profileNotebookCardSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'بطاقتك في الثعلب'**
+  String get profileNotebookCardSub;
+
+  /// No description provided for @profileNameBioTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك ونبذتك'**
+  String get profileNameBioTitle;
+
+  /// No description provided for @profileBirthdayRemaining.
+  ///
+  /// In ar, this message translates to:
+  /// **'متبقي {days} يوم'**
+  String profileBirthdayRemaining(int days);
+
+  /// No description provided for @profileBirthdateLabel.
+  ///
+  /// In ar, this message translates to:
+  /// **'تاريخ الميلاد'**
+  String get profileBirthdateLabel;
+
   /// No description provided for @profileMale.
   ///
   /// In ar, this message translates to:
@@ -15197,12 +15011,6 @@ abstract class AppLocalizations {
   /// **'حذف يوم الميلاد'**
   String get profileBirthdateClear;
 
-  /// No description provided for @profileIdCard.
-  ///
-  /// In ar, this message translates to:
-  /// **'كارت التعريف'**
-  String get profileIdCard;
-
   /// No description provided for @profileIdCardBrand.
   ///
   /// In ar, this message translates to:
@@ -15227,29 +15035,11 @@ abstract class AppLocalizations {
   /// **'صورتك أو ثعلبك'**
   String get profileStepPhotoTitle;
 
-  /// No description provided for @profileStepDataTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بياناتك'**
-  String get profileStepDataTitle;
-
   /// No description provided for @profileYourPhoto.
   ///
   /// In ar, this message translates to:
   /// **'صورتك'**
   String get profileYourPhoto;
-
-  /// No description provided for @profileIdCardShareable.
-  ///
-  /// In ar, this message translates to:
-  /// **'قابل للمشاركة'**
-  String get profileIdCardShareable;
-
-  /// No description provided for @profileYourFoxMood.
-  ///
-  /// In ar, this message translates to:
-  /// **'ثعلبك: {mood}'**
-  String profileYourFoxMood(String mood);
 
   /// No description provided for @profileBirthdateOptionalHint.
   ///
@@ -16049,24 +15839,6 @@ abstract class AppLocalizations {
   /// **'مداومتك آخر ٣٠ يوم: {percent}٪'**
   String sadaqahAdherence(int percent);
 
-  /// No description provided for @settingsConfirmApply.
-  ///
-  /// In ar, this message translates to:
-  /// **'تأكيد وتفعيل'**
-  String get settingsConfirmApply;
-
-  /// No description provided for @settingsCurrentChoice.
-  ///
-  /// In ar, this message translates to:
-  /// **'الحالي'**
-  String get settingsCurrentChoice;
-
-  /// No description provided for @settingsPendingHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد'**
-  String get settingsPendingHint;
-
   /// No description provided for @settingsResetDefaults.
   ///
   /// In ar, this message translates to:
@@ -16097,12 +15869,6 @@ abstract class AppLocalizations {
   /// **'رجعت الإعدادات للافتراضي'**
   String get settingsResetDone;
 
-  /// No description provided for @settingsAwaitingConfirmation.
-  ///
-  /// In ar, this message translates to:
-  /// **'بانتظار التأكيد'**
-  String get settingsAwaitingConfirmation;
-
   /// No description provided for @settingsDisabled.
   ///
   /// In ar, this message translates to:
@@ -16118,7 +15884,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizeSub.
   ///
   /// In ar, this message translates to:
-  /// **'يطبق بعد التأكيد على كل الشاشات فورًا'**
+  /// **'أصغر أو أكبر فقط، ويتطبق فورًا'**
   String get settingsTextSizeSub;
 
   /// No description provided for @settingsTextSizeSmall.
@@ -16127,23 +15893,11 @@ abstract class AppLocalizations {
   /// **'أصغر'**
   String get settingsTextSizeSmall;
 
-  /// No description provided for @settingsTextSizeNormal.
-  ///
-  /// In ar, this message translates to:
-  /// **'عادي'**
-  String get settingsTextSizeNormal;
-
   /// No description provided for @settingsTextSizeLarge.
   ///
   /// In ar, this message translates to:
   /// **'أكبر'**
   String get settingsTextSizeLarge;
-
-  /// No description provided for @settingsTextSizeLargest.
-  ///
-  /// In ar, this message translates to:
-  /// **'الأكبر'**
-  String get settingsTextSizeLargest;
 
   /// No description provided for @settingsReduceMotion.
   ///
@@ -16325,12 +16079,6 @@ abstract class AppLocalizations {
   /// **'القادم'**
   String get alarmNextShort;
 
-  /// No description provided for @alarmTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'الوقت'**
-  String get alarmTime;
-
   /// No description provided for @alarmDetails.
   ///
   /// In ar, this message translates to:
@@ -16342,30 +16090,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الاسم'**
   String get alarmNameShort;
-
-  /// No description provided for @alarmRepeatOnceLong.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرة واحدة'**
-  String get alarmRepeatOnceLong;
-
-  /// No description provided for @alarmRepeatWeekdaysLong.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام الأسبوع'**
-  String get alarmRepeatWeekdaysLong;
-
-  /// No description provided for @alarmRepeatCustomShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'مخصص'**
-  String get alarmRepeatCustomShort;
-
-  /// No description provided for @alarmSleepVacation.
-  ///
-  /// In ar, this message translates to:
-  /// **'النوم والإجازة'**
-  String get alarmSleepVacation;
 
   /// No description provided for @alarmNoAlarmsYet.
   ///
@@ -16421,18 +16145,6 @@ abstract class AppLocalizations {
   /// **'تخطّي العطل'**
   String get alarmSkipHolidaysShort;
 
-  /// No description provided for @alarmSleepGoal.
-  ///
-  /// In ar, this message translates to:
-  /// **'هدف النوم'**
-  String get alarmSleepGoal;
-
-  /// No description provided for @alarmEveryNight.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل ليلة'**
-  String get alarmEveryNight;
-
   /// No description provided for @alarmSnoozeShort.
   ///
   /// In ar, this message translates to:
@@ -16445,12 +16157,6 @@ abstract class AppLocalizations {
   /// **'نسخ المنبّه'**
   String get alarmDuplicateLong;
 
-  /// No description provided for @alarmCustomSkipShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام تخطٍّ خاصة'**
-  String get alarmCustomSkipShort;
-
   /// No description provided for @alarmSunriseShort.
   ///
   /// In ar, this message translates to:
@@ -16462,12 +16168,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أنا صحيت ✓'**
   String get alarmAwakeDone;
-
-  /// No description provided for @alarmHoursShort.
-  ///
-  /// In ar, this message translates to:
-  /// **'{hours} س'**
-  String alarmHoursShort(String hours);
 
   /// No description provided for @alarmTitle.
   ///
@@ -16511,54 +16211,6 @@ abstract class AppLocalizations {
   /// **'بعد {minutes} دقيقة'**
   String alarmInMinutes(String minutes);
 
-  /// No description provided for @alarmProfiles.
-  ///
-  /// In ar, this message translates to:
-  /// **'ملفاتي'**
-  String get alarmProfiles;
-
-  /// No description provided for @alarmProfileAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get alarmProfileAll;
-
-  /// No description provided for @alarmProfileStudy.
-  ///
-  /// In ar, this message translates to:
-  /// **'دراسة'**
-  String get alarmProfileStudy;
-
-  /// No description provided for @alarmProfileWork.
-  ///
-  /// In ar, this message translates to:
-  /// **'شغل'**
-  String get alarmProfileWork;
-
-  /// No description provided for @alarmProfileLate.
-  ///
-  /// In ar, this message translates to:
-  /// **'سهر'**
-  String get alarmProfileLate;
-
-  /// No description provided for @alarmProfileTravel.
-  ///
-  /// In ar, this message translates to:
-  /// **'سفر'**
-  String get alarmProfileTravel;
-
-  /// No description provided for @alarmProfileGeneral.
-  ///
-  /// In ar, this message translates to:
-  /// **'عام'**
-  String get alarmProfileGeneral;
-
-  /// No description provided for @alarmEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا منبّهات في هذا الملف بعد'**
-  String get alarmEmpty;
-
   /// No description provided for @alarmNew.
   ///
   /// In ar, this message translates to:
@@ -16592,7 +16244,7 @@ abstract class AppLocalizations {
   /// No description provided for @alarmRepeatOnce.
   ///
   /// In ar, this message translates to:
-  /// **'مرة'**
+  /// **'مرة واحدة'**
   String get alarmRepeatOnce;
 
   /// No description provided for @alarmRepeatDaily.
@@ -16601,41 +16253,11 @@ abstract class AppLocalizations {
   /// **'كل يوم'**
   String get alarmRepeatDaily;
 
-  /// No description provided for @alarmRepeatWeekdays.
-  ///
-  /// In ar, this message translates to:
-  /// **'أيام الدراسة'**
-  String get alarmRepeatWeekdays;
-
   /// No description provided for @alarmRepeatCustom.
   ///
   /// In ar, this message translates to:
-  /// **'أيام مخصصة'**
+  /// **'مخصص'**
   String get alarmRepeatCustom;
-
-  /// No description provided for @alarmRepeatInterval.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل {days} أيام'**
-  String alarmRepeatInterval(String days);
-
-  /// No description provided for @alarmRepeatDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'تاريخ محدد'**
-  String get alarmRepeatDate;
-
-  /// No description provided for @alarmIntervalDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'الفاصل بالأيام'**
-  String get alarmIntervalDays;
-
-  /// No description provided for @alarmPickDate.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر التاريخ'**
-  String get alarmPickDate;
 
   /// No description provided for @alarmWake.
   ///
@@ -16678,12 +16300,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نبضات'**
   String get alarmVibrationPulse;
-
-  /// No description provided for @alarmSnoozeMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'غفوة {minutes} دقائق'**
-  String alarmSnoozeMinutes(String minutes);
 
   /// No description provided for @alarmSnoozeMax.
   ///
@@ -16762,48 +16378,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'سيُتخطّى الموعد القادم'**
   String get alarmSkippedNext;
-
-  /// No description provided for @alarmVacation.
-  ///
-  /// In ar, this message translates to:
-  /// **'وضع الإجازة'**
-  String get alarmVacation;
-
-  /// No description provided for @alarmAddSkipDay.
-  ///
-  /// In ar, this message translates to:
-  /// **'إضافة يوم'**
-  String get alarmAddSkipDay;
-
-  /// No description provided for @alarmNoSkipDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا أيام خاصة بعد'**
-  String get alarmNoSkipDays;
-
-  /// No description provided for @alarmBedtime.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكير النوم'**
-  String get alarmBedtime;
-
-  /// No description provided for @alarmBedtimeTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقت النوم'**
-  String get alarmBedtimeTitle;
-
-  /// No description provided for @alarmBedtimeBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'منبّهك القادم {time} — نوم هادئ'**
-  String alarmBedtimeBody(String time);
-
-  /// No description provided for @alarmStatAverage.
-  ///
-  /// In ar, this message translates to:
-  /// **'متوسط الاستيقاظ'**
-  String get alarmStatAverage;
 
   /// No description provided for @alarmSoundMarimbaMorning.
   ///
@@ -16946,43 +16520,43 @@ abstract class AppLocalizations {
   /// No description provided for @alarmWeekdayShortSat.
   ///
   /// In ar, this message translates to:
-  /// **'س'**
+  /// **'سبت'**
   String get alarmWeekdayShortSat;
 
   /// No description provided for @alarmWeekdayShortSun.
   ///
   /// In ar, this message translates to:
-  /// **'ح'**
+  /// **'أحد'**
   String get alarmWeekdayShortSun;
 
   /// No description provided for @alarmWeekdayShortMon.
   ///
   /// In ar, this message translates to:
-  /// **'ن'**
+  /// **'اثن'**
   String get alarmWeekdayShortMon;
 
   /// No description provided for @alarmWeekdayShortTue.
   ///
   /// In ar, this message translates to:
-  /// **'ث'**
+  /// **'ثلا'**
   String get alarmWeekdayShortTue;
 
   /// No description provided for @alarmWeekdayShortWed.
   ///
   /// In ar, this message translates to:
-  /// **'ر'**
+  /// **'أرب'**
   String get alarmWeekdayShortWed;
 
   /// No description provided for @alarmWeekdayShortThu.
   ///
   /// In ar, this message translates to:
-  /// **'خ'**
+  /// **'خمي'**
   String get alarmWeekdayShortThu;
 
   /// No description provided for @alarmWeekdayShortFri.
   ///
   /// In ar, this message translates to:
-  /// **'ج'**
+  /// **'جمع'**
   String get alarmWeekdayShortFri;
 
   /// No description provided for @alarmSourceNote.
@@ -17705,6 +17279,12 @@ abstract class AppLocalizations {
   /// **'مشفّر وتلقائي على جهازك'**
   String get moreHubBackupSub;
 
+  /// No description provided for @moreHubAppearanceSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'الوضع والخط واللغة وويدجت الشاشة الرئيسية'**
+  String get moreHubAppearanceSub;
+
   /// No description provided for @moreHubAboutTitle.
   ///
   /// In ar, this message translates to:
@@ -17848,24 +17428,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'شارك الثعلب مع من تحب'**
   String get settingsShareAppSub;
-
-  /// No description provided for @settingsFontOfficialClear.
-  ///
-  /// In ar, this message translates to:
-  /// **'الرسمي الواضح'**
-  String get settingsFontOfficialClear;
-
-  /// No description provided for @settingsFontComfortable.
-  ///
-  /// In ar, this message translates to:
-  /// **'مريح للقراءة'**
-  String get settingsFontComfortable;
-
-  /// No description provided for @settingsFontSample.
-  ///
-  /// In ar, this message translates to:
-  /// **'الثعلب'**
-  String get settingsFontSample;
 
   /// No description provided for @moreHubAboutVersion.
   ///
@@ -18970,6 +18532,150 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'النسخ الاحتياطي باختيارك وبكلمة مرورك'**
   String get privacyOnDeviceSub;
+
+  /// No description provided for @alarmEditShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعديل'**
+  String get alarmEditShort;
+
+  /// No description provided for @alarmOptions.
+  ///
+  /// In ar, this message translates to:
+  /// **'خيارات'**
+  String get alarmOptions;
+
+  /// No description provided for @alarmCustomDays.
+  ///
+  /// In ar, this message translates to:
+  /// **'أيام محددة'**
+  String get alarmCustomDays;
+
+  /// No description provided for @alarmCustomInterval.
+  ///
+  /// In ar, this message translates to:
+  /// **'كل كام يوم'**
+  String get alarmCustomInterval;
+
+  /// No description provided for @alarmIntervalSummary.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتكرر بنفس الفاصل من يوم بدايته'**
+  String get alarmIntervalSummary;
+
+  /// No description provided for @alarmDate.
+  ///
+  /// In ar, this message translates to:
+  /// **'التاريخ'**
+  String get alarmDate;
+
+  /// No description provided for @alarmOnceRings.
+  ///
+  /// In ar, this message translates to:
+  /// **'هيرن'**
+  String get alarmOnceRings;
+
+  /// No description provided for @alarmNameOnCard.
+  ///
+  /// In ar, this message translates to:
+  /// **'كده هيبان اسمه في كارت المنبّه من بره'**
+  String get alarmNameOnCard;
+
+  /// No description provided for @alarmPresetStudy.
+  ///
+  /// In ar, this message translates to:
+  /// **'دراسة'**
+  String get alarmPresetStudy;
+
+  /// No description provided for @alarmPresetWork.
+  ///
+  /// In ar, this message translates to:
+  /// **'شغل'**
+  String get alarmPresetWork;
+
+  /// No description provided for @alarmPresetFajrLong.
+  ///
+  /// In ar, this message translates to:
+  /// **'منبّه الفجر'**
+  String get alarmPresetFajrLong;
+
+  /// No description provided for @alarmPresetMedicine.
+  ///
+  /// In ar, this message translates to:
+  /// **'دواء'**
+  String get alarmPresetMedicine;
+
+  /// No description provided for @alarmPresetQiyam.
+  ///
+  /// In ar, this message translates to:
+  /// **'قيام الليل'**
+  String get alarmPresetQiyam;
+
+  /// No description provided for @alarmWeekdaySat.
+  ///
+  /// In ar, this message translates to:
+  /// **'السبت'**
+  String get alarmWeekdaySat;
+
+  /// No description provided for @alarmWeekdaySun.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأحد'**
+  String get alarmWeekdaySun;
+
+  /// No description provided for @alarmWeekdayMon.
+  ///
+  /// In ar, this message translates to:
+  /// **'الاثنين'**
+  String get alarmWeekdayMon;
+
+  /// No description provided for @alarmWeekdayTue.
+  ///
+  /// In ar, this message translates to:
+  /// **'الثلاثاء'**
+  String get alarmWeekdayTue;
+
+  /// No description provided for @alarmWeekdayWed.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأربعاء'**
+  String get alarmWeekdayWed;
+
+  /// No description provided for @alarmWeekdayThu.
+  ///
+  /// In ar, this message translates to:
+  /// **'الخميس'**
+  String get alarmWeekdayThu;
+
+  /// No description provided for @alarmWeekdayFri.
+  ///
+  /// In ar, this message translates to:
+  /// **'الجمعة'**
+  String get alarmWeekdayFri;
+
+  /// No description provided for @alarmDayOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'{day} إجازة'**
+  String alarmDayOff(String day);
+
+  /// No description provided for @settingsWidgetsShort.
+  ///
+  /// In ar, this message translates to:
+  /// **'الويدجت'**
+  String get settingsWidgetsShort;
+
+  /// No description provided for @widgetCustomShortcutsHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ٤ تظهر على الشاشة الرئيسية'**
+  String get widgetCustomShortcutsHint;
+
+  /// No description provided for @settingsThemeModeSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يتغير فورًا بلا تأكيد'**
+  String get settingsThemeModeSub;
 }
 
 class _AppLocalizationsDelegate

@@ -39,9 +39,11 @@ private const val ALARM_ENTRIES = "entries"
 private const val ALARM_EVENTS = "events"
 private const val ALARM_RINGING = "ringing"
 private const val ALARM_CHANNEL_ID = "thalab_alarm_ringing"
-private const val ALARM_BEDTIME_CHANNEL_ID = "thalab_alarm_bedtime"
+// معرّف قناة قديم باقٍ كما هو حتى لا تتكرر القناة عند المستخدم؛
+// اسمها المعروض الآن «منبّه فائت» لا تذكير نوم.
+private const val ALARM_MISSED_CHANNEL_ID = "thalab_alarm_bedtime"
 private const val ALARM_NOTIFICATION_ID = 730001
-private const val ALARM_BEDTIME_NOTIFICATION_ID = 730002
+private const val ALARM_MISSED_NOTIFICATION_ID = 730002
 
 data class AlarmEntry(
     val occurrenceId: Int,
@@ -186,21 +188,6 @@ object AlarmScheduler {
             ctx, 730003, showIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        // تذكير النوم ليس منبّهًا: setAlarmClock كان يظهر أيقونة
-        // منبّه النظام ويحجز خانة «المنبّه القادم» لتذكير هادئ.
-        if (e.kind == "bedtime") {
-            try {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.whenMs, pi)
-            } catch (ex: Exception) {
-                Log.e(ALARM_TAG, "bedtime exact failed ${e.occurrenceId}", ex)
-                try {
-                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, e.whenMs, pi)
-                } catch (ex2: Exception) {
-                    Log.e(ALARM_TAG, "bedtime inexact failed ${e.occurrenceId}", ex2)
-                }
-            }
-            return
-        }
         try {
             am.setAlarmClock(AlarmManager.AlarmClockInfo(e.whenMs, showPi), pi)
         } catch (ex: Exception) {
@@ -291,7 +278,7 @@ object AlarmScheduler {
      *  يرنّ المنبّه بساعة الحائط نفسها لا بلحظة المنطقة القديمة.
      *  الغفوة/التأكيد نسبيان فلا يُعاد حسابهما. */
     private fun wallEpoch(e: AlarmEntry): Long {
-        if ((e.kind != "alarm" && e.kind != "bedtime") || e.wall.isEmpty()) {
+        if (e.kind != "alarm" || e.wall.isEmpty()) {
             return e.whenMs
         }
         return try {
@@ -313,10 +300,11 @@ object AlarmScheduler {
         val now = System.currentTimeMillis()
         // موعد فات أثناء إغلاق الجهاز/تغيير الساعة بمهلة قصيرة
         // يرنّ فورًا (المستقبِل يرفض الأقدم من ١٥ دقيقة) بدل أن
-        // يُحذف بصمت؛ تذكير النوم الفائت يُحذف وحده.
+        // يُحذف بصمت.
         val kept = load(ctx).map { it.copy(whenMs = wallEpoch(it)) }.filter {
-            it.whenMs > now ||
-                (it.kind != "bedtime" && now - it.whenMs <= 15 * 60 * 1000L)
+            // تذكيرات النوم القديمة لا تُعاد جدولتها بعد حذفها.
+            it.kind != "bedtime" &&
+                (it.whenMs > now || now - it.whenMs <= 15 * 60 * 1000L)
         }
         save(ctx, kept)
         kept.forEach { arm(ctx, it) }
@@ -403,14 +391,15 @@ class AlarmReceiver : BroadcastReceiver() {
             return
         }
         AlarmScheduler.remove(context, entry.occurrenceId)
+        // تذكير نوم قديم مجدول قبل حذف الميزة: يُلغى صامتًا
+        // ولا يتحول لرنين منبّه.
+        if (entry.kind == "bedtime") return
         if (System.currentTimeMillis() - entry.whenMs > 15 * 60 * 1000L) {
             Log.w(ALARM_TAG, "stale alarm ignored ${entry.occurrenceId}")
-            if (entry.kind != "bedtime") {
-                AlarmScheduler.recordEvent(
-                    context, entry.alarmId, "missed", entry.snoozeCount
-                )
-                AlarmNotifier.showBedtime(context, entry)
-            }
+            AlarmScheduler.recordEvent(
+                context, entry.alarmId, "missed", entry.snoozeCount
+            )
+            AlarmNotifier.showMissed(context, entry)
             AlarmScheduler.rearm(context)
             return
         }
@@ -422,7 +411,7 @@ class AlarmReceiver : BroadcastReceiver() {
             ContextCompat.startForegroundService(context, service)
         } catch (e: Exception) {
             Log.e(ALARM_TAG, "foreground alarm service failed", e)
-            AlarmNotifier.showBedtime(context, entry)
+            AlarmNotifier.showMissed(context, entry)
         }
     }
 }
@@ -454,8 +443,8 @@ object AlarmNotifier {
             )
             nm.createNotificationChannel(
                 NotificationChannel(
-                    ALARM_BEDTIME_CHANNEL_ID,
-                    ThalabLocale.pick(ctx, "تذكير النوم", "Bedtime reminder"),
+                    ALARM_MISSED_CHANNEL_ID,
+                    ThalabLocale.pick(ctx, "منبّه فائت", "Missed alarm"),
                     NotificationManager.IMPORTANCE_DEFAULT
                 )
             )
@@ -521,7 +510,7 @@ object AlarmNotifier {
 
     fun preview(ctx: Context, entry: AlarmEntry): Notification {
         ensureChannels(ctx)
-        return NotificationCompat.Builder(ctx, ALARM_BEDTIME_CHANNEL_ID)
+        return NotificationCompat.Builder(ctx, ALARM_MISSED_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(entry.title)
             .setPriority(NotificationCompat.PRIORITY_LOW)
@@ -538,11 +527,11 @@ object AlarmNotifier {
             .build()
     }
 
-    fun showBedtime(ctx: Context, entry: AlarmEntry) {
+    fun showMissed(ctx: Context, entry: AlarmEntry) {
         ensureChannels(ctx)
         val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE)
             as NotificationManager
-        val notification = NotificationCompat.Builder(ctx, ALARM_BEDTIME_CHANNEL_ID)
+        val notification = NotificationCompat.Builder(ctx, ALARM_MISSED_CHANNEL_ID)
             .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle(entry.title)
             .setContentText(entry.body)
@@ -558,7 +547,7 @@ object AlarmNotifier {
                 )
             )
             .build()
-        nm.notify(ALARM_BEDTIME_NOTIFICATION_ID, notification)
+        nm.notify(ALARM_MISSED_NOTIFICATION_ID, notification)
     }
 }
 
@@ -622,12 +611,6 @@ class AlarmService : Service() {
     }
 
     private fun startRinging(e: AlarmEntry) {
-        if (e.kind == "bedtime") {
-            AlarmNotifier.showBedtime(this, e)
-            // لا stopSelf فوق رنين جارٍ لما يصادفه تذكير نوم.
-            if (entry == null) stopSelf()
-            return
-        }
         // رنين يزيح رنينًا قائمًا: المُزاح يُسجَّل فائتًا حتى
         // يُطفأ إن كان «مرة واحدة»، لا يبقى مفعّلًا بلا حدث.
         val displaced = entry

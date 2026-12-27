@@ -74,37 +74,10 @@
   "settingsThemeModeTitle": "وضع المظهر",
   "settingsAccentTitle": "لون الثيم",
   "settingsFontTitle": "خط التطبيق",
-  "settingsFontSub": "Cairo الرسمي، وخياران لراحة عينك",
-  "settingsFontPreview": "الثعلب رفيقك في الصلاة والذكر · 12:30",
+  "settingsFontSub": "الأصيل رسمي، والورقة للقراءة",
   "settingsWidgetsTitle": "ويدجت الشاشة الرئيسية",
-  "settingsWidgetsSub": "الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين",
-  "widgetCustomTitle": "قاعدة تخصيص الويدجت",
-  "widgetCustomSub": "معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا",
-  "widgetCustomPreview": "المعاينة",
-  "widgetCustomPreviewHint": "الصلاة ٤×٢ · الاختصارات ٢×٢",
-  "widgetCustomSurface": "السطح",
-  "widgetCustomSurfaceNavy": "كحلي",
-  "widgetCustomSurfaceLight": "فاتح",
-  "widgetCustomSurfaceDark": "داكن",
-  "widgetCustomOpacity": "شفافية السطح",
-  "widgetCustomOpacitySolid": "صلب",
-  "widgetCustomOpacitySoft": "ناعم",
-  "widgetCustomOpacityTranslucent": "شفاف",
-  "widgetCustomAccent": "لون اللمسة",
-  "widgetCustomAccentOrange": "برتقالي",
-  "widgetCustomAccentGold": "ذهبي",
-  "widgetCustomAccentTeal": "أخضر مائي",
-  "widgetCustomAccentBlue": "أزرق",
-  "widgetCustomAccentRose": "وردي",
-  "widgetCustomAccentPurple": "بنفسجي",
-  "widgetCustomRadius": "استدارة الحواف",
-  "widgetCustomRadiusCompact": "أقل",
-  "widgetCustomRadiusBalanced": "معتمدة",
-  "widgetCustomRadiusRound": "أكبر",
-  "widgetCustomTextSize": "حجم الخط",
-  "widgetCustomTextCompact": "أصغر",
-  "widgetCustomTextBalanced": "متوازن",
-  "widgetCustomTextLarge": "أكبر",
+  "settingsWidgetsSub": "الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين",
+  "widgetCustomTitle": "تخصيص الويدجت",
   "widgetCustomPrayerSection": "ويدجت الصلاة",
   "widgetCustomShowFox": "الثعلب الصغير",
   "widgetCustomShowLocation": "الموقع",
@@ -112,11 +85,6 @@
   "widgetCustomShowPrayerIcons": "أيقونات المواقيت",
   "widgetCustomCountdownSeconds": "الثواني في العدّاد",
   "widgetCustomShortcutsSection": "الاختصارات",
-  "widgetCustomShowShortcutLabels": "أسماء الاختصارات",
-  "widgetCustomShortcutFirst": "الاختصار الأول",
-  "widgetCustomShortcutSecond": "الاختصار الثاني",
-  "widgetCustomShortcutThird": "الاختصار الثالث",
-  "widgetCustomShortcutFourth": "الاختصار الرابع",
   "widgetShortcutMushaf": "المصحف",
   "widgetShortcutAdhkar": "الأذكار",
   "widgetShortcutGallery": "المعرض",
@@ -128,18 +96,15 @@
   "widgetShortcutSadaqah": "صدقة جارية",
   "widgetShortcutAlarm": "المنبّه",
   "widgetShortcutNotes": "ملاحظات سريعة",
-  "widgetCustomReset": "الرجوع للكحلي المعتمد",
-  "widgetCustomResetHint": "يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط",
-  "widgetCustomApplied": "يُطبق فورًا على الويدجت الموجودة",
   "widgetPreviewNext": "الفجر خلال",
   "widgetPreviewLocation": "القاهرة، مصر",
   "widgetPreviewHijri": "١٣ رجب ١٤٤٨ هـ",
   "widgetPreviewPrayerTimes": "٥:١٤|٦:٤٧|١١:٥٥|٢:٤١|٥:٠٠|٦:٢٣",
   "widgetHijriSuffix": "هـ",
   "onboardingPermsRequired": "فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.",
-  "settingsAccentSub": "لون التمييز المستخدم في التطبيق كله",
+  "settingsAccentSub": "دوس اللون ويتطبق على طول",
   "settingsLanguageTitle": "اللغة",
-  "settingsLanguageSub": "العربية أو الإنجليزية، بتأكيد قبل التفعيل",
+  "settingsLanguageSub": "تتبدل فورًا بلا تأكيد",
   "settingsAboutGroup": "حول التطبيق",
   "settingsLicensesTitle": "التراخيص والإسناد",
   "settingsLicensesSub": "تراخيص الحزم وإسناد المحتوى ومصادره",
@@ -4309,6 +4274,17 @@
   "profileAddName": "أضف اسمك",
   "profilePersonalName": "الاسم الشخصي",
   "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
+  "profileNotebookCardSub": "بطاقتك في الثعلب",
+  "profileNameBioTitle": "اسمك ونبذتك",
+  "profileBirthdayRemaining": "متبقي {days} يوم",
+  "profileBirthdateLabel": "تاريخ الميلاد",
+  "@profileBirthdayRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "profileMale": "ذكر",
   "profileFemale": "أنثى",
   "profileSaveChanges": "حفظ التغييرات",
@@ -5763,22 +5739,11 @@
   "profileDetailsTitle": "تفاصيلك",
   "profileBirthdate": "يوم الميلاد (اختياري)",
   "profileBirthdateClear": "حذف يوم الميلاد",
-  "profileIdCard": "كارت التعريف",
   "profileIdCardBrand": "الثعلب ـ كارت تعريف",
   "profileIdCardShare": "مشاركة كارت التعريف",
   "profileIdCardShareFailed": "تعذّرت مشاركة كارت التعريف",
   "profileStepPhotoTitle": "صورتك أو ثعلبك",
-  "profileStepDataTitle": "بياناتك",
   "profileYourPhoto": "صورتك",
-  "profileIdCardShareable": "قابل للمشاركة",
-  "profileYourFoxMood": "ثعلبك: {mood}",
-  "@profileYourFoxMood": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileBirthdateOptionalHint": "اختياري — أضفه لو حابب",
   "moreSadaqahTitle": "صدقة جارية",
   "moreSadaqahSubtitle": "عمل خير يستمر أثره",
@@ -6033,22 +5998,16 @@
       }
     }
   },
-  "settingsConfirmApply": "تأكيد وتفعيل",
-  "settingsCurrentChoice": "الحالي",
-  "settingsPendingHint": "اختر ثم أكّد، ولن يتغير شيء قبل التأكيد",
   "settingsResetDefaults": "إعادة ضبط الإعدادات",
   "settingsResetDefaultsSub": "المظهر والتنبيهات والتجربة للافتراضي، بلا مساس ببياناتك أو لغتك",
   "settingsResetConfirmTitle": "إعادة الضبط للافتراضي؟",
   "settingsResetConfirmBody": "يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.",
   "settingsResetDone": "رجعت الإعدادات للافتراضي",
-  "settingsAwaitingConfirmation": "بانتظار التأكيد",
   "settingsDisabled": "معطّل",
   "settingsTextSizeTitle": "حجم الخط",
-  "settingsTextSizeSub": "يطبق بعد التأكيد على كل الشاشات فورًا",
+  "settingsTextSizeSub": "أصغر أو أكبر فقط، ويتطبق فورًا",
   "settingsTextSizeSmall": "أصغر",
-  "settingsTextSizeNormal": "عادي",
   "settingsTextSizeLarge": "أكبر",
-  "settingsTextSizeLargest": "الأكبر",
   "settingsReduceMotion": "تقليل الحركة",
   "settingsReduceMotionSub": "حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك",
   "settingsVaultOpenTitle": "خزنة الثعلب السرية",
@@ -6093,13 +6052,8 @@
   "moreToolAlarmTitle": "منبّه الثعلب",
   "moreToolAlarmSubtitle": "استيقاظ دقيق بأصوات قوية وتحدّيات",
   "alarmNextShort": "القادم",
-  "alarmTime": "الوقت",
   "alarmDetails": "التفاصيل",
   "alarmNameShort": "الاسم",
-  "alarmRepeatOnceLong": "مرة واحدة",
-  "alarmRepeatWeekdaysLong": "أيام الأسبوع",
-  "alarmRepeatCustomShort": "مخصص",
-  "alarmSleepVacation": "النوم والإجازة",
   "alarmNoAlarmsYet": "لا منبّهات بعد",
   "alarmPresetFajr": "فجر",
   "alarmSoundTitle": "صوت المنبّه",
@@ -6109,21 +6063,10 @@
   "alarmAfterRing": "بعد ما يرن",
   "alarmChallengeStop": "تحدي الإيقاف",
   "alarmSkipHolidaysShort": "تخطّي العطل",
-  "alarmSleepGoal": "هدف النوم",
-  "alarmEveryNight": "كل ليلة",
   "alarmSnoozeShort": "الغفوة",
   "alarmDuplicateLong": "نسخ المنبّه",
-  "alarmCustomSkipShort": "أيام تخطٍّ خاصة",
   "alarmSunriseShort": "شروق الشاشة",
   "alarmAwakeDone": "أنا صحيت ✓",
-  "alarmHoursShort": "{hours} س",
-  "@alarmHoursShort": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTitle": "المنبّه",
   "alarmToday": "اليوم",
   "alarmTomorrow": "غدًا",
@@ -6148,34 +6091,14 @@
       }
     }
   },
-  "alarmProfiles": "ملفاتي",
-  "alarmProfileAll": "الكل",
-  "alarmProfileStudy": "دراسة",
-  "alarmProfileWork": "شغل",
-  "alarmProfileLate": "سهر",
-  "alarmProfileTravel": "سفر",
-  "alarmProfileGeneral": "عام",
-  "alarmEmpty": "لا منبّهات في هذا الملف بعد",
   "alarmNew": "منبّه جديد",
   "alarmEdit": "تعديل المنبّه",
   "alarmLabel": "اسم المنبّه",
   "alarmLabelHint": "محاضرة الصبح",
   "alarmRepeat": "التكرار",
-  "alarmRepeatOnce": "مرة",
+  "alarmRepeatOnce": "مرة واحدة",
   "alarmRepeatDaily": "كل يوم",
-  "alarmRepeatWeekdays": "أيام الدراسة",
-  "alarmRepeatCustom": "أيام مخصصة",
-  "alarmRepeatInterval": "كل {days} أيام",
-  "@alarmRepeatInterval": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmRepeatDate": "تاريخ محدد",
-  "alarmIntervalDays": "الفاصل بالأيام",
-  "alarmPickDate": "اختر التاريخ",
+  "alarmRepeatCustom": "مخصص",
   "alarmWake": "الاستيقاظ",
   "alarmSound": "الصوت",
   "alarmVibration": "الاهتزاز",
@@ -6183,14 +6106,6 @@
   "alarmVibrationLight": "خفيف",
   "alarmVibrationStrong": "قوي",
   "alarmVibrationPulse": "نبضات",
-  "alarmSnoozeMinutes": "غفوة {minutes} دقائق",
-  "@alarmSnoozeMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "alarmSnoozeMax": "{count} مرات كحد أقصى",
   "@alarmSnoozeMax": {
     "placeholders": {
@@ -6211,20 +6126,6 @@
   "alarmUndo": "تراجع",
   "alarmSkipNext": "تخطّي المرة القادمة",
   "alarmSkippedNext": "سيُتخطّى الموعد القادم",
-  "alarmVacation": "وضع الإجازة",
-  "alarmAddSkipDay": "إضافة يوم",
-  "alarmNoSkipDays": "لا أيام خاصة بعد",
-  "alarmBedtime": "تذكير النوم",
-  "alarmBedtimeTitle": "وقت النوم",
-  "alarmBedtimeBody": "منبّهك القادم {time} — نوم هادئ",
-  "@alarmBedtimeBody": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmStatAverage": "متوسط الاستيقاظ",
   "alarmSoundMarimbaMorning": "ماريمبا الصباح",
   "alarmSoundGlassBells": "أجراس زجاجية",
   "alarmSoundKalimbaWalk": "كاليمبا هادئة",
@@ -6276,13 +6177,13 @@
       }
     }
   },
-  "alarmWeekdayShortSat": "س",
-  "alarmWeekdayShortSun": "ح",
-  "alarmWeekdayShortMon": "ن",
-  "alarmWeekdayShortTue": "ث",
-  "alarmWeekdayShortWed": "ر",
-  "alarmWeekdayShortThu": "خ",
-  "alarmWeekdayShortFri": "ج",
+  "alarmWeekdayShortSat": "سبت",
+  "alarmWeekdayShortSun": "أحد",
+  "alarmWeekdayShortMon": "اثن",
+  "alarmWeekdayShortTue": "ثلا",
+  "alarmWeekdayShortWed": "أرب",
+  "alarmWeekdayShortThu": "خمي",
+  "alarmWeekdayShortFri": "جمع",
   "alarmSourceNote": "نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.",
   "recitationsTitle": "التلاوات القرآنية",
   "recitationsBrand": "الثعلب رفيق",
@@ -6454,6 +6355,7 @@
   "moreHubNotesSub": "أوراق وصور ورسم وصوت",
   "moreHubVaultSub": "حساباتك وملفاتك في أمان",
   "moreHubBackupSub": "مشفّر وتلقائي على جهازك",
+  "moreHubAppearanceSub": "الوضع والخط واللغة وويدجت الشاشة الرئيسية",
   "moreHubAboutTitle": "حول التطبيق",
   "moreHubAboutSub": "رفيقك الهادي كل يوم",
   "moreHubDeveloperShort": "المطوّر",
@@ -6478,9 +6380,6 @@
   "settingsAdhkarCenterSub": "أذكار الصباح والمساء والتذكيرات",
   "settingsShareAppTitle": "مشاركة التطبيق",
   "settingsShareAppSub": "شارك الثعلب مع من تحب",
-  "settingsFontOfficialClear": "الرسمي الواضح",
-  "settingsFontComfortable": "مريح للقراءة",
-  "settingsFontSample": "الثعلب",
   "moreHubAboutVersion": "الثعلب {version}",
   "@moreHubAboutVersion": {
     "placeholders": {
@@ -6716,5 +6615,36 @@
   "privacyNoAccountTitle": "بلا حساب وبلا إعلانات",
   "privacyNoAccountSub": "ومفيش تتبع",
   "privacyOnDeviceTitle": "بياناتك على جهازك",
-  "privacyOnDeviceSub": "النسخ الاحتياطي باختيارك وبكلمة مرورك"
+  "privacyOnDeviceSub": "النسخ الاحتياطي باختيارك وبكلمة مرورك",
+  "alarmEditShort": "تعديل",
+  "alarmOptions": "خيارات",
+  "alarmCustomDays": "أيام محددة",
+  "alarmCustomInterval": "كل كام يوم",
+  "alarmIntervalSummary": "يتكرر بنفس الفاصل من يوم بدايته",
+  "alarmDate": "التاريخ",
+  "alarmOnceRings": "هيرن",
+  "alarmNameOnCard": "كده هيبان اسمه في كارت المنبّه من بره",
+  "alarmPresetStudy": "دراسة",
+  "alarmPresetWork": "شغل",
+  "alarmPresetFajrLong": "منبّه الفجر",
+  "alarmPresetMedicine": "دواء",
+  "alarmPresetQiyam": "قيام الليل",
+  "alarmWeekdaySat": "السبت",
+  "alarmWeekdaySun": "الأحد",
+  "alarmWeekdayMon": "الاثنين",
+  "alarmWeekdayTue": "الثلاثاء",
+  "alarmWeekdayWed": "الأربعاء",
+  "alarmWeekdayThu": "الخميس",
+  "alarmWeekdayFri": "الجمعة",
+  "alarmDayOff": "{day} إجازة",
+  "@alarmDayOff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsWidgetsShort": "الويدجت",
+  "widgetCustomShortcutsHint": "اختر ٤ تظهر على الشاشة الرئيسية",
+  "settingsThemeModeSub": "يتغير فورًا بلا تأكيد"
 }

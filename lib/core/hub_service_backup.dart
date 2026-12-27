@@ -178,10 +178,7 @@ extension ThalabHubBackup on ThalabHubService {
       // المنبّهات المستعادة تُجدوَل فورًا، وما حذفته الاستعادة
       // يُلغى من النظام الأصلي بدل أن يرنّ من جدولة قديمة.
       final alarmBundle = await AlarmService.load();
-      await AlarmService.syncNative(
-        alarms: alarmBundle.alarms,
-        settings: alarmBundle.settings,
-      );
+      await AlarmService.syncNative(alarms: alarmBundle.alarms);
     } catch (e) {
       ErrorLog.instance.record(
         'backup import: resync after restore failed',

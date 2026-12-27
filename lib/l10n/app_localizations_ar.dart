@@ -223,99 +223,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsFontTitle => 'خط التطبيق';
 
   @override
-  String get settingsFontSub => 'Cairo الرسمي، وخياران لراحة عينك';
-
-  @override
-  String get settingsFontPreview => 'الثعلب رفيقك في الصلاة والذكر · 12:30';
+  String get settingsFontSub => 'الأصيل رسمي، والورقة للقراءة';
 
   @override
   String get settingsWidgetsTitle => 'ويدجت الشاشة الرئيسية';
 
   @override
   String get settingsWidgetsSub =>
-      'الكحلي العملي: الصلاة والاختصارات، بشكلها وحجمها المعتمدين';
+      'الكحلي العملي: الصلاة والصوتيات والاختصارات، بشكلها وحجمها المعتمدين';
 
   @override
-  String get widgetCustomTitle => 'قاعدة تخصيص الويدجت';
-
-  @override
-  String get widgetCustomSub =>
-      'معاينة حية، وكل اختيار يصل للويدجت الموجودة على شاشتك فورًا';
-
-  @override
-  String get widgetCustomPreview => 'المعاينة';
-
-  @override
-  String get widgetCustomPreviewHint => 'الصلاة ٤×٢ · الاختصارات ٢×٢';
-
-  @override
-  String get widgetCustomSurface => 'السطح';
-
-  @override
-  String get widgetCustomSurfaceNavy => 'كحلي';
-
-  @override
-  String get widgetCustomSurfaceLight => 'فاتح';
-
-  @override
-  String get widgetCustomSurfaceDark => 'داكن';
-
-  @override
-  String get widgetCustomOpacity => 'شفافية السطح';
-
-  @override
-  String get widgetCustomOpacitySolid => 'صلب';
-
-  @override
-  String get widgetCustomOpacitySoft => 'ناعم';
-
-  @override
-  String get widgetCustomOpacityTranslucent => 'شفاف';
-
-  @override
-  String get widgetCustomAccent => 'لون اللمسة';
-
-  @override
-  String get widgetCustomAccentOrange => 'برتقالي';
-
-  @override
-  String get widgetCustomAccentGold => 'ذهبي';
-
-  @override
-  String get widgetCustomAccentTeal => 'أخضر مائي';
-
-  @override
-  String get widgetCustomAccentBlue => 'أزرق';
-
-  @override
-  String get widgetCustomAccentRose => 'وردي';
-
-  @override
-  String get widgetCustomAccentPurple => 'بنفسجي';
-
-  @override
-  String get widgetCustomRadius => 'استدارة الحواف';
-
-  @override
-  String get widgetCustomRadiusCompact => 'أقل';
-
-  @override
-  String get widgetCustomRadiusBalanced => 'معتمدة';
-
-  @override
-  String get widgetCustomRadiusRound => 'أكبر';
-
-  @override
-  String get widgetCustomTextSize => 'حجم الخط';
-
-  @override
-  String get widgetCustomTextCompact => 'أصغر';
-
-  @override
-  String get widgetCustomTextBalanced => 'متوازن';
-
-  @override
-  String get widgetCustomTextLarge => 'أكبر';
+  String get widgetCustomTitle => 'تخصيص الويدجت';
 
   @override
   String get widgetCustomPrayerSection => 'ويدجت الصلاة';
@@ -337,21 +255,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get widgetCustomShortcutsSection => 'الاختصارات';
-
-  @override
-  String get widgetCustomShowShortcutLabels => 'أسماء الاختصارات';
-
-  @override
-  String get widgetCustomShortcutFirst => 'الاختصار الأول';
-
-  @override
-  String get widgetCustomShortcutSecond => 'الاختصار الثاني';
-
-  @override
-  String get widgetCustomShortcutThird => 'الاختصار الثالث';
-
-  @override
-  String get widgetCustomShortcutFourth => 'الاختصار الرابع';
 
   @override
   String get widgetShortcutMushaf => 'المصحف';
@@ -387,16 +290,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutNotes => 'ملاحظات سريعة';
 
   @override
-  String get widgetCustomReset => 'الرجوع للكحلي المعتمد';
-
-  @override
-  String get widgetCustomResetHint =>
-      'يرجع الشكل والحجم والاختصارات كما اعتمدتها بالضبط';
-
-  @override
-  String get widgetCustomApplied => 'يُطبق فورًا على الويدجت الموجودة';
-
-  @override
   String get widgetPreviewNext => 'الفجر خلال';
 
   @override
@@ -416,13 +309,13 @@ class AppLocalizationsAr extends AppLocalizations {
       'فعّل الأذونات دي عشان الأذان والمواقيت يشتغلوا صح، وبعدين كمّل.';
 
   @override
-  String get settingsAccentSub => 'لون التمييز المستخدم في التطبيق كله';
+  String get settingsAccentSub => 'دوس اللون ويتطبق على طول';
 
   @override
   String get settingsLanguageTitle => 'اللغة';
 
   @override
-  String get settingsLanguageSub => 'العربية أو الإنجليزية، بتأكيد قبل التفعيل';
+  String get settingsLanguageSub => 'تتبدل فورًا بلا تأكيد';
 
   @override
   String get settingsAboutGroup => 'حول التطبيق';
@@ -6554,6 +6447,20 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileNameHint => 'اتركه فارغًا لو لا تريد اسمًا';
 
   @override
+  String get profileNotebookCardSub => 'بطاقتك في الثعلب';
+
+  @override
+  String get profileNameBioTitle => 'اسمك ونبذتك';
+
+  @override
+  String profileBirthdayRemaining(int days) {
+    return 'متبقي $days يوم';
+  }
+
+  @override
+  String get profileBirthdateLabel => 'تاريخ الميلاد';
+
+  @override
   String get profileMale => 'ذكر';
 
   @override
@@ -8815,9 +8722,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileBirthdateClear => 'حذف يوم الميلاد';
 
   @override
-  String get profileIdCard => 'كارت التعريف';
-
-  @override
   String get profileIdCardBrand => 'الثعلب ـ كارت تعريف';
 
   @override
@@ -8830,18 +8734,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileStepPhotoTitle => 'صورتك أو ثعلبك';
 
   @override
-  String get profileStepDataTitle => 'بياناتك';
-
-  @override
   String get profileYourPhoto => 'صورتك';
-
-  @override
-  String get profileIdCardShareable => 'قابل للمشاركة';
-
-  @override
-  String profileYourFoxMood(String mood) {
-    return 'ثعلبك: $mood';
-  }
 
   @override
   String get profileBirthdateOptionalHint => 'اختياري — أضفه لو حابب';
@@ -9298,15 +9191,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsConfirmApply => 'تأكيد وتفعيل';
-
-  @override
-  String get settingsCurrentChoice => 'الحالي';
-
-  @override
-  String get settingsPendingHint => 'اختر ثم أكّد، ولن يتغير شيء قبل التأكيد';
-
-  @override
   String get settingsResetDefaults => 'إعادة ضبط الإعدادات';
 
   @override
@@ -9324,28 +9208,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsResetDone => 'رجعت الإعدادات للافتراضي';
 
   @override
-  String get settingsAwaitingConfirmation => 'بانتظار التأكيد';
-
-  @override
   String get settingsDisabled => 'معطّل';
 
   @override
   String get settingsTextSizeTitle => 'حجم الخط';
 
   @override
-  String get settingsTextSizeSub => 'يطبق بعد التأكيد على كل الشاشات فورًا';
+  String get settingsTextSizeSub => 'أصغر أو أكبر فقط، ويتطبق فورًا';
 
   @override
   String get settingsTextSizeSmall => 'أصغر';
 
   @override
-  String get settingsTextSizeNormal => 'عادي';
-
-  @override
   String get settingsTextSizeLarge => 'أكبر';
-
-  @override
-  String get settingsTextSizeLargest => 'الأكبر';
 
   @override
   String get settingsReduceMotion => 'تقليل الحركة';
@@ -9451,25 +9326,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmNextShort => 'القادم';
 
   @override
-  String get alarmTime => 'الوقت';
-
-  @override
   String get alarmDetails => 'التفاصيل';
 
   @override
   String get alarmNameShort => 'الاسم';
-
-  @override
-  String get alarmRepeatOnceLong => 'مرة واحدة';
-
-  @override
-  String get alarmRepeatWeekdaysLong => 'أيام الأسبوع';
-
-  @override
-  String get alarmRepeatCustomShort => 'مخصص';
-
-  @override
-  String get alarmSleepVacation => 'النوم والإجازة';
 
   @override
   String get alarmNoAlarmsYet => 'لا منبّهات بعد';
@@ -9499,30 +9359,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmSkipHolidaysShort => 'تخطّي العطل';
 
   @override
-  String get alarmSleepGoal => 'هدف النوم';
-
-  @override
-  String get alarmEveryNight => 'كل ليلة';
-
-  @override
   String get alarmSnoozeShort => 'الغفوة';
 
   @override
   String get alarmDuplicateLong => 'نسخ المنبّه';
 
   @override
-  String get alarmCustomSkipShort => 'أيام تخطٍّ خاصة';
-
-  @override
   String get alarmSunriseShort => 'شروق الشاشة';
 
   @override
   String get alarmAwakeDone => 'أنا صحيت ✓';
-
-  @override
-  String alarmHoursShort(String hours) {
-    return '$hours س';
-  }
 
   @override
   String get alarmTitle => 'المنبّه';
@@ -9550,30 +9396,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get alarmProfiles => 'ملفاتي';
-
-  @override
-  String get alarmProfileAll => 'الكل';
-
-  @override
-  String get alarmProfileStudy => 'دراسة';
-
-  @override
-  String get alarmProfileWork => 'شغل';
-
-  @override
-  String get alarmProfileLate => 'سهر';
-
-  @override
-  String get alarmProfileTravel => 'سفر';
-
-  @override
-  String get alarmProfileGeneral => 'عام';
-
-  @override
-  String get alarmEmpty => 'لا منبّهات في هذا الملف بعد';
-
-  @override
   String get alarmNew => 'منبّه جديد';
 
   @override
@@ -9589,30 +9411,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get alarmRepeat => 'التكرار';
 
   @override
-  String get alarmRepeatOnce => 'مرة';
+  String get alarmRepeatOnce => 'مرة واحدة';
 
   @override
   String get alarmRepeatDaily => 'كل يوم';
 
   @override
-  String get alarmRepeatWeekdays => 'أيام الدراسة';
-
-  @override
-  String get alarmRepeatCustom => 'أيام مخصصة';
-
-  @override
-  String alarmRepeatInterval(String days) {
-    return 'كل $days أيام';
-  }
-
-  @override
-  String get alarmRepeatDate => 'تاريخ محدد';
-
-  @override
-  String get alarmIntervalDays => 'الفاصل بالأيام';
-
-  @override
-  String get alarmPickDate => 'اختر التاريخ';
+  String get alarmRepeatCustom => 'مخصص';
 
   @override
   String get alarmWake => 'الاستيقاظ';
@@ -9634,11 +9439,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alarmVibrationPulse => 'نبضات';
-
-  @override
-  String alarmSnoozeMinutes(String minutes) {
-    return 'غفوة $minutes دقائق';
-  }
 
   @override
   String alarmSnoozeMax(String count) {
@@ -9680,29 +9480,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get alarmSkippedNext => 'سيُتخطّى الموعد القادم';
-
-  @override
-  String get alarmVacation => 'وضع الإجازة';
-
-  @override
-  String get alarmAddSkipDay => 'إضافة يوم';
-
-  @override
-  String get alarmNoSkipDays => 'لا أيام خاصة بعد';
-
-  @override
-  String get alarmBedtime => 'تذكير النوم';
-
-  @override
-  String get alarmBedtimeTitle => 'وقت النوم';
-
-  @override
-  String alarmBedtimeBody(String time) {
-    return 'منبّهك القادم $time — نوم هادئ';
-  }
-
-  @override
-  String get alarmStatAverage => 'متوسط الاستيقاظ';
 
   @override
   String get alarmSoundMarimbaMorning => 'ماريمبا الصباح';
@@ -9785,25 +9562,25 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get alarmWeekdayShortSat => 'س';
+  String get alarmWeekdayShortSat => 'سبت';
 
   @override
-  String get alarmWeekdayShortSun => 'ح';
+  String get alarmWeekdayShortSun => 'أحد';
 
   @override
-  String get alarmWeekdayShortMon => 'ن';
+  String get alarmWeekdayShortMon => 'اثن';
 
   @override
-  String get alarmWeekdayShortTue => 'ث';
+  String get alarmWeekdayShortTue => 'ثلا';
 
   @override
-  String get alarmWeekdayShortWed => 'ر';
+  String get alarmWeekdayShortWed => 'أرب';
 
   @override
-  String get alarmWeekdayShortThu => 'خ';
+  String get alarmWeekdayShortThu => 'خمي';
 
   @override
-  String get alarmWeekdayShortFri => 'ج';
+  String get alarmWeekdayShortFri => 'جمع';
 
   @override
   String get alarmSourceNote =>
@@ -10197,6 +9974,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreHubBackupSub => 'مشفّر وتلقائي على جهازك';
 
   @override
+  String get moreHubAppearanceSub =>
+      'الوضع والخط واللغة وويدجت الشاشة الرئيسية';
+
+  @override
   String get moreHubAboutTitle => 'حول التطبيق';
 
   @override
@@ -10269,15 +10050,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsShareAppSub => 'شارك الثعلب مع من تحب';
-
-  @override
-  String get settingsFontOfficialClear => 'الرسمي الواضح';
-
-  @override
-  String get settingsFontComfortable => 'مريح للقراءة';
-
-  @override
-  String get settingsFontSample => 'الثعلب';
 
   @override
   String moreHubAboutVersion(String version) {
@@ -10857,4 +10629,78 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get privacyOnDeviceSub => 'النسخ الاحتياطي باختيارك وبكلمة مرورك';
+
+  @override
+  String get alarmEditShort => 'تعديل';
+
+  @override
+  String get alarmOptions => 'خيارات';
+
+  @override
+  String get alarmCustomDays => 'أيام محددة';
+
+  @override
+  String get alarmCustomInterval => 'كل كام يوم';
+
+  @override
+  String get alarmIntervalSummary => 'يتكرر بنفس الفاصل من يوم بدايته';
+
+  @override
+  String get alarmDate => 'التاريخ';
+
+  @override
+  String get alarmOnceRings => 'هيرن';
+
+  @override
+  String get alarmNameOnCard => 'كده هيبان اسمه في كارت المنبّه من بره';
+
+  @override
+  String get alarmPresetStudy => 'دراسة';
+
+  @override
+  String get alarmPresetWork => 'شغل';
+
+  @override
+  String get alarmPresetFajrLong => 'منبّه الفجر';
+
+  @override
+  String get alarmPresetMedicine => 'دواء';
+
+  @override
+  String get alarmPresetQiyam => 'قيام الليل';
+
+  @override
+  String get alarmWeekdaySat => 'السبت';
+
+  @override
+  String get alarmWeekdaySun => 'الأحد';
+
+  @override
+  String get alarmWeekdayMon => 'الاثنين';
+
+  @override
+  String get alarmWeekdayTue => 'الثلاثاء';
+
+  @override
+  String get alarmWeekdayWed => 'الأربعاء';
+
+  @override
+  String get alarmWeekdayThu => 'الخميس';
+
+  @override
+  String get alarmWeekdayFri => 'الجمعة';
+
+  @override
+  String alarmDayOff(String day) {
+    return '$day إجازة';
+  }
+
+  @override
+  String get settingsWidgetsShort => 'الويدجت';
+
+  @override
+  String get widgetCustomShortcutsHint => 'اختر ٤ تظهر على الشاشة الرئيسية';
+
+  @override
+  String get settingsThemeModeSub => 'يتغير فورًا بلا تأكيد';
 }

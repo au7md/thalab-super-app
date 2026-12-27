@@ -71,37 +71,10 @@
   "settingsThemeModeTitle": "Appearance mode",
   "settingsAccentTitle": "Theme color",
   "settingsFontTitle": "App font",
-  "settingsFontSub": "Cairo is official, with two comfort options",
-  "settingsFontPreview": "Althalab, your companion in prayer and dhikr · 12:30",
+  "settingsFontSub": "Al-Asil is official, Al-Waraqa for reading",
   "settingsWidgetsTitle": "Home screen widgets",
-  "settingsWidgetsSub": "Practical navy: prayer and shortcuts in their approved form and size",
+  "settingsWidgetsSub": "Practical navy: prayer, audio and shortcuts in their approved form and size",
   "widgetCustomTitle": "Widget customization",
-  "widgetCustomSub": "Live preview, and every choice reaches widgets already on your home screen",
-  "widgetCustomPreview": "Preview",
-  "widgetCustomPreviewHint": "Prayer 4×2 · Shortcuts 2×2",
-  "widgetCustomSurface": "Surface",
-  "widgetCustomSurfaceNavy": "Navy",
-  "widgetCustomSurfaceLight": "Light",
-  "widgetCustomSurfaceDark": "Dark",
-  "widgetCustomOpacity": "Surface opacity",
-  "widgetCustomOpacitySolid": "Solid",
-  "widgetCustomOpacitySoft": "Soft",
-  "widgetCustomOpacityTranslucent": "Translucent",
-  "widgetCustomAccent": "Accent color",
-  "widgetCustomAccentOrange": "Orange",
-  "widgetCustomAccentGold": "Gold",
-  "widgetCustomAccentTeal": "Teal",
-  "widgetCustomAccentBlue": "Blue",
-  "widgetCustomAccentRose": "Rose",
-  "widgetCustomAccentPurple": "Purple",
-  "widgetCustomRadius": "Corner radius",
-  "widgetCustomRadiusCompact": "Compact",
-  "widgetCustomRadiusBalanced": "Balanced",
-  "widgetCustomRadiusRound": "Round",
-  "widgetCustomTextSize": "Text size",
-  "widgetCustomTextCompact": "Compact",
-  "widgetCustomTextBalanced": "Balanced",
-  "widgetCustomTextLarge": "Large",
   "widgetCustomPrayerSection": "Prayer widget",
   "widgetCustomShowFox": "Small fox",
   "widgetCustomShowLocation": "Location",
@@ -109,11 +82,6 @@
   "widgetCustomShowPrayerIcons": "Prayer icons",
   "widgetCustomCountdownSeconds": "Seconds in countdown",
   "widgetCustomShortcutsSection": "Shortcuts",
-  "widgetCustomShowShortcutLabels": "Shortcut labels",
-  "widgetCustomShortcutFirst": "First shortcut",
-  "widgetCustomShortcutSecond": "Second shortcut",
-  "widgetCustomShortcutThird": "Third shortcut",
-  "widgetCustomShortcutFourth": "Fourth shortcut",
   "widgetShortcutMushaf": "Mushaf",
   "widgetShortcutAdhkar": "Adhkar",
   "widgetShortcutGallery": "Gallery",
@@ -125,18 +93,15 @@
   "widgetShortcutSadaqah": "Sadaqah",
   "widgetShortcutAlarm": "Alarm",
   "widgetShortcutNotes": "Quick notes",
-  "widgetCustomReset": "Reset to approved navy",
-  "widgetCustomResetHint": "Restores the exact approved form, size and shortcuts",
-  "widgetCustomApplied": "Applied immediately to placed widgets",
   "widgetPreviewNext": "Fajr in",
   "widgetPreviewLocation": "Cairo, Egypt",
   "widgetPreviewHijri": "13 Rajab 1448 AH",
   "widgetPreviewPrayerTimes": "5:14|6:47|11:55|2:41|5:00|6:23",
   "widgetHijriSuffix": "AH",
   "onboardingPermsRequired": "Enable these permissions so adhan and prayer times work correctly, then continue.",
-  "settingsAccentSub": "The accent color used across the app",
+  "settingsAccentSub": "Tap a color and it applies at once",
   "settingsLanguageTitle": "Language",
-  "settingsLanguageSub": "Arabic or English, confirmed before applying",
+  "settingsLanguageSub": "Switches instantly, no confirmation",
   "settingsAboutGroup": "About the app",
   "settingsLicensesTitle": "Licenses & attribution",
   "settingsLicensesSub": "Package licenses and content attribution and sources",
@@ -3341,6 +3306,17 @@
   "profileAddName": "Add your name",
   "profilePersonalName": "Personal name",
   "profileNameHint": "Leave empty if you do not want a name",
+  "profileNotebookCardSub": "Your card in Thalab",
+  "profileNameBioTitle": "Your name and bio",
+  "profileBirthdayRemaining": "{days} days left",
+  "profileBirthdateLabel": "Birth date",
+  "@profileBirthdayRemaining": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
   "profileMale": "Male",
   "profileFemale": "Female",
   "profileSaveChanges": "Save changes",
@@ -4716,22 +4692,11 @@
   "profileDetailsTitle": "Your details",
   "profileBirthdate": "Birthday (optional)",
   "profileBirthdateClear": "Remove birthday",
-  "profileIdCard": "ID card",
   "profileIdCardBrand": "Althalab — ID card",
   "profileIdCardShare": "Share ID card",
   "profileIdCardShareFailed": "Could not share the ID card",
   "profileStepPhotoTitle": "Your photo or your fox",
-  "profileStepDataTitle": "Your info",
   "profileYourPhoto": "Your photo",
-  "profileIdCardShareable": "Shareable",
-  "profileYourFoxMood": "Your fox: {mood}",
-  "@profileYourFoxMood": {
-    "placeholders": {
-      "mood": {
-        "type": "String"
-      }
-    }
-  },
   "profileBirthdateOptionalHint": "Optional — add it if you like",
   "moreSadaqahTitle": "Ongoing charity",
   "moreSadaqahSubtitle": "A good deed whose effect lasts",
@@ -4986,22 +4951,16 @@
       }
     }
   },
-  "settingsConfirmApply": "Confirm & apply",
-  "settingsCurrentChoice": "Current",
-  "settingsPendingHint": "Choose, then confirm — nothing changes before that",
   "settingsResetDefaults": "Reset settings",
   "settingsResetDefaultsSub": "Appearance, notifications and experience to defaults, without touching your data or language",
   "settingsResetConfirmTitle": "Reset to defaults?",
   "settingsResetConfirmBody": "Appearance, color, font and its size, notifications, haptics, reduce motion, update checks and vault protection return to their defaults. Your data, language and files are untouched.",
   "settingsResetDone": "Settings are back to defaults",
-  "settingsAwaitingConfirmation": "Awaiting confirmation",
   "settingsDisabled": "Disabled",
   "settingsTextSizeTitle": "Text size",
-  "settingsTextSizeSub": "Applies everywhere right after you confirm",
+  "settingsTextSizeSub": "Smaller or larger only, applied instantly",
   "settingsTextSizeSmall": "Smaller",
-  "settingsTextSizeNormal": "Normal",
   "settingsTextSizeLarge": "Larger",
-  "settingsTextSizeLargest": "Largest",
   "settingsReduceMotion": "Reduce motion",
   "settingsReduceMotionSub": "Calmer, shorter motion in the app, on top of your device setting",
   "settingsVaultOpenTitle": "Secret fox vault",
@@ -5046,13 +5005,8 @@
   "moreToolAlarmTitle": "Fox Alarm",
   "moreToolAlarmSubtitle": "Precise wake-ups with strong sounds and challenges",
   "alarmNextShort": "Next",
-  "alarmTime": "Time",
   "alarmDetails": "Details",
   "alarmNameShort": "Name",
-  "alarmRepeatOnceLong": "Once",
-  "alarmRepeatWeekdaysLong": "Weekdays",
-  "alarmRepeatCustomShort": "Custom",
-  "alarmSleepVacation": "Sleep & vacation",
   "alarmNoAlarmsYet": "No alarms yet",
   "alarmPresetFajr": "Fajr",
   "alarmSoundTitle": "Alarm sound",
@@ -5062,21 +5016,10 @@
   "alarmAfterRing": "After it rings",
   "alarmChallengeStop": "Stop challenge",
   "alarmSkipHolidaysShort": "Skip holidays",
-  "alarmSleepGoal": "Sleep goal",
-  "alarmEveryNight": "Every night",
   "alarmSnoozeShort": "Snooze",
   "alarmDuplicateLong": "Duplicate alarm",
-  "alarmCustomSkipShort": "Special skip days",
   "alarmSunriseShort": "Sunrise screen",
   "alarmAwakeDone": "I'm awake ✓",
-  "alarmHoursShort": "{hours}h",
-  "@alarmHoursShort": {
-    "placeholders": {
-      "hours": {
-        "type": "String"
-      }
-    }
-  },
   "alarmTitle": "Alarm",
   "alarmToday": "Today",
   "alarmTomorrow": "Tomorrow",
@@ -5101,14 +5044,6 @@
       }
     }
   },
-  "alarmProfiles": "My profiles",
-  "alarmProfileAll": "All",
-  "alarmProfileStudy": "Study",
-  "alarmProfileWork": "Work",
-  "alarmProfileLate": "Late night",
-  "alarmProfileTravel": "Travel",
-  "alarmProfileGeneral": "General",
-  "alarmEmpty": "No alarms in this profile yet",
   "alarmNew": "New alarm",
   "alarmEdit": "Edit alarm",
   "alarmLabel": "Alarm name",
@@ -5116,19 +5051,7 @@
   "alarmRepeat": "Repeat",
   "alarmRepeatOnce": "Once",
   "alarmRepeatDaily": "Every day",
-  "alarmRepeatWeekdays": "Study days",
-  "alarmRepeatCustom": "Custom days",
-  "alarmRepeatInterval": "Every {days} days",
-  "@alarmRepeatInterval": {
-    "placeholders": {
-      "days": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmRepeatDate": "Specific date",
-  "alarmIntervalDays": "Interval in days",
-  "alarmPickDate": "Pick a date",
+  "alarmRepeatCustom": "Custom",
   "alarmWake": "Wake-up",
   "alarmSound": "Sound",
   "alarmVibration": "Vibration",
@@ -5136,14 +5059,6 @@
   "alarmVibrationLight": "Light",
   "alarmVibrationStrong": "Strong",
   "alarmVibrationPulse": "Pulses",
-  "alarmSnoozeMinutes": "Snooze {minutes} minutes",
-  "@alarmSnoozeMinutes": {
-    "placeholders": {
-      "minutes": {
-        "type": "String"
-      }
-    }
-  },
   "alarmSnoozeMax": "Up to {count} times",
   "@alarmSnoozeMax": {
     "placeholders": {
@@ -5164,20 +5079,6 @@
   "alarmUndo": "Undo",
   "alarmSkipNext": "Skip next occurrence",
   "alarmSkippedNext": "The next occurrence will be skipped",
-  "alarmVacation": "Vacation mode",
-  "alarmAddSkipDay": "Add a day",
-  "alarmNoSkipDays": "No special days yet",
-  "alarmBedtime": "Bedtime reminder",
-  "alarmBedtimeTitle": "Bedtime",
-  "alarmBedtimeBody": "Your next alarm is {time} — sleep well",
-  "@alarmBedtimeBody": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
-  "alarmStatAverage": "Average wake-up",
   "alarmSoundMarimbaMorning": "Marimba morning",
   "alarmSoundGlassBells": "Glass bells",
   "alarmSoundKalimbaWalk": "Calm kalimba",
@@ -5229,13 +5130,13 @@
       }
     }
   },
-  "alarmWeekdayShortSat": "Sa",
-  "alarmWeekdayShortSun": "Su",
-  "alarmWeekdayShortMon": "Mo",
-  "alarmWeekdayShortTue": "Tu",
-  "alarmWeekdayShortWed": "We",
-  "alarmWeekdayShortThu": "Th",
-  "alarmWeekdayShortFri": "Fr",
+  "alarmWeekdayShortSat": "Sat",
+  "alarmWeekdayShortSun": "Sun",
+  "alarmWeekdayShortMon": "Mon",
+  "alarmWeekdayShortTue": "Tue",
+  "alarmWeekdayShortWed": "Wed",
+  "alarmWeekdayShortThu": "Thu",
+  "alarmWeekdayShortFri": "Fri",
   "alarmSourceNote": "The five alarm tones are from Clipabay under CC0 (public domain): one is built in and four download once, then work offline.",
   "recitationsTitle": "Quran Recitations",
   "recitationsBrand": "Thalab Rafiq",
@@ -5407,6 +5308,7 @@
   "moreHubNotesSub": "Sheets, images, drawing and voice",
   "moreHubVaultSub": "Your accounts and files, safe",
   "moreHubBackupSub": "Encrypted, automatic, on your device",
+  "moreHubAppearanceSub": "Mode, font, language and home-screen widget",
   "moreHubAboutTitle": "About the app",
   "moreHubAboutSub": "Your calm companion every day",
   "moreHubDeveloperShort": "Developer",
@@ -5431,9 +5333,6 @@
   "settingsAdhkarCenterSub": "Morning and evening adhkar and reminders",
   "settingsShareAppTitle": "Share the app",
   "settingsShareAppSub": "Share Althalab with someone you love",
-  "settingsFontOfficialClear": "The clear official one",
-  "settingsFontComfortable": "Comfortable to read",
-  "settingsFontSample": "Althalab",
   "moreHubAboutVersion": "Althalab {version}",
   "@moreHubAboutVersion": {
     "placeholders": {
@@ -5669,5 +5568,36 @@
   "privacyNoAccountTitle": "No account and no ads",
   "privacyNoAccountSub": "And no tracking",
   "privacyOnDeviceTitle": "Your data on your device",
-  "privacyOnDeviceSub": "Backups are your choice, with your password"
+  "privacyOnDeviceSub": "Backups are your choice, with your password",
+  "alarmEditShort": "Edit",
+  "alarmOptions": "Options",
+  "alarmCustomDays": "Specific days",
+  "alarmCustomInterval": "Every few days",
+  "alarmIntervalSummary": "Repeats at the same interval from its start day",
+  "alarmDate": "Date",
+  "alarmOnceRings": "Rings",
+  "alarmNameOnCard": "This is how its name will show on the alarm card",
+  "alarmPresetStudy": "Study",
+  "alarmPresetWork": "Work",
+  "alarmPresetFajrLong": "Fajr alarm",
+  "alarmPresetMedicine": "Medicine",
+  "alarmPresetQiyam": "Qiyam",
+  "alarmWeekdaySat": "Saturday",
+  "alarmWeekdaySun": "Sunday",
+  "alarmWeekdayMon": "Monday",
+  "alarmWeekdayTue": "Tuesday",
+  "alarmWeekdayWed": "Wednesday",
+  "alarmWeekdayThu": "Thursday",
+  "alarmWeekdayFri": "Friday",
+  "alarmDayOff": "{day} off",
+  "@alarmDayOff": {
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "settingsWidgetsShort": "Widget",
+  "widgetCustomShortcutsHint": "Pick 4 to show on your home screen",
+  "settingsThemeModeSub": "Changes instantly, no confirmation"
 }
