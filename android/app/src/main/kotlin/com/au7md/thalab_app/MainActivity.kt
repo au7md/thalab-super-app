@@ -596,6 +596,23 @@ class MainActivity : FlutterFragmentActivity() {
                         }
                     }
                 }
+                "getRecordState" -> {
+                    // AUD-06: الحقيقة الأصلية لحالة المسجل حتى
+                    // تزامن Dart عند فتح الشاشة/عودة التطبيق بدل
+                    // حالة محبوسة في شاشة قديمة.
+                    val elapsedMs = if (mediaRecorder == null) 0L
+                        else recAccumulatedMs + if (isRecPaused) 0L
+                        else (SystemClock.elapsedRealtime() -
+                            recSegmentStartElapsed).coerceAtLeast(0L)
+                    result.success(
+                        hashMapOf<String, Any>(
+                            "recording" to (mediaRecorder != null),
+                            "paused" to isRecPaused,
+                            "elapsedMs" to elapsedMs,
+                            "title" to (currentRecordTitle ?: "")
+                        )
+                    )
+                }
                 "getAmplitude" -> {
                     // سعة خام 0..32767 (ذروة ما منذ آخر قراءة):
                     // التحويل لمستوى موجة بالديسيبل في Dart حيث
