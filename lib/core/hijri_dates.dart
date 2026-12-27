@@ -29,6 +29,21 @@ abstract final class HijriDates {
   /// آخر يوم ميلادي يقابله الجدول: 30 ذو الحجة 1500هـ.
   static final DateTime maxGregorian = DateTime(2077, 11, 16);
 
+  /// قصّ سنة هجرية داخل نطاق الجدول (1356–1500) حتى لا يصل أي
+  /// تنقّل في الواجهة بسنة ترمي عندها الحزمة `ArgumentError`.
+  static int clampYear(int year) => year.clamp(minHijriYear, maxHijriYear);
+
+  /// إزاحة شهر معروض بمقدار [delta] شهرًا، مقصوصة عند أول شهر في
+  /// الجدول (محرم 1356) وآخره (ذو الحجة 1500): الإزاحة بعد الطرف
+  /// تبقى في مكانها، وسنة خارج النطاق أصلًا تُقصّ لأقرب طرف.
+  static ({int year, int month}) shiftMonth(int year, int month, int delta) {
+    final total = (year * 12 + (month - 1) + delta).clamp(
+      minHijriYear * 12,
+      maxHijriYear * 12 + 11,
+    );
+    return (year: total ~/ 12, month: total % 12 + 1);
+  }
+
   static DateTime _dateOnly(DateTime d) => DateTime(d.year, d.month, d.day);
 
   /// فرق أيام تقويمي صرف، بلا تأثير توقيت صيفي.
