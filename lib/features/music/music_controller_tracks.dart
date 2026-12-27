@@ -56,7 +56,8 @@ extension MusicControllerTracks on MusicController {
 
     if (cur != null && deletedIds.contains(cur.id)) {
       await player.stop();
-      await _hub.invoke<bool>('hideMediaNotification');
+      // بفحص مالك: حذف الحالي لا يقتل إشعار تلاوة جارية.
+      await _hub.hideMediaNotification('music');
     }
     _purgeFromQueue(deletedIds);
     if (cur != null && deletedIds.contains(cur.id)) _endSession();

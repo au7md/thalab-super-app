@@ -1119,8 +1119,8 @@ class RecitationsController extends ChangeNotifier {
     _pausedForAdhan = false;
     if (player.playing) await player.pause();
     await _saveResumeNow();
-    await _hub.invoke<bool>('hideMediaNotification');
-    _hub.releaseMedia('recitations');
+    // بفحص مالك وتحريره: لا يقتل إشعار موسيقى جارية.
+    await _hub.hideMediaNotification('recitations');
     notifyListeners();
   }
 
