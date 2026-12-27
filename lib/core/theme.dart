@@ -285,13 +285,15 @@ class ThemeController {
   final ValueNotifier<ThalabFont> font = ValueNotifier(ThalabFont.cairo);
 
   /// حجم خط الواجهة الذي اختاره المستخدم (يُضرب في تكبير النظام
-  /// ثم يُحصر بسقف التطبيق): ٠٫٨٥ / ١ / ١٫١٥ / ١٫٣.
+  /// ثم يُحصر بسقف التطبيق): ٠٫٨٥ أصغر / ١ عادي / ١٫١٥ أكبر.
   final ValueNotifier<double> textScale = ValueNotifier(1.0);
 
   /// تقليل الحركة من داخل التطبيق، فوق تقليل حركة النظام.
   final ValueNotifier<bool> reduceMotion = ValueNotifier(false);
 
-  static const List<double> textScaleChoices = [0.85, 1.0, 1.15, 1.3];
+  /// الدرجات المعروضة فقط؛ درجة ١٫٣ القديمة لم تعد معروضة،
+  /// ومن خزّنها يُرحَّل عند التحميل إلى «أكبر» ١٫١٥ ويُحفظ.
+  static const List<double> textScaleChoices = [0.85, 1.0, 1.15];
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -322,6 +324,11 @@ class ThemeController {
     textScale.value = textScaleChoices.reduce(
       (a, b) => (savedScale - a).abs() <= (savedScale - b).abs() ? a : b,
     );
+    // ترحيل درجة ١٫٣ اليتيمة (وكل قيمة خارج الدرجات) إلى أقرب
+    // درجة معروضة وحفظها، فلا تبقى قيمة شبح تعيد نفسها كل فتح.
+    if (savedScale != textScale.value) {
+      await prefs.setDouble('app_text_scale', textScale.value);
+    }
     reduceMotion.value = prefs.getBool('settings_reduce_motion') ?? false;
 
     final savedAccent = prefs.getString('app_accent_preset') ?? 'foxOrange';

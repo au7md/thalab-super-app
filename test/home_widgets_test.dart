@@ -259,7 +259,7 @@ void main() {
       await WidgetCustomization.syncAccentFromAppPreset('royalBlue');
       custom = await WidgetCustomization.load();
       expect(custom.accent, 'gold');
-      // تأكيد لون تطبيق جديد يفرض المزامنة فورًا.
+      // اختيار لون تطبيق جديد يفرض المزامنة فورًا.
       await WidgetCustomization.syncAccentFromAppPreset(
         'royalBlue',
         force: true,
@@ -643,27 +643,51 @@ void main() {
       expect(ids('widgets'), contains('home_widgets'));
       expect(ids('home screen'), contains('home_widgets'));
 
-      final settings = read(
-        'lib/features/more/system/app_settings_screen.dart',
-      );
-      expect(settings, contains('settingsWidgetsTitle'));
+      final settings = [
+        read('lib/features/more/system/app_settings_screen.dart'),
+        read('lib/features/more/system/app_settings_appearance_part.dart'),
+      ].join('\n');
+      expect(settings, contains('settingsWidgetsShort'));
       expect(settings, contains('WidgetCustomizationScreen'));
       expect(settings, contains('Icons.widgets_rounded'));
+      // «أدراج ذوقك» بلا أي تأكيد أو اختيار معلّق.
+      expect(settings, isNot(contains('_pending')));
+      expect(settings, isNot(contains('settingsConfirmApply')));
+      expect(settings, isNot(contains('settingsPendingHint')));
 
       final screen = read(
         'lib/features/more/system/widget_customization_screen.dart',
       );
       expect(screen, contains('class WidgetCustomizationScreen'));
       expect(screen, contains('WidgetCustomization.load()'));
-      expect(screen, contains('copyWith(surface: value)'));
-      expect(screen, contains('copyWith(opacity: value)'));
-      expect(screen, contains('copyWith(accent: value)'));
-      expect(screen, contains('copyWith(radius: value)'));
-      expect(screen, contains('copyWith(textSize: value)'));
       expect(screen, contains('copyWith(showFox: value)'));
+      expect(screen, contains('copyWith(showLocation: value)'));
+      expect(screen, contains('copyWith(showHijri: value)'));
+      expect(screen, contains('copyWith(showPrayerIcons: value)'));
       expect(screen, contains('copyWith(countdownSeconds: value)'));
-      expect(screen, isNot(contains('showRamadanDua')));
-      expect(screen, isNot(contains('_ramadanCard')));
+      expect(screen, contains('widgetCustomShortcutsHint'));
+      // اختيار الاختصارات FIFO: الأقدم يخرج والمختار ثابت.
+      expect(screen, contains('_pickShortcut'));
+      expect(screen, contains('shortcuts.skip(1)'));
+      // «قائمة هادئة»: لا بطاقة مظهر ولا رجوع للكحلي ولا
+      // مفتاح أسماء اختصارات ولا معاينات بلاطات/اختصارات.
+      for (final gone in [
+        'copyWith(surface: value)',
+        'copyWith(opacity: value)',
+        'copyWith(accent: value)',
+        'copyWith(radius: value)',
+        'copyWith(textSize: value)',
+        'showShortcutLabels',
+        'widgetCustomReset',
+        'widgetCustomApplied',
+        '_appearanceCard',
+        '_singlesPreview',
+        '_shortcutsPreview',
+        'showRamadanDua',
+        '_ramadanCard',
+      ]) {
+        expect(screen, isNot(contains(gone)), reason: gone);
+      }
       expect(screen, contains('foxTransparentAsset'));
 
       final prayerSettings = [

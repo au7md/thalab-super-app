@@ -1,5 +1,6 @@
-// الإعدادات المعتمدة: خمس مجموعات بلا بحث، كل مجموعة شاشة،
-// تأكيد قبل تفعيل الوضع والخط وحجمه واللغة، وبلا «حسب الجهاز».
+// «أدراج ذوقك» المعتمدة: اللغة أولًا ثم الوضع واللون والخط
+// وحجمه أصغر/أكبر فقط ودرج الويدجت/تقليل الحركة، وكل اختيار
+// يتطبق فورًا بلا تأكيد أو إلغاء، وبلا «حسب الجهاز».
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -64,18 +65,14 @@ Future<void> _tapVisible(WidgetTester t, Finder finder) async {
   await t.pumpAndSettle();
 }
 
-Future<void> _openGroup(WidgetTester t, String title) async {
-  // الشاشة تفتح على المظهر واللغة مباشرة بلا قائمة مجموعات.
-}
-
 void main() {
   test('حجم الخط الفعلي: أصغر يصغّر فعلًا والسقف يمنع الفيض', () {
     expect(effectiveTextScale(1, 0.85), 0.85);
     expect(effectiveTextScale(0.85, 0.85), closeTo(0.8, 0.001));
     expect(effectiveTextScale(1.15, 0.85), lessThan(1.15));
-    expect(effectiveTextScale(1, 1.3), 1.3);
-    expect(effectiveTextScale(1.4, 1.3), 1.6);
-    expect(ThemeController.textScaleChoices, [0.85, 1.0, 1.15, 1.3]);
+    expect(effectiveTextScale(1, 1.15), 1.15);
+    expect(effectiveTextScale(1.4, 1.15), 1.6);
+    expect(ThemeController.textScaleChoices, [0.85, 1.0, 1.15]);
   });
 
   setUpAll(loadFonts);
@@ -99,59 +96,118 @@ void main() {
       expect(find.text(gone), findsNothing, reason: gone);
     }
     expect(find.text('وضع المظهر'), findsOneWidget);
+    // اللغة أول درج، قبل وضع المظهر.
+    expect(
+      t.getTopLeft(find.text('اللغة')).dy,
+      lessThan(t.getTopLeft(find.text('وضع المظهر')).dy),
+    );
+    expect(find.text('تأكيد وتفعيل'), findsNothing);
+    expect(find.text('بانتظار التأكيد'), findsNothing);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
 
-  testWidgets('الوضع الليلي لا يُفعَّل إلا بالتأكيد', (t) async {
+  testWidgets('الوضع الليلي يتطبق فورًا بلا تأكيد', (t) async {
     await _pump(t);
-    await _openGroup(t, 'المظهر واللغة');
     await _tapVisible(t, find.text('ليلي'));
-    expect(ThemeController.instance.mode.value, ThemeMode.light);
-    await _tapVisible(t, find.text('تأكيد وتفعيل').first);
     expect(ThemeController.instance.mode.value, ThemeMode.dark);
+    expect(find.text('تأكيد وتفعيل'), findsNothing);
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getString('app_theme_mode'), 'dark');
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
 
-  testWidgets('الخط وحجمه لا يُفعَّلان إلا بالتأكيد', (t) async {
+  testWidgets('الخط وحجمه يتطبقان فورًا، والحجم أصغر/أكبر فقط', (t) async {
     await _pump(t);
-    await _openGroup(t, 'المظهر واللغة');
     await _tapVisible(t, find.text('خط الورقة'));
-    expect(ThemeController.instance.font.value, ThalabFont.cairo);
-    await _tapVisible(t, find.text('تأكيد وتفعيل').first);
     expect(ThemeController.instance.font.value, ThalabFont.readexPro);
 
+    // الحالي ١٫٠ لا يعلّم أصغر ولا أكبر، ولا درجات أخرى أصلًا.
+    expect(find.text('عادي'), findsNothing);
+    expect(find.text('الأكبر'), findsNothing);
     await _tapVisible(t, find.text('أكبر'));
-    expect(ThemeController.instance.textScale.value, 1.0);
-    await _tapVisible(t, find.text('تأكيد وتفعيل').first);
     expect(ThemeController.instance.textScale.value, 1.15);
+    await _tapVisible(t, find.text('أصغر'));
+    expect(ThemeController.instance.textScale.value, 0.85);
     final prefs = await SharedPreferences.getInstance();
-    expect(prefs.getDouble('app_text_scale'), 1.15);
+    expect(prefs.getDouble('app_text_scale'), 0.85);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
 
-  testWidgets('الإلغاء يرد المعلّق، واللون واللغة بالتأكيد فقط', (t) async {
+  testWidgets('اللون واللغة يتطبقان فورًا بلا تأكيد أو إلغاء', (t) async {
     await _pump(t);
-    await _openGroup(t, 'المظهر واللغة');
-    await _tapVisible(t, find.text('ليلي'));
-    expect(find.text('بانتظار التأكيد'), findsWidgets);
-    await _tapVisible(t, find.text('إلغاء').first);
-    expect(ThemeController.instance.mode.value, ThemeMode.light);
-    expect(find.text('بانتظار التأكيد'), findsNothing);
-
     await _tapVisible(t, find.bySemanticsLabel('الأزرق الملكي'));
-    expect(ThemeController.instance.accent.value, ThalabAccentPreset.foxOrange);
-    await _tapVisible(t, find.text('تأكيد وتفعيل').first);
     expect(ThemeController.instance.accent.value, ThalabAccentPreset.royalBlue);
+    expect(find.text('بانتظار التأكيد'), findsNothing);
+    expect(find.text('تأكيد وتفعيل'), findsNothing);
+    expect(find.text('إلغاء'), findsNothing);
 
+    // درج اللغة فوق: نرجع لأعلى القائمة حتى يُبنى من جديد.
+    await t.drag(find.byType(ListView), const Offset(0, 1600));
+    await t.pumpAndSettle();
     await _tapVisible(t, find.text('English').last);
-    expect(LocaleController.instance.locale.value, LocaleController.arabic);
-    await _tapVisible(t, find.text('إلغاء').first);
-    expect(LocaleController.instance.locale.value, LocaleController.arabic);
+    expect(LocaleController.instance.locale.value, LocaleController.english);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getString('app_locale'), 'en');
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
+  testWidgets('درج الويدجت ينقل لتخصيصها واختصاراتها FIFO بأربعة دائمًا', (
+    t,
+  ) async {
+    await _pump(t);
+    await _tapVisible(t, find.text('الويدجت'));
+    await t.pumpAndSettle();
+    expect(find.text('تخصيص الويدجت'), findsOneWidget);
+    for (final gone in [
+      'الرجوع للكحلي المعتمد',
+      'أسماء الاختصارات',
+      'السطح',
+      'شفافية السطح',
+      'لون اللمسة',
+      'استدارة الحواف',
+      'يُطبق فورًا على الويدجت الموجودة',
+    ]) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    // مفاتيح ويدجت الصلاة الخمسة موجودة.
+    await t.scrollUntilVisible(
+      find.text('الثواني في العدّاد'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    for (final label in [
+      'ويدجت الصلاة',
+      'الثعلب الصغير',
+      'الموقع',
+      'التاريخ الهجري',
+      'أيقونات المواقيت',
+      'الثواني في العدّاد',
+    ]) {
+      expect(find.text(label), findsOneWidget, reason: label);
+    }
+    await _tapVisible(t, find.text('اختر ٤ تظهر على الشاشة الرئيسية'));
+    // دوس غير المختار يحل محل أقدم مختار: المصحف يخرج.
+    await _tapVisible(t, find.text('القبلة'));
+    var prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('widget_custom_shortcuts'), [
+      'adhkar',
+      'gallery',
+      'more',
+      'qibla',
+    ]);
+    // دوس المختار لا يفعل شيئًا.
+    await _tapVisible(t, find.text('المزيد'));
+    prefs = await SharedPreferences.getInstance();
+    expect(prefs.getStringList('widget_custom_shortcuts'), [
+      'adhkar',
+      'gallery',
+      'more',
+      'qibla',
+    ]);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
@@ -193,6 +249,17 @@ void main() {
     expect(prefs.getString('app_theme_mode'), isIn(['light', 'dark']));
     expect(ThemeController.instance.textScale.value, 1.15);
     expect(ThemeController.instance.reduceMotion.value, isTrue);
+  });
+
+  test('درجة الخط ١٫٣ اليتيمة تُرحَّل إلى «أكبر» ١٫١٥ وتُحفظ', () async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'app_theme_mode': 'light',
+      'app_text_scale': 1.3,
+    });
+    await ThemeController.instance.load();
+    expect(ThemeController.instance.textScale.value, 1.15);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('app_text_scale'), 1.15);
   });
 
   testWidgets('إعادة الضبط ترجع الافتراضي بعد تأكيد وبلا مساس باللغة', (

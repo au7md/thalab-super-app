@@ -176,10 +176,17 @@ void main() {
 
     testWidgets('نقاط لون الثيم تعرض كل لون قبل التفعيل', (t) async {
       await _pump(t);
-      expect(find.text('برتقالي الثعلب'), findsWidgets);
+      expect(find.textContaining('فاتح'), findsWidgets);
+      // «أدراج ذوقك»: اسم اللون دلالة على النقطة لا نص ظاهر،
+      // ودرج اللون تحت درجَي اللغة والوضع فيُمرَّر إليه.
+      await t.scrollUntilVisible(
+        find.bySemanticsLabel('برتقالي الثعلب'),
+        300,
+        scrollable: find.byType(Scrollable).first,
+      );
+      expect(find.bySemanticsLabel('برتقالي الثعلب'), findsOneWidget);
       expect(find.bySemanticsLabel('الأزرق الملكي'), findsOneWidget);
       expect(find.bySemanticsLabel('الياقوتي الدافئ'), findsOneWidget);
-      expect(find.textContaining('فاتح'), findsWidgets);
       expect(t.takeException(), isNull);
       await unmountScreen(t);
     });
