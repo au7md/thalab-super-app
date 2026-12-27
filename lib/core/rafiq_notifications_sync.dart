@@ -103,8 +103,7 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     await _nativeCancelAll();
     // cancelAll مسح أيضًا إشعارات ليست من هذه المزامنة: كبسولات
     // الجيب وتنبيه انتهاء التركيز. تُعاد جدولتهما فورًا من
-    // حالتهما المحفوظة، قبل أي خروج مبكر (إشعارات مقفولة مثلًا)
-    // حتى لا يضيعا بصمت حتى فتح الجيب/شاشة التركيز.
+    // حالتهما المحفوظة حتى لا يضيعا بصمت حتى فتح الجيب.
     await _restoreForeignNotificationsAfterCancelAll();
 
     // هجرة اختيارات التسجيلات المزالة لتنبيه النظام الافتراضي قبل
@@ -114,10 +113,9 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     final prefs = await SharedPreferences.getInstance();
     // مفاتيح مؤرخة أقدم من ٦٠ يومًا لا تتراكم بلا حد.
     await DatedPrefsPrune.prune(prefs);
-    if (!(prefs.getBool('notif_master_enabled') ?? true)) {
-      await _clearStaleError(prefs);
-      return;
-    }
+    // لا مفتاح إشعارات عام (M-01): قيمة قديمة عالقة مطفأة بلا
+    // واجهة كانت توقف المزامنة كلها صامتًا؛ كل تفضيل فردي
+    // (صلاة/ذكر/تذكير) يحكم نفسه في موضعه أدناه.
 
     // أصوات المستخدم المستوردة: تحميل بياناتها قبل الجدولة حتى
     // يُحسم الاختيار لملفه الحقيقي ويظهر اسمه في نص الإشعار؛

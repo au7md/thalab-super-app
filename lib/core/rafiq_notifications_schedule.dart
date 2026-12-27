@@ -121,9 +121,7 @@ extension RafiqNotificationsSchedule on RafiqNotificationsService {
     await init();
     final prefs = await SharedPreferences.getInstance();
     final ms = prefs.getInt(BirthdayReminder.birthKey);
-    if (!(prefs.getBool('notif_master_enabled') ?? true) ||
-        !BirthdayReminder.enabled(prefs) ||
-        ms == null) {
+    if (!BirthdayReminder.enabled(prefs) || ms == null) {
       await _plugin.cancel(RafiqNotificationsService.birthdayNotificationId);
       return;
     }
