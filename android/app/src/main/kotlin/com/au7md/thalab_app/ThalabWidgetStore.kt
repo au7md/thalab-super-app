@@ -6,6 +6,7 @@ import java.text.SimpleDateFormat
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
+import java.util.TimeZone
 
 // =============================================================================
 // مخزن بيانات الودجات: التطبيق (Dart) يدفع مواقيت الصلاة عبر قناة
@@ -38,7 +39,84 @@ object ThalabWidgetStore {
 
     fun saveSlots(context: Context, json: String?) {
         if (json == null) return
-        prefs(context).edit().putString(KEY_SLOTS, json).apply()
+        // ختم وقت حائط كل موضع والمنطقة لحظة الدفع: مرجع إعادة
+        // التفسير لو تغيّرت المنطقة قبل فتح التطبيق (ADH-02).
+        val stamped = try {
+            val root = org.json.JSONObject(json)
+            val arr = root.optJSONArray("slots")
+            if (arr != null) {
+                for (i in 0 until arr.length()) {
+                    val o = arr.optJSONObject(i) ?: continue
+                    val at = o.optLong("at", 0L)
+                    if (at > 0L) o.put("wall", wallOf(at))
+                }
+            }
+            root.put("tz", TimeZone.getDefault().id)
+            root.toString()
+        } catch (e: Exception) {
+            json
+        }
+        prefs(context).edit().putString(KEY_SLOTS, stamped).apply()
+    }
+
+    /** وقت الحائط المحلي للحظة مطلقة بصيغة yyyy-MM-ddTHH:mm:ss. */
+    private fun wallOf(atMs: Long): String {
+        val c = Calendar.getInstance().apply { timeInMillis = atMs }
+        return String.format(
+            Locale.US, "%04d-%02d-%02dT%02d:%02d:%02d",
+            c.get(Calendar.YEAR), c.get(Calendar.MONTH) + 1,
+            c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.HOUR_OF_DAY),
+            c.get(Calendar.MINUTE), c.get(Calendar.SECOND)
+        )
+    }
+
+    /** لحظة وقت الحائط في المنطقة الحالية؛ الفشل يبقي الأصل. */
+    private fun wallEpoch(wall: String, fallbackMs: Long): Long {
+        if (wall.isEmpty()) return fallbackMs
+        return try {
+            val (date, time) = wall.substringBefore('.').split('T')
+            val (y, mo, d) = date.split('-').map { it.toInt() }
+            val parts = time.split(':').map { it.toInt() }
+            Calendar.getInstance().apply {
+                clear()
+                set(y, mo - 1, d, parts[0], parts[1], parts.getOrElse(2) { 0 })
+            }.timeInMillis
+        } catch (e: Exception) {
+            fallbackMs
+        }
+    }
+
+    /**
+     * تغيير المنطقة الزمنية: مواضع الصلاة المحفوظة لحظات مطلقة
+     * لبلد سابق، والرسم بها يعرض مواقيت وعدّادًا بتوقيته حتى
+     * يُفتح التطبيق. تُعاد قراءة حائط كل موضع في المنطقة
+     * الجديدة مرة واحدة عند اختلاف الختم، بنفس آلية الأذان.
+     * مواضع إصدار أقدم بلا ختم تُختم وتُشتق حيطانها الحالية
+     * فتعمل من التغيير التالي.
+     */
+    fun reinterpretSlotsForTimezone(context: Context) {
+        val raw = prefs(context).getString(KEY_SLOTS, null) ?: return
+        try {
+            val root = org.json.JSONObject(raw)
+            val currentTz = TimeZone.getDefault().id
+            val stampedTz = root.optString("tz", "")
+            if (stampedTz == currentTz) return
+            val arr = root.optJSONArray("slots") ?: return
+            for (i in 0 until arr.length()) {
+                val o = arr.optJSONObject(i) ?: continue
+                val at = o.optLong("at", 0L)
+                if (at <= 0L) continue
+                if (stampedTz.isEmpty()) {
+                    if (o.optString("wall").isEmpty()) o.put("wall", wallOf(at))
+                } else {
+                    o.put("at", wallEpoch(o.optString("wall"), at))
+                }
+            }
+            root.put("tz", currentTz)
+            prefs(context).edit().putString(KEY_SLOTS, root.toString()).apply()
+        } catch (e: Exception) {
+            // مواضع تالفة: الرسم الحالي يتعامل معها كفارغة أصلًا.
+        }
     }
 
     fun slots(context: Context): List<ThalabPrayerSlot> {

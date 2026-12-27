@@ -30,7 +30,9 @@ void main() {
     // قناة صوت الأذان وقفل الصوت بزرار الصوت يسافران في النسخة.
     expect(isBackupSecretKey('adhan_media_channel'), isFalse);
     expect(isBackupSecretKey('adhan_volume_key_stop'), isFalse);
-    expect(isBackupSecretKey('notif_master_enabled'), isFalse);
+    // M-01: المفتاح العام القديم بلا واجهة أُزيل جذريًا، فهو
+    // محجوب عن النسخة كالمحذوفات حتى لا يعيد تسميم جهاز سليم.
+    expect(isBackupSecretKey('notif_master_enabled'), isTrue);
     // وسوم المعرض: معرّفات MediaStore جهازية ونص حر قد يكون حساسًا —
     // قرار الاستبعاد موثّق في gallery_organize.dart
     expect(isBackupSecretKey('gallery_asset_tags_json'), isTrue);
@@ -83,7 +85,7 @@ void main() {
       'prayer_offset_fajr': 3,
       'saved_lat': 30.0444,
       'saved_lng': 31.2357,
-      'notif_master_enabled': true,
+      'notif_master_enabled': false,
       'quran_bookmarks': <String>['2:255', '18:10'],
       'vault_pin_hash_v2': 'deadbeef',
       'vault2_dek_wrapped': 'cipher',
@@ -105,7 +107,7 @@ void main() {
     expect(snap['prayer_offset_fajr'], 3);
     // إحداثيات الموقع تُدوَّر لثلاث خانات في النسخة (خصوصية GPS)
     expect(snap['saved_lat'], closeTo(30.044, 0.0001));
-    expect(snap['notif_master_enabled'], true);
+    expect(snap.containsKey('notif_master_enabled'), isFalse);
     expect(snap['quran_bookmarks'], ['2:255', '18:10']);
     expect(snap.containsKey('vault_pin_hash_v2'), isFalse);
     expect(snap.containsKey('vault2_dek_wrapped'), isFalse);

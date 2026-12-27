@@ -43,16 +43,15 @@ extension RafiqNotificationsExtras on RafiqNotificationsService {
   // ---------------------------------------------------------------------------
 
   /// مزامنة فورية لتذكير الصدقة بعد تبديله أو تغيير وقته من
-  /// شاشته، بلا انتظار المزامنة الكاملة. يحترم مفتاح الإشعارات
-  /// الرئيسي كما باقي التذكيرات اليومية؛ ساعات الهدوء لا تُلغيه
-  /// لأنه وقت اختاره المستخدم صراحة لهذا التذكير وحده.
+  /// شاشته، بلا انتظار المزامنة الكاملة. مفتاحه الفردي وحده
+  /// يحكمه؛ ساعات الهدوء لا تُلغيه لأنه وقت اختاره المستخدم
+  /// صراحة لهذا التذكير وحده.
   Future<void> syncSadaqahReminder() async {
     await init();
     if (!_initialized) return;
     await _configureLocalTimeZone();
     final prefs = await SharedPreferences.getInstance();
     await _plugin.cancel(RafiqNotificationsService.sadaqahReminderId);
-    if (!(prefs.getBool('notif_master_enabled') ?? true)) return;
     await _scheduleSadaqahReminder(prefs);
   }
 
@@ -96,9 +95,7 @@ extension RafiqNotificationsExtras on RafiqNotificationsService {
     final now = DateTime.now();
     final todayKey = '${now.year}-${now.month}-${now.day}';
     if (!shouldNotifyTasbihGoal(
-      enabled:
-          (prefs.getBool('notif_master_enabled') ?? true) &&
-          (prefs.getBool('notif_tasbih_goal') ?? true),
+      enabled: prefs.getBool('notif_tasbih_goal') ?? true,
       todayCount: todayCount,
       notifiedDayKey: prefs.getString('notif_tasbih_goal_day'),
       todayKey: todayKey,

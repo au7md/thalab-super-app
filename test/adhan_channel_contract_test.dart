@@ -260,13 +260,68 @@ void main() {
     // أطلق للتو حتى لا يدور.
     expect(adhanKotlin, contains('JUST_DUE_WINDOW_MS'));
     expect(adhanKotlin, contains('val previous = load(ctx)'));
+    // المطابقة باللحظة أو بوقت الحائط: بعد إعادة تفسير منطقة
+    // يختلف whenMs المحفوظ عن المحسوب شمسيًا لنفس الصلاة.
     expect(
       adhanKotlin,
-      contains('it.prayerKey == e.prayerKey && it.whenMs == e.whenMs'),
+      contains(
+        'it.prayerKey == e.prayerKey &&\n'
+        '                            (it.whenMs == e.whenMs || it.wall == wallOf(e.whenMs))',
+      ),
     );
     expect(
       adhanKotlin,
       contains('AdhanScheduler.rearm(context, intent.getIntExtra("id", -1))'),
+    );
+  });
+
+  test('تغيير المنطقة يعيد حساب الأذان من وقت الحائط لا whenMs القديم', () {
+    // ADH-02: مستقبل TIMEZONE_CHANGED/TIME_SET كان يستدعي rearm
+    // فيعيد تسليح whenMs المطلقة المحسوبة لمنطقة البلد السابق،
+    // فيؤذّن بتوقيتها حتى يفتح المستخدم التطبيق. الإصلاح على نمط
+    // المنبّه القائم: كل مدخل يحفظ وقت حائطه، والجدولة تختم
+    // المنطقة، وإعادة التسليح تعيد تفسير الحائط في المنطقة
+    // الجديدة مرة واحدة عند اختلافها فقط — تغيير الساعة وحده
+    // (نفس المنطقة) لا يحرّك لحظة شمسية صحيحة أصلًا.
+    expect(adhanKotlin, contains('val wall: String = ""'));
+    expect(adhanKotlin, contains('put("wall", wall)'));
+    expect(adhanKotlin, contains('o.optString("wall")'));
+    expect(adhanKotlin, contains('KEY_TZ_ID'));
+    expect(adhanKotlin, contains('fun wallEpoch('));
+    expect(adhanKotlin, contains('reinterpretForTimezone'));
+    // إعادة التفسير قبل ترشيح المستحق والتسليح، وإلا حُذف أو
+    // سُلّح بالموعد البائت نفسه.
+    final rearmAt = adhanKotlin.indexOf('fun rearm(');
+    final reinterpretAt = adhanKotlin.indexOf(
+      'reinterpretForTimezone',
+      rearmAt,
+    );
+    final armAt = adhanKotlin.indexOf('kept.forEach { arm(ctx, it) }', rearmAt);
+    expect(rearmAt, greaterThanOrEqualTo(0));
+    expect(reinterpretAt, greaterThan(rearmAt));
+    expect(armAt, greaterThan(reinterpretAt));
+    // مدخل سقط بعد إعادة التفسير (صلاته فاتت في المنطقة
+    // الجديدة) يُلغى منبّهه القديم، وإلا أطلق بتوقيت البلد
+    // السابق رغم حذفه من القائمة — ازدواج/أذان شبحي.
+    expect(adhanKotlin, contains('cancelDropped'));
+    // الويدجت تتقاسم نفس مواضع الصلاة البائتة وبنفس السبب:
+    // مواضعها يعاد تفسير حائطها عند تغيير المنطقة قبل الرسم.
+    final widgetStore = File(
+      'android/app/src/main/kotlin/com/au7md/thalab_app/ThalabWidgetStore.kt',
+    ).readAsStringSync();
+    final widgetRefresh = File(
+      'android/app/src/main/kotlin/com/au7md/thalab_app/'
+      'ThalabWidgetRefreshReceiver.kt',
+    ).readAsStringSync();
+    expect(widgetStore, contains('reinterpretSlotsForTimezone'));
+    expect(widgetStore, contains('"wall"'));
+    expect(
+      widgetRefresh.indexOf('reinterpretSlotsForTimezone'),
+      lessThan(widgetRefresh.indexOf('ThalabWidgetUpdater.updateAll')),
+    );
+    expect(
+      widgetRefresh.indexOf('reinterpretSlotsForTimezone'),
+      greaterThanOrEqualTo(0),
     );
   });
 }
