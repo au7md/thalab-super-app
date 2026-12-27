@@ -3,12 +3,17 @@ part of 'media_viewer_screen.dart';
 /// صفحة التكبير/السحب للصور — اتقصّت من media_viewer_screen.dart زي ما هي.
 class _ZoomablePhotoPage extends StatefulWidget {
   final AssetEntity asset;
+
+  /// الصفحة المعروضة فعلًا؛ الجار الذي يبنيه PageView يبقى
+  /// مفكوكًا بمقاس الشاشة ولا يترقى (GAL-06).
+  final bool isActivePage;
   final VoidCallback onToggleChrome;
   final ValueChanged<bool> onZoomChanged;
 
   const _ZoomablePhotoPage({
     super.key, // <--- تم إضافة هذا السطر هنا
     required this.asset,
+    required this.isActivePage,
     required this.onToggleChrome,
     required this.onZoomChanged,
   });
@@ -27,6 +32,10 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
   File? _file;
   bool _failed = false;
 
+  /// طبقة فك التكبير الحالية؛ تتغير عند عبور درجة فقط حتى لا
+  /// يعاد فك الصورة مع كل إطار قرص أو حركة نقرة مزدوجة.
+  double _decodeTier = 1;
+
   @override
   void initState() {
     super.initState();
@@ -37,7 +46,24 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
         )..addListener(() {
           if (_tween != null) _tc.value = _tween!.value;
         });
+    _tc.addListener(_syncDecodeTier);
     _load();
+  }
+
+  /// ترقية/تخفيض طبقة الفك مع التكبير الفعلي للصفحة النشطة
+  /// فقط؛ الجار يعود لمقاس الشاشة فيحرر ذاكرة الترقية.
+  void _syncDecodeTier() {
+    final tier = widget.isActivePage
+        ? viewerZoomDecodeTier(_tc.value.getMaxScaleOnAxis())
+        : 1.0;
+    if (tier == _decodeTier || !mounted) return;
+    setState(() => _decodeTier = tier);
+  }
+
+  @override
+  void didUpdateWidget(_ZoomablePhotoPage oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.isActivePage != widget.isActivePage) _syncDecodeTier();
   }
 
   Future<void> _load() async {
@@ -57,6 +83,7 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
 
   @override
   void dispose() {
+    _tc.removeListener(_syncDecodeTier);
     _anim.dispose();
     _tc.dispose();
     super.dispose();
@@ -155,6 +182,18 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
         child: CircularProgressIndicator(color: ThalabPalette.accent(context)),
       );
     }
+    // سقف فك (GAL-06): بمقاس الشاشة الفيزيائي للعرض والجيران،
+    // ويترقى مع طبقة التكبير للصفحة النشطة فقط، بسقف بكسلات
+    // صلب — لا فك للأصل الضخم كاملًا أبدًا.
+    final media = MediaQuery.of(context);
+    final decode = viewerDecodeSize(
+      sourceWidth: widget.asset.orientatedWidth,
+      sourceHeight: widget.asset.orientatedHeight,
+      viewportWidthPx: media.size.width * media.devicePixelRatio,
+      viewportHeightPx: media.size.height * media.devicePixelRatio,
+      zoomScale: _decodeTier,
+      isActivePage: widget.isActivePage,
+    );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
       onTap: widget.onToggleChrome,
@@ -180,8 +219,13 @@ class _ZoomablePhotoPageState extends State<_ZoomablePhotoPage>
             label:
                 widget.asset.title ??
                 AppLocalizations.of(context).galleryViewerPhoto,
-            child: Image.file(
-              _file!,
+            child: Image(
+              image: ResizeImage(
+                FileImage(_file!),
+                width: decode.width,
+                height: decode.height,
+                policy: ResizeImagePolicy.fit,
+              ),
               fit: BoxFit.contain,
               filterQuality: FilterQuality.high,
               gaplessPlayback: true,
