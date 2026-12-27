@@ -1021,8 +1021,12 @@ class AdhanService : Service() {
     // كتم صريح من شاشة الأذان: مستقل عن الصامت؛ الأذان يكمل
     // تقدّمه صامتًا وإلغاء الكتم يرجّع الصوت عند موضعه.
     private var userMuted = false
-    // مكالمة/تركيز صوت ضائع: كتم مؤقت حتى يرجع التركيز أو تنتهي
-    // المكالمة، فلا يعلو الأذان فوق مكالمة ولا يضيع موضعه.
+    // كتمان مؤقتان منفصلان (ADH-03): مكالمة جارية، وفقدان تركيز
+    // صوت. كانا علمًا واحدًا فمراقب المكالمة يلغي كتم فقدان
+    // التركيز خلال ثانية وعودة التركيز تلغي كتم المكالمة. كل
+    // مسار يكتب علمه فقط، ولا يرجع الصوت إلا بزوال السببين،
+    // والأذان يكمل تقدّمه صامتًا فلا يضيع موضعه.
+    private var callMuted = false
     private var focusMuted = false
     private val callWatcher = object : Runnable {
         override fun run() {
@@ -1030,8 +1034,8 @@ class AdhanService : Service() {
             val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val inCall = audio.mode == AudioManager.MODE_IN_CALL ||
                 audio.mode == AudioManager.MODE_IN_COMMUNICATION
-            if (inCall != focusMuted) {
-                focusMuted = inCall
+            if (inCall != callMuted) {
+                callMuted = inCall
                 applyEffectiveVolume()
                 publishState()
             }
@@ -1048,9 +1052,9 @@ class AdhanService : Service() {
                 publishState()
             }
             AudioManager.AUDIOFOCUS_GAIN -> {
-                val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                focusMuted = audio.mode == AudioManager.MODE_IN_CALL ||
-                    audio.mode == AudioManager.MODE_IN_COMMUNICATION
+                // عودة التركيز تزيل كتم التركيز وحده؛ مكالمة
+                // جارية يبقى كتمها بعلمها حتى تنتهي.
+                focusMuted = false
                 applyEffectiveVolume()
                 publishState()
             }
@@ -1131,6 +1135,7 @@ class AdhanService : Service() {
         muezzinName = intent?.getStringExtra("muezzinName") ?: ""
         muezzinId = muezzin
         userMuted = false
+        callMuted = false
         focusMuted = false
         val visibility = AdhanScreenVisibility.current(this)
         showScreenAutomatically = visibility.showAutomatically
@@ -1194,7 +1199,9 @@ class AdhanService : Service() {
                 "playing" to playbackStarted,
                 "waitingSilent" to waitingForNormal,
                 "userMuted" to userMuted,
-                "focusMuted" to focusMuted,
+                // الشاشة تعرض سببًا واحدًا «مكالمة/تركيز»:
+                // أيٌّ من العلمين يعني كتمًا مؤقتًا قائمًا.
+                "focusMuted" to (callMuted || focusMuted),
                 "ringer" to when (audio.ringerMode) {
                     AudioManager.RINGER_MODE_NORMAL -> "normal"
                     AudioManager.RINGER_MODE_VIBRATE -> "vibrate"
@@ -1207,14 +1214,14 @@ class AdhanService : Service() {
         )
     }
 
-    /** الحجم الفعلي: صامت/كتم مستخدم/مكالمة أيٌّ منها يكتم. */
+    /** الحجم الفعلي: صامت/كتم مستخدم/مكالمة/فقدان تركيز أيٌّ منها يكتم. */
     internal fun applyEffectiveVolume() {
         val mp = player ?: return
         try {
             val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             val silent = useRinger &&
                 audio.ringerMode != AudioManager.RINGER_MODE_NORMAL
-            val v = if (userMuted || focusMuted || silent) 0f else adhanVolume()
+            val v = if (userMuted || callMuted || focusMuted || silent) 0f else adhanVolume()
             mp.setVolume(v, v)
         } catch (e: Exception) {
             Log.e(TAG, "setVolume failed", e)
@@ -1531,8 +1538,10 @@ class AdhanService : Service() {
         try {
             // مكالمة جارية لحظة البدء: يبدأ صامتًا ويكمل موضعه،
             // والصوت يرجع وحده عند انتهاء المكالمة (callWatcher).
+            // علم المكالمة فقط: فقدان تركيز وصل أثناء البحث
+            // يبقى قائمًا حتى تعود عودة التركيز.
             val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
-            focusMuted = audio.mode == AudioManager.MODE_IN_CALL ||
+            callMuted = audio.mode == AudioManager.MODE_IN_CALL ||
                 audio.mode == AudioManager.MODE_IN_COMMUNICATION
             applyEffectiveVolume()
             mp.start()
