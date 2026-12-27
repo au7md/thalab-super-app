@@ -5292,14 +5292,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryViewerDeleteTitle => 'حذف من الجهاز؟';
 
   @override
-  String get galleryViewerDeleteVideoBody =>
-      'سيتم حذف هذا الفيديو نهائيًا من جهازك.';
-
-  @override
-  String get galleryViewerDeletePhotoBody =>
-      'سيتم حذف هذه الصورة نهائيًا من جهازك.';
-
-  @override
   String get galleryViewerDeleteFailed => 'لم يتم حذف الملف';
 
   @override

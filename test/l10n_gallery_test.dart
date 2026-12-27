@@ -79,14 +79,6 @@ void main() {
 
     test('عارض الوسائط والفيديو', () {
       expect(ar.galleryViewerDeleteTitle, 'حذف من الجهاز؟');
-      expect(
-        ar.galleryViewerDeleteVideoBody,
-        'سيتم حذف هذا الفيديو نهائيًا من جهازك.',
-      );
-      expect(
-        ar.galleryViewerDeletePhotoBody,
-        'سيتم حذف هذه الصورة نهائيًا من جهازك.',
-      );
       expect(ar.galleryViewerDeleteFailed, 'لم يتم حذف الملف');
       expect(
         ar.galleryViewerSlideshowRunning,
@@ -179,7 +171,6 @@ void main() {
         en.galleryPdfMaxImages(60),
         en.galleryPdfSavedAppFolder,
         en.galleryViewerDeleteTitle,
-        en.galleryViewerDeletePhotoBody,
         en.galleryViewerSlideshowRunning,
         en.galleryViewerPdfSavedAppFolder,
         en.galleryViewerPickAlbum,
