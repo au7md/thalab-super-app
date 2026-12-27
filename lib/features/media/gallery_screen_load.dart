@@ -71,34 +71,18 @@ extension _GalleryScreenLoad on _GalleryScreenState {
 
       int total = 0;
       List<AssetEntity> loaded = [];
-      int loadedFromPath = 0;
       if (allPath != null) {
         total = await allPath.assetCountAsync;
-        // التحديث الصامت تفاضلي أولًا (GAL-04): لا جلب لكل
-        // المحمل عند كل تغير وسائط. أي التباس يعيد null
-        // فيجري الجلب الكامل القديم كما هو.
-        final diff = silent
-            ? await _differentialRefresh(
-                path: allPath,
-                current: _allAssets,
-                oldTotal: _allTotal,
-                newTotal: total,
-              )
-            : null;
-        if (diff != null) {
-          loaded = diff.assets;
-          loadedFromPath = diff.loadedFromPath;
-        } else {
-          final want = silent
-              ? math.max(_allAssets.length, galleryScrollPageSize)
-              : galleryScrollPageSize;
-          final end = math.min(total, want);
-          if (end > 0) {
-            loaded = await allPath.getAssetListRange(start: 0, end: end);
-          }
-          loadedFromPath = loaded.length;
+        final want = silent
+            ? math.max(_allAssets.length, galleryScrollPageSize)
+            : galleryScrollPageSize;
+        final end = math.min(total, want);
+        if (end > 0) {
+          loaded = await allPath.getAssetListRange(start: 0, end: end);
         }
       }
+
+      final loadedFromPath = loaded.length;
       // لو الفهرس لسه ما شافش أصل اتحفظ دلوقتي، نحتفظ بيه في القائمة
       if (loaded.isNotEmpty || _recentSaves.isNotEmpty) {
         final ids = loaded.map((a) => a.id).toSet();
@@ -285,25 +269,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
     final meta = _selectedAlbum;
     if (meta == null) return;
     final total = await meta.path.assetCountAsync;
-    // صامت الألبوم تفاضلي كالمكتبة (GAL-04)، والالتباس
-    // يرجع للجلب الكامل القديم.
-    final diff = silent
-        ? await _differentialRefresh(
-            path: meta.path,
-            current: _albumAssets,
-            oldTotal: _albumTotal,
-            newTotal: total,
-          )
-        : null;
-    if (diff != null) {
-      if (!mounted) return;
-      _refresh(() {
-        _albumAssets = diff.assets;
-        _albumLoadedFromPath = diff.loadedFromPath;
-        _albumTotal = total;
-      });
-      return;
-    }
     final want = silent
         ? math.max(_albumAssets.length, galleryScrollPageSize)
         : galleryScrollPageSize;
@@ -317,97 +282,6 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       _albumLoadedFromPath = list.length;
       _albumTotal = total;
     });
-  }
-
-  /// تحديث صامت تفاضلي (GAL-04): نافذة رأس وفرق إجمالي
-  /// يحسمان لا-تغير/إضافة-رأس/حذف بلا جلب كل المحمل.
-  /// يعيد null عند أي التباس فيجري النداء الجلب الكامل
-  /// القديم، فلا قائمة ناقصة أو بائتة بصمت. القائمة
-  /// المعادة عناصرها من المحمل نفسه بهويتها (عدا جديد
-  /// الرأس)، فلا إعادة بناء مصغّرات ولا حسابات عرض.
-  Future<({List<AssetEntity> assets, int loadedFromPath})?>
-  _differentialRefresh({
-    required AssetPathEntity path,
-    required List<AssetEntity> current,
-    required int oldTotal,
-    required int newTotal,
-  }) async {
-    try {
-      final delta = newTotal - oldTotal;
-      final headWant = math.min(
-        newTotal,
-        galleryHeadWindowSize + (delta > 0 ? delta : 0),
-      );
-      if (headWant <= 0) return null;
-      final head = await path.getAssetListRange(start: 0, end: headWant);
-      final oldHeadIds = current
-          .take(galleryHeadWindowSize)
-          .map((a) => a.id)
-          .toList();
-      final plan = galleryPlanRefresh(
-        oldTotal: oldTotal,
-        newTotal: newTotal,
-        loaded: current.length,
-        oldHeadIds: oldHeadIds,
-        newHeadIds: head.map((a) => a.id).toList(),
-      );
-      switch (plan) {
-        case GalleryDiffAction.refetch:
-          return null;
-        case GalleryDiffAction.unchanged:
-          // رأس مطابق وإجمالي ثابت؛ مجسا وسط وذيل يحرّسان
-          // تبديلًا صافيًا صفرًا خارج النافذة قبل إبقاء القائمة.
-          for (final i in [current.length ~/ 2, current.length - 1]) {
-            final probe = await path.getAssetListRange(start: i, end: i + 1);
-            if (probe.isEmpty || probe.first.id != current[i].id) {
-              return null;
-            }
-          }
-          return (assets: current, loadedFromPath: current.length);
-        case GalleryDiffAction.prepend:
-          return (
-            assets: [...head.take(delta), ...current],
-            loadedFromPath: current.length + delta,
-          );
-        case GalleryDiffAction.spliceDeleted:
-          final splicedIds = await gallerySpliceDeleted(
-            oldIds: current.map((a) => a.id).toList(),
-            oldTotal: oldTotal,
-            newTotal: newTotal,
-            probe: (i) async {
-              final one = await path.getAssetListRange(start: i, end: i + 1);
-              return one.isEmpty ? null : one.first.id;
-            },
-          );
-          if (splicedIds == null) return null;
-          // تحقق أخير: رأس الملصوق يطابق النافذة المجلبة،
-          // وذيله يطابق مجسًا مفردًا، وإلا جلب كامل.
-          final check = math.min(splicedIds.length, head.length);
-          for (var i = 0; i < check; i++) {
-            if (splicedIds[i] != head[i].id) return null;
-          }
-          if (splicedIds.isNotEmpty) {
-            final tail = await path.getAssetListRange(
-              start: splicedIds.length - 1,
-              end: splicedIds.length,
-            );
-            if (tail.isEmpty || tail.first.id != splicedIds.last) {
-              return null;
-            }
-          }
-          final byId = {for (final a in current) a.id: a};
-          final assets = <AssetEntity>[];
-          for (final id in splicedIds) {
-            final asset = byId[id];
-            if (asset == null) return null;
-            assets.add(asset);
-          }
-          return (assets: assets, loadedFromPath: assets.length);
-      }
-    } catch (e) {
-      debugPrint('gallery differential refresh: $e');
-      return null;
-    }
   }
 
   Future<void> _loadFavAssets() async {
