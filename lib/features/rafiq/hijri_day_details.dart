@@ -307,7 +307,7 @@ extension _HijriDayDetails on _HijriEventsScreenState {
               trailing: Icon(thalabForwardChevron(context)),
               onTap: () {
                 setState(() {
-                  _viewHijriYear = occ.hijriYear;
+                  _viewHijriYear = HijriDates.clampYear(occ.hijriYear);
                   _viewHijriMonth = event.month;
                   _selectedHijriDay = event.day;
                 });

@@ -149,7 +149,7 @@ extension _HijriSettings on _HijriEventsScreenState {
 
   void _openJumpMonth(HijriCalendar todayH) {
     final l10n = AppLocalizations.of(context);
-    var year = _viewHijriYear;
+    var year = HijriDates.clampYear(_viewHijriYear);
     showModalBottomSheet<void>(
       context: context,
       backgroundColor: _cardBg,
@@ -175,7 +175,11 @@ extension _HijriSettings on _HijriEventsScreenState {
                   IconButton(
                     tooltip: l10n.commonPrevious,
                     icon: Icon(thalabBackChevron(context)),
-                    onPressed: () => setSheet(() => year--),
+                    onPressed: year <= HijriDates.minHijriYear
+                        ? null
+                        : () => setSheet(
+                            () => year = HijriDates.clampYear(year - 1),
+                          ),
                   ),
                   Text(
                     l10n.hijriMonthYear('', year).trim(),
@@ -187,7 +191,11 @@ extension _HijriSettings on _HijriEventsScreenState {
                   IconButton(
                     tooltip: l10n.commonNext,
                     icon: Icon(thalabForwardChevron(context)),
-                    onPressed: () => setSheet(() => year++),
+                    onPressed: year >= HijriDates.maxHijriYear
+                        ? null
+                        : () => setSheet(
+                            () => year = HijriDates.clampYear(year + 1),
+                          ),
                   ),
                 ],
               ),
@@ -217,7 +225,7 @@ extension _HijriSettings on _HijriEventsScreenState {
                       ),
                       onSelected: (_) {
                         setState(() {
-                          _viewHijriYear = year;
+                          _viewHijriYear = HijriDates.clampYear(year);
                           _viewHijriMonth = m;
                           _selectedHijriDay = 1;
                         });
@@ -235,7 +243,7 @@ extension _HijriSettings on _HijriEventsScreenState {
                       label: const SizedBox.shrink(),
                       onPressed: () {
                         setState(() {
-                          _viewHijriYear = todayH.hYear;
+                          _viewHijriYear = HijriDates.clampYear(todayH.hYear);
                           _viewHijriMonth = todayH.hMonth;
                           _selectedHijriDay = todayH.hDay;
                         });
@@ -250,7 +258,9 @@ extension _HijriSettings on _HijriEventsScreenState {
                       label: Text(l10n.ramadanTitle),
                       onPressed: () {
                         setState(() {
-                          _viewHijriYear = ramadanTargetYear(todayH);
+                          _viewHijriYear = HijriDates.clampYear(
+                            ramadanTargetYear(todayH),
+                          );
                           _viewHijriMonth = ramadanMonth;
                           _selectedHijriDay = 1;
                         });
