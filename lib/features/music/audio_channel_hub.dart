@@ -45,6 +45,19 @@ class AudioChannelHub {
     _owner.add(null);
   }
 
+  /// إخفاء إشعار الوسائط بفحص مالك (AUD-03): إشعار واحد للجلسة
+  /// كلها، فإخفاء غير المالك كان يقتل إشعار الطرف الجاري (موسيقى
+  /// تنتهي فتخفي تلاوة، والعكس). لا يخفي إلا المالك نفسه، أو حين
+  /// لا مالك (إشعار موقوف مؤقتًا بلا ادعاء ملكية). بعد الإخفاء
+  /// تُحرَّر الملكية، وتحريرها محروس فلا يمس مالكًا ادّعى أثناء
+  /// الإخفاء؛ وأمر الإخفاء يُرسل قبل أي تحديث لاحق فيصل النظام
+  /// بالترتيب فلا يمحو إشعار المالك الجديد.
+  Future<void> hideMediaNotification(String owner) async {
+    if (mediaOwner != null && mediaOwner != owner) return;
+    await invoke<bool>('hideMediaNotification');
+    releaseMedia(owner);
+  }
+
   /// أحداث أزرار إشعار التشغيل: {action: play_pause | next | prev | seekTo, positionMs?}
   Stream<Map<String, dynamic>> get mediaActions => _media.stream;
 
