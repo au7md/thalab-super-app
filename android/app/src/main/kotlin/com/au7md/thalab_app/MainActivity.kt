@@ -160,8 +160,12 @@ class MainActivity : FlutterFragmentActivity() {
     private var pendingAudioPermResult: MethodChannel.Result? = null
     private var pendingDeleteResult: MethodChannel.Result? = null
     private var pendingDeletedIds: ArrayList<String> = ArrayList()
-    private var pendingDeleteQueue: ArrayList<Pair<String, Uri>> = ArrayList()
-    private var pendingDeleteBatchIds: ArrayList<String> = ArrayList()
+    // (المعرّف، Uri، المسار) — المسار يرافق صاحبه لتنظيف ما بعد
+    // الموافقة فقط، لا لحذف خام قبلها.
+    private var pendingDeleteQueue: ArrayList<Triple<String, Uri, String>> =
+        ArrayList()
+    private var pendingDeleteBatch: ArrayList<Pair<String, String>> =
+        ArrayList()
 
     companion object {
         private const val REQ_REC_PERMS = 501
@@ -881,6 +885,9 @@ class MainActivity : FlutterFragmentActivity() {
      * حذف ملفات صوتية من مكتبة الجهاز. اللي التطبيق مالكه بيتمسح مباشرة،
      * والباقي في أندرويد 11+ محتاج موافقة المستخدم بنافذة النظام
      * (createDeleteRequest) — من غيرها الحذف كان بيفشل دايمًا بصمت.
+     * لا حذف بالمسار الخام قبل الموافقة: كان يسبق النافذة فيجعل رفض
+     * المستخدم بلا معنى إن كان المسار قابلًا للكتابة (AUD-04). المسار
+     * تنظيف بقايا فقط بعد نجاح MediaStore أو بعد موافقة النظام.
      */
     private fun deleteDeviceAudios(
         ids: List<String>,
@@ -890,9 +897,11 @@ class MainActivity : FlutterFragmentActivity() {
         // العقد: قائمة المعرّفات المحذوفة فعلًا، لا bool الكل أو لا شيء —
         // الدفعة المختلطة (ملكنا + غيرنا) لازم تبلّغ عن جزئها الناجح.
         val deleted = ArrayList<String>()
-        val remaining = ArrayList<Pair<String, Uri>>()
-        for (id in ids) {
+        val remaining = ArrayList<Triple<String, Uri, String>>()
+        for ((index, id) in ids.withIndex()) {
             if (id.toLongOrNull() == null) continue
+            // ids وpaths متوازيان من المتصلين؛ المسار لصاحبه وحده.
+            val path = paths.getOrNull(index) ?: ""
             val uri = Uri.withAppendedPath(
                 MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id
             )
@@ -902,14 +911,12 @@ class MainActivity : FlutterFragmentActivity() {
                 android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                 0
             }
-            if (rows > 0) deleted.add(id) else remaining.add(id to uri)
-        }
-        // ملفات على مسار يقدر التطبيق يوصله مباشرة (تسجيلاته الخاصة).
-        for (path in paths) {
-            try {
-                val f = File(path)
-                if (f.exists()) f.delete()
-            } catch (_: Exception) {
+            if (rows > 0) {
+                // مملوك وحُذف فعلًا: تنظيف بقايا مساره لا حذف جديد.
+                deleted.add(id)
+                deleteRawLeftover(path)
+            } else {
+                remaining.add(Triple(id, uri, path))
             }
         }
         if (remaining.isEmpty()) {
@@ -922,8 +929,8 @@ class MainActivity : FlutterFragmentActivity() {
                     pendingDeleteResult?.success(ArrayList<String>())
                     pendingDeleteResult = result
                     pendingDeletedIds = deleted
-                    pendingDeleteBatchIds =
-                        ArrayList(remaining.map { it.first })
+                    pendingDeleteBatch =
+                        ArrayList(remaining.map { it.first to it.third })
                     val pending = MediaStore.createDeleteRequest(
                         contentResolver, remaining.map { it.second }
                     )
@@ -933,6 +940,7 @@ class MainActivity : FlutterFragmentActivity() {
                 } catch (e: Exception) {
                     android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
                     pendingDeleteResult = null
+                    pendingDeleteBatch = ArrayList()
                     result.success(deleted)
                 }
             }
@@ -945,7 +953,29 @@ class MainActivity : FlutterFragmentActivity() {
                 pendingDeleteQueue = ArrayList(remaining)
                 requestNextRecoverableDelete()
             }
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q -> {
+                // قبل أندرويد 10 لا موافقة نظام أصلًا؛ تأكيد المستخدم
+                // داخل التطبيق وإذن التخزين القديم هما الموافقة، فالمسار
+                // الخام هو البديل الوحيد، ويُحسب فقط إن زال الملف فعلًا.
+                for (item in remaining) {
+                    if (item.third.isEmpty()) continue
+                    deleteRawLeftover(item.third)
+                    if (!File(item.third).exists()) deleted.add(item.first)
+                }
+                result.success(deleted)
+            }
             else -> result.success(deleted)
+        }
+    }
+
+    /** تنظيف بقايا ملف حُذف مملوكًا أو بعد موافقة — لا حذف مستقل. */
+    private fun deleteRawLeftover(path: String) {
+        if (path.isEmpty()) return
+        try {
+            val f = File(path)
+            if (f.exists()) f.delete()
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
         }
     }
 
@@ -957,8 +987,12 @@ class MainActivity : FlutterFragmentActivity() {
             return
         }
         try {
-            contentResolver.delete(next.second, null, null)
-            pendingDeletedIds.add(next.first)
+            // نجح بلا موافقة (مملوك): يُحسب ويُنظَّف مساره؛ صفر صفوف
+            // يعني لم يُحذف فلا حساب ولا تنظيف خام.
+            if (contentResolver.delete(next.second, null, null) > 0) {
+                pendingDeletedIds.add(next.first)
+                deleteRawLeftover(next.third)
+            }
             pendingDeleteQueue.removeAt(0)
             requestNextRecoverableDelete()
         } catch (e: android.app.RecoverableSecurityException) {
@@ -1639,20 +1673,27 @@ class MainActivity : FlutterFragmentActivity() {
                 // أندرويد 10: الموافقة على ملف واحد، نعيد حذفه ثم نكمل الطابور.
                 val current = pendingDeleteQueue.removeAt(0)
                 if (resultCode == RESULT_OK) {
+                    // وافق المستخدم: الحذف الآن، وتنظيف المسار بعده.
+                    // الرفض لا يمس الملف لا بـ MediaStore ولا خامًا.
                     try {
                         if (contentResolver.delete(current.second, null, null) > 0) {
                             pendingDeletedIds.add(current.first)
+                            deleteRawLeftover(current.third)
                         }
                     } catch (_: Exception) {
                     }
                 }
                 requestNextRecoverableDelete()
             } else {
-                // أندرويد 11+: النظام حذف الدفعة كلها عند الموافقة.
+                // أندرويد 11+: النظام حذف الدفعة كلها عند الموافقة،
+                // وتنظيف المسارات بعدها فقط؛ الرفض يبقي كل ملف كما هو.
                 if (resultCode == RESULT_OK) {
-                    pendingDeletedIds.addAll(pendingDeleteBatchIds)
+                    for (item in pendingDeleteBatch) {
+                        pendingDeletedIds.add(item.first)
+                        deleteRawLeftover(item.second)
+                    }
                 }
-                pendingDeleteBatchIds = ArrayList()
+                pendingDeleteBatch = ArrayList()
                 pendingDeleteResult?.success(pendingDeletedIds)
                 pendingDeleteResult = null
             }
