@@ -15,6 +15,12 @@ import androidx.core.content.ContextCompat
  *
  * الإشعار نفسه يبنيه MainActivity ويمرّره هنا عبر متغيّرات ثابتة (نفس العملية)،
  * فيظهر إشعار واحد فقط بدل إشعارين.
+ *
+ * الأنماط مجموعة لا نمط وحيد (AUD-02): تشغيل وتسجيل معًا محميان بنوع
+ * مركب، وإنهاء أحدهما يبقي حماية الآخر ويعيد إعلانها بنوعه وحده،
+ * فإيقاف التسجيل لا يقتل حماية موسيقى جارية ولا العكس. إشعار
+ * التسجيل هو المعروض عند اجتماعهما، وإشعار التشغيل منشور أصلًا
+ * من MainActivity فيعود واجهة الخدمة عند انتهاء التسجيل.
  */
 class AudioForegroundService : Service() {
 
@@ -37,24 +43,22 @@ class AudioForegroundService : Service() {
         @Volatile var recNotification: Notification? = null
         @Volatile var running: Boolean = false
 
-        /** النمط المطبق فعليًا داخل الخدمة؛ يُحدَّث عند معالجة النيات. */
-        @Volatile var activeMode: String = ""
+        /** الأنماط المطبقة فعليًا داخل الخدمة؛ تُحدَّث عند معالجة النيات. */
+        @Volatile var activeModes: Set<String> = emptySet()
 
-        // الرغبة الأحدث: تُسجَّل متزامنًا لحظة الأمر قبل إرسال النية،
-        // فإيقاف أو فصل يصل قبل معالجة نية بدء سابقة لا يسقط بناء على
-        // activeMode غير المحدَّث بعد، ولا يترك إشعارًا شبحيًا (AUD-01).
-        // النيات نفسها مرتبة داخل الخدمة بترتيب إرسالها، والرغبة تحسم
-        // ما تطبقه كل نية عند معالجتها إن سبقها أمر أحدث أو ضاعت نية.
+        // الرغبة الأحدث: مجموعة الأنماط المطلوب حمايتها، تُسجَّل
+        // متزامنًا لحظة الأمر قبل إرسال النية، فإيقاف أو فصل يصل قبل
+        // معالجة نية بدء سابقة لا يسقط بناء على حالة غير محدَّثة بعد،
+        // ولا يترك إشعارًا شبحيًا (AUD-01). النيات نفسها مرتبة داخل
+        // الخدمة بترتيب إرسالها، والرغبة تحسم ما تطبقه كل نية عند
+        // معالجتها إن سبقها أمر أحدث أو ضاعت نية.
         private val lock = Any()
-        private var desiredMode: String = ""
+        private val desiredModes = mutableSetOf<String>()
         private var desiredDetach: Boolean = false
 
         fun start(ctx: Context, mode: String) {
             synchronized(lock) {
-                // التسجيل يكسب: تشغيل موسيقى أثناء التسجيل لا يخطف
-                // إشعاره، ولو لم تُعالج نية بدء التسجيل بعد.
-                if (mode == MODE_PLAY && desiredMode == MODE_REC) return
-                desiredMode = mode
+                desiredModes.add(mode)
                 desiredDetach = false
             }
             try {
@@ -64,12 +68,10 @@ class AudioForegroundService : Service() {
                 ContextCompat.startForegroundService(ctx, i)
             } catch (_: Exception) {
                 // قد يُمنع التشغيل من الخلفية في أندرويد 12+؛ نكمل بدون
-                // خدمة، ونسحب الرغبة إن لم تكن مطبقة أصلًا حتى لا
-                // تُطبق لاحقًا بلا تشغيل فعلي.
+                // خدمة، ونسحب رغبة هذا النمط إن لم يكن مطبقًا أصلًا
+                // حتى لا تُطبق لاحقًا بلا تشغيل فعلي.
                 synchronized(lock) {
-                    if (desiredMode == mode && activeMode != mode) {
-                        desiredMode = ""
-                    }
+                    if (mode !in activeModes) desiredModes.remove(mode)
                 }
             }
         }
@@ -78,7 +80,7 @@ class AudioForegroundService : Service() {
         fun detach(ctx: Context, mode: String) =
             terminal(ctx, mode, ACTION_DETACH, detach = true)
 
-        /** يوقف الخدمة ويزيل إشعارها. */
+        /** يوقف حماية هذا النمط ويزيل إشعاره إن لم يبقَ غيره. */
         fun stop(ctx: Context, mode: String) =
             terminal(ctx, mode, ACTION_STOP, detach = false)
 
@@ -89,10 +91,10 @@ class AudioForegroundService : Service() {
             detach: Boolean,
         ) {
             synchronized(lock) {
-                // صاحب الرغبة الحالية فقط ينهيها؛ إيقاف نمط أقدم لا
-                // يقتل نمطًا أحدث سُجل بعده.
-                if (desiredMode != mode) return
-                desiredMode = ""
+                // صاحب رغبة قائمة فقط ينهيها؛ إيقاف نمط غير مرغوب
+                // لا يقتل حماية نمط آخر جارٍ.
+                if (mode !in desiredModes) return
+                desiredModes.remove(mode)
                 desiredDetach = detach
             }
             try {
@@ -101,20 +103,18 @@ class AudioForegroundService : Service() {
                     .putExtra(EXTRA_MODE, mode)
                 ctx.startService(i)
             } catch (_: Exception) {
-                // ضاعت النية: الرغبة المسجلة تحسم عند معالجة نية
-                // البدء إن لم تُعالج بعد، فلا إشعار شبحي منها.
+                // ضاعت النية: الرغبة المسجلة تحسم عند معالجة النية
+                // التالية، فلا حماية شبحية للنمط المنتهي منها.
             }
         }
 
-        /** أحدث رغبة مسجلة: النمط المطلوب، وفصل بدل إزالة عند الفراغ. */
-        internal fun desiredState(): Pair<String, Boolean> =
-            synchronized(lock) { desiredMode to desiredDetach }
+        /** أحدث رغبة مسجلة: الأنماط المطلوبة، وفصل بدل إزالة عند الفراغ. */
+        internal fun desiredState(): Pair<Set<String>, Boolean> =
+            synchronized(lock) { desiredModes.toSet() to desiredDetach }
 
-        /** فشل تطبيق نمط: اسحب رغبته إن كانت ما تزال هي الأحدث. */
-        internal fun withdrawDesired(mode: String) {
-            synchronized(lock) {
-                if (desiredMode == mode) desiredMode = ""
-            }
+        /** فشل تطبيق أنماط: اسحب رغبتها إن كانت ما تزال مسجلة. */
+        internal fun withdrawDesired(modes: Collection<String>) {
+            synchronized(lock) { desiredModes.removeAll(modes.toSet()) }
         }
     }
 
@@ -129,66 +129,91 @@ class AudioForegroundService : Service() {
         val mode = intent?.getStringExtra(EXTRA_MODE) ?: MODE_PLAY
         when (intent?.action) {
             ACTION_START -> {
-                // startForeground واجب بعد startForegroundService ولو
-                // سبقنا أمر أحدث؛ نطبق ثم نحسم بالرغبة الأحدث فورًا.
-                if (goForeground(mode, startId)) {
-                    val (desired, detach) = desiredState()
-                    if (desired != mode) {
-                        if (desired.isEmpty()) {
-                            // إيقاف أو فصل سُجل قبل معالجة هذا البدء:
-                            // طبّقه الآن بدل ترك إشعار شبحي.
-                            if (detach) detachForeground() else removeForeground()
-                            activeMode = ""
-                            stopSelf(startId)
-                        }
-                        // رغبة نمط آخر: نيته مرتبة بعدنا وستستبدل
-                        // الإشعار والنوع؛ لا نوقف الخدمة من تحتها.
+                val (desired, detach) = desiredState()
+                if (desired.isNotEmpty()) {
+                    // startForeground واجب بعد startForegroundService
+                    // ولو سبقنا أمر أحدث؛ نعلن حماية المجموعة كلها
+                    // بنوعها المركب وإشعار أولويتها.
+                    goForeground(desired, startId)
+                } else if (goForeground(setOf(mode), startId)) {
+                    // إيقاف أو فصل سُجل قبل معالجة هذا البدء: طبّقه
+                    // الآن بدل ترك إشعار شبحي.
+                    if (detach) detachForeground() else removeForeground()
+                    activeModes = emptySet()
+                    stopSelf(startId)
+                }
+            }
+            ACTION_DETACH, ACTION_STOP -> {
+                val (desired, _) = desiredState()
+                if (desired.isNotEmpty()) {
+                    // باقٍ مرغوب: حمايته تبقى وتُعاد إعلانها بنوعه
+                    // وحده، فيسقط نوع الميكروفون بانتهاء التسجيل
+                    // وتبقى الموسيقى محمية، والعكس.
+                    goForeground(desired, startId)
+                } else {
+                    if (intent.action == ACTION_DETACH) {
+                        detachForeground()
+                    } else {
+                        removeForeground()
                     }
+                    activeModes = emptySet()
+                    // برقم البدء: نية بدء أحدث مرتبة بعدنا تبقي الخدمة.
+                    stopSelf(startId)
                 }
-            }
-            ACTION_DETACH -> {
-                if (activeMode == mode) {
-                    detachForeground()
-                    activeMode = ""
-                }
-                // برقم البدء: نية بدء أحدث مرتبة بعدنا تبقي الخدمة.
-                stopSelf(startId)
-            }
-            ACTION_STOP -> {
-                if (activeMode == mode) {
-                    removeForeground()
-                    activeMode = ""
-                }
-                stopSelf(startId)
             }
             else -> {
                 // استدعاء غير متوقع: لا نترك خدمة أمامية بدون إشعار.
-                goForeground(mode, startId)
+                val (desired, _) = desiredState()
+                goForeground(if (desired.isEmpty()) setOf(mode) else desired, startId)
             }
         }
         return START_NOT_STICKY
     }
 
-    private fun goForeground(mode: String, startId: Int): Boolean {
-        val isRec = mode == MODE_REC
+    /**
+     * يعلن الأمامية لمجموعة أنماط: إشعار التسجيل عند وجوده وإلا
+     * التشغيل، ونوع مركب من المجموعة كلها. فشل الإعلان المركب مع
+     * بقاء تشغيل مرغوب يرجع لحماية التشغيل وحده بدل قتلها معه.
+     */
+    private fun goForeground(modes: Set<String>, startId: Int): Boolean {
+        if (tryForeground(modes)) return true
+        if (modes.size > 1 && MODE_PLAY in modes) {
+            withdrawDesired(listOf(MODE_REC))
+            if (tryForeground(setOf(MODE_PLAY))) return true
+        }
+        activeModes = emptySet()
+        withdrawDesired(modes)
+        // برقم البدء: فشل هذا الإعلان لا يقتل نية أحدث مرتبة بعده.
+        stopSelf(startId)
+        return false
+    }
+
+    private fun tryForeground(modes: Set<String>): Boolean {
+        val isRec = MODE_REC in modes
         val id = if (isRec) ID_REC else ID_PLAY
         val notification = (if (isRec) recNotification else playNotification) ?: fallbackNotification(isRec)
         return try {
             if (Build.VERSION.SDK_INT >= 29) {
-                val type = if (isRec && Build.VERSION.SDK_INT >= 30) TYPE_MICROPHONE else TYPE_MEDIA_PLAYBACK
-                startForeground(id, notification, type)
+                startForeground(id, notification, foregroundType(modes))
             } else {
                 startForeground(id, notification)
             }
-            activeMode = mode
+            activeModes = modes
             true
         } catch (e: Exception) {
             android.util.Log.w("Thalab", "AudioForegroundService: swallowed failure", e)
-            activeMode = ""
-            withdrawDesired(mode)
-            // برقم البدء: فشل هذا البدء لا يقتل نية أحدث مرتبة بعده.
-            stopSelf(startId)
             false
+        }
+    }
+
+    /** نوع مركب: تشغيل وتسجيل معًا بالنوعين، وكل وحده بنوعه. */
+    private fun foregroundType(modes: Set<String>): Int {
+        val play = MODE_PLAY in modes
+        val rec = MODE_REC in modes && Build.VERSION.SDK_INT >= 30
+        return when {
+            play && rec -> TYPE_MEDIA_PLAYBACK or TYPE_MICROPHONE
+            rec -> TYPE_MICROPHONE
+            else -> TYPE_MEDIA_PLAYBACK
         }
     }
 
@@ -227,7 +252,7 @@ class AudioForegroundService : Service() {
 
     override fun onDestroy() {
         running = false
-        activeMode = ""
+        activeModes = emptySet()
         super.onDestroy()
     }
 }
