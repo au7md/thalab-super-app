@@ -273,6 +273,14 @@ class RecitationsController extends ChangeNotifier {
   int sleepMinutesLeft = 0;
   Timer? _sleepTimer;
   int _gen = 0;
+
+  /// نية آخر ضغطة تشغيل عنصر: ضغطتان متتابعتان تفوز فيهما
+  /// الأخيرة، لا الأبطأ في تحميل الإعدادات أو حفظها.
+  int _playIntent = 0;
+
+  /// مصدر المشغّل الحالي يطابق العنصر المعروض فعلًا: بدء
+  /// أُلغي أو فشل قبل تعيين مصدره لا يُشغَّل فوقه مصدر سابق.
+  bool _currentSourceReady = false;
   DateTime _lastResumeSave = DateTime.fromMillisecondsSinceEpoch(0);
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<PlayerState>? _stateSub;
@@ -434,12 +442,20 @@ class RecitationsController extends ChangeNotifier {
     _mediaSub ??= _hub.mediaActions.listen(_onMediaAction);
     _ownerSub ??= _hub.mediaOwnerChanges.listen((owner) {
       // الصوتيات بدأت: صوت واحد في التطبيق، التلاوة تقف
-      // وتحفظ موضعها ولا تخطف الإشعار بإيقافها.
-      if (owner == 'music' && player.playing) {
-        _pausedForAdhan = false;
-        unawaited(player.pause());
-        unawaited(_saveResumeNow());
-        notifyListeners();
+      // وتحفظ موضعها ولا تخطف الإشعار بإيقافها. إبطال الجيل
+      // والنية حتى لو لم يخرج صوتها بعد (تحميل أو وقفة آيات)
+      // فلا يبدأ بدء معلّق فوق الموسيقى بعدها.
+      if (owner == 'music') {
+        _gen++;
+        _playIntent++;
+        final wasPlaying = player.playing;
+        if (wasPlaying || loadingSource) {
+          _pausedForAdhan = false;
+          loadingSource = false;
+          unawaited(player.pause());
+          unawaited(_saveResumeNow());
+          notifyListeners();
+        }
       }
     });
     _durationSub ??= player.durationStream.listen(
@@ -573,6 +589,10 @@ class RecitationsController extends ChangeNotifier {
     if (minutes > 0) {
       _sleepTimer = Timer(Duration(minutes: minutes), () async {
         sleepMinutesLeft = 0;
+        // إبطال بدء أو وقفة آيات معلّقة فلا يرجع الصوت بعد المؤقّت.
+        _gen++;
+        _playIntent++;
+        loadingSource = false;
         await player.pause();
         notifyListeners();
       });
@@ -588,7 +608,9 @@ class RecitationsController extends ChangeNotifier {
     int positionSeconds = 0,
     bool? fullSurah,
   }) async {
+    final intent = ++_playIntent;
     await ensureLoaded();
+    if (intent != _playIntent) return;
     if (fullSurah != null) {
       // اختيار صريح من الواجهة: «السورة كاملة» ملف واحد
       // متصل، و«آية بآية» قائمة متتابعة بلا فجوات.
@@ -597,6 +619,7 @@ class RecitationsController extends ChangeNotifier {
         reciterEdition: item.edition,
       );
       await settings.save();
+      if (intent != _playIntent) return;
     }
     queue = inQueue ?? [item];
     queueIndex = queue.indexOf(item);
@@ -726,16 +749,19 @@ class RecitationsController extends ChangeNotifier {
     current = item;
     currentVerse = verse.clamp(1, quran.getVerseCount(item.surah));
     loadingSource = true;
+    _currentSourceReady = false;
     lastErrorCode = null;
     notifyListeners();
     try {
       // صوت واحد في التطبيق: التلاوة توقف الصوتيات.
       await MusicController.instance.pause();
+      if (gen != _gen) return;
       final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
       if (ayahMode) {
         _surahTimings = const [];
         _surahTimingsKey = '';
-        await _startAyah(item);
+        await _startAyah(item, gen);
+        if (gen != _gen) return;
       } else {
         _playlistVerses = const [];
         if (_surahTimingsKey != item.key) {
@@ -747,24 +773,33 @@ class RecitationsController extends ChangeNotifier {
           item.surah,
           edition: item.edition,
         );
-        if (await QuranAudioStore.isDownloaded(
+        if (gen != _gen) return;
+        final downloaded = await QuranAudioStore.isDownloaded(
           item.surah,
           edition: item.edition,
-        )) {
+        );
+        if (gen != _gen) return;
+        if (downloaded) {
           await player.setFilePath(file.path);
+          if (gen != _gen) return;
           unawaited(QuranAudioStore.markUsed(file));
         } else {
           await player.setUrl(
             quranSurahAudioUrl(item.surah, edition: item.edition),
           );
+          if (gen != _gen) return;
         }
         if (positionSeconds > 0) {
           await player.seek(Duration(seconds: positionSeconds));
+          if (gen != _gen) return;
         }
       }
       if (gen != _gen) return;
+      _currentSourceReady = true;
       await player.setSpeed(settings.speed);
+      if (gen != _gen) return;
       await player.play();
+      if (gen != _gen) return;
       await _saveResumeNow();
     } catch (e) {
       if (gen == _gen) {
@@ -790,7 +825,7 @@ class RecitationsController extends ChangeNotifier {
   /// النطاق، فيحمّل المشغّل التالية مسبقًا وينتقل بلا قطع.
   /// مع التكرار/الوقفة يبقى التشغيل آيةً آية كما اختار
   /// المستخدم صراحة.
-  Future<void> _startAyah(RecitationItem item) async {
+  Future<void> _startAyah(RecitationItem item, int gen) async {
     final gapless =
         settings.repeat != QuranAudioRepeat.ayah && !settings.pauseBetweenAyahs;
     if (!gapless) {
@@ -800,9 +835,14 @@ class RecitationsController extends ChangeNotifier {
         global,
         edition: item.edition,
       );
-      if (await file.exists() &&
-          await file.length() >= kQuranAyahAudioMinValidBytes) {
+      if (gen != _gen) return;
+      final usable =
+          await file.exists() &&
+          await file.length() >= kQuranAyahAudioMinValidBytes;
+      if (gen != _gen) return;
+      if (usable) {
         await player.setFilePath(file.path);
+        if (gen != _gen) return;
         unawaited(QuranAudioStore.markUsed(file));
       } else {
         await player.setUrl(
@@ -839,8 +879,12 @@ class RecitationsController extends ChangeNotifier {
         global,
         edition: item.edition,
       );
-      if (await file.exists() &&
-          await file.length() >= kQuranAyahAudioMinValidBytes) {
+      if (gen != _gen) return;
+      final usable =
+          await file.exists() &&
+          await file.length() >= kQuranAyahAudioMinValidBytes;
+      if (gen != _gen) return;
+      if (usable) {
         sources.add(AudioSource.file(file.path));
       } else {
         sources.add(
@@ -853,6 +897,7 @@ class RecitationsController extends ChangeNotifier {
         );
       }
     }
+    if (gen != _gen) return;
     await player.setAudioSource(
       ConcatenatingAudioSource(children: sources),
       initialIndex: 0,
@@ -861,6 +906,7 @@ class RecitationsController extends ChangeNotifier {
   }
 
   Future<void> togglePlay() async {
+    _playIntent++;
     if (current == null) {
       await playResume();
       return;
@@ -874,12 +920,25 @@ class RecitationsController extends ChangeNotifier {
       notifyListeners();
       return;
     }
+    if (loadingSource) {
+      // ضغطة أثناء تحميل المصدر تلغي نية التشغيل: إبطال الجيل
+      // يوقف البدء المعلّق عند أول فحص بعد انتظاره الحالي،
+      // فلا يخرج صوت بعد أن قصد المستخدم الإيقاف.
+      _gen++;
+      loadingSource = false;
+      _playlistVerses = const [];
+      await player.pause();
+      await _saveResumeNow();
+      notifyListeners();
+      return;
+    }
     if (player.playing) {
       await player.pause();
       await _saveResumeNow();
     } else {
       await MusicController.instance.pause();
-      if (player.processingState == ProcessingState.completed) {
+      if (player.processingState == ProcessingState.completed ||
+          !_currentSourceReady) {
         await _start(current!, verse: currentVerse);
       } else {
         await player.play();
@@ -906,6 +965,7 @@ class RecitationsController extends ChangeNotifier {
   /// السابق/التالي: آية بآية داخل السورة ثم عنصر الطابور،
   /// وسورة كاملة تنتقل لعنصر الطابور المجاور.
   Future<void> step(int delta) async {
+    _playIntent++;
     final item = current;
     if (item == null) return;
     final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
@@ -960,6 +1020,7 @@ class RecitationsController extends ChangeNotifier {
   Future<void> _onCompleted() async {
     if (_handlingComplete || current == null) return;
     _handlingComplete = true;
+    final gen = _gen;
     try {
       final item = current!;
       final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
@@ -994,6 +1055,9 @@ class RecitationsController extends ChangeNotifier {
             await Future<void>.delayed(
               Duration(seconds: settings.pauseSeconds),
             );
+            // إيقاف صريح أو بدء آخر أو مؤقّت نوم أثناء الوقفة
+            // يبطل الجيل: لا تبدأ الآية التالية فوق قصد أحدث.
+            if (gen != _gen || current != item) return;
           }
           _resetRepeats();
           final nextItem = next.$1 == item.surah
@@ -1117,7 +1181,11 @@ class RecitationsController extends ChangeNotifier {
   /// وتحرير الجلسة، والاستكمال يبقى في الركن.
   Future<void> stopMediaSession() async {
     _pausedForAdhan = false;
-    if (player.playing) await player.pause();
+    // إبطال بدء أو وقفة آيات معلّقة فلا يرجع الصوت بعد الإيقاف.
+    _gen++;
+    _playIntent++;
+    loadingSource = false;
+    await player.pause();
     await _saveResumeNow();
     // بفحص مالك وتحريره: لا يقتل إشعار موسيقى جارية.
     await _hub.hideMediaNotification('recitations');
