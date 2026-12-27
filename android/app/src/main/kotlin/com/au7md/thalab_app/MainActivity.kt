@@ -11,6 +11,7 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
 import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.SoundPool
@@ -224,6 +225,40 @@ class MainActivity : FlutterFragmentActivity() {
                         else window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
                     }
                     result.success(null)
+                } else {
+                    result.notImplemented()
+                }
+            }
+
+        // الانحراف المغناطيسي لشاشة القبلة (R-12): البوصلة تقرأ
+        // الشمال المغناطيسي والقبلة محسوبة من الحقيقي، والفرق في
+        // مصر نحو ٤٫٥° شرقًا. GeomagneticField نموذج نظام من
+        // الإحداثيات والوقت فقط: بلا حساس وبلا إذن وبلا مكتبة.
+        // الارتفاع صفر: أثره على الانحراف مهمل عند ارتفاعات السكن.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/geomagnetic")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "declination") {
+                    val lat = call.argument<Double>("lat")
+                    val lng = call.argument<Double>("lng")
+                    if (lat == null || lng == null ||
+                        lat.isNaN() || lng.isNaN() ||
+                        lat < -90.0 || lat > 90.0 ||
+                        lng < -180.0 || lng > 180.0
+                    ) {
+                        result.error(
+                            "bad_coordinates",
+                            "lat/lng out of range",
+                            null
+                        )
+                    } else {
+                        val field = GeomagneticField(
+                            lat.toFloat(),
+                            lng.toFloat(),
+                            0f,
+                            System.currentTimeMillis()
+                        )
+                        result.success(field.declination.toDouble())
+                    }
                 } else {
                     result.notImplemented()
                 }

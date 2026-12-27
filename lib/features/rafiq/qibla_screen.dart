@@ -8,6 +8,7 @@ import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
 import '../../core/haptics.dart';
+import '../../core/magnetic_declination.dart';
 import '../../core/screen_awake.dart';
 
 import 'package:geolocator/geolocator.dart';
@@ -59,11 +60,18 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   static const double _kaabaRadius = 88;
   static const double _compassSize = 288;
 
-  /// Smoothed compass heading; raw magnetometer readings jitter several
-  /// degrees, which made the dial shake and the aligned state flicker.
+  /// Smoothed compass heading in true north; raw magnetometer
+  /// readings jitter several degrees, which made the dial shake and
+  /// the aligned state flicker.
   /// يُحدَّث من اشتراك الحساس لا من build: تنعيم داخل build كان
   /// يتقدم مع كل إعادة بناء لأي سبب فينحرف عن قراءات الحساس.
   double? _smoothedHeading;
+
+  /// الانحراف المغناطيسي لموقع الشاشة الحالي بالدرجات (شرقي موجب):
+  /// البوصلة تقرأ الشمال المغناطيسي والقبلة محسوبة من الحقيقي،
+  /// فتُصحَّح كل قراءة به قبل التنعيم. صفر حتى يردّ النظام أو عند
+  /// فشل القناة — أي سلوك ما قبل التصحيح، لا انهيار.
+  double _declinationDeg = 0;
   double? _compassAccuracy;
   StreamSubscription<CompassEvent>? _compassSub;
 
@@ -129,16 +137,43 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     // الهاتف وينتظر المحاذاة بلا لمس، فلا تنطفئ الشاشة في وجهه.
     ScreenAwake.apply(true);
     _compassSub = FlutterCompass.events?.listen(_onCompassEvent);
+    _refreshDeclination();
     _loadCoordinates();
+  }
+
+  /// يجلب انحراف موقع الشاشة الحالي من GeomagneticField الأصلي.
+  /// يُنادى عند الفتح وكلما تغيّرت الإحداثيات (محفوظة/GPS/مدينة):
+  /// الانحراف خاص بالمكان، وردّ متأخر لموقع سابق يُهمل بمطابقة
+  /// الإحداثيات فلا يصحّح قراءات مكان بانحراف مكان آخر.
+  Future<void> _refreshDeclination() async {
+    final lat = _lat;
+    final lng = _lng;
+    final value = await MagneticDeclination.declinationDeg(lat, lng);
+    if (!mounted || value == null || lat != _lat || lng != _lng) return;
+    if (value == _declinationDeg) return;
+    setState(() {
+      // إزاحة الاتجاه المنعّم بفرق التصحيح نفسه حتى ينعكس فورًا
+      // على القرص والمحاذاة ولو ثبت الهاتف بلا حدث حساس جديد.
+      final smoothed = _smoothedHeading;
+      if (smoothed != null) {
+        _smoothedHeading = QiblaMath.normalize360(
+          smoothed + (value - _declinationDeg),
+        );
+      }
+      _declinationDeg = value;
+    });
   }
 
   void _onCompassEvent(CompassEvent event) {
     final raw = event.heading;
     if (!mounted || raw == null) return;
+    // قراءة الحساس مغناطيسية؛ التصحيح للشمال الحقيقي قبل التنعيم
+    // فالقرص والمحاذاة واهتزاز الوصول كلها على مرجع القبلة نفسه.
+    final trueRaw = QiblaMath.trueHeading(raw, _declinationDeg);
     final previous = _smoothedHeading;
     final smoothed = previous == null
-        ? QiblaMath.normalize360(raw)
-        : QiblaMath.smoothHeading(previous, raw, 0.25);
+        ? trueRaw
+        : QiblaMath.smoothHeading(previous, trueRaw, 0.25);
     final accuracyChanged =
         (event.accuracy ?? 0) > 25 != ((_compassAccuracy ?? 0) > 25);
     _smoothedHeading = smoothed;

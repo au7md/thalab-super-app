@@ -79,6 +79,18 @@ class QiblaMath {
     return r * c;
   }
 
+  /// Converts a magnetic compass heading to a true-north heading.
+  ///
+  /// Phone compasses read magnetic north, while [qiblaBearing] is
+  /// measured from true north. [declinationDeg] is the local magnetic
+  /// declination (east positive, west negative — Android's
+  /// GeomagneticField convention), so true = magnetic + declination.
+  /// In Egypt declination is roughly +4.5°, about the whole
+  /// [alignedToleranceDeg] budget, so skipping this correction tilts
+  /// the dial by that much everywhere.
+  static double trueHeading(double magneticDeg, double declinationDeg) =>
+      normalize360(magneticDeg + declinationDeg);
+
   /// One step of circular exponential smoothing for compass headings.
   ///
   /// Moves [previous] toward [next] along the shortest arc by fraction
