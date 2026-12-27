@@ -2517,6 +2517,7 @@
     }
   },
   "galleryViewerVideoPlayFailed": "This video couldn't be played",
+  "galleryViewerVideoUnsupportedFormat": "This video couldn't be played — its format may not be supported on this device",
   "galleryViewerPortraitView": "Portrait view",
   "galleryViewerRotateScreen": "Rotate screen",
   "galleryViewerPlaybackOptions": "Playback options",
