@@ -58,14 +58,19 @@ object VideoEditChannel {
     }
 
     private fun cancelActive(message: String) {
-        val wasActive = active != null
-        active?.cancel()
+        val transformer = active
+        val output = activeOutput
+        val result = pending
+        // نفصل الهوية والحالة قبل cancel(): حدث الملغي المتأخر (onError أو
+        // onCompleted) يجد active ليست هو فيُتجاهل، فلا يصفّر حالة تصدير
+        // جديد بدأ بعده ولا يحذف ناتجه ولا يُنهي نتيجته المنتظرة.
         active = null
-        // ملف جزئي من تصدير ملغي لا يبقى على القرص كأنه ناتج صالح.
-        if (wasActive) activeOutput?.let { runCatching { File(it).delete() } }
         activeOutput = null
-        pending?.error("cancelled", message, null)
         pending = null
+        transformer?.cancel()
+        // ملف جزئي من تصدير ملغي لا يبقى على القرص كأنه ناتج صالح.
+        if (transformer != null) output?.let { runCatching { File(it).delete() } }
+        result?.error("cancelled", message, null)
     }
 
     private fun handleTrim(context: Context, call: MethodCall, result: MethodChannel.Result) {
@@ -127,9 +132,13 @@ object VideoEditChannel {
         }
         val edited = editedBuilder.build()
 
-        val transformer = Transformer.Builder(context)
+        // المستمع يحتاج هوية Transformer نفسه ليحرس حدثه: حدث تصدير أُلغي
+        // أو استُبدل قد يصل بعد بدء الجديد، فلا يلمس حالته ولا ناتجه.
+        lateinit var transformer: Transformer
+        transformer = Transformer.Builder(context)
             .addListener(object : Transformer.Listener {
                 override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                    if (active !== transformer) return
                     active = null
                     activeOutput = null
                     val p = pending
@@ -142,11 +151,12 @@ object VideoEditChannel {
                     exportResult: ExportResult,
                     exportException: ExportException
                 ) {
+                    if (active !== transformer) return
                     active = null
-                    activeOutput?.let { runCatching { File(it).delete() } }
                     activeOutput = null
                     val p = pending
                     pending = null
+                    runCatching { File(output).delete() }
                     p?.error("export_failed", exportException.message ?: ThalabLocale.pick(context, "فشل التصدير", "Export failed"), null)
                 }
             })
@@ -159,9 +169,11 @@ object VideoEditChannel {
         try {
             transformer.start(edited, output)
         } catch (e: Exception) {
-            active = null
-            activeOutput = null
-            pending = null
+            if (active === transformer) {
+                active = null
+                activeOutput = null
+                pending = null
+            }
             runCatching { File(output).delete() }
             result.error("export_failed", e.message ?: ThalabLocale.pick(context, "فشل التصدير", "Export failed"), null)
             return
