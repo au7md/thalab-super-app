@@ -32,6 +32,7 @@ import 'gallery_trash_screen.dart';
 import 'gallery_collage_screen.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
+import 'gallery_permission_resume.dart';
 import 'gallery_paging.dart';
 import 'gallery_refresh_diff.dart';
 import 'media_file_info.dart';
@@ -60,7 +61,8 @@ class GalleryScreen extends StatefulWidget {
   State<GalleryScreen> createState() => _GalleryScreenState();
 }
 
-class _GalleryScreenState extends State<GalleryScreen> {
+class _GalleryScreenState extends State<GalleryScreen>
+    with WidgetsBindingObserver {
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
   static const String _favKey = 'gallery_favorite_ids';
@@ -200,6 +202,10 @@ class _GalleryScreenState extends State<GalleryScreen> {
         ? 0
         : widget.initialCategoryIndex.clamp(0, _categoryCount - 1);
     _scroll.addListener(_onScroll);
+    // GAL-02: منح الإذن من إعدادات النظام يحدث والتطبيق في
+    // الخلفية؛ إعادة الفحص عند العودة (resumed) وحدها تُظهر
+    // المعرض دون إغلاقه وإعادة فتحه.
+    WidgetsBinding.instance.addObserver(this);
     _loadAssets();
     // أي تغيير في وسائط الجهاز (تصوير/حذف/حفظ من التطبيق) يحدّث المعرض بصمت
     PhotoManager.addChangeCallback(_onMediaChanged);
@@ -209,7 +215,26 @@ class _GalleryScreenState extends State<GalleryScreen> {
   }
 
   @override
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || _disposed || !mounted) return;
+    switch (galleryResumeAction(
+      hasPermission: _hasPermission,
+      isLimited: _isLimited,
+      isLoading: _isLoading,
+    )) {
+      case GalleryResumeAction.reload:
+        _loadAssets();
+      case GalleryResumeAction.silentReload:
+        _loadAssets(silent: true);
+      case GalleryResumeAction.none:
+        break;
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _disposed = true;
     _verifyToken++; // إلغاء أي تحقق جارٍ عند إغلاق الشاشة
     _changeDebounce?.cancel();
