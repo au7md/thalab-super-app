@@ -1,7 +1,7 @@
 // ركنا «صدقة جارية» و«ملاحظات سريعة» الموحّدان: منطق
 // الاستمرارية، ترتيب/حفظ الملاحظات، توصيل السجل (وحذف النسبة
 // وفرق التواريخ منه)، وتدفقات الشاشتين بحفظ محلي حقيقي
-// وبمفاتيح موحّدة واحدة (more_sadaqah_* وmore_quick_notes_v1).
+// بمفاتيح موحّدة واحدة (more_sadaqah_*).
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -9,7 +9,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_registry.dart';
-import 'package:thalab_app/features/more/quick_notes_screen.dart';
 import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -127,78 +126,21 @@ void main() {
     });
   });
 
-  group('ملاحظات سريعة: حفظ وترتيب', () {
-    QuickNote note(
-      String id, {
-      bool pinned = false,
-      int updated = 0,
-      String text = 'نص',
-    }) => QuickNote(
-      id: id,
-      text: text,
-      pinned: pinned,
-      createdAtMs: updated,
-      updatedAtMs: updated,
-    );
-
-    test('المثبّتة أولًا ثم الأحدث تعديلًا', () {
-      final sorted = quickNotesSorted([
-        note('a', updated: 300),
-        note('b', pinned: true, updated: 100),
-        note('c', updated: 200),
-        note('d', pinned: true, updated: 400),
-      ]);
-      expect(sorted.map((n) => n.id), ['d', 'b', 'a', 'c']);
-    });
-
-    test('ترميز وفكّ يحفظان النص والتثبيت والتواريخ', () {
-      final notes = [
-        note('1', pinned: true, updated: 123, text: 'ملاحظة\nبسطرين'),
-        note('2', updated: 456, text: 'ثانية'),
-      ];
-      final back = quickNotesDecode(quickNotesEncode(notes));
-      expect(back.length, 2);
-      expect(back.first.text, 'ملاحظة\nبسطرين');
-      expect(back.first.pinned, isTrue);
-      expect(back.last.updatedAtMs, 456);
-    });
-
-    test('بيانات تالفة لا تُسقط الشاشة', () {
-      expect(quickNotesDecode(null), isEmpty);
-      expect(quickNotesDecode(''), isEmpty);
-      expect(quickNotesDecode('ليس json'), isEmpty);
-      expect(quickNotesDecode('{"a":1}'), isEmpty);
-      expect(
-        quickNotesDecode(
-          '[{"id":"1","text":"سليمة"},42,{"id":"","text":"x"},'
-          '{"id":"2","text":"  "}]',
-        ).map((n) => n.id),
-        ['1'],
-      );
-    });
-  });
-
   group('سجل المزيد', () {
-    test(
-      'صدقة جارية وملاحظات سريعة موصولتان، والنسبة وفرق التواريخ محذوفان',
-      () {
-        expect(MoreRegistry.byId('sadaqah'), isNull);
-        expect(MoreRegistry.byId('notes'), isNotNull);
-        expect(MoreRegistry.byId('percent'), isNull);
-        expect(MoreRegistry.byId('date_diff'), isNull);
-        // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
-        expect(MoreRegistry.byId('age'), isNull);
-        expect(MoreRegistry.byId('password'), isNull);
-        expect(MoreRegistry.byId('text'), isNull);
-      },
-    );
+    test('الدفتر والنسبة وفرق التواريخ محذوفون من السجل', () {
+      expect(MoreRegistry.byId('sadaqah'), isNull);
+      expect(MoreRegistry.byId('notes'), isNull);
+      expect(MoreRegistry.byId('percent'), isNull);
+      expect(MoreRegistry.byId('date_diff'), isNull);
+      expect(MoreRegistry.byId('text'), isNull);
+    });
 
-    test('عنوانا الركنين ووصفاهما بالعربية والإنجليزية', () {
+    test('عنوان المنبّه ووصفه بالعربية والإنجليزية', () {
       final ar = lookupAppLocalizations(const Locale('ar'));
       final en = lookupAppLocalizations(const Locale('en'));
-      expect(MoreRegistry.byId('notes')!.titleFor(ar), 'دفتر الثعلب');
-      expect(MoreRegistry.byId('notes')!.titleFor(en), 'Fox Notebook');
-      expect(MoreRegistry.byId('notes')!.subtitleFor(en), isNotEmpty);
+      expect(MoreRegistry.byId('alarm')!.titleFor(ar), isNotEmpty);
+      expect(MoreRegistry.byId('alarm')!.titleFor(en), isNotEmpty);
+      expect(MoreRegistry.byId('alarm')!.subtitleFor(en), isNotEmpty);
     });
   });
 
@@ -435,127 +377,6 @@ void main() {
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('ذكّرني كل يوم'), findsOneWidget);
       expect(tester.takeException(), isNull);
-      await unmountScreen(tester);
-    });
-  });
-
-  group('شاشة ملاحظات سريعة', () {
-    testWidgets('إضافة وتثبيت وحذف مع تراجع، وكلها محفوظة محليًا', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      await renderScreen(tester, const QuickNotesScreen());
-      expect(find.text('دفترك فاضي لسه'), findsOneWidget);
-
-      await tester.tap(find.text('ورقة جديدة…'));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      // شريط الإنشاء يفتح «ورقة جديدة» بأنواعها، ومنها الملاحظة النصية.
-      expect(find.text('ورقة جديدة'), findsOneWidget);
-      await tester.tap(find.text('ملاحظة'));
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      await tester.enterText(find.byType(TextField).last, 'اشتري خبزًا');
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.byIcon(Icons.arrow_back_rounded).last);
-      for (var i = 0; i < 20; i++) {
-        await tester.pump(const Duration(milliseconds: 100));
-      }
-      expect(find.text('اشتري خبزًا'), findsOneWidget);
-      var prefs = await SharedPreferences.getInstance();
-      var saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-      expect(saved.single.text, 'اشتري خبزًا');
-      expect(saved.single.pinned, isFalse);
-
-      await tester.tap(find.byIcon(Icons.push_pin_outlined));
-      await tester.pump(const Duration(milliseconds: 300));
-      prefs = await SharedPreferences.getInstance();
-      saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-      expect(saved.single.pinned, isTrue);
-
-      await tester.tap(find.byIcon(Icons.delete_outline_rounded).first);
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('اشتري خبزًا'), findsNothing);
-      prefs = await SharedPreferences.getInstance();
-      // الحذف في دفتر الثعلب نقل للسلة، لا حذف نهائي.
-      expect(
-        quickNotesDecode(prefs.getString(quickNotesPrefsKey)).single.trashed,
-        isTrue,
-      );
-
-      await tester.pump(const Duration(milliseconds: 700));
-      await tester.tap(find.text('تراجع'));
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('اشتري خبزًا'), findsOneWidget);
-      prefs = await SharedPreferences.getInstance();
-      saved = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-      expect(saved.single.pinned, isTrue);
-      await unmountScreen(tester);
-    });
-
-    testWidgets('الملاحظات المحفوظة تظهر مثبّتتها أولًا عند الفتح', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        quickNotesPrefsKey: quickNotesEncode([
-          const QuickNote(
-            id: 'old-pinned',
-            text: 'مثبتة قديمة',
-            pinned: true,
-            createdAtMs: 100,
-            updatedAtMs: 100,
-          ),
-          const QuickNote(
-            id: 'new',
-            text: 'جديدة غير مثبتة',
-            pinned: false,
-            createdAtMs: 999,
-            updatedAtMs: 999,
-          ),
-        ]),
-      });
-      await renderScreen(tester, const QuickNotesScreen());
-      final pinnedY = tester.getTopLeft(find.text('مثبتة قديمة')).dy;
-      final newY = tester.getTopLeft(find.text('جديدة غير مثبتة')).dy;
-      expect(pinnedY, lessThan(newY));
-      await unmountScreen(tester);
-    });
-
-    testWidgets('البحث يصفّي الملاحظات ويُظهر غياب النتائج بصدق', (
-      tester,
-    ) async {
-      SharedPreferences.setMockInitialValues(<String, Object>{
-        quickNotesPrefsKey: quickNotesEncode([
-          const QuickNote(
-            id: '1',
-            text: 'شراء خبز',
-            pinned: false,
-            createdAtMs: 10,
-            updatedAtMs: 10,
-          ),
-          const QuickNote(
-            id: '2',
-            text: 'موعد الطبيب',
-            pinned: false,
-            createdAtMs: 20,
-            updatedAtMs: 20,
-          ),
-        ]),
-      });
-      await renderScreen(tester, const QuickNotesScreen());
-      expect(find.text('شراء خبز'), findsOneWidget);
-      expect(find.text('موعد الطبيب'), findsOneWidget);
-
-      await tester.enterText(find.byType(TextField).first, 'خبز');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('شراء خبز'), findsOneWidget);
-      expect(find.text('موعد الطبيب'), findsNothing);
-
-      await tester.enterText(find.byType(TextField).first, 'لا شيء هنا');
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('لا نتائج مطابقة لبحثك'), findsOneWidget);
       await unmountScreen(tester);
     });
   });

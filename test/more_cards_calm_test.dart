@@ -12,9 +12,7 @@ import 'support/screen_harness.dart';
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('البطاقات المتكاملة: أزواج متساوية وخزنة ونسخ عريضان', (
-    tester,
-  ) async {
+  testWidgets('البطاقات المتكاملة: منبّه وخزنة ونسخ عريضة', (tester) async {
     seedPreferences();
     tester.view.physicalSize = const Size(1080, 6600);
     tester.view.devicePixelRatio = 2.75;
@@ -25,14 +23,10 @@ void main() {
     }
     Size sizeOf(String id) =>
         tester.getSize(find.byKey(ValueKey('more-tool-$id')));
-    // منبّه/ملاحظات: الزوج نفس الحجم حرفيًا. كلمات المرور
-    // محذوفة وحاسبة العمر داخل الملف الشخصي فلا بطاقة لهما.
-    expect(sizeOf('alarm').width, closeTo(sizeOf('notes').width, 0.5));
-    expect(sizeOf('alarm').height, closeTo(sizeOf('notes').height, 0.5));
-    expect(find.byKey(const ValueKey('more-tool-password')), findsNothing);
-    expect(find.byKey(const ValueKey('more-tool-age')), findsNothing);
-    // الخزنة والنسخ وحول التطبيق بعرض الصف كله.
-    expect(sizeOf('vault').width, greaterThan(sizeOf('alarm').width * 1.8));
+    // المنبّه وحده ببطاقة عريضة بلا دفتر، والخزنة والنسخ
+    // وحول التطبيق بعرض الصف كله مثله.
+    expect(find.byKey(const ValueKey('more-tool-notes')), findsNothing);
+    expect(sizeOf('alarm').width, closeTo(sizeOf('vault').width, 0.5));
     expect(sizeOf('backup').width, closeTo(sizeOf('vault').width, 0.5));
     expect(
       tester.getSize(find.byKey(const ValueKey('more-about-card'))).width,

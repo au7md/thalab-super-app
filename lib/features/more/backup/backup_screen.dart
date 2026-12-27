@@ -322,10 +322,10 @@ class _BackupScreenState extends State<BackupScreen> {
       });
     } catch (e) {
       ErrorLog.instance.record(
-        'backup create failed',
+        'backup export failed',
         StackTrace.current,
         kind: 'backup',
-        where: 'backup:create',
+        where: 'backup:export',
         errorType: '${e.runtimeType}',
       );
       // لا نعرض نص الاستثناء الخام (مسار/تفاصيل منصة) للمستخدم،
@@ -416,7 +416,7 @@ class _BackupScreenState extends State<BackupScreen> {
         'backup export failed',
         StackTrace.current,
         kind: 'backup',
-        where: 'backup:export',
+        where: 'backup:export-file',
         errorType: '${e.runtimeType}',
       );
       _toast(l10n.backupCreateFailed);
@@ -428,26 +428,26 @@ class _BackupScreenState extends State<BackupScreen> {
   Map<String, int> _summary(Object? decoded) {
     final m = decoded is Map ? decoded : <String, dynamic>{};
     final prefs = m['prefs'];
-    var notes = 0;
+    var alarms = 0;
     if (prefs is Map) {
-      final raw = prefs['more_quick_notes_v1'];
+      final raw = prefs['alarm_alarms_v1'];
       if (raw is String && raw.isNotEmpty) {
         try {
           final list = jsonDecode(raw);
-          if (list is List) notes = list.length;
+          if (list is List) alarms = list.length;
         } catch (e) {
           ErrorLog.instance.record(
-            'backup summary: notes count decode failed',
+            'backup summary: alarms count decode failed',
             StackTrace.current,
             kind: 'backup',
-            where: 'backup:notes-count-decode',
+            where: 'backup:alarms-count-decode',
             errorType: '${e.runtimeType}',
           );
-          notes = 0;
+          alarms = 0;
         }
       }
     }
-    return {AppLocalizations.of(context).backupSummaryNotes: notes};
+    return {AppLocalizations.of(context).backupSummaryAlarms: alarms};
   }
 
   Object? jsonDecodeSafe(String s) {

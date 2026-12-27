@@ -9,11 +9,10 @@ import '../../l10n/app_localizations.dart';
 import 'alarm/alarm_screen.dart';
 import 'developer_sheet.dart';
 import 'more_corner_design.dart';
-import 'quick_notes_screen.dart';
 import '../../core/transitions.dart';
 
 /// عنصر واحد باقٍ في قسم «المزيد» بعد إعادة التنظيم
-/// (تصور 2026-12-25): منبّه الثعلب، ملاحظات سريعة، خزنة
+/// (تصور 2026-12-25): منبّه الثعلب، خزنة
 /// الثعلب السرية، النسخ
 /// الاحتياطي، عن المطوّر. ركن الطلاب وواحة التركيز ومنشئ
 /// QR خرجوا من «المزيد» نهائيًا فلا مدخل لهم هنا.
@@ -35,7 +34,6 @@ class MoreTool {
 
   String titleFor(AppLocalizations l10n) => switch (id) {
     'alarm' => l10n.moreToolAlarmTitle,
-    'notes' => l10n.moreNotesTitle,
     'vault' => l10n.moreToolVaultTitle,
     'backup' => l10n.moreToolBackupTitle,
     'developer' => l10n.settingsAboutDeveloperTitle,
@@ -44,7 +42,6 @@ class MoreTool {
 
   String subtitleFor(AppLocalizations l10n) => switch (id) {
     'alarm' => l10n.moreToolAlarmSubtitle,
-    'notes' => l10n.moreNotesSubtitle,
     'vault' => l10n.moreToolVaultSubtitle,
     'backup' => l10n.moreToolBackupSubtitle,
     'developer' => l10n.settingsAboutDeveloperSub,
@@ -57,7 +54,7 @@ Future<void> _push(BuildContext context, Widget page) async {
 }
 
 /// مداخل «المزيد» الباقية فقط، بترتيب ظهورها في التصور
-/// المعتمد: منبّه عريض، ملاحظات عريضة، خزنة عريضة،
+/// المعتمد: منبّه عريض وحده، خزنة عريضة،
 /// نسخ ثم حول التطبيق أسفل. كلمات المرور حُذفت نهائيًا
 /// 2026-12-26 وحاسبة العمر انتقلت داخل الملف الشخصي.
 class MoreRegistry {
@@ -69,12 +66,6 @@ class MoreRegistry {
       icon: Icons.alarm_rounded,
       color: MoreCornerColors.alarm,
       open: (c) => _push(c, const AlarmScreen()),
-    ),
-    MoreTool(
-      id: 'notes',
-      icon: Icons.sticky_note_2_rounded,
-      color: MoreCornerColors.notes,
-      open: (c) => _push(c, const QuickNotesScreen()),
     ),
     MoreTool(
       id: 'vault',

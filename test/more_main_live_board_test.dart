@@ -7,7 +7,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
-import 'package:thalab_app/features/more/quick_notes_screen.dart';
 import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -26,7 +25,7 @@ Future<void> _pumpTall(WidgetTester tester, Widget screen) async {
 void main() {
   setUpAll(loadFonts);
 
-  testWidgets('المتكاملة: قسمان يوميان وحماية وتطبيقك وحول التطبيق', (
+  testWidgets('المتكاملة: منبّه عريض وحده وحماية وتطبيقك وحول التطبيق', (
     tester,
   ) async {
     seedPreferences();
@@ -56,27 +55,20 @@ void main() {
     expect(find.text('حمايتك'), findsOneWidget);
     expect(find.text('تطبيقك'), findsOneWidget);
     expect(find.text('صندوق الأدوات'), findsNothing);
-    for (final id in [
-      'alarm',
-      'notes',
-      'vault',
-      'appearance',
-      'backup',
-      'developer',
-    ]) {
+    for (final id in ['alarm', 'vault', 'appearance', 'backup', 'developer']) {
       expect(find.byKey(ValueKey('more-tool-$id')), findsOneWidget, reason: id);
     }
     expect(find.byKey(const ValueKey('more-tool-share')), findsNothing);
-    expect(find.text('دفتر الثعلب'), findsOneWidget);
+    expect(find.byKey(const ValueKey('more-tool-notes')), findsNothing);
+    expect(find.text('دفتر الثعلب'), findsNothing);
     expect(find.byKey(const ValueKey('more-tool-text')), findsNothing);
     expect(find.text('محلل النصوص'), findsNothing);
-    // الترتيب: منبّه/ملاحظات صفًا، خزنة عريضة، نسخ ثم حول
-    // التطبيق. QR محذوف والمشاركة داخل حول التطبيق.
-    expect(find.byKey(const ValueKey('more-tool-qr')), findsNothing);
     double y(String id) =>
         tester.getTopLeft(find.byKey(ValueKey('more-tool-$id'))).dy;
-    expect(y('notes'), closeTo(y('alarm'), 1));
-    expect(y('vault'), greaterThan(y('notes')));
+    // الترتيب: منبّه عريض وحده، خزنة عريضة، المظهر واللغة
+    // في تطبيقك، ثم النسخ وحول التطبيق. الدفتر محذوف نهائيًا
+    // والمشاركة داخل حول التطبيق.
+    expect(y('vault'), greaterThan(y('alarm')));
     expect(y('appearance'), greaterThan(y('vault')));
     expect(y('backup'), greaterThan(y('appearance')));
     expect(find.byKey(const ValueKey('more-about-card')), findsOneWidget);
@@ -92,9 +84,6 @@ void main() {
     expect(find.text('ملاحظات ومشاركة'), findsNothing);
     expect(find.text('حاسبة النسبة المئوية'), findsNothing);
     expect(find.text('فرق التواريخ'), findsNothing);
-    // كلمات المرور محذوفة وحاسبة العمر داخل الملف الشخصي.
-    expect(find.byKey(const ValueKey('more-tool-age')), findsNothing);
-    expect(find.byKey(const ValueKey('more-tool-password')), findsNothing);
     expect(find.text('الإعدادات'), findsNothing);
     expect(find.text('الملف الشخصي'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -224,133 +213,8 @@ void main() {
     await unmountScreen(tester);
   });
 
-  group('ملاحظات سريعة الموحّدة: منطق الحفظ', () {
-    test('ترميز وفك وترتيب المثبت أولًا ثم الأحدث', () {
-      const notes = [
-        QuickNote(
-          id: '1',
-          text: 'قديمة',
-          pinned: false,
-          createdAtMs: 10,
-          updatedAtMs: 10,
-        ),
-        QuickNote(
-          id: '2',
-          text: 'مهمة',
-          pinned: true,
-          createdAtMs: 5,
-          updatedAtMs: 5,
-        ),
-        QuickNote(
-          id: '3',
-          text: 'جديدة',
-          pinned: false,
-          createdAtMs: 20,
-          updatedAtMs: 20,
-        ),
-      ];
-      final decoded = quickNotesDecode(quickNotesEncode(notes));
-      expect(quickNotesSorted(decoded).map((n) => n.id), ['2', '3', '1']);
-    });
-
-    test('JSON تالف أو عناصر تالفة لا تعطل، والصيغة الأقدم تُقرأ', () {
-      expect(quickNotesDecode('ليس json'), isEmpty);
-      expect(quickNotesDecode(null), isEmpty);
-      expect(
-        quickNotesDecode('[{"id":"1","text":"سليمة"},42,{"id":"","text":"x"}]')
-            .single
-            .text,
-        'سليمة',
-      );
-      // ملاحظة بلا createdAtMs (قبل التوحيد) تبقى ولا تُحذف.
-      expect(
-        quickNotesDecode(
-          '[{"id":"1","text":"قديمة","pinned":true,"updatedAtMs":9}]',
-        ).single.pinned,
-        isTrue,
-      );
-    });
-  });
-
-  testWidgets('شاشة الملاحظات الموحّدة: إضافة وبحث وتثبيت وحذف بتراجع', (
-    tester,
-  ) async {
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      quickNotesPrefsKey: quickNotesEncode(const [
-        QuickNote(
-          id: '1',
-          text: 'شراء خبز',
-          pinned: false,
-          createdAtMs: 10,
-          updatedAtMs: 10,
-        ),
-        QuickNote(
-          id: '2',
-          text: 'موعد الطبيب',
-          pinned: true,
-          createdAtMs: 5,
-          updatedAtMs: 5,
-        ),
-      ]),
-    });
-    await renderScreen(tester, const QuickNotesScreen());
-    expect(find.text('شراء خبز'), findsOneWidget);
-    expect(find.text('موعد الطبيب'), findsOneWidget);
-
-    // بحث بسيط يصفّي.
-    await tester.enterText(find.byType(TextField).first, 'خبز');
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('شراء خبز'), findsOneWidget);
-    expect(find.text('موعد الطبيب'), findsNothing);
-    await tester.enterText(find.byType(TextField).first, '');
-    await tester.pump(const Duration(milliseconds: 300));
-
-    // إضافة ورقة جديدة عبر «ورقة جديدة» ثم نوع الملاحظة تحفظ فعليًا.
-    await tester.tap(find.text('ورقة جديدة…'));
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('ورقة جديدة'), findsOneWidget);
-    await tester.tap(find.text('ملاحظة'));
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    await tester.enterText(find.byType(TextField).last, 'فكرة مشروع');
-    await tester.pump(const Duration(milliseconds: 300));
-    await tester.tap(find.byIcon(Icons.arrow_back_rounded).last);
-    for (var i = 0; i < 20; i++) {
-      await tester.pump(const Duration(milliseconds: 100));
-    }
-    expect(find.text('فكرة مشروع'), findsOneWidget);
-    var prefs = await SharedPreferences.getInstance();
-    expect(
-      quickNotesDecode(prefs.getString(quickNotesPrefsKey))
-          .any((n) => '${n.title} ${n.text}'.contains('فكرة مشروع')),
-      isTrue,
-    );
-
-    // حذف بلا تأكيد ينقل الورقة للسلة، وبتراجع فوري تعود.
-    final deleteButtons = find.byIcon(Icons.delete_outline_rounded);
-    await tester.ensureVisible(deleteButtons.first);
-    await tester.pump(const Duration(milliseconds: 700));
-    await tester.tap(deleteButtons.first);
-    await tester.pump(const Duration(milliseconds: 300));
-    prefs = await SharedPreferences.getInstance();
-    final afterDelete = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    expect(afterDelete.length, 3);
-    expect(afterDelete.where((n) => n.trashed), hasLength(1));
-    await tester.pump(const Duration(milliseconds: 700));
-    await tester.tap(find.text('تراجع'));
-    await tester.pump(const Duration(milliseconds: 300));
-    prefs = await SharedPreferences.getInstance();
-    final afterUndo = quickNotesDecode(prefs.getString(quickNotesPrefsKey));
-    expect(afterUndo.length, 3);
-    expect(afterUndo.where((n) => n.trashed), isEmpty);
-    await unmountScreen(tester);
-  });
-
   test(
-    'مفاتيح الصدقة والملاحظات الموحّدة تسافر محصورة، والبديلة محجوبة',
+    'مفاتيح الصدقة الموحّدة تسافر محصورة، والبديلة والدفتر محجوبان',
     () async {
       for (final key in [
         SadaqahPrefs.intention,
@@ -361,7 +225,6 @@ void main() {
         SadaqahPrefs.reminderHour,
         SadaqahPrefs.reminderMinute,
         SadaqahPrefs.doneLog,
-        quickNotesPrefsKey,
       ]) {
         expect(isBackupAllowedKey(key), isTrue, reason: key);
       }
@@ -374,6 +237,8 @@ void main() {
         'sadaqah_reminder_hour',
         'sadaqah_reminder_min',
         'sadaqah_dua_count',
+        // دفتر الملاحظات محذوف نهائيًا: مفتاحه لا يُستعاد.
+        'more_quick_notes_v1',
       ]) {
         expect(isBackupAllowedKey(key), isFalse, reason: key);
       }

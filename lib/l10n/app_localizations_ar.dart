@@ -287,9 +287,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutAlarm => 'المنبّه';
 
   @override
-  String get widgetShortcutNotes => 'ملاحظات سريعة';
-
-  @override
   String get widgetPreviewNext => 'الفجر خلال';
 
   @override
@@ -8804,33 +8801,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.';
 
   @override
-  String get moreNotesTitle => 'دفتر الثعلب';
-
-  @override
-  String get moreNotesSubtitle => 'أوراقك منظمة، صورة ورسم وصوت';
-
-  @override
-  String get moreNotesEmpty => 'دفترك فاضي لسه';
-
-  @override
-  String get moreNotesEmptyHint => 'أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك';
-
-  @override
-  String get moreNotesHint => 'اكتب ملاحظتك...';
-
-  @override
-  String get moreNotesSearchHint => 'ابحث في ملاحظاتك';
-
-  @override
-  String get moreNotesPin => 'تثبيت';
-
-  @override
-  String get moreNotesUnpin => 'إلغاء التثبيت';
-
-  @override
-  String get moreNotesNoResults => 'لا نتائج مطابقة لبحثك';
-
-  @override
   String moreSadaqahStreakDays(int count) {
     return '$count يوم متتالٍ';
   }
@@ -8892,20 +8862,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get moreSadaqahReminderNoPermission =>
       'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
-
-  @override
-  String get moreNotesComposerHint => 'ورقة جديدة…';
-
-  @override
-  String get moreNotesDeleted => 'حُذفت الملاحظة';
-
-  @override
-  String get moreNotesUndo => 'تراجع';
-
-  @override
-  String moreNotesLimit(int count) {
-    return 'وصلت لحد $count ملاحظة — احذف القديم أولًا';
-  }
 
   @override
   String get developerAboutTitle => 'صانع «الثعلب» 🌿';
@@ -9861,98 +9817,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ 🎉';
 
   @override
-  String get moreNotesTitleHint => 'العنوان';
-
-  @override
-  String get moreNotesFilterAll => 'الكل';
-
-  @override
-  String get moreNotesFilterPinned => 'مثبتة';
-
-  @override
-  String get moreNotesFilterReminders => 'تذكيرات';
-
-  @override
-  String get moreNotesFilterLabels => 'وسوم';
-
-  @override
-  String get moreNotesFilterArchive => 'الأرشيف';
-
-  @override
-  String get moreNotesOthers => 'أخرى';
-
-  @override
-  String get moreNotesArchive => 'أرشفة';
-
-  @override
-  String get moreNotesUnarchive => 'إلغاء الأرشفة';
-
-  @override
-  String get moreNotesArchived => 'أُرشفت الملاحظة';
-
-  @override
-  String get moreNotesUnarchived => 'أُعيدت من الأرشيف';
-
-  @override
-  String get moreNotesColor => 'لون الملاحظة';
-
-  @override
-  String get moreNotesLabelHint => 'اسم الوسم';
-
-  @override
-  String get moreNotesReminder => 'تذكير';
-
-  @override
-  String get moreNotesReminderSet => 'تم ضبط التذكير';
-
-  @override
-  String get moreNotesReminderChange => 'تغيير التذكير';
-
-  @override
-  String get moreNotesReminderClear => 'إزالة التذكير';
-
-  @override
-  String get moreNotesReminderChannel => 'تذكيرات الملاحظات';
-
-  @override
-  String get moreNotesReminderTitle => 'تذكير بملاحظة';
-
-  @override
-  String get moreNotesChecklist => 'قائمة مهام';
-
-  @override
-  String get moreNotesChecklistAdd => 'إضافة عنصر';
-
-  @override
-  String get moreNotesChecklistItemHint => 'عنصر جديد';
-
-  @override
-  String get moreNotesToChecklist => 'تحويل إلى قائمة مهام';
-
-  @override
-  String get moreNotesToText => 'تحويل إلى نص';
-
-  @override
-  String get moreNotesEmptyPinned => 'لا ملاحظات مثبتة';
-
-  @override
-  String get moreNotesEmptyReminders => 'لا تذكيرات';
-
-  @override
-  String get moreNotesEmptyLabels => 'لا وسوم بعد';
-
-  @override
-  String get moreNotesEmptyArchive => 'لا ملاحظات مؤرشفة';
-
-  @override
-  String moreNotesEdited(String date) {
-    return 'عُدّلت $date';
-  }
-
-  @override
-  String get backupSummaryNotes => 'الملاحظات';
-
-  @override
   String get moreDailyTools => 'أدواتك اليومية';
 
   @override
@@ -9963,9 +9827,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubAlarmSub => 'إيقاظ هادي قبل الفجر';
-
-  @override
-  String get moreHubNotesSub => 'أوراق وصور ورسم وصوت';
 
   @override
   String get moreHubVaultSub => 'حساباتك وملفاتك في أمان';
@@ -10058,251 +9919,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get moreHubYesterday => 'أمس';
-
-  @override
-  String get moreNotesAddImage => 'من جهازك';
-
-  @override
-  String get moreNotesAddToSheet => 'إضافة للورقة';
-
-  @override
-  String get moreNotesAllPapers => 'كل الأوراق';
-
-  @override
-  String get moreNotesAudioFailed => 'تعذّر الصوت، حاول تاني';
-
-  @override
-  String get moreNotesAudioSaved => 'ورقة صوتية محفوظة';
-
-  @override
-  String get moreNotesBrush => 'فرشة';
-
-  @override
-  String moreNotesChecklistProgress(int done, int total) {
-    return '$done من $total خلصوا';
-  }
-
-  @override
-  String get moreNotesClearDrawing => 'مسح الرسم';
-
-  @override
-  String get moreNotesDefaultColor => 'لون الورقة الجديدة';
-
-  @override
-  String get moreNotesDeleteForever => 'حذف نهائي';
-
-  @override
-  String get moreNotesDictate => 'إملاء صوتي';
-
-  @override
-  String get moreNotesDictateFailed => 'ما سمعتش كلام واضح، حاول تاني';
-
-  @override
-  String get moreNotesDrawHint => 'ارسم بيدك على الورقة';
-
-  @override
-  String get moreNotesDrawers => 'أدراج الدفتر';
-
-  @override
-  String get moreNotesDuplicate => 'عمل نسخة';
-
-  @override
-  String get moreNotesDuplicated => 'اتعملت نسخة من الورقة';
-
-  @override
-  String get moreNotesEditDrawing => 'تعديل الرسم';
-
-  @override
-  String get moreNotesEmptyTrash => 'السلة فاضية';
-
-  @override
-  String get moreNotesEraser => 'ممحاة';
-
-  @override
-  String get moreNotesFilterTrash => 'السلة';
-
-  @override
-  String get moreNotesImageFailed => 'تعذّرت إضافة الصورة';
-
-  @override
-  String get moreNotesImageTooLarge => 'الصورة كبيرة أوي';
-
-  @override
-  String moreNotesImagesLimit(int count) {
-    return 'أقصى عدد صور في الورقة $count';
-  }
-
-  @override
-  String get moreNotesKindAudio => 'صوت';
-
-  @override
-  String get moreNotesKindAudioHint => 'سجّل، وكلامك يُكتب';
-
-  @override
-  String get moreNotesKindChecklistHint => 'خطوات تُشطب واحدة واحدة';
-
-  @override
-  String get moreNotesKindDrawing => 'رسم';
-
-  @override
-  String get moreNotesKindDrawingHint => 'ارسم على الورقة';
-
-  @override
-  String get moreNotesKindImage => 'صورة';
-
-  @override
-  String get moreNotesKindImageHint => 'من جهازك أو بالكاميرا';
-
-  @override
-  String get moreNotesKindText => 'ملاحظة';
-
-  @override
-  String get moreNotesKindTextHint => 'اكتب على ورقة مسطّرة';
-
-  @override
-  String get moreNotesNewSheet => 'ورقة جديدة';
-
-  @override
-  String get moreNotesNotebookSettings => 'إعدادات الدفتر';
-
-  @override
-  String get moreNotesOrganize => 'تذكير ولون ووسوم';
-
-  @override
-  String get moreNotesPause => 'إيقاف مؤقت';
-
-  @override
-  String get moreNotesPen => 'قلم';
-
-  @override
-  String get moreNotesPinnedSection => 'أهم أوراقك فوق';
-
-  @override
-  String get moreNotesPlay => 'تشغيل';
-
-  @override
-  String get moreNotesReRecord => 'إعادة التسجيل';
-
-  @override
-  String get moreNotesRecord => 'تسجيل';
-
-  @override
-  String get moreNotesRecording => 'بيسجّل…';
-
-  @override
-  String get moreNotesRecordingPaused => 'التسجيل واقف مؤقتًا';
-
-  @override
-  String get moreNotesRedo => 'إعادة';
-
-  @override
-  String get moreNotesReminderNextWeek => 'الأسبوع الجاي';
-
-  @override
-  String get moreNotesReminderPick => 'اختار وقت…';
-
-  @override
-  String get moreNotesReminderTodayEvening => 'النهاردة ٦ م';
-
-  @override
-  String get moreNotesReminderTomorrowMorning => 'غدًا ٩ صباحًا';
-
-  @override
-  String get moreNotesRestore => 'استعادة';
-
-  @override
-  String get moreNotesRestored => 'رجعت الورقة من السلة';
-
-  @override
-  String get moreNotesResume => 'استكمال';
-
-  @override
-  String get moreNotesSheetOptions => 'خيارات الورقة';
-
-  @override
-  String get moreNotesSortNewest => 'الأحدث أولًا';
-
-  @override
-  String get moreNotesSortOldest => 'الأقدم أولًا';
-
-  @override
-  String get moreNotesSortReminder => 'اللي جاي الأول';
-
-  @override
-  String get moreNotesStopSave => 'إيقاف وحفظ';
-
-  @override
-  String get moreNotesTakePhoto => 'كاميرا';
-
-  @override
-  String get moreNotesTemplateDiary => 'يوميات';
-
-  @override
-  String get moreNotesTemplateDiaryBody =>
-      'النهاردة…\nأحلى حاجة حصلت…\nبكرة عايز…';
-
-  @override
-  String get moreNotesTemplateMeeting => 'اجتماع';
-
-  @override
-  String get moreNotesTemplateMeetingBody =>
-      'الحضور…\nاتفقنا على…\nالخطوة الجاية…';
-
-  @override
-  String get moreNotesTemplateRecipe => 'وصفة';
-
-  @override
-  String get moreNotesTemplateRecipeBody => 'المقادير…\nالطريقة…\nملحوظة…';
-
-  @override
-  String get moreNotesTemplateStudy => 'خطة مذاكرة';
-
-  @override
-  String get moreNotesTemplateStudy1 => 'مراجعة الدرس';
-
-  @override
-  String get moreNotesTemplateStudy2 => 'حل تمارين';
-
-  @override
-  String get moreNotesTemplateStudy3 => 'تلخيص في ورقة';
-
-  @override
-  String get moreNotesTemplateTravel => 'قائمة سفر';
-
-  @override
-  String get moreNotesTemplateTravel1 => 'أوراق مهمة';
-
-  @override
-  String get moreNotesTemplateTravel2 => 'هدوم على قد الأيام';
-
-  @override
-  String get moreNotesTemplateTravel3 => 'شاحن وسماعات';
-
-  @override
-  String get moreNotesTemplates => 'قوالب جاهزة';
-
-  @override
-  String get moreNotesTranscript => 'كلامك مكتوب';
-
-  @override
-  String get moreNotesTranscriptHint => 'الإملاء بيكتب هنا، وتقدر تعدّل بنفسك…';
-
-  @override
-  String moreNotesTrashHint(int days) {
-    return 'تتمسح نهائيًا بعد $days يوم';
-  }
-
-  @override
-  String get moreNotesTrashed => 'راحت الورقة للسلة';
-
-  @override
-  String get moreNotesUntitled => 'ورقة بلا عنوان';
-
-  @override
-  String get moreNotesViewGrid => 'شبكة';
-
-  @override
-  String get moreNotesViewList => 'قائمة أوراق';
 
   @override
   String get vaultSetupHeroSub =>
@@ -10703,4 +10319,13 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsThemeModeSub => 'يتغير فورًا بلا تأكيد';
+
+  @override
+  String get moreHubAlarmNext => 'القادم';
+
+  @override
+  String get moreHubAlarmVibrationOn => 'الاهتزاز شغال';
+
+  @override
+  String get backupSummaryAlarms => 'المنبّهات';
 }

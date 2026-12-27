@@ -44,6 +44,5 @@
     <string name="widget_single_sadaqah_desc">Direct shortcut to Sadaqah in Thalab</string>
     <string name="widget_single_alarm_label">Alarm</string>
     <string name="widget_single_alarm_desc">Direct shortcut to Alarm in Thalab</string>
-    <string name="widget_single_notes_label">Quick notes</string>
     <string name="widget_single_notes_desc">Direct shortcut to Quick notes in Thalab</string>
 </resources>

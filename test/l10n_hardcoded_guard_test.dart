@@ -74,7 +74,6 @@ const _extractedFiles = [
   'lib/features/more/more_hub_screen.dart',
   'lib/features/more/more_hub_widgets.dart',
   'lib/features/rafiq/sadaqah_screen.dart',
-  'lib/features/more/quick_notes_screen.dart',
   // G4: لوحاتي موطّنة من اليوم الأول.
   'lib/features/media/gallery_collage.dart',
   'lib/features/media/gallery_collage_screen.dart',

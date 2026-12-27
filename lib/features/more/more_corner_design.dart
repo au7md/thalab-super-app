@@ -19,7 +19,6 @@ abstract final class MoreCornerColors {
   static const alarm = Color(0xFF46598C);
 
   /// أصفر الملاحظات السريعة.
-  static const notes = Color(0xFFD9A514);
 
   /// بنفسجي خزنة الثعلب السرية.
   static const vault = Color(0xFF5B4396);

@@ -48,7 +48,6 @@ import 'features/rafiq/sadaqah_screen.dart';
 import 'features/more/alarm/alarm_ringing.dart';
 import 'features/more/alarm/alarm_screen.dart';
 import 'features/more/alarm/alarm_service.dart';
-import 'features/more/quick_notes_screen.dart';
 import 'features/rafiq/recitations_screen.dart';
 import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
@@ -467,6 +466,7 @@ class _MainShellScreenState extends State<MainShellScreen>
   }
 
   @override
+  @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state == AppLifecycleState.resumed) {
       WidgetSnapshotService.push();
@@ -597,7 +597,9 @@ class _MainShellScreenState extends State<MainShellScreen>
       'alarm' => const AlarmScreen(),
       'backup' => const BackupScreen(),
       'recitations' => const RecitationsScreen(),
-      'notes' => const QuickNotesScreen(),
+      // دفتر الملاحظات محذوف نهائيًا: حمولته القديمة تهبط
+      // في «المزيد» بدل شاشة لم تعد موجودة.
+      'notes' => const MoreHubScreen(),
       'sadaqah' => const SadaqahScreen(),
       // حاسبة العمر داخل الملف الشخصي (2026-12-26): حمولة
       // تذكير عيد الميلاد القديمة تفتح الملف حيث عمره.
