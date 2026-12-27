@@ -27,6 +27,7 @@ import '../../core/locale_format.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_file_info.dart';
 import 'video_studio_logic.dart';
+import 'viewer_decode_logic.dart';
 
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
@@ -287,6 +288,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
               return _ZoomablePhotoPage(
                 key: ValueKey('${asset.id}_$_reloadToken'),
                 asset: asset,
+                isActivePage: index == _currentIndex,
                 onToggleChrome: _onPageTap,
                 onZoomChanged: (z) {
                   if (z != _photoZoomed) setState(() => _photoZoomed = z);
