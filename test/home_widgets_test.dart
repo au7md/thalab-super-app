@@ -640,6 +640,39 @@ void main() {
       expect(snapshot, isNot(contains("'music':")));
     });
 
+    test('GEN-01: لا مواقيت يوم ماضٍ كأنها اليوم وحد بيات صريح', () {
+      // البيانات الممدودة: ٣٠ يومًا بنفس أفق الأذان الأصلي،
+      // بثابت مسمى واحد لا رقم سحري في الحلقة.
+      final service = read('lib/core/rafiq_notifications_service.dart');
+      expect(service, contains('static const int widgetPrayerDays = 30;'));
+      expect(service, contains('d < widgetPrayerDays'));
+      expect(service, isNot(contains('d < 7')));
+
+      // حد البيات: خانات اليوم هي يوم اليوم حرفيًا فقط؛ لا
+      // رجوع لآخر يوم مخزّن ماضٍ ولا ليوم قادم يُعرض كاليوم،
+      // فبعد الحد تبقى الأعمدة فارغة بدل مواقيت مضللة.
+      final store = read('$kt/ThalabWidgetStore.kt');
+      expect(store, contains('slots(context).filter { it.day == key }'));
+      expect(store, isNot(contains('days.lastOrNull')));
+      expect(store, isNot(contains('it >= key')));
+      expect(store, isNot(contains('fallback')));
+
+      // حالة البيات صريحة عربي/إنجليزي عبر pick لا نص تخطيط
+      // خام: بلا بيانات «لا توجد مواقيت»، ومواقيت اليوم بلا
+      // قادم مخزّن تدعو لفتح الثعلب للتحديث.
+      final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
+      expect(prayer, contains('"لا توجد مواقيت", "No prayer times"'));
+      expect(
+        prayer,
+        contains('"افتح الثعلب للتحديث", "Open Thalab to refresh"'),
+      );
+
+      // توثيق اللقطة يطابق الأفق الجديد لا السبعة القديمة.
+      final snapshot = read('lib/home_widgets/widget_snapshot_service.dart');
+      expect(snapshot, contains('30 يومًا'));
+      expect(snapshot, isNot(contains('(7 أيام)')));
+    });
+
     test('قاعدة التخصيص في إعدادات المزيد وقابلة للبحث', () {
       final entry = kSettingsMap.singleWhere((e) => e.id == 'home_widgets');
       expect(entry.section, SettingsSection.appearanceLanguage);

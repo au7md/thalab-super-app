@@ -396,7 +396,14 @@ class RafiqNotificationsService {
     'com.au7md.thalab_app/widgets',
   );
 
-  /// يدفع مواقيت الصلاة (7 أيام) للودجات. مستقل عن إعدادات الإشعارات.
+  /// أفق مواقيت الويدجت: 30 يومًا بنفس أفق الأذان الأصلي
+  /// (_nativeDaysAhead)، فلا تبلى الويدجت قبل الأذان. حد
+  /// البيات صريح بعده: الويدجت لا تعرض يومًا ماضيًا كأنه
+  /// اليوم أبدًا (GEN-01)، بل حالة «لا توجد مواقيت» حتى
+  /// يُفتح التطبيق ويُدفع أفق جديد.
+  static const int widgetPrayerDays = 30;
+
+  /// يدفع مواقيت الصلاة (30 يومًا) للودجات. مستقل عن إعدادات الإشعارات.
   Future<void> pushWidgetPrayers(
     double lat,
     double lng,
@@ -408,7 +415,7 @@ class RafiqNotificationsService {
       final base = DateTime(today.year, today.month, today.day);
       final slots = <Map<String, Object>>[];
       String two(int n) => n.toString().padLeft(2, '0');
-      for (int d = 0; d < 7; d++) {
+      for (int d = 0; d < widgetPrayerDays; d++) {
         final date = DateTime(base.year, base.month, base.day + d);
         final pt = PrayerTimes(coords, DateComponents.from(date), params);
         final day = '${date.year}-${two(date.month)}-${two(date.day)}';

@@ -266,12 +266,21 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         hasData: Boolean
     ) {
         val custom = state.custom
+        // GEN-01: بيات صريح بلا مواقيت ماضية متنكرة كاليوم —
+        // أعمدة اليوم الحقيقية وحدها تبقى، وبلا قادم مخزّن
+        // تدعو التسمية لفتح الثعلب، وبلا يوم أصلًا «لا توجد
+        // مواقيت» والعدّاد والأعمدة فارغة.
         views.setTextViewText(
             R.id.w_next_label,
-            if (hasData) nextLabel(context, state)
-            else ThalabLocale.pick(
-                context, "لا توجد مواقيت", "No prayer times"
-            )
+            when {
+                hasData -> nextLabel(context, state)
+                state.today.isNotEmpty() -> ThalabLocale.pick(
+                    context, "افتح الثعلب للتحديث", "Open Thalab to refresh"
+                )
+                else -> ThalabLocale.pick(
+                    context, "لا توجد مواقيت", "No prayer times"
+                )
+            }
         )
         ThalabWidgetTheme.text(
             views, R.id.w_next_label, custom.ink, 16f, custom

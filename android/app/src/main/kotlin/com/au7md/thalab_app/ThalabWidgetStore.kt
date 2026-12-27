@@ -76,18 +76,16 @@ object ThalabWidgetStore {
         )
     }
 
-    /** صلوات اليوم الحالي (تشمل الشروق للعرض في ودجة الجدول). */
+    /**
+     * صلوات اليوم الحالي حرفيًا (تشمل الشروق للعرض في ودجة
+     * الجدول). حد بيات صريح (GEN-01): بلا خانات لليوم ترجع
+     * فارغة فتعرض الويدجت «لا توجد مواقيت» وأعمدة فارغة،
+     * ولا يُعرض يوم ماضٍ — ولا قادم — كأنه اليوم أبدًا مهما
+     * طال عدم فتح التطبيق بعد أفق الثلاثين يومًا.
+     */
     fun todaySlots(context: Context): List<ThalabPrayerSlot> {
-        val all = slots(context)
-        if (all.isEmpty()) return emptyList()
         val key = dayKey(0)
-        val today = all.filter { it.day == key }
-        if (today.isNotEmpty()) return today
-        // لو مفيش بيانات لليوم (مثلاً بعد منتصف الليل قبل ما التطبيق يفتح)
-        // نعرض أقرب يوم متاح بدل ما تبقى الودجة فاضية.
-        val days = all.map { it.day }.distinct().sorted()
-        val fallback = days.firstOrNull { it >= key } ?: days.lastOrNull() ?: return emptyList()
-        return all.filter { it.day == fallback }
+        return slots(context).filter { it.day == key }
     }
 
     fun nextSlot(context: Context, nowMs: Long = System.currentTimeMillis()): ThalabPrayerSlot? =
