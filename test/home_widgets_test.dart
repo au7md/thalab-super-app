@@ -652,10 +652,17 @@ void main() {
       // رجوع لآخر يوم مخزّن ماضٍ ولا ليوم قادم يُعرض كاليوم،
       // فبعد الحد تبقى الأعمدة فارغة بدل مواقيت مضللة.
       final store = read('$kt/ThalabWidgetStore.kt');
-      expect(store, contains('slots(context).filter { it.day == key }'));
-      expect(store, isNot(contains('days.lastOrNull')));
-      expect(store, isNot(contains('it >= key')));
-      expect(store, isNot(contains('fallback')));
+      // الفحص محصور في todaySlots: باقي الملف فيه fallbackMs
+      // مشروع لإعادة تفسير المنطقة (ADH-02) لا علاقة له بالبيات.
+      final todayAt = store.indexOf('fun todaySlots');
+      final nextAt = store.indexOf('fun nextSlot', todayAt);
+      expect(todayAt, greaterThanOrEqualTo(0));
+      expect(nextAt, greaterThan(todayAt));
+      final todaySlots = store.substring(todayAt, nextAt);
+      expect(todaySlots, contains('slots(context).filter { it.day == key }'));
+      expect(todaySlots, isNot(contains('days.lastOrNull')));
+      expect(todaySlots, isNot(contains('it >= key')));
+      expect(todaySlots, isNot(contains('fallback')));
 
       // حالة البيات صريحة عربي/إنجليزي عبر pick لا نص تخطيط
       // خام: بلا بيانات «لا توجد مواقيت»، ومواقيت اليوم بلا
