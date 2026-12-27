@@ -277,7 +277,12 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
           if (!_isCurrentLoad(generation, pageNum)) return;
           parsed = parseMushafVersePolygons(await file.readAsString());
         }
-        if (parsed.isEmpty) {
+        // الناقص كالغائب (R-03): ملف محلي فيه بعض آيات
+        // الصفحة كان يُقبل لمجرد أنه غير فارغ فلا يُجلب
+        // الكامل أبدًا وآياته الغائبة لا تُضغط. نقص
+        // التغطية يُعيد الجلب، والمحرك يستبدل الملف ذريًا
+        // بالكامل المتحقق منه.
+        if (!mushafPolygonsCoverPage(parsed, pageNum)) {
           if (!_isCurrentLoad(generation, pageNum)) return;
           final client = HttpClient()
             ..connectionTimeout = const Duration(seconds: 10);
@@ -294,6 +299,11 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
           }
         }
       }
+      // بوابة أخيرة قبل القبول: ما لا يغطي آيات الصفحة
+      // كلها (جلب فشل فوق ملف ناقص، أو ملف تبدّل أثناء
+      // القراءة) لا يُخزَّن ولا يُعلَّم حقيقيًا؛ يبقى
+      // البديل المؤقت عاملًا وتُعاد المحاولة عند الضغط.
+      if (!mushafPolygonsCoverPage(parsed, pageNum)) parsed = const [];
       // الكاش بمفتاح صفحة التحميل نفسها دائمًا، حتى لو بطل
       // للعرض: نتيجته صالحة لصفحته عند العودة إليها.
       if (parsed.isNotEmpty) _cache[pageNum] = parsed;
