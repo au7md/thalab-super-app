@@ -70,7 +70,11 @@ extension _GalleryScreenSections on _GalleryScreenState {
         onPressed: () async {
           final ps = await PhotoManager.requestPermissionExtend();
           if (!ps.isAuth && !ps.hasAccess) {
+            // GAL-02: الإعدادات خارج التطبيق، والتحميل الآن
+            // يسبق أي منح؛ إعادة الفحص عند العودة (resumed)
+            // في الشاشة تتكفل بمن منح من هناك.
             await PhotoManager.openSetting();
+            return;
           }
           _loadAssets();
         },
