@@ -15,6 +15,7 @@ import '../../core/error_log.dart';
 import '../../core/pausable_ticker.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/haptics.dart';
+import '../../core/khatma_ward_progress.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/tasbih_stats.dart';
@@ -235,14 +236,25 @@ class _RafiqiScreenState extends State<RafiqiScreen>
           wardDoneToday =
               active['lastCompletedDate'] == _isoDateKey ||
               (wardDates is List && wardDates.contains(_isoDateKey));
-          wirdDone = wardDoneToday
-              ? wirdTotal
-              : (wirdTotal == 0 ? 0 : completed.length % wirdTotal);
-          khatmaPercent = (completed.length / 604 * 100).round();
           final startPage = ((active['startPage'] as num?)?.toInt() ?? 1).clamp(
             1,
             604,
           );
+          if (wardDoneToday) {
+            wirdDone = wirdTotal;
+          } else {
+            // المنجز داخل قطعة الورد الحالية، لا modulo كل
+            // المنجز: ختمة من صفحة لاحقة أو إنجاز بغير ترتيب
+            // كان يعرض رقمًا كاذبًا (R-14).
+            final progress = khatmaCurrentWardProgress(
+              startPage: startPage,
+              pagesPerDay: wirdTotal,
+              completedPages: completed,
+            );
+            wirdDone = progress.done;
+            wirdTotal = progress.total;
+          }
+          khatmaPercent = (completed.length / 604 * 100).round();
           for (var i = 0; i < 604; i++) {
             final page = ((startPage - 1 + i) % 604) + 1;
             if (!completed.contains(page)) {

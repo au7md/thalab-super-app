@@ -20,6 +20,7 @@ import 'widget_customization.dart';
 import 'widget_data.dart';
 import '../core/corrupt_json_quarantine.dart';
 import '../core/error_log.dart';
+import '../core/khatma_ward_progress.dart';
 
 /// دفع لقطة بيانات حقيقية للويدجت المعتمدة فقط (الصلاة،
 /// الاختصارات، والمفردة) عبر
@@ -239,12 +240,24 @@ abstract final class WidgetSnapshotService {
           wardDoneToday =
               active['lastCompletedDate'] == _dayKey(now) ||
               (wardDates is List && wardDates.contains(_dayKey(now)));
-          wirdDone = wardDoneToday ? wirdTotal : completed.length % wirdTotal;
-          khatmaPercent = (completed.length / 604 * 100).round();
           final startPage = ((active['startPage'] as num?)?.toInt() ?? 1).clamp(
             1,
             604,
           );
+          if (wardDoneToday) {
+            wirdDone = wirdTotal;
+          } else {
+            // نفس حساب «رفيقي»: المنجز داخل قطعة الورد
+            // الحالية، لا modulo كل المنجز (R-14).
+            final progress = khatmaCurrentWardProgress(
+              startPage: startPage,
+              pagesPerDay: wirdTotal,
+              completedPages: completed,
+            );
+            wirdDone = progress.done;
+            wirdTotal = progress.total;
+          }
+          khatmaPercent = (completed.length / 604 * 100).round();
           for (var i = 0; i < 604; i++) {
             final page = ((startPage - 1 + i) % 604) + 1;
             if (!completed.contains(page)) {

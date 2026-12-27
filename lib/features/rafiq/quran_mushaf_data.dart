@@ -240,17 +240,11 @@ class _KhatmaPlan {
   /// ثابتة لا تتدحرج مع كل صفحة تُنجز، فآخر صفحة فيها هي
   /// آخر صفحة في ورد اليوم فعلًا (ورد ٢١: الصفحات ١–٢١ ثم
   /// ٢٢–٤٢ وهكذا، مع الالتفاف بعد ٦٠٤ بحسب صفحة البداية).
-  List<int> get currentWardChunkPages {
-    if (pagesPerDay <= 0 || finished) return const [];
-    final sequence = sequencePages;
-    final firstPending = sequence.indexWhere(
-      (page) => !completedPages.contains(page),
-    );
-    if (firstPending < 0) return const [];
-    final chunkStart = (firstPending ~/ pagesPerDay) * pagesPerDay;
-    final chunkEnd = (chunkStart + pagesPerDay).clamp(0, sequence.length);
-    return sequence.sublist(chunkStart, chunkEnd);
-  }
+  List<int> get currentWardChunkPages => khatmaCurrentWardChunkPages(
+    startPage: startPage,
+    pagesPerDay: pagesPerDay,
+    completedPages: completedPages,
+  );
 
   /// هل [page] هي آخر صفحة في ورد اليوم؟ آخر صفحة في القطعة
   /// الحالية، أو الصفحة الوحيدة الباقية منها لو أُنجزت بغير
