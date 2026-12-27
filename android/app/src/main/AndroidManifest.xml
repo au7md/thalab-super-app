@@ -131,6 +131,11 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <!-- تجديد جدولة الأذان أسبوعيًا بلا فتح التطبيق (ADH-01):
+             منبّه دقيق صامت يوقظ مزامنة بلا واجهة، بلا إذن جديد -->
+        <receiver
+            android:name="com.au7md.thalab_app.AdhanRenewalReceiver"
+            android:exported="false" />
 
         <!-- ويدجت الشاشة الرئيسية: الصلاة ٤×٢، الاختصارات ٢×٢، واختصارات مفردة من أماكن كثيرة بالتطبيق في المنتقي؛ الصوتيات ورمضان محذوفتان ونسخهما الموضوعة ترسم الاختصارات (keyguard) — الكحلي العملي رقم ١ بلا سبحة وبلا يومي -->
         <receiver android:name="com.au7md.thalab_app.ThalabPrayerNightWidgetReceiver" android:exported="true" android:label="@string/widget_prayer_label">

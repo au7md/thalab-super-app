@@ -32,7 +32,9 @@ import android.media.RingtoneManager
 import android.net.Uri
 import java.io.File
 import android.os.Build
+import android.os.Handler
 import android.os.IBinder
+import android.os.Looper
 import android.os.Process
 import android.os.PowerManager
 import android.os.VibrationEffect
@@ -43,7 +45,11 @@ import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import io.flutter.FlutterInjector
 import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.embedding.engine.dart.DartExecutor
+import io.flutter.plugins.GeneratedPluginRegistrant
+import java.util.concurrent.atomic.AtomicBoolean
 import io.flutter.plugin.common.MethodChannel
 import org.json.JSONArray
 import org.json.JSONObject
@@ -381,7 +387,8 @@ internal object AdhanScreenVisibility {
 }
 
 object AdhanScheduler {
-    private const val PREFS = "thalab_adhan"
+    // يشاركه AdhanRenewal: موعد التجديد وآخر تشغيل في نفس الملف.
+    internal const val PREFS = "thalab_adhan"
     private const val KEY_ENTRIES = "entries"
     const val ACTION_FIRE = "com.au7md.thalab_app.ADHAN_FIRE"
 
@@ -486,6 +493,11 @@ object AdhanScheduler {
             .sortedBy { it.whenMs }
         save(ctx, kept)
         kept.forEach { arm(ctx, it) }
+        // أفق جديد بُني الآن: أسبوع التجديد يبدأ من لحظة البناء
+        // لا من موعد قديم قد يسبق انقضاء الأفق (ADH-01).
+        try { AdhanRenewal.arm(ctx) } catch (e: Exception) {
+            Log.e(TAG, "renewal arm after schedule failed", e)
+        }
         return kept.size
     }
 
@@ -520,6 +532,14 @@ object AdhanScheduler {
             it.cancel()
         }
         save(ctx, emptyList())
+        // الإلغاء الكلي بداية كل مزامنة، ومسار إيقاف الإشعارات
+        // العام لا يصل لجدولة أصلية أصلًا: التسليح هنا أيضًا
+        // حتى لا تنقطع سلسلة التجديد في أي مسار مزامنة. التجديد
+        // نفسه يحترم الإعدادات المحفوظة فلا يعيد ما أوقفه
+        // المستخدم؛ يعيد بناء ما تسمح به إعداداته فقط.
+        try { AdhanRenewal.arm(ctx) } catch (e: Exception) {
+            Log.e(TAG, "renewal arm after cancelAll failed", e)
+        }
     }
 
     /** معرّف منبّه تجربة الأذان؛ خارج نطاق معرّفات الجدولة الحقيقية. */
@@ -579,6 +599,218 @@ class AdhanBootReceiver : BroadcastReceiver() {
             AdhanScheduler.rearm(context)
         } catch (e: Exception) {
             Log.e(TAG, "rearm failed", e)
+        }
+        // منبّهات AlarmManager لا تنجو من إعادة التشغيل/التحديث:
+        // التجديد يُعاد تسليحه من موعده المحفوظ، وإن فات موعده
+        // والجهاز مطفأ يُجدَّد بعد الإقلاع بدقيقة فيُبنى الأفق
+        // من جديد بدل انتظار أسبوع آخر بلا أذان (ADH-01).
+        try {
+            AdhanRenewal.armFromStored(context)
+        } catch (e: Exception) {
+            Log.e(TAG, "renewal rearm failed", e)
+        }
+    }
+}
+
+/**
+ * تجديد جدولة الأذان ذاتيًا بلا فتح التطبيق (ADH-01).
+ *
+ * الأفق المبني عند كل مزامنة: أذان أصلي 30 يومًا وتنبيهات
+ * قبل/بعد 14 يومًا، وكان ينقضي بصمت لو غاب المستخدم أسابيع.
+ * الحل سلسلة منبّه تجديد أسبوعي: كل إطلاق يعيد تسليح التالي
+ * أولًا ثم يشغّل محرك Flutter بلا واجهة يعيد المزامنة الكاملة
+ * من الموقع المحفوظ (نفس مسار إعادة جدولة الإقلاع)، فيُبنى
+ * أفق جديد قبل انقضاء الحالي بهامش فشل مرة كاملة للتنبيهات
+ * وثلاث مرات للأذان نفسه. بلا dependency ولا permission جديد:
+ * AlarmManager ومستقبلات الإقلاع وقناتا الأذان والودجات
+ * القائمة فقط، ومنبّه دقيق بلا أيقونة شريط حالة وبلا صوت ولا
+ * إشعار فلا إزعاج. إعادة التسليح اليومية عند كل أذان
+ * (AdhanScheduler.rearm) لا تصفّر الأسبوع وإلا تأجل التجديد
+ * للأبد ما دام الأذان يرن.
+ */
+object AdhanRenewal {
+    const val ACTION = "com.au7md.thalab_app.ADHAN_RENEWAL"
+    const val CHANNEL = "com.au7md.thalab_app/adhan_renewal"
+    const val RENEWAL_INTERVAL_MS = 7L * 24L * 60L * 60L * 1000L
+
+    // خارج معرّفات الأذان (20000+) والتجربة (9999) وعرض المنبّه (7).
+    private const val REQUEST_CODE = 31001
+    private const val KEY_NEXT = "renewal_next_ms"
+    private const val KEY_LAST = "renewal_last_ms"
+
+    /** فات الموعد والجهاز مطفأ: تجديد بعد دقيقة من الإقلاع. */
+    private const val OVERDUE_DELAY_MS = 60_000L
+
+    /** أول تسليح بعد تحديث بلا موعد محفوظ: قريبًا لبناء الأفق. */
+    private const val FIRST_DELAY_MS = 5 * 60_000L
+
+    private fun prefs(ctx: Context) =
+        ctx.getSharedPreferences(AdhanScheduler.PREFS, Context.MODE_PRIVATE)
+
+    /** تسليح التجديد بعد أسبوع من الآن (كل مزامنة/إطلاق). */
+    fun arm(ctx: Context) =
+        armAt(ctx, System.currentTimeMillis() + RENEWAL_INTERVAL_MS)
+
+    /**
+     * إعادة تسليح بعد إقلاع/تحديث/تغيير وقت من الموعد المحفوظ:
+     * القادم كما هو، والفائت بعد دقيقة، وبلا موعد محفوظ (أول
+     * تشغيل لهذا الإصدار بعد تحديث) بعد خمس دقائق حتى يُبنى
+     * الأفق وتُثبَّت السلسلة بلا انتظار فتح التطبيق.
+     */
+    fun armFromStored(ctx: Context) {
+        val stored = prefs(ctx).getLong(KEY_NEXT, 0L)
+        val now = System.currentTimeMillis()
+        when {
+            stored > now -> armAt(ctx, stored)
+            stored > 0L -> armAt(ctx, now + OVERDUE_DELAY_MS)
+            else -> armAt(ctx, now + FIRST_DELAY_MS)
+        }
+    }
+
+    private fun armAt(ctx: Context, whenMs: Long) {
+        // commit لا apply: موعد التجديد يجب أن ينجو من قتل فوري
+        // أو إعادة تشغيل وإلا انقطعت السلسلة بصمت.
+        prefs(ctx).edit().putLong(KEY_NEXT, whenMs).commit()
+        val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
+        val pi = PendingIntent.getBroadcast(
+            ctx,
+            REQUEST_CODE,
+            Intent(ctx, AdhanRenewalReceiver::class.java).setAction(ACTION),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+        // دقيق ويتجاوز Doze بالإذن القائم أصلًا (USE_EXACT_ALARM)،
+        // وبلا setAlarmClock فلا أيقونة منبّه دائمة لعمل صامت.
+        // منع الدقة (سحب إذن/قيود OEM) يرجع لمنبّه غير دقيق
+        // قد يتأخر ساعات: هامش الأسبوع داخل الأفق يحتمله.
+        val exact = Build.VERSION.SDK_INT < Build.VERSION_CODES.S ||
+            am.canScheduleExactAlarms()
+        try {
+            if (!exact) throw SecurityException("exact alarms not allowed")
+            am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi)
+        } catch (ex: Exception) {
+            Log.w(TAG, "renewal exact arm failed, inexact fallback", ex)
+            try {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, whenMs, pi)
+            } catch (ex2: Exception) {
+                Log.e(TAG, "renewal arm failed", ex2)
+            }
+        }
+    }
+
+    fun markRan(ctx: Context) {
+        prefs(ctx).edit()
+            .putLong(KEY_LAST, System.currentTimeMillis()).commit()
+    }
+
+    fun nextMs(ctx: Context): Long = prefs(ctx).getLong(KEY_NEXT, 0L)
+
+    fun lastMs(ctx: Context): Long = prefs(ctx).getLong(KEY_LAST, 0L)
+}
+
+/**
+ * مستقبل منبّه التجديد: يعيد تسليح الأسبوع التالي أولًا حتى
+ * لا يقطع فشل المحرك السلسلة، ثم يشغّل المزامنة بلا واجهة
+ * تحت goAsync وقفل يقظة قصير (إذنه قائم أصلًا).
+ */
+class AdhanRenewalReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        try {
+            AdhanRenewal.arm(context)
+        } catch (e: Exception) {
+            Log.e(TAG, "renewal rearm on fire failed", e)
+        }
+        try {
+            AdhanRenewal.markRan(context)
+        } catch (e: Exception) {
+            Log.e(TAG, "renewal markRan failed", e)
+        }
+        val pending = goAsync()
+        val pm = context.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val lock = pm.newWakeLock(
+            PowerManager.PARTIAL_WAKE_LOCK, "thalab:adhan-renewal"
+        )
+        try {
+            lock.acquire(60_000L)
+        } catch (e: Exception) {
+            Log.w(TAG, "renewal wakelock failed", e)
+        }
+        AdhanRenewalRunner.run(context) {
+            try {
+                if (lock.isHeld) lock.release()
+            } catch (e: Exception) {
+                Log.w(TAG, "renewal wakelock release failed", e)
+            }
+            pending.finish()
+        }
+    }
+}
+
+/**
+ * محرك Flutter بلا واجهة لمزامنة التجديد فقط: يسجّل الإضافات
+ * وقناتي الأذان والودجات كما في النشاط الرئيسي، وينفّذ نقطة
+ * دخول adhanRenewalEntrypoint التي تعيد المزامنة من الموقع
+ * المحفوظ ثم ترسل done على قناة التجديد فيُدمَّر المحرك
+ * فورًا. حارس خمسين ثانية يدمّره لو علّق أي مسار، وتشغيل
+ * متزامن ثانٍ يُرفض فلا تتنافس مزامنتا تجديد. المزامنة نفسها
+ * إعادة بناء كاملة من الإعدادات المحفوظة، فتزامنها النادر مع
+ * فتح المستخدم التطبيق في اللحظة نفسها ينتهي بنفس النتيجة.
+ */
+object AdhanRenewalRunner {
+    private val running = AtomicBoolean(false)
+    private const val WATCHDOG_MS = 50_000L
+
+    fun run(ctx: Context, onDone: () -> Unit) {
+        if (!running.compareAndSet(false, true)) {
+            onDone()
+            return
+        }
+        val appCtx = ctx.applicationContext
+        val handler = Handler(Looper.getMainLooper())
+        var engine: FlutterEngine? = null
+        var finished = false
+        fun finish() {
+            if (finished) return
+            finished = true
+            handler.removeCallbacksAndMessages(null)
+            try {
+                engine?.destroy()
+            } catch (e: Exception) {
+                Log.w(TAG, "renewal engine destroy failed", e)
+            }
+            running.set(false)
+            onDone()
+        }
+        handler.postDelayed({
+            Log.w(TAG, "renewal watchdog: destroying engine")
+            finish()
+        }, WATCHDOG_MS)
+        try {
+            val loader = FlutterInjector.instance().flutterLoader()
+            loader.startInitialization(appCtx)
+            loader.ensureInitializationComplete(appCtx, null)
+            val e = FlutterEngine(appCtx)
+            engine = e
+            GeneratedPluginRegistrant.registerWith(e)
+            AdhanChannel.register(e, appCtx)
+            ThalabWidgetChannel.register(e, appCtx)
+            MethodChannel(e.dartExecutor.binaryMessenger, AdhanRenewal.CHANNEL)
+                .setMethodCallHandler { call, result ->
+                    if (call.method == "done") {
+                        result.success(true)
+                        // التدمير بعد الرد لا أثناء معالجة النداء.
+                        handler.post { finish() }
+                    } else {
+                        result.notImplemented()
+                    }
+                }
+            e.dartExecutor.executeDartEntrypoint(
+                DartExecutor.DartEntrypoint(
+                    loader.findAppBundlePath(), "adhanRenewalEntrypoint"
+                )
+            )
+        } catch (ex: Exception) {
+            Log.e(TAG, "renewal engine failed", ex)
+            finish()
         }
     }
 }
@@ -1578,6 +1810,10 @@ object AdhanChannel {
         val entries = AdhanScheduler.load(ctx).filter { it.whenMs > nowMs }
         out["scheduledCount"] = entries.size
         out["nextAlarmMs"] = entries.minByOrNull { it.whenMs }?.whenMs ?: 0L
+        // حالة سلسلة التجديد (ADH-01) للتحقق من الهاتف: موعد
+        // التجديد التالي وآخر تجديد أطلق فعلًا.
+        out["renewalNextMs"] = AdhanRenewal.nextMs(ctx)
+        out["renewalLastMs"] = AdhanRenewal.lastMs(ctx)
 
         val files = HashMap<String, Boolean>()
         muezzinIds.forEach {
