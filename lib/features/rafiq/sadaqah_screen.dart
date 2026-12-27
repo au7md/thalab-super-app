@@ -384,15 +384,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     _busy = true;
     final prefs = await SharedPreferences.getInstance();
     if (enabled) {
-      // مفتاح إشعارات رفيق الرئيسي مقفول: المزامنة الكاملة تمسح كل
-      // شيء، فلا نفعّل تذكيرًا سيموت بصمت — نقولها صراحة.
-      if (!(prefs.getBool('notif_master_enabled') ?? true)) {
-        _busy = false;
-        if (mounted) {
-          _snack(AppLocalizations.of(context).moreSadaqahReminderMasterOff);
-        }
-        return;
-      }
       final service = RafiqNotificationsService.instance;
       final granted = await service.requestPermissionsFromUi();
       if (!granted && !await service.notificationsEnabled()) {

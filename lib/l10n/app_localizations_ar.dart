@@ -8856,10 +8856,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSadaqahReminderOptional => 'موقوف — فعّله ليصلك كل يوم';
 
   @override
-  String get moreSadaqahReminderMasterOff =>
-      'إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا';
-
-  @override
   String get moreSadaqahReminderNoPermission =>
       'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
 
