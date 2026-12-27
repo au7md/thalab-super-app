@@ -95,7 +95,6 @@
   "widgetShortcutRecitations": "التلاوات",
   "widgetShortcutSadaqah": "صدقة جارية",
   "widgetShortcutAlarm": "المنبّه",
-  "widgetShortcutNotes": "ملاحظات سريعة",
   "widgetPreviewNext": "الفجر خلال",
   "widgetPreviewLocation": "القاهرة، مصر",
   "widgetPreviewHijri": "١٣ رجب ١٤٤٨ هـ",
@@ -5766,15 +5765,6 @@
   "moreSadaqahNotifBody": "فكرة خير صغيرة لليوم بانتظارك 🌿",
   "moreSadaqahChannelName": "تذكير الصدقة الجارية",
   "moreSadaqahNote": "لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.",
-  "moreNotesTitle": "دفتر الثعلب",
-  "moreNotesSubtitle": "أوراقك منظمة، صورة ورسم وصوت",
-  "moreNotesEmpty": "دفترك فاضي لسه",
-  "moreNotesEmptyHint": "أوراقك تبدأ من هنا، دوس ＋ واختار نوع ورقتك",
-  "moreNotesHint": "اكتب ملاحظتك...",
-  "moreNotesSearchHint": "ابحث في ملاحظاتك",
-  "moreNotesPin": "تثبيت",
-  "moreNotesUnpin": "إلغاء التثبيت",
-  "moreNotesNoResults": "لا نتائج مطابقة لبحثك",
   "moreSadaqahStreakDays": "{count} يوم متتالٍ",
   "@moreSadaqahStreakDays": {
     "placeholders": {
@@ -5814,17 +5804,6 @@
   "moreSadaqahReminderOptional": "موقوف — فعّله ليصلك كل يوم",
   "moreSadaqahReminderMasterOff": "إشعارات التطبيق موقوفة من إعدادات رفيق — فعّلها أولًا",
   "moreSadaqahReminderNoPermission": "لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح",
-  "moreNotesComposerHint": "ورقة جديدة…",
-  "moreNotesDeleted": "حُذفت الملاحظة",
-  "moreNotesUndo": "تراجع",
-  "moreNotesLimit": "وصلت لحد {count} ملاحظة — احذف القديم أولًا",
-  "@moreNotesLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
   "developerAboutTitle": "صانع «الثعلب» 🌿",
   "developerAboutBody": "أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.",
   "developerSectionsTitle": "أقسام الثعلب الأربعة",
@@ -6311,48 +6290,10 @@
   "onboardingTourBubbleAutoStart": "تمام! كده التطبيق هيشتغل في الخلفية براحته 🚀",
   "onboardingTourBubbleLater": "تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾",
   "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ 🎉",
-  "moreNotesTitleHint": "العنوان",
-  "moreNotesFilterAll": "الكل",
-  "moreNotesFilterPinned": "مثبتة",
-  "moreNotesFilterReminders": "تذكيرات",
-  "moreNotesFilterLabels": "وسوم",
-  "moreNotesFilterArchive": "الأرشيف",
-  "moreNotesOthers": "أخرى",
-  "moreNotesArchive": "أرشفة",
-  "moreNotesUnarchive": "إلغاء الأرشفة",
-  "moreNotesArchived": "أُرشفت الملاحظة",
-  "moreNotesUnarchived": "أُعيدت من الأرشيف",
-  "moreNotesColor": "لون الملاحظة",
-  "moreNotesLabelHint": "اسم الوسم",
-  "moreNotesReminder": "تذكير",
-  "moreNotesReminderSet": "تم ضبط التذكير",
-  "moreNotesReminderChange": "تغيير التذكير",
-  "moreNotesReminderClear": "إزالة التذكير",
-  "moreNotesReminderChannel": "تذكيرات الملاحظات",
-  "moreNotesReminderTitle": "تذكير بملاحظة",
-  "moreNotesChecklist": "قائمة مهام",
-  "moreNotesChecklistAdd": "إضافة عنصر",
-  "moreNotesChecklistItemHint": "عنصر جديد",
-  "moreNotesToChecklist": "تحويل إلى قائمة مهام",
-  "moreNotesToText": "تحويل إلى نص",
-  "moreNotesEmptyPinned": "لا ملاحظات مثبتة",
-  "moreNotesEmptyReminders": "لا تذكيرات",
-  "moreNotesEmptyLabels": "لا وسوم بعد",
-  "moreNotesEmptyArchive": "لا ملاحظات مؤرشفة",
-  "moreNotesEdited": "عُدّلت {date}",
-  "@moreNotesEdited": {
-    "placeholders": {
-      "date": {
-        "type": "String"
-      }
-    }
-  },
-  "backupSummaryNotes": "الملاحظات",
   "moreDailyTools": "أدواتك اليومية",
   "moreProtection": "حمايتك",
   "moreYourApp": "تطبيقك",
   "moreHubAlarmSub": "إيقاظ هادي قبل الفجر",
-  "moreHubNotesSub": "أوراق وصور ورسم وصوت",
   "moreHubVaultSub": "حساباتك وملفاتك في أمان",
   "moreHubBackupSub": "مشفّر وتلقائي على جهازك",
   "moreHubAppearanceSub": "الوضع والخط واللغة وويدجت الشاشة الرئيسية",
@@ -6389,109 +6330,6 @@
     }
   },
   "moreHubYesterday": "أمس",
-  "moreNotesAddImage": "من جهازك",
-  "moreNotesAddToSheet": "إضافة للورقة",
-  "moreNotesAllPapers": "كل الأوراق",
-  "moreNotesAudioFailed": "تعذّر الصوت، حاول تاني",
-  "moreNotesAudioSaved": "ورقة صوتية محفوظة",
-  "moreNotesBrush": "فرشة",
-  "moreNotesChecklistProgress": "{done} من {total} خلصوا",
-  "@moreNotesChecklistProgress": {
-    "placeholders": {
-      "done": {
-        "type": "int"
-      },
-      "total": {
-        "type": "int"
-      }
-    }
-  },
-  "moreNotesClearDrawing": "مسح الرسم",
-  "moreNotesDefaultColor": "لون الورقة الجديدة",
-  "moreNotesDeleteForever": "حذف نهائي",
-  "moreNotesDictate": "إملاء صوتي",
-  "moreNotesDictateFailed": "ما سمعتش كلام واضح، حاول تاني",
-  "moreNotesDrawHint": "ارسم بيدك على الورقة",
-  "moreNotesDrawers": "أدراج الدفتر",
-  "moreNotesDuplicate": "عمل نسخة",
-  "moreNotesDuplicated": "اتعملت نسخة من الورقة",
-  "moreNotesEditDrawing": "تعديل الرسم",
-  "moreNotesEmptyTrash": "السلة فاضية",
-  "moreNotesEraser": "ممحاة",
-  "moreNotesFilterTrash": "السلة",
-  "moreNotesImageFailed": "تعذّرت إضافة الصورة",
-  "moreNotesImageTooLarge": "الصورة كبيرة أوي",
-  "moreNotesImagesLimit": "أقصى عدد صور في الورقة {count}",
-  "@moreNotesImagesLimit": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreNotesKindAudio": "صوت",
-  "moreNotesKindAudioHint": "سجّل، وكلامك يُكتب",
-  "moreNotesKindChecklistHint": "خطوات تُشطب واحدة واحدة",
-  "moreNotesKindDrawing": "رسم",
-  "moreNotesKindDrawingHint": "ارسم على الورقة",
-  "moreNotesKindImage": "صورة",
-  "moreNotesKindImageHint": "من جهازك أو بالكاميرا",
-  "moreNotesKindText": "ملاحظة",
-  "moreNotesKindTextHint": "اكتب على ورقة مسطّرة",
-  "moreNotesNewSheet": "ورقة جديدة",
-  "moreNotesNotebookSettings": "إعدادات الدفتر",
-  "moreNotesOrganize": "تذكير ولون ووسوم",
-  "moreNotesPause": "إيقاف مؤقت",
-  "moreNotesPen": "قلم",
-  "moreNotesPinnedSection": "أهم أوراقك فوق",
-  "moreNotesPlay": "تشغيل",
-  "moreNotesReRecord": "إعادة التسجيل",
-  "moreNotesRecord": "تسجيل",
-  "moreNotesRecording": "بيسجّل…",
-  "moreNotesRecordingPaused": "التسجيل واقف مؤقتًا",
-  "moreNotesRedo": "إعادة",
-  "moreNotesReminderNextWeek": "الأسبوع الجاي",
-  "moreNotesReminderPick": "اختار وقت…",
-  "moreNotesReminderTodayEvening": "النهاردة ٦ م",
-  "moreNotesReminderTomorrowMorning": "غدًا ٩ صباحًا",
-  "moreNotesRestore": "استعادة",
-  "moreNotesRestored": "رجعت الورقة من السلة",
-  "moreNotesResume": "استكمال",
-  "moreNotesSheetOptions": "خيارات الورقة",
-  "moreNotesSortNewest": "الأحدث أولًا",
-  "moreNotesSortOldest": "الأقدم أولًا",
-  "moreNotesSortReminder": "اللي جاي الأول",
-  "moreNotesStopSave": "إيقاف وحفظ",
-  "moreNotesTakePhoto": "كاميرا",
-  "moreNotesTemplateDiary": "يوميات",
-  "moreNotesTemplateDiaryBody": "النهاردة…\nأحلى حاجة حصلت…\nبكرة عايز…",
-  "moreNotesTemplateMeeting": "اجتماع",
-  "moreNotesTemplateMeetingBody": "الحضور…\nاتفقنا على…\nالخطوة الجاية…",
-  "moreNotesTemplateRecipe": "وصفة",
-  "moreNotesTemplateRecipeBody": "المقادير…\nالطريقة…\nملحوظة…",
-  "moreNotesTemplateStudy": "خطة مذاكرة",
-  "moreNotesTemplateStudy1": "مراجعة الدرس",
-  "moreNotesTemplateStudy2": "حل تمارين",
-  "moreNotesTemplateStudy3": "تلخيص في ورقة",
-  "moreNotesTemplateTravel": "قائمة سفر",
-  "moreNotesTemplateTravel1": "أوراق مهمة",
-  "moreNotesTemplateTravel2": "هدوم على قد الأيام",
-  "moreNotesTemplateTravel3": "شاحن وسماعات",
-  "moreNotesTemplates": "قوالب جاهزة",
-  "moreNotesTranscript": "كلامك مكتوب",
-  "moreNotesTranscriptHint": "الإملاء بيكتب هنا، وتقدر تعدّل بنفسك…",
-  "moreNotesTrashHint": "تتمسح نهائيًا بعد {days} يوم",
-  "@moreNotesTrashHint": {
-    "placeholders": {
-      "days": {
-        "type": "int"
-      }
-    }
-  },
-  "moreNotesTrashed": "راحت الورقة للسلة",
-  "moreNotesUntitled": "ورقة بلا عنوان",
-  "moreNotesViewGrid": "شبكة",
-  "moreNotesViewList": "قائمة أوراق",
   "vaultSetupHeroSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها، مشفّرة على جهازك.",
   "vaultOpenNowTitle": "خزنتك مفتوحة الآن",
   "vaultAddWhatTitle": "إيه اللي هنخبيه؟",
@@ -6646,5 +6484,8 @@
   },
   "settingsWidgetsShort": "الويدجت",
   "widgetCustomShortcutsHint": "اختر ٤ تظهر على الشاشة الرئيسية",
-  "settingsThemeModeSub": "يتغير فورًا بلا تأكيد"
+  "settingsThemeModeSub": "يتغير فورًا بلا تأكيد",
+  "moreHubAlarmNext": "القادم",
+  "moreHubAlarmVibrationOn": "الاهتزاز شغال",
+  "backupSummaryAlarms": "المنبّهات"
 }

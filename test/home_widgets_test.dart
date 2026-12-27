@@ -33,6 +33,18 @@ void main() {
       }
     });
 
+    test('ذكر الوقت وأقرب مناسبة', () {
+      expect(widgetAdhkarKeyForHour(5), 'istiqaz');
+      expect(widgetAdhkarKeyForHour(9), 'sabah');
+      expect(widgetAdhkarKeyForHour(16), 'masaa');
+      expect(widgetAdhkarKeyForHour(22), 'nawm');
+      expect(widgetAdhkarKeyForHour(2), 'nawm');
+
+      final event = widgetNextHijriEvent(DateTime(2026, 12, 17), 0);
+      expect(event.id, 'isra');
+      expect(event.daysUntil, inInclusiveRange(10, 30));
+    });
+
     test('حمولات الويدجت مغلقة وتشمل المزيد والإشعارات والرجوع', () {
       for (final payload in [
         'prayer',
@@ -150,12 +162,11 @@ void main() {
         'gallery',
         'sadaqah',
         'alarm',
-        'notes',
         'more',
         'music',
       ]);
       expect(WidgetCustomization.shortcutOptions, isNot(contains('tasbih')));
-      for (final gone in ['focus', 'students', 'qr']) {
+      for (final gone in ['focus', 'students', 'qr', 'notes']) {
         expect(
           WidgetCustomization.shortcutOptions,
           isNot(contains(gone)),
@@ -332,7 +343,7 @@ void main() {
         expect(File('$res/xml/widget_music_info.xml').existsSync(), isFalse);
         expect(File('$res/layout/widget_music_wide.xml').existsSync(), isFalse);
         // اختصارات مفردة من أماكن كثيرة بالتطبيق، بلا
-        // رمضان/سبحة/تركيز/طلاب/QR (محذوفة نهائيًا).
+        // رمضان/سبحة/تركيز/طلاب/QR/دفتر (محذوفة نهائيًا).
         for (final key in [
           'quran',
           'adhkar',
@@ -342,7 +353,6 @@ void main() {
           'gallery',
           'sadaqah',
           'alarm',
-          'notes',
         ]) {
           final info = read('$res/xml/widget_single_${key}_info.xml');
           expect(info, contains('android:targetCellWidth="1"'), reason: key);

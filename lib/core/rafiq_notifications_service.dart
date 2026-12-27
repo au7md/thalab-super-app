@@ -588,6 +588,9 @@ class RafiqNotificationsService {
       // عند الحاجة، وليس عند كل تشغيل للتطبيق.
       _initialized = true;
       _initFailed = false;
+      // كنس تذكيرات الدفتر المحذوف مرة واحدة (C-02)، لا يعطّل
+      // الإقلاع ولا الأذان لو فشل.
+      await cancelLegacyNotesRemindersOnce();
     } catch (e) {
       _initFailed = true;
       ErrorLog.instance.record(

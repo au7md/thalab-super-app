@@ -222,6 +222,16 @@ class ThalabStudentsSingleWidgetReceiver : ThalabWidgetBase() {
         ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
 }
 
+// بلاطة دفتر الملاحظات المفردة محذوفة نهائيًا بأمر أحمد
+// 2026-12-26: النسخ الموضوعة ترسم الاختصارات، ولا تظهر
+// في المنتقي (widget_legacy_shortcuts_info).
+class ThalabNotesWidgetReceiver : ThalabWidgetBase() {
+    override fun build(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): RemoteViews =
+        ThalabShortcutsWidgetReceiver().build(context, appWidgetId, manager)
+}
+
 class ThalabQrWidgetReceiver : ThalabWidgetBase() {
     override fun build(
         context: Context, appWidgetId: Int, manager: AppWidgetManager

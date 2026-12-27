@@ -289,9 +289,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get widgetShortcutAlarm => 'Alarm';
 
   @override
-  String get widgetShortcutNotes => 'Quick notes';
-
-  @override
   String get widgetPreviewNext => 'Fajr in';
 
   @override
@@ -8876,35 +8873,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'No donation collection here — just a small daily good-deed habit, with its data on your device.';
 
   @override
-  String get moreNotesTitle => 'Fox Notebook';
-
-  @override
-  String get moreNotesSubtitle =>
-      'Your sheets organized, image, drawing and voice';
-
-  @override
-  String get moreNotesEmpty => 'Your notebook is empty';
-
-  @override
-  String get moreNotesEmptyHint =>
-      'Your sheets start here, tap ＋ and pick a sheet type';
-
-  @override
-  String get moreNotesHint => 'Write your note...';
-
-  @override
-  String get moreNotesSearchHint => 'Search your notes';
-
-  @override
-  String get moreNotesPin => 'Pin';
-
-  @override
-  String get moreNotesUnpin => 'Unpin';
-
-  @override
-  String get moreNotesNoResults => 'No notes match your search';
-
-  @override
   String moreSadaqahStreakDays(int count) {
     return '$count days in a row';
   }
@@ -8967,20 +8935,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moreSadaqahReminderNoPermission =>
       'Reminder not enabled: notification permission not granted';
-
-  @override
-  String get moreNotesComposerHint => 'New sheet…';
-
-  @override
-  String get moreNotesDeleted => 'Note deleted';
-
-  @override
-  String get moreNotesUndo => 'Undo';
-
-  @override
-  String moreNotesLimit(int count) {
-    return 'You reached $count notes — delete old ones first';
-  }
 
   @override
   String get developerAboutTitle => 'The maker of Thalab 🌿';
@@ -9944,98 +9898,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'All ready! Let\'s go in and start 🎉';
 
   @override
-  String get moreNotesTitleHint => 'Title';
-
-  @override
-  String get moreNotesFilterAll => 'All';
-
-  @override
-  String get moreNotesFilterPinned => 'Pinned';
-
-  @override
-  String get moreNotesFilterReminders => 'Reminders';
-
-  @override
-  String get moreNotesFilterLabels => 'Labels';
-
-  @override
-  String get moreNotesFilterArchive => 'Archive';
-
-  @override
-  String get moreNotesOthers => 'Others';
-
-  @override
-  String get moreNotesArchive => 'Archive';
-
-  @override
-  String get moreNotesUnarchive => 'Unarchive';
-
-  @override
-  String get moreNotesArchived => 'Note archived';
-
-  @override
-  String get moreNotesUnarchived => 'Restored from archive';
-
-  @override
-  String get moreNotesColor => 'Note color';
-
-  @override
-  String get moreNotesLabelHint => 'Label name';
-
-  @override
-  String get moreNotesReminder => 'Reminder';
-
-  @override
-  String get moreNotesReminderSet => 'Reminder set';
-
-  @override
-  String get moreNotesReminderChange => 'Change reminder';
-
-  @override
-  String get moreNotesReminderClear => 'Remove reminder';
-
-  @override
-  String get moreNotesReminderChannel => 'Note reminders';
-
-  @override
-  String get moreNotesReminderTitle => 'Note reminder';
-
-  @override
-  String get moreNotesChecklist => 'Checklist';
-
-  @override
-  String get moreNotesChecklistAdd => 'Add item';
-
-  @override
-  String get moreNotesChecklistItemHint => 'New item';
-
-  @override
-  String get moreNotesToChecklist => 'Turn into checklist';
-
-  @override
-  String get moreNotesToText => 'Turn into text';
-
-  @override
-  String get moreNotesEmptyPinned => 'No pinned notes';
-
-  @override
-  String get moreNotesEmptyReminders => 'No reminders';
-
-  @override
-  String get moreNotesEmptyLabels => 'No labels yet';
-
-  @override
-  String get moreNotesEmptyArchive => 'No archived notes';
-
-  @override
-  String moreNotesEdited(String date) {
-    return 'Edited $date';
-  }
-
-  @override
-  String get backupSummaryNotes => 'Notes';
-
-  @override
   String get moreDailyTools => 'Your daily tools';
 
   @override
@@ -10046,9 +9908,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubAlarmSub => 'A gentle wake-up before Fajr';
-
-  @override
-  String get moreHubNotesSub => 'Sheets, images, drawing and voice';
 
   @override
   String get moreHubVaultSub => 'Your accounts and files, safe';
@@ -10143,252 +10002,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get moreHubYesterday => 'Yesterday';
-
-  @override
-  String get moreNotesAddImage => 'From your device';
-
-  @override
-  String get moreNotesAddToSheet => 'Add to sheet';
-
-  @override
-  String get moreNotesAllPapers => 'All sheets';
-
-  @override
-  String get moreNotesAudioFailed => 'Audio failed, try again';
-
-  @override
-  String get moreNotesAudioSaved => 'Voice sheet saved';
-
-  @override
-  String get moreNotesBrush => 'Brush';
-
-  @override
-  String moreNotesChecklistProgress(int done, int total) {
-    return '$done of $total done';
-  }
-
-  @override
-  String get moreNotesClearDrawing => 'Clear drawing';
-
-  @override
-  String get moreNotesDefaultColor => 'New sheet color';
-
-  @override
-  String get moreNotesDeleteForever => 'Delete forever';
-
-  @override
-  String get moreNotesDictate => 'Dictate';
-
-  @override
-  String get moreNotesDictateFailed => 'No clear speech heard, try again';
-
-  @override
-  String get moreNotesDrawHint => 'Draw on the sheet by hand';
-
-  @override
-  String get moreNotesDrawers => 'Notebook drawers';
-
-  @override
-  String get moreNotesDuplicate => 'Make a copy';
-
-  @override
-  String get moreNotesDuplicated => 'Sheet copied';
-
-  @override
-  String get moreNotesEditDrawing => 'Edit drawing';
-
-  @override
-  String get moreNotesEmptyTrash => 'Trash is empty';
-
-  @override
-  String get moreNotesEraser => 'Eraser';
-
-  @override
-  String get moreNotesFilterTrash => 'Trash';
-
-  @override
-  String get moreNotesImageFailed => 'Could not add the image';
-
-  @override
-  String get moreNotesImageTooLarge => 'Image is too large';
-
-  @override
-  String moreNotesImagesLimit(int count) {
-    return 'At most $count images per sheet';
-  }
-
-  @override
-  String get moreNotesKindAudio => 'Voice';
-
-  @override
-  String get moreNotesKindAudioHint => 'Record, speech is written';
-
-  @override
-  String get moreNotesKindChecklistHint => 'Steps checked one by one';
-
-  @override
-  String get moreNotesKindDrawing => 'Drawing';
-
-  @override
-  String get moreNotesKindDrawingHint => 'Draw on the sheet';
-
-  @override
-  String get moreNotesKindImage => 'Image';
-
-  @override
-  String get moreNotesKindImageHint => 'From device or camera';
-
-  @override
-  String get moreNotesKindText => 'Note';
-
-  @override
-  String get moreNotesKindTextHint => 'Write on a ruled sheet';
-
-  @override
-  String get moreNotesNewSheet => 'New sheet';
-
-  @override
-  String get moreNotesNotebookSettings => 'Notebook settings';
-
-  @override
-  String get moreNotesOrganize => 'Reminder, color and labels';
-
-  @override
-  String get moreNotesPause => 'Pause';
-
-  @override
-  String get moreNotesPen => 'Pen';
-
-  @override
-  String get moreNotesPinnedSection => 'Your top sheets';
-
-  @override
-  String get moreNotesPlay => 'Play';
-
-  @override
-  String get moreNotesReRecord => 'Re-record';
-
-  @override
-  String get moreNotesRecord => 'Record';
-
-  @override
-  String get moreNotesRecording => 'Recording…';
-
-  @override
-  String get moreNotesRecordingPaused => 'Recording paused';
-
-  @override
-  String get moreNotesRedo => 'Redo';
-
-  @override
-  String get moreNotesReminderNextWeek => 'Next week';
-
-  @override
-  String get moreNotesReminderPick => 'Pick a time…';
-
-  @override
-  String get moreNotesReminderTodayEvening => 'Today 6 PM';
-
-  @override
-  String get moreNotesReminderTomorrowMorning => 'Tomorrow 9 AM';
-
-  @override
-  String get moreNotesRestore => 'Restore';
-
-  @override
-  String get moreNotesRestored => 'Sheet restored from trash';
-
-  @override
-  String get moreNotesResume => 'Resume';
-
-  @override
-  String get moreNotesSheetOptions => 'Sheet options';
-
-  @override
-  String get moreNotesSortNewest => 'Newest first';
-
-  @override
-  String get moreNotesSortOldest => 'Oldest first';
-
-  @override
-  String get moreNotesSortReminder => 'Next reminder first';
-
-  @override
-  String get moreNotesStopSave => 'Stop and save';
-
-  @override
-  String get moreNotesTakePhoto => 'Camera';
-
-  @override
-  String get moreNotesTemplateDiary => 'Diary';
-
-  @override
-  String get moreNotesTemplateDiaryBody =>
-      'Today…\nBest moment…\nTomorrow I want…';
-
-  @override
-  String get moreNotesTemplateMeeting => 'Meeting';
-
-  @override
-  String get moreNotesTemplateMeetingBody =>
-      'Attendees…\nWe agreed…\nNext step…';
-
-  @override
-  String get moreNotesTemplateRecipe => 'Recipe';
-
-  @override
-  String get moreNotesTemplateRecipeBody => 'Ingredients…\nMethod…\nNote…';
-
-  @override
-  String get moreNotesTemplateStudy => 'Study plan';
-
-  @override
-  String get moreNotesTemplateStudy1 => 'Review the lesson';
-
-  @override
-  String get moreNotesTemplateStudy2 => 'Solve exercises';
-
-  @override
-  String get moreNotesTemplateStudy3 => 'Summarize on one sheet';
-
-  @override
-  String get moreNotesTemplateTravel => 'Travel list';
-
-  @override
-  String get moreNotesTemplateTravel1 => 'Important papers';
-
-  @override
-  String get moreNotesTemplateTravel2 => 'Clothes for the days';
-
-  @override
-  String get moreNotesTemplateTravel3 => 'Charger and earphones';
-
-  @override
-  String get moreNotesTemplates => 'Ready templates';
-
-  @override
-  String get moreNotesTranscript => 'Your speech, written';
-
-  @override
-  String get moreNotesTranscriptHint =>
-      'Dictation writes here, and you can edit it…';
-
-  @override
-  String moreNotesTrashHint(int days) {
-    return 'Deleted forever after $days days';
-  }
-
-  @override
-  String get moreNotesTrashed => 'Sheet moved to trash';
-
-  @override
-  String get moreNotesUntitled => 'Untitled sheet';
-
-  @override
-  String get moreNotesViewGrid => 'Grid';
-
-  @override
-  String get moreNotesViewList => 'Sheet list';
 
   @override
   String get vaultSetupHeroSub =>
@@ -10799,4 +10412,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsThemeModeSub => 'Changes instantly, no confirmation';
+
+  @override
+  String get moreHubAlarmNext => 'Next';
+
+  @override
+  String get moreHubAlarmVibrationOn => 'Vibration on';
+
+  @override
+  String get backupSummaryAlarms => 'Alarms';
 }

@@ -39,3 +39,31 @@ extension RafiqNotificationsRestore on RafiqNotificationsService {
     return list.length;
   }
 }
+
+/// معرّفات تذكيرات دفتر الملاحظات المحذوف من قائمة المعلّق:
+/// حمولتها الوحيدة كانت 'notes' (quick_notes_screen قبل حذفه
+/// 2026-12-26). دالة نقية للاختبار.
+List<int> legacyNotesReminderIds(List<PendingNotificationRequest> pending) => [
+  for (final request in pending)
+    if (request.payload == 'notes') request.id,
+];
+
+extension RafiqLegacyNotesSweep on RafiqNotificationsService {
+  /// كنس مرة واحدة (C-02): دفتر الملاحظات اتحذف نهائيًا، لكن
+  /// تذكيراته المجدولة على الجهاز كانت هترنّ بحمولة ميتة. أول
+  /// إقلاع بعد الحذف يلغيها كلها ويعلّم مفتاحًا فلا يتكرر الكنس.
+  /// بيانات الدفتر نفسها لا تُمسّ (قرار أحمد: بلا تصدير وبلا مسح قسري).
+  Future<void> cancelLegacyNotesRemindersOnce() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      if (prefs.getBool('notes_reminders_cancelled_v1') ?? false) return;
+      final pending = await _plugin.pendingNotificationRequests();
+      for (final id in legacyNotesReminderIds(pending)) {
+        await _plugin.cancel(id);
+      }
+      await prefs.setBool('notes_reminders_cancelled_v1', true);
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'notes:reminder-sweep');
+    }
+  }
+}

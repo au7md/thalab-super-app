@@ -59,7 +59,6 @@ class WidgetCustomization {
     'gallery',
     'sadaqah',
     'alarm',
-    'notes',
     'more',
     'music',
   ];

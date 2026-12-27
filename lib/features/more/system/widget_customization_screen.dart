@@ -204,7 +204,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     'recitations' => l10n.widgetShortcutRecitations,
     'sadaqah' => l10n.widgetShortcutSadaqah,
     'alarm' => l10n.widgetShortcutAlarm,
-    'notes' => l10n.widgetShortcutNotes,
     'music' => l10n.widgetShortcutMusic,
     _ => l10n.widgetShortcutMushaf,
   };
@@ -218,7 +217,6 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
     'recitations' => Icons.headphones_rounded,
     'sadaqah' => Icons.spa_rounded,
     'alarm' => Icons.alarm_rounded,
-    'notes' => Icons.sticky_note_2_rounded,
     'music' => Icons.music_note_rounded,
     _ => Icons.menu_book_rounded,
   };

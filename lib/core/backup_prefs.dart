@@ -65,8 +65,8 @@ const Set<String> _allowedStringKeys = <String>{
   'khatma_plan_v1',
   'khatma_tasks_v1',
   'ramadan_khatma_plan',
-  // ملاحظات سريعة (محتوى مستخدم، لا أسرار)
-  'more_quick_notes_v1',
+  // دفتر الملاحظات حُذف نهائيًا 2026-12-26: مفتاحه خارج
+  // القائمة فلا يُصدَّر ولا يُستعاد من نسخة قديمة.
   // منبّه الثعلب: المنبّهات والسجل (أصوات الهاتف نفسها لا تسافر)
   'alarm_alarms_v1',
   'alarm_history_v1',

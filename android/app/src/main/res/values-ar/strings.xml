@@ -44,6 +44,5 @@
     <string name="widget_single_sadaqah_desc">اختصار مباشر إلى صدقة جارية في الثعلب</string>
     <string name="widget_single_alarm_label">المنبّه</string>
     <string name="widget_single_alarm_desc">اختصار مباشر إلى المنبّه في الثعلب</string>
-    <string name="widget_single_notes_label">ملاحظات سريعة</string>
     <string name="widget_single_notes_desc">اختصار مباشر إلى ملاحظات سريعة في الثعلب</string>
 </resources>

@@ -77,7 +77,7 @@ object ThalabWidgetTheme {
 
     private val shortcutOptions = setOf(
         "mushaf", "adhkar", "recitations", "qibla", "calendar",
-        "gallery", "sadaqah", "alarm", "notes", "more", "music"
+        "gallery", "sadaqah", "alarm", "more", "music"
     )
     private val defaultShortcuts =
         listOf("mushaf", "adhkar", "gallery", "more")
