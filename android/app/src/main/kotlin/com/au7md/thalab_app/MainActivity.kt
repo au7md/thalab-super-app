@@ -110,7 +110,9 @@ class MainActivity : FlutterFragmentActivity() {
         try {
             val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
             audio.unregisterAudioRecordingCallback(recConfigCallback)
-        } catch (_: Exception) {}
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "rec callback unregister failed", e)
+        }
     }
 
     /**
@@ -642,7 +644,12 @@ class MainActivity : FlutterFragmentActivity() {
                             if (parentDir != null) {
                                 StatFs(parentDir.absolutePath).availableBytes
                             } else Long.MAX_VALUE
-                        } catch (_: Exception) { Long.MAX_VALUE }
+                        } catch (e: Exception) {
+                            android.util.Log.w(
+                                "Thalab", "rec space check failed", e
+                            )
+                            Long.MAX_VALUE
+                        }
                         val reserveBytes = 1024L * 1024L
                         if (availableBytes < reserveBytes + 512L * 1024L) {
                             result.error(
@@ -682,7 +689,11 @@ class MainActivity : FlutterFragmentActivity() {
                                 (availableBytes - reserveBytes)
                                     .coerceAtMost(2_147_483_647L)
                             )
-                        } catch (_: Exception) {}
+                        } catch (e: Exception) {
+                            android.util.Log.w(
+                                "Thalab", "rec max file size failed", e
+                            )
+                        }
                         recorder.setOnErrorListener { mr, _, _ ->
                             finalizeRecordingAfterFailure(mr)
                         }
