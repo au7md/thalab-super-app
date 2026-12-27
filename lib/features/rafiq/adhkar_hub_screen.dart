@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../core/adhkar_data.dart';
 import '../../core/adhkar_progress.dart';
 import '../../core/motion.dart';
+import '../../core/unified_search.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/ui_kit.dart';
@@ -318,7 +319,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     });
   }
 
-  Future<void> _open(AdhkarCategory c) async {
+  Future<void> _open(AdhkarCategory c, {int? initialIndex}) async {
     if (c.items.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -335,6 +336,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
           categoryKey: c.key,
           items: c.items,
           accent: c.color,
+          initialIndex: initialIndex,
         ),
       ),
     );
@@ -1157,16 +1159,22 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
   List<Widget> _searchResults(List<AdhkarCategory> cats, String q) {
     final l10n = AppLocalizations.of(context);
     final out = <Widget>[];
+    // نفس تطبيع بحث رفيق الموحّد (تشكيل وهمزات وتاء مربوطة وألف
+    // مقصورة ووصل وتطويل) حتى يجد من يكتب بلا تشكيل الذكر المشكّل.
+    final needle = unifiedNormalize(q);
     for (final c in cats) {
-      for (final it in c.items) {
-        if (it.text.contains(q) ||
-            it.reference.contains(q) ||
-            it.subChapter.contains(q)) {
+      for (var i = 0; i < c.items.length; i++) {
+        final it = c.items[i];
+        if (needle.isNotEmpty &&
+            (unifiedNormalize(it.text).contains(needle) ||
+                unifiedNormalize(it.reference).contains(needle) ||
+                unifiedNormalize(it.subChapter).contains(needle))) {
           out.add(
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
               child: PressableScale(
-                onTap: () => _open(c),
+                // النتيجة تفتح الذكر نفسه في موضعه لا أول القسم.
+                onTap: () => _open(c, initialIndex: i),
                 semanticLabel: it.subChapter.isEmpty
                     ? l10n.adhkarOpenCategorySemantic(c.titleFor(l10n))
                     : l10n.adhkarOpenChapterSemantic(
