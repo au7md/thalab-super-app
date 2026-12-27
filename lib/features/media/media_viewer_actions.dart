@@ -160,10 +160,12 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     }
   }
 
+  /// حذف العنصر الحالي بنفس مسار المعرض الموحّد (GAL-17): نقل لسلة
+  /// نظام أندرويد قابل للاستعادة أو حذف نهائي صريح، وبنفس التنظيف —
+  /// لا حذف نهائي مباشر من العارض ولا تنظيف ناقص.
   Future<void> _deleteCurrent(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
-    final isVideo = asset.type == AssetType.video;
-    final ok = await showDialog<bool>(
+    final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
         backgroundColor: ThalabPalette.night,
@@ -175,32 +177,70 @@ extension _MediaViewerActions on _MediaViewerScreenState {
             fontWeight: FontWeight.w900,
           ),
         ),
-        content: Text(
-          isVideo
-              ? l10n.galleryViewerDeleteVideoBody
-              : l10n.galleryViewerDeletePhotoBody,
-          style: const TextStyle(color: Colors.white70),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (Platform.isAndroid) ...[
+              FilledButton.icon(
+                onPressed: () => Navigator.pop(ctx, 'trash'),
+                icon: const Icon(Icons.delete_outline_rounded),
+                label: Text(l10n.galleryMoveToTrash),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 6, bottom: 14),
+                child: Text(
+                  l10n.galleryMoveToTrashHint,
+                  style: const TextStyle(
+                    color: Colors.white54,
+                    fontSize: 12.5,
+                    height: 1.5,
+                  ),
+                ),
+              ),
+            ],
+            OutlinedButton.icon(
+              onPressed: () => Navigator.pop(ctx, 'forever'),
+              icon: Icon(
+                Icons.delete_forever_rounded,
+                color: ThalabPalette.accentReadable(ctx),
+              ),
+              label: Text(
+                l10n.galleryTrashDeleteForever,
+                style: TextStyle(color: ThalabPalette.accentReadable(ctx)),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: Text(
+                l10n.galleryDeleteForeverHint,
+                style: const TextStyle(
+                  color: Colors.white54,
+                  fontSize: 12.5,
+                  height: 1.5,
+                ),
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(ctx, false),
+            onPressed: () => Navigator.pop(ctx),
             child: Text(l10n.commonCancel),
-          ),
-          TextButton(
-            onPressed: () => Navigator.pop(ctx, true),
-            child: Text(
-              l10n.commonDelete,
-              style: TextStyle(
-                color: ThalabPalette.accentReadable(context),
-                fontWeight: FontWeight.bold,
-              ),
-            ),
           ),
         ],
       ),
     );
-    if (ok != true) return;
+    if (choice == null || !mounted) return;
+    if (choice == 'trash') {
+      await _moveCurrentToTrash(asset);
+    } else {
+      await _deleteCurrentForever(asset);
+    }
+  }
 
+  Future<void> _deleteCurrentForever(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
     List<String> deleted = [];
     try {
       deleted = await PhotoManager.editor.deleteWithIds([asset.id]);
@@ -208,25 +248,46 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       debugPrint('viewer delete: $e');
     }
     if (!mounted) return;
-    if (deleted.isEmpty) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(l10n.galleryViewerDeleteFailed)));
+    if (!deleted.contains(asset.id)) {
+      _toast(l10n.galleryViewerDeleteFailed);
       return;
     }
-    final i = _items.indexWhere((a) => a.id == asset.id);
-    if (i < 0) return;
-    if (_items.length == 1) {
-      Navigator.pop(context);
+    // تنظيف مشترك مع المعرض وشاشة السلة: مصغّرات ووسوم ومفضلة —
+    // قبل إزالة العنصر، فلا يضيع لو كان آخر عنصر في العارض.
+    await cleanupDeletedForever([asset.id]);
+    if (!mounted) return;
+    _refresh(() => _favoriteIds.remove(asset.id));
+    _toast(l10n.galleryDeletedDone(1));
+    MediaEvents.bump();
+    _removeItem(asset.id);
+  }
+
+  Future<void> _moveCurrentToTrash(AssetEntity asset) async {
+    final l10n = AppLocalizations.of(context);
+    List<String> trashed;
+    try {
+      trashed = await PhotoManager.editor.android.moveToTrash([asset]);
+    } catch (e) {
+      debugPrint('viewer moveToTrash: $e');
+      if (mounted) _toast(l10n.galleryTrashUnsupported);
       return;
     }
-    _refresh(() {
-      _items.removeAt(i);
-      if (_currentIndex >= _items.length) _currentIndex = _items.length - 1;
-      _favoriteIds.remove(asset.id);
-    });
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setStringList('gallery_favorite_ids', _favoriteIds.toList());
+    if (!mounted) return;
+    if (!trashed.contains(asset.id)) {
+      _toast(l10n.galleryTrashedNone);
+      return;
+    }
+    // نسجل فقط ما نقله النظام فعلًا، وإلا صارت الاستعادة وهمًا.
+    await const GalleryTrashStore().add([
+      TrashRecord.fromAsset(asset, DateTime.now()),
+    ]);
+    // مصغّرات المنقول للسلة لا تبقى في كاش الذاكرة/القرص، والوسوم
+    // والمفضلة تبقى حتى الحذف النهائي: الاستعادة تعيده كما كان.
+    ThumbCache.instance.invalidate(asset.id);
+    if (!mounted) return;
+    _toast(l10n.galleryTrashedDone(1));
+    MediaEvents.bump();
+    _removeItem(asset.id);
   }
 
   void _goToNext() {

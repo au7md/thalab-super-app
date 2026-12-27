@@ -3416,8 +3416,6 @@
   },
   "galleryWeekdayMonday": "الاثنين",
   "galleryViewerDeleteTitle": "حذف من الجهاز؟",
-  "galleryViewerDeleteVideoBody": "سيتم حذف هذا الفيديو نهائيًا من جهازك.",
-  "galleryViewerDeletePhotoBody": "سيتم حذف هذه الصورة نهائيًا من جهازك.",
   "galleryViewerDeleteFailed": "لم يتم حذف الملف",
   "galleryViewerSlideshowRunning": "عرض الشرائح يعمل — اضغط على الشاشة للإيقاف",
   "galleryViewerOpenWithFailed": "تعذّر فتح الملف",

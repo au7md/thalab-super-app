@@ -5309,14 +5309,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerDeleteTitle => 'Delete from device?';
 
   @override
-  String get galleryViewerDeleteVideoBody =>
-      'This video will be permanently deleted from your device.';
-
-  @override
-  String get galleryViewerDeletePhotoBody =>
-      'This photo will be permanently deleted from your device.';
-
-  @override
   String get galleryViewerDeleteFailed => 'The file was not deleted';
 
   @override
