@@ -76,20 +76,13 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       return;
     }
 
-    _stopwatch
-      ..reset()
-      ..start();
-    _elapsed.value = Duration.zero;
+    _rec.markStarted(title: label);
     _waveLevel = waveFloorLevel;
     for (var i = 0; i < _waveBars.length; i++) {
       _waveBars[i] = waveFloorLevel;
     }
     _waveTick.value++;
-    setState(() {
-      _isRecording = true;
-      _isPaused = false;
-      _bookmarksSec.clear();
-    });
+    setState(() {});
     Haptics.mediumImpact();
     _startLiveTickers();
   }
@@ -104,7 +97,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     _ampTimer?.cancel();
     _uiTimer = Timer.periodic(const Duration(milliseconds: 50), (_) {
       if (!mounted || !_isRecording || _isPaused) return;
-      _elapsed.value = _stopwatch.elapsed;
+      _rec.refreshElapsed();
     });
     _ampTimer = Timer.periodic(const Duration(milliseconds: 90), (_) {
       if (!mounted || !_isRecording || _isPaused || _ampInFlight) return;
@@ -141,7 +134,7 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     _ampTimer?.cancel();
     _uiTimer = null;
     _ampTimer = null;
-    if (resetElapsed) _elapsed.value = Duration.zero;
+    // تصفير العدّاد نفسه ملك المتحكم عند انتهاء التسجيل.
   }
 
   Future<void> _togglePause() async {
@@ -151,15 +144,13 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       if (_isPaused) {
         final ok = await _hub.invoke<bool>('resumeRecord') ?? false;
         if (!ok) return;
-        _stopwatch.start();
-        _elapsed.value = _stopwatch.elapsed;
-        if (mounted) setState(() => _isPaused = false);
+        _rec.markResumed();
+        if (mounted) setState(() {});
       } else {
         final ok = await _hub.invoke<bool>('pauseRecord') ?? false;
         if (!ok) return;
-        _stopwatch.stop();
-        _elapsed.value = _stopwatch.elapsed;
-        if (mounted) setState(() => _isPaused = true);
+        _rec.markPaused();
+        if (mounted) setState(() {});
       }
     } finally {
       _recBusy = false;
@@ -179,9 +170,6 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
 
   Future<void> _stopAndSaveInner() async {
     _stopLiveTickers();
-    _stopwatch.stop();
-    _elapsed.value = _stopwatch.elapsed;
-    final marks = List<int>.from(_bookmarksSec);
     String saved = '';
     try {
       saved =
@@ -192,17 +180,12 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         debugPrint('voice_recorder_screen.dart: stopRecord failed: $e');
       }
     }
-    _stopwatch.reset();
-    _elapsed.value = Duration.zero;
+    // الحالة والفصول ينهيهما المتحكم (يحفظ الفصول بنفسه).
+    await _rec.markStopped(saved);
     if (!mounted) return;
-    setState(() {
-      _isRecording = false;
-      _isPaused = false;
-      _bookmarksSec.clear();
-    });
+    setState(() {});
     Haptics.mediumImpact();
     if (saved.isNotEmpty) {
-      await AudioStudioUtils.saveBookmarks(saved, marks);
       _toast(l10n.recorderSavedToMusic);
     } else {
       _toast(l10n.recorderSaveFailed);
@@ -246,57 +229,32 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     );
     if (ok != true) return;
     _stopLiveTickers(resetElapsed: true);
-    _stopwatch
-      ..stop()
-      ..reset();
     await _hub.invoke<bool>('cancelRecord');
+    _rec.markCancelled();
     if (!mounted) return;
-    setState(() {
-      _isRecording = false;
-      _isPaused = false;
-      _bookmarksSec.clear();
-    });
+    setState(() {});
   }
 
-  void _onRecAction(String action) {
+  /// حدث إشعار بعد أن طبّقه المتحكم على الحالة (AUD-06):
+  /// هنا التنبيه وتحديث القائمة والمؤقتات فقط.
+  void _onRecEvent(String action) {
     if (!mounted) return;
-    if (action == 'paused') {
-      _stopwatch.stop();
-      _elapsed.value = _stopwatch.elapsed;
-      setState(() => _isPaused = true);
-    } else if (action == 'resumed') {
-      _stopwatch.start();
-      _elapsed.value = _stopwatch.elapsed;
-      setState(() => _isPaused = false);
+    if (action == 'paused' || action == 'resumed') {
+      setState(() {});
     } else if (action.startsWith('stopped:')) {
       final path = action.substring('stopped:'.length);
       _stopLiveTickers(resetElapsed: true);
-      _stopwatch
-        ..stop()
-        ..reset();
-      final marks = List<int>.from(_bookmarksSec);
-      setState(() {
-        _isRecording = false;
-        _isPaused = false;
-        _bookmarksSec.clear();
-      });
-      if (path.isNotEmpty) {
-        AudioStudioUtils.saveBookmarks(path, marks);
-        _toast(l10n.recorderSavedCheck);
-      } else {
-        _toast(l10n.recorderSaveFailed);
-      }
+      setState(() {});
+      _toast(
+        path.isNotEmpty ? l10n.recorderSavedCheck : l10n.recorderSaveFailed,
+      );
       _loadRecordings();
-    } else if (action == 'cancelled') {
+    } else if (action == 'cancelled' || action == 'synced-idle') {
       _stopLiveTickers(resetElapsed: true);
-      _stopwatch
-        ..stop()
-        ..reset();
-      setState(() {
-        _isRecording = false;
-        _isPaused = false;
-        _bookmarksSec.clear();
-      });
+      setState(() {});
+    } else if (action == 'synced-recording') {
+      _startLiveTickers();
+      setState(() {});
     }
   }
 

@@ -26,6 +26,7 @@ import 'audio_channel_hub.dart';
 import 'audio_trimmer_screen.dart';
 import '../../l10n/app_localizations.dart';
 import 'music_controller.dart';
+import 'recorder_controller.dart';
 import 'recording_chapters.dart';
 import 'recording_logic.dart';
 import '../../core/error_log.dart';
@@ -97,29 +98,29 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
     Duration.zero,
   );
 
-  bool _isRecording = false;
-  bool _recBusy = false;
+  // AUD-06: الحالة والعدّاد والفصول ملك RecorderController
+  // (مصدر واحد يستمع للإشعار دائمًا)؛ الشاشة تعرض منه فقط.
+  final RecorderController _rec = RecorderController.instance;
+  bool get _isRecording => _rec.isRecording;
+  bool get _isPaused => _rec.isPaused;
+  bool get _recBusy => _rec.busy;
+  set _recBusy(bool v) => _rec.busy = v;
+  ValueNotifier<Duration> get _elapsed => _rec.elapsed;
+  List<int> get _bookmarksSec => _rec.bookmarksSec;
+
   int _recTab = 0;
   String _recQuery = '';
   String _recSort = 'new';
-  bool _isPaused = false;
   int _qualityIdx = 1;
-  final Stopwatch _stopwatch = Stopwatch();
   Timer? _uiTimer;
   Timer? _ampTimer;
 
-  /// العدّاد والموجة لهما مُبلِّغان مستقلان: العدّاد يتحرك من
-  /// ساعة الإيقاف مباشرة بلا انتظار رد قناة النظام، والموجة
-  /// تتقدم كلما وصلت سعة حقيقية. قبلًا كان setState واحدًا خلف
-  /// await getAmplitude، فأي تأخر في الرد جمّد العدّاد والموجة معًا.
-  final ValueNotifier<Duration> _elapsed = ValueNotifier<Duration>(
-    Duration.zero,
-  );
+  /// الموجة لها مُبلِّغ مستقل تتقدم كلما وصلت سعة حقيقية،
+  /// والعدّاد في المتحكم يتحرك من ساعة الإيقاف مباشرة.
   final ValueNotifier<int> _waveTick = ValueNotifier<int>(0);
   bool _ampInFlight = false;
   double _waveLevel = waveFloorLevel;
   final List<double> _waveBars = List<double>.filled(40, waveFloorLevel);
-  final List<int> _bookmarksSec = <int>[];
 
   List<_Rec> _recs = <_Rec>[];
   Map<String, String> _titles = <String, String>{};
@@ -139,7 +140,13 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
     super.initState();
     WidgetsBinding.instance.addObserver(this);
     _hub.init();
-    _recSub = _hub.recActions.listen(_onRecAction);
+    _recSub = _rec.events.listen(_onRecEvent);
+    // تسجيل جارٍ من قبل فتح الشاشة يظهر كما هو بعد المزامنة.
+    _rec.syncFromNative().then((_) {
+      if (!mounted) return;
+      if (_isRecording) _startLiveTickers();
+      setState(() {});
+    });
     _prevStateSub = _preview.playerStateStream.listen((st) {
       if (!mounted) return;
       setState(() => _previewPlaying = st.playing);
@@ -161,14 +168,18 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (state != AppLifecycleState.resumed || !mounted) return;
-    if (_isRecording) {
-      // التسجيل استمر في الخلفية: العدّاد يلحق بساعة الإيقاف فورًا
-      // بدل انتظار نبضة المؤقّت التالية.
-      _elapsed.value = _stopwatch.elapsed;
-    } else {
-      // حفظ/إلغاء من الإشعار أثناء غيابنا ينعكس في القائمة.
-      _loadRecordings();
-    }
+    // AUD-06: المزامنة من الأصلي أولًا، ثم العدّاد يلحق فورًا
+    // أو تنعكس نتيجة الحفظ/الإلغاء أثناء غيابنا في القائمة.
+    _rec.syncFromNative().then((_) {
+      if (!mounted) return;
+      if (_isRecording) {
+        _rec.refreshElapsed();
+        _startLiveTickers();
+        setState(() {});
+      } else {
+        _loadRecordings();
+      }
+    });
   }
 
   @override
@@ -179,10 +190,9 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
     _prevPosSub?.cancel();
     _uiTimer?.cancel();
     _ampTimer?.cancel();
-    _stopwatch.stop();
+    // العدّاد والحالة في المتحكم: إغلاق الشاشة لا يوقفهما.
     _preview.dispose();
     _prevPos.dispose();
-    _elapsed.dispose();
     _waveTick.dispose();
     super.dispose();
   }
@@ -358,10 +368,8 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
           nav.pop();
         } else if (choice == 'discard') {
           _stopLiveTickers(resetElapsed: true);
-          _stopwatch
-            ..stop()
-            ..reset();
           await _hub.invoke<bool>('cancelRecord');
+          _rec.markCancelled();
           nav.pop();
         }
       },
