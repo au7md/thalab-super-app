@@ -57,6 +57,15 @@ void main() {
       'saved_lng': 31.2357,
       'saved_loc_name': 'القاهرة، مصر',
     });
+    // R-12: انحراف مغناطيسي وهمي +10° (أكبر من انحراف القاهرة
+    // الحقيقي ~+4.5° عمدًا حتى يفرّق الاختبار بين المصحَّح وغيره:
+    // قراءة مغناطيسية 126° + انحراف 10° = 136° حقيقي على القبلة،
+    // وبلا تصحيح تبعد 10° فلا محاذاة).
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(
+          const MethodChannel('com.au7md.thalab_app/geomagnetic'),
+          (call) async => call.method == 'declination' ? 10.0 : null,
+        );
     // flutter_compass caches its stream statically, so one mock handler
     // serves every test; tests push events through the captured sink.
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -80,9 +89,11 @@ void main() {
     t,
   ) async {
     await _pump(t, LocaleController.arabic);
-    // Cairo qibla bearing is ~136°; accuracy 10° is a healthy reading.
+    // Cairo qibla bearing is ~136° true; the compass reads magnetic
+    // north, so with the mocked +10° declination the aligned magnetic
+    // reading is 126°. Accuracy 10° is a healthy reading.
     expect(_compassSink, isNotNull);
-    _compassSink!.success([136.0, 136.0, 10.0]);
+    _compassSink!.success([126.0, 126.0, 10.0]);
     // Mock channel events travel through the real messenger; give them
     // real time to land, then pump the rebuild.
     await t.runAsync(

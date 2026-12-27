@@ -160,6 +160,7 @@ extension _QiblaCitySheet on _QiblaScreenState {
                                 _lng = c.lng;
                                 _locationLabel = c.name;
                               });
+                              _refreshDeclination();
                             }
                             if (ctx.mounted) Navigator.pop(ctx);
                           },

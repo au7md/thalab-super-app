@@ -27,6 +27,8 @@ extension _QiblaLocation on _QiblaScreenState {
             locName ?? AppLocalizations.of(context).qiblaSavedLocation;
       }
     });
+    // الإحداثيات المحفوظة قد تختلف عن الافتراضية: الانحراف للمكان.
+    _refreshDeclination();
     // الإعداد المحفوظ قد يقفل اليقظة؛ الافتراضي منوّرة في القبلة فقط.
     if (!_keepAwake) ScreenAwake.apply(false);
     if (lat == null || lng == null) _refreshLocation();
@@ -103,6 +105,7 @@ extension _QiblaLocation on _QiblaScreenState {
           _locationLabel = lookupAppLocalizations(const Locale('ar'))
               .qiblaCurrentLocation(coordsText);
         });
+        _refreshDeclination();
       }
     } catch (e) {
       debugPrint('qibla_screen: read compass sensor failed: $e');
