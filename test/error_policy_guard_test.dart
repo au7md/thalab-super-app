@@ -46,7 +46,7 @@ const Map<String, int> _silentCatchErrors = <String, int>{
 const Map<String, int> _silentKotlinCatches = <String, int>{
   'android/app/src/main/kotlin/com/au7md/thalab_app/AdhanSystem.kt': 9,
   'android/app/src/main/kotlin/com/au7md/thalab_app/AudioForegroundService.kt':
-      5,
+      4, // AUD-01: detach/stop صارا مسارًا مرتبًا واحدًا
   'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt':
       7, // +تحرير retriever عند فحص مدة
   'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt':
