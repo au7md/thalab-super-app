@@ -14,6 +14,7 @@ import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
 import android.media.AudioAttributes
 import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.media.SoundPool
 import android.media.MediaCodec
 import android.media.MediaExtractor
@@ -29,6 +30,9 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.os.Handler
+import android.os.Looper
+import android.os.StatFs
 import android.os.SystemClock
 import android.os.VibrationEffect
 import android.os.Vibrator
@@ -56,6 +60,75 @@ class MainActivity : FlutterFragmentActivity() {
     // وبداية المقطع الجاري، حتى لا يحسب الإشعار زمن الإيقاف.
     private var recAccumulatedMs: Long = 0L
     private var recSegmentStartElapsed: Long = 0L
+
+    // AUD-05: مكالمة/تطبيق آخر يكتم الميكروفون أثناء التسجيل:
+    // النظام يعلمنا بتغيّر إعدادات التسجيل (بلا إذن جديد)،
+    // فنوقف مؤقتًا بدل تسجيل صمت حتى النهاية، والاستئناف يدوي
+    // من الإشعار/الشاشة بعد انتهاء المكالمة.
+    private var recCallbackRegistered = false
+    private val recConfigCallback = object : AudioManager.AudioRecordingCallback() {
+        override fun onRecordingConfigChanged(
+            configs: MutableList<AudioRecordingConfiguration>?
+        ) {
+            if (mediaRecorder == null || isRecPaused) return
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            val inCall = audio.mode == AudioManager.MODE_IN_CALL ||
+                audio.mode == AudioManager.MODE_IN_COMMUNICATION
+            val silenced = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+                configs?.any { it.isClientSilenced } == true
+            if (!inCall && !silenced) return
+            runOnUiThread {
+                if (mediaRecorder != null && !isRecPaused &&
+                    pauseRecordingInternal()
+                ) {
+                    studioChannel?.invokeMethod(
+                        "onRecNotificationAction", "paused"
+                    )
+                }
+            }
+        }
+    }
+
+    private fun registerRecConfigCallback() {
+        if (recCallbackRegistered ||
+            Build.VERSION.SDK_INT < Build.VERSION_CODES.N
+        ) return
+        try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audio.registerAudioRecordingCallback(
+                recConfigCallback, Handler(Looper.getMainLooper())
+            )
+            recCallbackRegistered = true
+        } catch (e: Exception) {
+            android.util.Log.w("Thalab", "rec callback register failed", e)
+        }
+    }
+
+    private fun unregisterRecConfigCallback() {
+        if (!recCallbackRegistered) return
+        recCallbackRegistered = false
+        try {
+            val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+            audio.unregisterAudioRecordingCallback(recConfigCallback)
+        } catch (_: Exception) {}
+    }
+
+    /**
+     * AUD-05: خطأ مسجل أو بلوغ سقف الحجم (مساحة توشك على
+     * النفاد): ننهي التسجيل الآن ونصدّر الجزئي المحفوظ ونعلم
+     * Dart بنفس حدث «stopped:<path>» الذي تعرفه الشاشة، بدل
+     * الاستمرار الأعمى حتى يضيع الكل. حارس الهوية يمنع مستمع
+     * مسجل قديم من إنهاء تسجيل أحدث.
+     */
+    private fun finalizeRecordingAfterFailure(source: MediaRecorder) {
+        runOnUiThread {
+            if (mediaRecorder !== source) return@runOnUiThread
+            val saved = stopAndExportRecordingInternal()
+            studioChannel?.invokeMethod(
+                "onRecNotificationAction", "stopped:$saved"
+            )
+        }
+    }
     private var studioChannel: MethodChannel? = null
 
     // حمولة فتح من إشعار الأذان الأصلي/ودجت المواقيت («prayer»):
@@ -559,6 +632,30 @@ class MainActivity : FlutterFragmentActivity() {
                     } else {
                         var recorder: MediaRecorder? = null
                         try {
+                        // AUD-05: مساحة القرص قبل البدء: بلا مساحة
+                        // كافية نرفض برسالة صريحة بدل بدء يموت
+                        // صامتًا، وسقف حجم الملف يترك هامشًا حتى
+                        // يصلنا إشعار الامتلاء قبل نفاد القرص
+                        // فعلًا فنحفظ الجزئي.
+                        val parentDir = File(path).parentFile
+                        val availableBytes = try {
+                            if (parentDir != null) {
+                                StatFs(parentDir.absolutePath).availableBytes
+                            } else Long.MAX_VALUE
+                        } catch (_: Exception) { Long.MAX_VALUE }
+                        val reserveBytes = 1024L * 1024L
+                        if (availableBytes < reserveBytes + 512L * 1024L) {
+                            result.error(
+                                "REC_NO_SPACE",
+                                ThalabLocale.pick(
+                                    this,
+                                    "لا توجد مساحة كافية للتسجيل",
+                                    "Not enough storage to record"
+                                ),
+                                null
+                            )
+                            return@setMethodCallHandler
+                        }
                         recorder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                             MediaRecorder(this)
                         } else {
@@ -577,6 +674,26 @@ class MainActivity : FlutterFragmentActivity() {
                                 .coerceIn(8000, 48000)
                         )
                         recorder.setOutputFile(path)
+                        // AUD-05: سقف حجم بهامش أمان ومستمعا خطأ/
+                        // معلومات: بلوغ السقف أو خطأ المسجل ينهي
+                        // ويحفظ الجزئي بدل فقدان الكل صامتًا.
+                        try {
+                            recorder.setMaxFileSize(
+                                (availableBytes - reserveBytes)
+                                    .coerceAtMost(2_147_483_647L)
+                            )
+                        } catch (_: Exception) {}
+                        recorder.setOnErrorListener { mr, _, _ ->
+                            finalizeRecordingAfterFailure(mr)
+                        }
+                        recorder.setOnInfoListener { mr, what, _ ->
+                            if (what ==
+                                MediaRecorder
+                                    .MEDIA_RECORDER_INFO_MAX_FILESIZE_REACHED
+                            ) {
+                                finalizeRecordingAfterFailure(mr)
+                            }
+                        }
                         recorder.prepare()
                         recorder.start()
                         mediaRecorder = recorder
@@ -586,6 +703,7 @@ class MainActivity : FlutterFragmentActivity() {
                         recAccumulatedMs = 0L
                         recSegmentStartElapsed = SystemClock.elapsedRealtime()
                         showRecordingNotification(title, false)
+                        registerRecConfigCallback()
                         // خدمة أمامية بنوع الميكروفون: التسجيل يكمل وإحنا في الخلفية أو الشاشة مقفولة
                         AudioForegroundService.start(this, AudioForegroundService.MODE_REC)
                         result.success(true)
@@ -1088,6 +1206,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun pauseRecordingInternal(): Boolean {
+        if (mediaRecorder == null) return false
+        if (isRecPaused) return true
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.pause()
@@ -1108,6 +1228,8 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun resumeRecordingInternal(): Boolean {
+        if (mediaRecorder == null) return false
+        if (!isRecPaused) return true
         try {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
                 mediaRecorder?.resume()
@@ -1139,6 +1261,7 @@ class MainActivity : FlutterFragmentActivity() {
      * حذف؛ القرار لطالب الإيقاف. null لو لا تسجيل جارٍ أصلًا.
      */
     private fun stopRecordingInternal(): StoppedRecording? {
+        unregisterRecConfigCallback()
         AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
         var stopFailed = false
         try {
@@ -1156,16 +1279,30 @@ class MainActivity : FlutterFragmentActivity() {
         currentRecordPath = null
         currentRecordTitle = null
         val srcFile = File(src)
-        val valid = !stopFailed && srcFile.exists() &&
-            srcFile.length() > 512L &&
+        // AUD-05: فشل stop (خطأ/امتلاء/مكالمة) لا يعني ملفًا
+        // ميتًا: ملف فيه محتوى ومدة معروفة يُنقذ (salvaged)
+        // ويُصدَّر كتسجيل جزئي بدل حذف الكل.
+        val salvaged = srcFile.exists() && srcFile.length() > 512L &&
             AudioStudioTools.durationMs(this, src, "") > 0L
+        if (stopFailed && salvaged) {
+            android.util.Log.w(
+                "Thalab", "recording salvaged after stop failure"
+            )
+        }
+        val valid = salvaged // stopFailed وحده لا يُبطل ملفًا صالح المدة
         return StoppedRecording(src, title, valid)
     }
 
     private fun stopAndExportRecordingInternal(): String {
         val stopped = stopRecordingInternal() ?: return ""
         if (!stopped.valid) {
-            try { File(stopped.path).delete() } catch (_: Exception) {}
+            // AUD-05: ملف فيه محتوى يبقى في مجلد التسجيلات
+            // الخاص فيظهر في «تسجيلاتي» بدل حذفه نهائيًا؛
+            // الحذف لملف تافه الحجم لا صوت فيه أصلًا.
+            val f = File(stopped.path)
+            if (!f.exists() || f.length() <= 512L) {
+                try { f.delete() } catch (_: Exception) {}
+            }
             return ""
         }
         val exported = saveAudioToPublicMusic(stopped.path, stopped.title, "Thalab Recordings")
@@ -1188,6 +1325,7 @@ class MainActivity : FlutterFragmentActivity() {
     }
 
     private fun cancelRecordingInternal() {
+        unregisterRecConfigCallback()
         AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
         try {
             mediaRecorder?.stop()
@@ -1654,6 +1792,7 @@ class MainActivity : FlutterFragmentActivity() {
         setAdhanLockScreen(false)
         try { window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) } catch (_: Exception) {}
         try { unregisterReceiver(actionReceiver) } catch (_: Exception) {}
+        unregisterRecConfigCallback()
         // مسجل/نقرة سبحة لا يعيشان بعد النشاط؛ ملف التسجيل يبقى
         // كما هو على القرص، لا يُحذف هنا.
         try {
