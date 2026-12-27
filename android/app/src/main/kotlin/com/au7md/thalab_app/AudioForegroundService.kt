@@ -38,9 +38,11 @@ class AudioForegroundService : Service() {
         @Volatile var running: Boolean = false
         @Volatile var activeMode: String = ""
 
+        // AUD-01: النيات مرتبة داخل الخدمة وحدها. النداء يرسل
+        // دائمًا بلا قرار من حالة ثابتة قد لا تكون لحقت (إيقاف
+        // فوري بعد بدء كان يُسقَط لأن running لم تُضبط بعد،
+        // فيبقى إشعار شبحي)، والخدمة تحسم بترتيب الوصول.
         fun start(ctx: Context, mode: String) {
-            // التسجيل يكسب: تشغيل موسيقى أثناء التسجيل لا يخطف إشعاره.
-            if (mode == MODE_PLAY && running && activeMode == MODE_REC) return
             try {
                 val i = Intent(ctx, AudioForegroundService::class.java)
                     .setAction(ACTION_START)
@@ -53,7 +55,6 @@ class AudioForegroundService : Service() {
 
         /** يترك الإشعار ظاهراً لكن يُنهي حماية الخدمة (عند الإيقاف المؤقت). */
         fun detach(ctx: Context, mode: String) {
-            if (!running || activeMode != mode) return
             try {
                 val i = Intent(ctx, AudioForegroundService::class.java)
                     .setAction(ACTION_DETACH)
@@ -65,7 +66,6 @@ class AudioForegroundService : Service() {
 
         /** يوقف الخدمة ويزيل إشعارها. */
         fun stop(ctx: Context, mode: String) {
-            if (!running || activeMode != mode) return
             try {
                 val i = Intent(ctx, AudioForegroundService::class.java)
                     .setAction(ACTION_STOP)
@@ -86,18 +86,33 @@ class AudioForegroundService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val mode = intent?.getStringExtra(EXTRA_MODE) ?: MODE_PLAY
         when (intent?.action) {
-            ACTION_START -> goForeground(mode)
+            ACTION_START -> {
+                // التسجيل يكسب: تشغيل أثناء التسجيل لا يخطف
+                // إشعاره، مع إعادة إعلان أمامه التسجيل وفاءً
+                // بمهلة startForegroundService.
+                if (activeMode == MODE_REC && mode == MODE_PLAY) {
+                    goForeground(activeMode)
+                } else {
+                    goForeground(mode)
+                }
+            }
             ACTION_DETACH -> {
                 if (activeMode == mode) {
                     detachForeground()
                     activeMode = ""
                     stopSelf()
+                } else if (activeMode.isEmpty()) {
+                    // خدمة أُنشئت بنية فصل وحدها: لا تسريب.
+                    stopSelf()
                 }
+                // نمط آخر جارٍ: فصل غيره لا يقتله.
             }
             ACTION_STOP -> {
                 if (activeMode == mode) {
                     removeForeground()
                     activeMode = ""
+                    stopSelf()
+                } else if (activeMode.isEmpty()) {
                     stopSelf()
                 }
             }
