@@ -660,24 +660,50 @@ class RecitationsController extends ChangeNotifier {
 
   /// جلب توقيتات آيات السورة (كاش ملف أولًا ثم الشبكة)،
   /// بلا تعطيل بدء الصوت: تصل فتتزامن الآية من موضعها.
+  /// الكاش مُصدَّر وينتهي (R-08): الجزئي/الفاسد يُحذف
+  /// ويُعاد جلبه، والمنتهي الكامل يُعاد جلبه ويبقى احتياطًا
+  /// لهذه الجلسة فقط إن فشل التجديد أو جاء جزئيًا.
   Future<void> _loadSurahTimings(RecitationItem item) async {
     final url = quranAyahTimingsUrl(item.surah, edition: item.edition);
     if (url == null) return;
     try {
       final dir = await QuranAudioStore.dir();
-      final safeEdition = item.edition.replaceAll('.', '_');
       final file = File(
-        '${dir.path}/timings_${safeEdition}_${item.surah}.json',
+        '${dir.path}/${quranTimingsCacheFileName(item.edition, item.surah)}',
       );
-      String? text;
-      if (await file.exists()) text = await file.readAsString();
-      var timings = text == null
-          ? const <QuranAyahTiming>[]
-          : parseQuranAyahTimings(
-              text,
-              maxVerse: quran.getVerseCount(item.surah),
-            );
-      if (timings.isEmpty) {
+      final legacy = File(
+        '${dir.path}/'
+        '${quranTimingsLegacyCacheFileName(item.edition, item.surah)}',
+      );
+      try {
+        if (await legacy.exists()) await legacy.delete();
+      } on FileSystemException {
+        // حذف القديم تنظيف لا شرط لعمل التوقيتات الجديدة.
+      }
+      final maxVerse = quran.getVerseCount(item.surah);
+      var cached = const <QuranAyahTiming>[];
+      var fresh = false;
+      if (await file.exists()) {
+        cached = parseQuranAyahTimings(
+          await file.readAsString(),
+          maxVerse: maxVerse,
+        );
+        if (cached.isEmpty) {
+          try {
+            await file.delete();
+          } on FileSystemException {
+            // سيُكتب فوقه عند أول جلب كامل ناجح.
+          }
+        } else {
+          fresh = quranTimingsCacheFresh(
+            (await file.stat()).modified,
+            DateTime.now(),
+          );
+        }
+      }
+      var timings = fresh ? cached : const <QuranAyahTiming>[];
+      if (!fresh) {
+        String? text;
         final client = HttpClient()
           ..connectionTimeout = const Duration(seconds: 10);
         try {
@@ -687,28 +713,43 @@ class RecitationsController extends ChangeNotifier {
           final response = await request.close().timeout(
             const Duration(seconds: 20),
           );
-          if (response.statusCode != 200) {
+          if (response.statusCode == 200) {
+            final chunks = <int>[];
+            var oversized = false;
+            await for (final chunk in response) {
+              chunks.addAll(chunk);
+              if (chunks.length > 1024 * 1024) {
+                oversized = true;
+                break;
+              }
+            }
+            if (!oversized) text = utf8.decode(chunks);
+          } else {
             await response.drain<void>();
-            return;
           }
-          final chunks = <int>[];
-          await for (final chunk in response) {
-            chunks.addAll(chunk);
-            if (chunks.length > 1024 * 1024) return;
-          }
-          text = utf8.decode(chunks);
+        } catch (e) {
+          // فشل التجديد لا يقتل احتياط المنتهي الكامل تحت.
+          ErrorLog.instance.record(
+            'recitations: ayah timings refresh failed',
+            StackTrace.current,
+            kind: 'quran',
+            where: 'recitations:timings',
+            errorType: '${e.runtimeType}',
+          );
         } finally {
           client.close(force: true);
         }
-        timings = parseQuranAyahTimings(
-          text,
-          maxVerse: quran.getVerseCount(item.surah),
-        );
-        if (timings.isNotEmpty) {
-          final tmp = File('${file.path}.part');
-          await tmp.writeAsString(text, flush: true);
-          await tmp.rename(file.path);
+        if (text != null) {
+          timings = parseQuranAyahTimings(text, maxVerse: maxVerse);
+          if (timings.isNotEmpty) {
+            final tmp = File('${file.path}.part');
+            await tmp.writeAsString(text, flush: true);
+            await tmp.rename(file.path);
+          }
         }
+        // تجديد فشل أو جاء جزئيًا: المنتهي الكامل يخدم
+        // الجلسة، ووقت تعديله لا يتجدد فيُعاد الجلب تاليًا.
+        if (timings.isEmpty) timings = cached;
       }
       if (timings.isEmpty || current?.key != item.key) return;
       _surahTimings = timings;

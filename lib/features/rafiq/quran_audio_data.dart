@@ -205,8 +205,39 @@ class QuranAyahTiming {
   const QuranAyahTiming(this.verse, this.startMs, this.endMs);
 }
 
-/// فكّ توقيتات mp3quran: آيات موجبة مرتبة فقط (٠ بسملة
-/// و-١ استعاذة لا تُعرضان كآية)، وأي شكل آخر يُرفض كاملًا.
+/// إصدار ملف كاش التوقيتات: رفعه يُبطل كل كاش سابق دفعة
+/// واحدة. الإصدار الأول كان بلا رقم ويقبل الجزئي للأبد
+/// (R-08)، فملفاته القديمة تُحذف عند أول تحميل لا تُقرأ.
+const int kQuranTimingsCacheVersion = 2;
+
+/// عمر كاش التوقيتات قبل إعادة جلبه: ملف القارئ عند
+/// المصدر قد يُستبدل فتنحرف التوقيتات عن الصوت، فلا
+/// يُوثق بكاش أقدم من هذا مهما كان كاملًا.
+const Duration kQuranTimingsCacheMaxAge = Duration(days: 30);
+
+/// اسم ملف كاش توقيتات سورة عند قارئ، بالإصدار الحالي.
+String quranTimingsCacheFileName(String edition, int surah) =>
+    'timings_v$kQuranTimingsCacheVersion'
+    '_${edition.replaceAll('.', '_')}_$surah.json';
+
+/// اسم ملف الكاش قبل الإصدار (R-08): جزئي محتمل ومحفوظ
+/// للأبد، فيُحذف عند رؤيته بدل أن يُقرأ أو يبقى يتيمًا.
+String quranTimingsLegacyCacheFileName(String edition, int surah) =>
+    'timings_${edition.replaceAll('.', '_')}_$surah.json';
+
+/// هل كاش التوقيتات ما زال داخل عمره؟ وقت تعديل في
+/// المستقبل البعيد (ساعة جهاز منضبطة خطأ) يُعامل منتهيًا
+/// حتى لا يصير الكاش أبديًا من باب آخر.
+bool quranTimingsCacheFresh(DateTime modified, DateTime now) {
+  final age = now.difference(modified);
+  return age >= const Duration(days: -1) && age <= kQuranTimingsCacheMaxAge;
+}
+
+/// فكّ توقيتات mp3quran بتغطية كاملة فقط (R-08): كل آية
+/// من ١ إلى [maxVerse] مرة واحدة ببدايات متزايدة مع ترتيب
+/// الآيات (٠ بسملة و-١ استعاذة لا تُعرضان كآية). أي نقص
+/// أو تكرار أو صف فاسد يرفض المجموعة كلها، فلا تُحفظ
+/// جزئية في الكاش ولا تُزامن آية خطأ لبقية السورة.
 List<QuranAyahTiming> parseQuranAyahTimings(
   String jsonText, {
   int maxVerse = 286,
@@ -225,18 +256,28 @@ List<QuranAyahTiming> parseQuranAyahTimings(
   if (data is! Map) return const [];
   final ayahs = data['ayahs'];
   if (ayahs is! List || ayahs.length > 300) return const [];
-  final out = <QuranAyahTiming>[];
+  final byVerse = <int, QuranAyahTiming>{};
   for (final row in ayahs) {
-    if (row is! List || row.length < 3) continue;
+    if (row is! List || row.length < 3) return const [];
     final verse = row[0], start = row[1], end = row[2];
-    if (verse is! int || start is! int || end is! int) continue;
-    if (verse < 1 || verse > maxVerse || start < 0 || end <= start) {
-      continue;
-    }
-    if (end > const Duration(hours: 24).inMilliseconds) continue;
-    out.add(QuranAyahTiming(verse, start, end));
+    if (verse is! int || start is! int || end is! int) return const [];
+    // بسملة/استعاذة قبل الآية الأولى: تُتجاهل ولا تُعرض.
+    if (verse < 1) continue;
+    if (verse > maxVerse || start < 0 || end <= start) return const [];
+    if (end > const Duration(hours: 24).inMilliseconds) return const [];
+    if (byVerse.containsKey(verse)) return const [];
+    byVerse[verse] = QuranAyahTiming(verse, start, end);
   }
-  out.sort((a, b) => a.startMs.compareTo(b.startMs));
+  if (byVerse.length != maxVerse) return const [];
+  final out = <QuranAyahTiming>[];
+  for (var verse = 1; verse <= maxVerse; verse++) {
+    final timing = byVerse[verse];
+    if (timing == null) return const [];
+    if (out.isNotEmpty && timing.startMs <= out.last.startMs) {
+      return const [];
+    }
+    out.add(timing);
+  }
   return out;
 }
 
