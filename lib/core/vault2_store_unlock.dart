@@ -52,6 +52,13 @@ extension Vault2StoreUnlock on Vault2Store {
   Future<Vault2UnlockResult> _unlock(String pin) async {
     final prefs = await _prefs;
     await prefs.reload().timeout(const Duration(seconds: 5), onTimeout: () {});
+    // فرض القفل داخل المخزن (M-03): التأخير كان واجهة فقط،
+    // والتحقق من الرقم الحالي عند تغييره بلا تسجيل فشل، فكل
+    // مسار فتح بالرقم يمر هنا يُحجب أثناء القفل قبل اختبار
+    // الرقم نفسه — حتى الصحيح — ولا تُحسب المحاولة المحجوبة.
+    if (await lockUntil() != null) {
+      return _diag(Vault2UnlockResult.lockedOut, 'locked_out');
+    }
     var sawEnvelope = false;
     var sawCorrupt = false;
     var pepperOk = false;
@@ -176,8 +183,9 @@ extension Vault2StoreUnlock on Vault2Store {
       return _diag(Vault2UnlockResult.noVault, 'no_envelope');
     }
     if (!untested && (pepperOk || bundle != null)) {
-      // كل ظرف اختُبر وفشل فك DEK: رقم غلط فعلًا وحده يُحسب.
-      return _diag(Vault2UnlockResult.wrongPin, 'wrong_pin');
+      // كل ظرف اختُبر وفشل فك DEK: رقم غلط فعلًا وحده يُحسب،
+      // والتسجيل هنا في المخزن لا في الواجهة (M-03).
+      return _wrongPin(prefs);
     }
     if (v3Timeout != null) {
       return _diag(Vault2UnlockResult.timeout, 'keystore_timeout');
@@ -191,6 +199,13 @@ extension Vault2StoreUnlock on Vault2Store {
     if (sawCorrupt) {
       return _diag(Vault2UnlockResult.corruptEnvelope, 'corrupt_envelope');
     }
+    return _wrongPin(prefs);
+  }
+
+  /// رقم غلط مؤكد: يُسجَّل فشله في المخزن نفسه مرة واحدة لكل
+  /// محاولة، أيًا كان المسار الذي وصل (فتح أو تحقق حالي).
+  Future<Vault2UnlockResult> _wrongPin(SharedPreferences prefs) async {
+    await _registerFail(prefs);
     return _diag(Vault2UnlockResult.wrongPin, 'wrong_pin');
   }
 }
