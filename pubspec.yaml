@@ -37,6 +37,10 @@ dependencies:
   photo_manager: ^3.6.3
   video_player: ^2.9.2
   just_audio: ^0.9.42
+  # انقطاع الصوت بيد متحكم التلاوات يدويًا (AUD-12): الحزمة
+  # نفسها المقفلة أصلًا عبر just_audio، إعلان مباشر فقط بلا
+  # حزمة جديدة تدخل التطبيق.
+  audio_session: ^0.1.25
   local_auth: ^2.2.0
   pdf: ^3.11.1
   image: ^4.2.0
