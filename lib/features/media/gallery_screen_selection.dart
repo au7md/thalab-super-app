@@ -216,28 +216,30 @@ extension _GalleryScreenSelection on _GalleryScreenState {
 
   Future<List<String>> _moveSelectedToTrash(List<AssetEntity> items) async {
     final l10n = AppLocalizations.of(context);
-    List<String> trashed;
+    final BulkOutcome outcome;
     try {
-      trashed = await PhotoManager.editor.android.moveToTrash(items);
+      // GAL-15: سجل معلّق قبل طلب النظام، تأكيد/تنظيف بعده داخل
+      // المساعد — حتى لو غادرت الشاشة أثناء حوار النظام لا يضيع
+      // سجل ما نُقل فعلًا.
+      outcome = await moveAssetsToTrashWithJournal(
+        items: items,
+        moveToTrash: PhotoManager.editor.android.moveToTrash,
+      );
+    } on TrashJournalWriteException catch (e) {
+      // لم يُطلب النقل أصلًا فلا شيء نُقل — لا «غير مدعوم».
+      debugPrint('moveToTrash journal: $e');
+      _snack(l10n.galleryTrashedNone);
+      return const <String>[];
     } catch (e) {
       debugPrint('moveToTrash: $e');
       _snack(l10n.galleryTrashUnsupported);
       return const <String>[];
     }
-    if (!mounted) return const <String>[];
-    final outcome = bulkOutcome(items.map((a) => a.id).toList(), trashed);
+    if (!mounted) return outcome.doneIds;
     if (outcome.noneDone) {
       _snack(l10n.galleryTrashedNone);
       return const <String>[];
     }
-    // نسجل فقط ما نقله النظام فعلًا، وإلا صارت الاستعادة وهمًا.
-    final now = DateTime.now();
-    await const GalleryTrashStore().add(
-      items
-          .where((a) => outcome.doneIds.contains(a.id))
-          .map((a) => TrashRecord.fromAsset(a, now))
-          .toList(),
-    );
     // مصغّرات المنقولات للسلة لا تبقى في كاش الذاكرة/القرص.
     for (final id in outcome.doneIds) {
       ThumbCache.instance.invalidate(id);

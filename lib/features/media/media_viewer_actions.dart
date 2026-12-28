@@ -264,23 +264,28 @@ extension _MediaViewerActions on _MediaViewerScreenState {
 
   Future<void> _moveCurrentToTrash(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
-    List<String> trashed;
+    final BulkOutcome outcome;
     try {
-      trashed = await PhotoManager.editor.android.moveToTrash([asset]);
+      // GAL-15: نفس سجل المعلّق المشترك مع المعرض — مكتوب قبل طلب
+      // النظام ومحسوم بعده حتى لو غادر العارض أثناء الحوار.
+      outcome = await moveAssetsToTrashWithJournal(
+        items: [asset],
+        moveToTrash: PhotoManager.editor.android.moveToTrash,
+      );
+    } on TrashJournalWriteException catch (e) {
+      debugPrint('viewer moveToTrash journal: $e');
+      if (mounted) _toast(l10n.galleryTrashedNone);
+      return;
     } catch (e) {
       debugPrint('viewer moveToTrash: $e');
       if (mounted) _toast(l10n.galleryTrashUnsupported);
       return;
     }
     if (!mounted) return;
-    if (!trashed.contains(asset.id)) {
+    if (!outcome.doneIds.contains(asset.id)) {
       _toast(l10n.galleryTrashedNone);
       return;
     }
-    // نسجل فقط ما نقله النظام فعلًا، وإلا صارت الاستعادة وهمًا.
-    await const GalleryTrashStore().add([
-      TrashRecord.fromAsset(asset, DateTime.now()),
-    ]);
     // مصغّرات المنقول للسلة لا تبقى في كاش الذاكرة/القرص، والوسوم
     // والمفضلة تبقى حتى الحذف النهائي: الاستعادة تعيده كما كان.
     ThumbCache.instance.invalidate(asset.id);
