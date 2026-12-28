@@ -539,10 +539,11 @@ class RecitationsController extends ChangeNotifier {
     _hub.init();
     _mediaSub ??= _hub.mediaActions.listen(_onMediaAction);
     _ownerSub ??= _hub.mediaOwnerChanges.listen((owner) {
-      // الصوتيات خطفت جلسة الوسائط: نفس إزاحة المنسق
-      // (AUD-07) حزامًا ثانيًا لو بدأت الموسيقى بمسار لا
-      // يطالب، فلا صوتان معًا ولا استئناف معلّق فوقها.
-      if (owner == 'music') {
+      // الصوتيات أو سماع آية خطف جلسة الوسائط: نفس إزاحة
+      // المنسق (AUD-07/R-06) حزامًا ثانيًا لو بدأ أيهما
+      // بمسار لا يطالب، فلا صوتان معًا ولا استئناف معلّق
+      // فوقه ولا رجوع وحده بعد انتهاء الآية.
+      if (owner == 'music' || owner == 'verse') {
         unawaited(_pauseForCoordinator());
       }
     });
@@ -699,6 +700,9 @@ class RecitationsController extends ChangeNotifier {
     bool? fullSurah,
   }) async {
     final intent = ++_playIntent;
+    // نية بدء صريح قبل أول صوت: سماع آية جارٍ يقف مؤقتًا
+    // الآن لا بعد خروج صوت التلاوة (R-06).
+    _hub.announcePlayback('recitations');
     await ensureLoaded();
     if (intent != _playIntent) return;
     if (fullSurah != null) {
@@ -878,6 +882,7 @@ class RecitationsController extends ChangeNotifier {
     int positionSeconds = 0,
   }) async {
     final gen = ++_gen;
+    _hub.announcePlayback('recitations');
     current = item;
     currentVerse = verse.clamp(1, quran.getVerseCount(item.surah));
     loadingSource = true;
@@ -1074,8 +1079,10 @@ class RecitationsController extends ChangeNotifier {
       await _saveResumeNow();
     } else {
       _cancelPendingResume();
-      // AUD-07: استئناف يدوي مطالبة كاملة؛ إزاحة أثناءها
-      // تبطل النية فلا تشغيل فوق الأحدث.
+      // نية بدء صريحة توقف الآية أثناء المطالبة لا بعدها
+      // (R-06)، واستئناف يدوي مطالبة كاملة (AUD-07)؛
+      // إزاحة أثناءها تبطل النية فلا تشغيل فوق الأحدث.
+      _hub.announcePlayback('recitations');
       final intent = _playIntent;
       final stillActive = await AudioPlaybackCoordinator.instance.claim(
         AudioPlaybackOwner.recitations,

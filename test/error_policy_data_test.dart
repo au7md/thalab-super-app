@@ -244,6 +244,7 @@ void main() {
       ],
       'lib/features/media/media_file_info.dart': [
         'media:exif-gps-probe',
+        'media:tiff-gps-probe',
         'media:file-info-decode',
         'media:file-info-resize',
       ],

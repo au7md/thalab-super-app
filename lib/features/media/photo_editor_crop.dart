@@ -98,6 +98,45 @@ Rect moveCropRect(Rect r, Offset d, Size bounds) {
   return Rect.fromLTWH(nl, nt, r.width, r.height);
 }
 
+// ───────────── سقف ذاكرة فك الترميز (GAL-07) ─────────────
+
+/// سقفا فك ترميز الصورة للتحرير: أطول ضلع، ومجموع البكسلات.
+/// سقف الضلع وحده يترك مربعة 4096×4096 = 16.8MP (~67MB RGBA)
+/// وذروة الحفظ تنسخها مرات؛ سقف البكسلات يحدّ الذروة كلها.
+/// 12MP يبقي صورة الهاتف المعتادة (4000×3000) كما هي بلا تصغير،
+/// وما تجاوز السقفين يُصغَّر ويُعلن ذلك في خطة الحفظ أدناه.
+const int photoEditorMaxSide = 4096;
+const int photoEditorMaxPixels = 12000000;
+
+/// أبعاد فك الترميز الفعلية لصورة [width]×[height]: تصغير موحّد
+/// يحفظ النسبة ولا يتجاوز أي سقف، ولا تكبير أبدًا. التقريب لأسفل
+/// يضمن بقاء الناتج داخل السقفين حرفيًا.
+({int width, int height, bool downscaled}) editorDecodeTarget(
+  int width,
+  int height, {
+  int maxSide = photoEditorMaxSide,
+  int maxPixels = photoEditorMaxPixels,
+}) {
+  if (width <= 0 || height <= 0) {
+    return (width: width, height: height, downscaled: false);
+  }
+  final scale = math.min(
+    1.0,
+    math.min(
+      maxSide / math.max(width, height),
+      math.sqrt(maxPixels / (width * height)),
+    ),
+  );
+  if (scale >= 1.0) {
+    return (width: width, height: height, downscaled: false);
+  }
+  return (
+    width: math.max(1, (width * scale).floor()),
+    height: math.max(1, (height * scale).floor()),
+    downscaled: true,
+  );
+}
+
 // ───────────── خطة الحفظ الصادقة ─────────────
 
 /// سمات في الأصل تضيع عند إعادة الترميز من البكسلات وحدها:
@@ -343,6 +382,7 @@ class PhotoSavePlan {
     required bool dirty,
     required Size originalSize,
     required int maxSide,
+    int maxPixels = photoEditorMaxPixels,
     PhotoSourceTraits traits = const PhotoSourceTraits(),
   }) {
     final lower = sourcePath.toLowerCase();
@@ -352,7 +392,11 @@ class PhotoSavePlan {
       extension: isPng ? 'png' : 'jpg',
       formatChanged: !isPng && !isJpeg,
       flattenOnWhite: !isPng,
-      downscaled: math.max(originalSize.width, originalSize.height) > maxSide,
+      // التصغير يُعلن عند تجاوز أيٍّ من سقفي فك الترميز، لا الضلع وحده:
+      // مربعة داخل سقف الضلع وفوق سقف البكسلات تُحفظ أصغر فعلًا.
+      downscaled:
+          math.max(originalSize.width, originalSize.height) > maxSide ||
+          originalSize.width * originalSize.height > maxPixels,
       needsNoChangeConfirm: !dirty,
       losesAnimation: traits.isAnimated,
       // شفافية PNG محفوظة في PNG؛ غيرها تُسطَّح على أبيض في JPEG.

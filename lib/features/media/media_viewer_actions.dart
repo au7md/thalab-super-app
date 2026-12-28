@@ -135,11 +135,66 @@ extension _MediaViewerActions on _MediaViewerScreenState {
 
   Future<void> _shareSafe(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
+    // فحص قبل جلب البايتات (GAL-10): الأبعاد وحجم الملف والنوع من
+    // البيانات الوصفية وحدها، فلا تُحمَّل صورة فوق السقف كاملة
+    // ثم تُرفض. فشل قراءة الحجم لا يمنع وحده — طول الملف الفعلي
+    // يُفحص قبل قراءته أدناه.
+    int? fileSizeBytes;
+    try {
+      fileSizeBytes = await asset.fileSize;
+    } catch (e) {
+      debugPrint('viewer safe share size: $e');
+    }
+    if (!mounted) return;
+    final preflight = safeSharePreflight(
+      width: asset.width,
+      height: asset.height,
+      fileSizeBytes: fileSizeBytes,
+      mimeType: asset.mimeType,
+      title: asset.title,
+    );
+    if (preflight.block == SafeShareBlock.tooLarge) {
+      _toast(l10n.galleryViewerShareSafeTooLarge);
+      return;
+    }
+    if (preflight.block == SafeShareBlock.animated) {
+      _toast(l10n.galleryViewerShareSafeUnavailableGif);
+      return;
+    }
     _toast(l10n.galleryViewerSharePreparing);
     File? temp;
     try {
-      final bytes = await asset.originBytes;
-      if (bytes == null) throw StateError('no origin bytes');
+      final Uint8List? bytes;
+      if (preflight.needsSystemDecode) {
+        // HEIC/HEIF/AVIF لا تفكّها حزمة image: النظام يفكّها JPEG
+        // بالحجم الكامل، ثم نزع البيانات بإعادة الترميز كالمعتاد —
+        // فلا يخرج الأصل ولا موقعه. جودة 95 قرب الأصل.
+        bytes = await asset.thumbnailDataWithOption(
+          ThumbnailOption(
+            size: ThumbnailSize(asset.width, asset.height),
+            format: ThumbnailFormat.jpeg,
+            quality: 95,
+          ),
+        );
+      } else {
+        // ملف النظام أولًا: طوله يُفحص قبل قراءة بايت واحد، بدل
+        // originBytes التي تجلب الكل عبر المنصة قبل أي فحص.
+        final file = await asset.originFile ?? await asset.file;
+        if (file != null) {
+          if (await file.length() > kSafeShareMaxBytes) {
+            if (mounted) _toast(l10n.galleryViewerShareSafeTooLarge);
+            return;
+          }
+          bytes = await file.readAsBytes();
+        } else {
+          // لا ملف نظامي: الجلب عبر المنصة آخر حل، والسقف المسبق
+          // من حجم البيانات الوصفية حكم عليه قبل الوصول هنا.
+          bytes = await asset.originBytes;
+        }
+      }
+      if (bytes == null || bytes.length > kSafeShareMaxBytes) {
+        throw StateError('no safe-share bytes within cap');
+      }
       final safe = await compute(stripImageMetadataIsolate, bytes);
       if (safe == null) throw StateError('strip failed');
       final dir = await getTemporaryDirectory();
@@ -328,14 +383,15 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     final sizeBytes = file != null && await file.exists()
         ? await file.length()
         : null;
-    // كشف موقع EXIF من ترويسة JPEG فقط (أول 256KB) دون فكّ الصورة.
+    // كشف موقع EXIF من الترويسة فقط (أول 256KB، JPEG/PNG/WebP)
+    // دون فكّ الصورة.
     var hasGps = false;
     if (!isVideo && file != null) {
       try {
         final head = await file
             .openRead(0, 262144)
             .fold<List<int>>([], (acc, chunk) => acc..addAll(chunk));
-        hasGps = jpegHasGps(Uint8List.fromList(head));
+        hasGps = imageHeadHasGps(Uint8List.fromList(head));
       } catch (e) {
         debugPrint('viewer gps check: $e');
       }
