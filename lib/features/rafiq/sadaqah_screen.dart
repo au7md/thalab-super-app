@@ -70,6 +70,15 @@ DateTime? _parseDayKey(String? key) {
   return DateTime(y, m, d);
 }
 
+/// فرق أيام تقويمي بين يومين: يُحسب بـ UTC حتى لا يكسره
+/// التوقيت الصيفي (يوم القفزة للأمام ٢٣ ساعة محليًا فيقرأ
+/// فرق Duration يومًا كاملًا صفرًا).
+int _calendarDaysBetween(DateTime from, DateTime to) => DateTime.utc(
+  to.year,
+  to.month,
+  to.day,
+).difference(DateTime.utc(from.year, from.month, from.day)).inDays;
+
 /// الاستمرارية الفعلية اليوم: تبقى إن كان آخر إتمام اليوم أو أمس،
 /// وتنقطع (صفر) إن مرّ يوم كامل بلا إتمام. الإجمالي لا ينقطع أبدًا.
 int sadaqahEffectiveStreak({
@@ -79,8 +88,7 @@ int sadaqahEffectiveStreak({
 }) {
   final last = _parseDayKey(lastDoneDate);
   if (last == null || storedStreak <= 0) return 0;
-  final today = DateTime(now.year, now.month, now.day);
-  final gap = today.difference(last).inDays;
+  final gap = _calendarDaysBetween(last, now);
   return (gap == 0 || gap == 1) ? storedStreak : 0;
 }
 
@@ -91,8 +99,7 @@ int sadaqahNextStreak({
   required DateTime now,
 }) {
   final last = _parseDayKey(lastDoneDate);
-  final today = DateTime(now.year, now.month, now.day);
-  if (last != null && today.difference(last).inDays == 1) {
+  if (last != null && _calendarDaysBetween(last, now) == 1) {
     return storedStreak + 1;
   }
   return 1;
@@ -118,11 +125,7 @@ List<String> sadaqahIdeas(AppLocalizations l10n) => [
 ];
 
 int sadaqahIdeaIndexOfDay(DateTime day) {
-  final dayOfYear = DateTime(
-    day.year,
-    day.month,
-    day.day,
-  ).difference(DateTime(day.year)).inDays;
+  final dayOfYear = _calendarDaysBetween(DateTime(day.year), day);
   return dayOfYear % 14;
 }
 
