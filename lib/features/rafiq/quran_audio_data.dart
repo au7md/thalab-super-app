@@ -22,10 +22,12 @@ const String kQuranAudioDirName = 'quran_audio';
 /// سقف أمان لملف سورة واحدة (أطول سورة ١٢١٫٨ ميجا عند ١٢٨k).
 const int kQuranSurahAudioMaxBytes = 200 * 1024 * 1024;
 
-/// سقف إجمالي كاش التلاوة كله (سور + آيات): أطول سورة وحدها
-/// ١٢١٫٨ ميجا فتسعها الحدود دائمًا، وما زاد يُخلى الأقدم
-/// استخدامًا أولًا (LRU) بعد كل تنزيل ناجح. بلا هذا السقف
-/// كان تنزيل سور كثيرة يملأ الجهاز بلا حدّ.
+/// سقف إجمالي كاش التلاوة كله (سور + آيات + توقيتات آيات،
+/// R-09): أطول سورة وحدها ١٢١٫٨ ميجا فتسعها الحدود دائمًا،
+/// وما زاد يُخلى الأقدم استخدامًا أولًا (LRU) بعد كل تنزيل
+/// ناجح وبعد كتابة كاش توقيتات. بلا هذا السقف كان تنزيل
+/// سور كثيرة يملأ الجهاز بلا حدّ، والتوقيتات وبقاياها في
+/// نفس المجلد كانت خارج الحساب فلا تُخلى أبدًا.
 const int kQuranAudioCacheMaxBytes = 200 * 1024 * 1024;
 
 /// عمر ملف `.part` الذي يُعتبر تنزيلًا ميتًا (قُتل التطبيق
@@ -508,12 +510,28 @@ abstract final class QuranAudioStore {
     r'^(surah_(mp3q_)?([a-z0-9-]+_)*\d+|ayah_([a-z0-9-]+_)*\d+)\.mp3$',
   );
 
+  /// كاش توقيتات بالإصدار الحالي (R-09): يدخل السقف
+  /// والإخلاء مع الصوت في مجموعة LRU واحدة.
+  static final RegExp _timingsCacheFileName = RegExp(
+    r'^timings_v(\d+)_[a-z0-9]+(?:[_-][a-z0-9]+)*_\d+\.json$',
+  );
+
+  /// بقايا توقيتات بلا إصدار (قبل R-08): لا تُقرأ أبدًا،
+  /// فتُكنس عند كل فرض للسقف لا عند فتح سورتها فقط.
+  /// يُفحص بعد [_timingsCacheFileName] لأن اسم المُصدَّر
+  /// يطابق هذا النمط أيضًا بقراءة `v…` جزءًا من القارئ.
+  static final RegExp _timingsLegacyFileName = RegExp(
+    r'^timings_[a-z0-9]+(?:[_-][a-z0-9]+)*_\d+\.json$',
+  );
+
   /// يفرض سقف الكاش الإجمالي: يحذف الأقدم استخدامًا (وقت
-  /// آخر تعديل) حتى يهبط مجموع ملفات التلاوة إلى [maxBytes]
-  /// أو أقل. لا يحذف أبدًا: ملفًا محميًا ([protect] أو
-  /// [keepPaths])، ولا أحدث ملف في الكاش ولو وحده فوق
-  /// السقف، ولا ملف `.part` جاريًا (حديث التعديل أو محميًا)؛
-  /// `.part` الميت الأقدم من [kQuranAudioStalePartAge] يُحذف.
+  /// آخر تعديل) حتى يهبط مجموع ملفات التلاوة (صوتًا
+  /// وتوقيتات حالية، R-09) إلى [maxBytes] أو أقل. لا يحذف
+  /// أبدًا: ملفًا محميًا ([protect] أو [keepPaths])، ولا
+  /// أحدث ملف في الكاش ولو وحده فوق السقف، ولا ملف `.part`
+  /// جاريًا (حديث التعديل أو محميًا)؛ `.part` الميت الأقدم
+  /// من [kQuranAudioStalePartAge] يُحذف، وبقايا التوقيتات
+  /// بلا إصدار أو بإصدار قديم تُكنس ولو تحت السقف.
   /// ملفات غريبة في المجلد ليست للتلاوة فلا تُلمس ولا تُحسب.
   /// يرجّع عدد البايتات المحرّرة، وفشل حذف ملف لا يوقف
   /// الباقي ولا يُفشل تنزيلًا ناجحًا استدعاه.
@@ -531,13 +549,30 @@ abstract final class QuranAudioStore {
       if (entity is! File) continue;
       final name = entity.uri.pathSegments.last;
       final isPart = name.endsWith('.part');
-      final audioName = isPart ? name.substring(0, name.length - 5) : name;
-      if (!_cacheFileName.hasMatch(audioName)) continue;
+      final baseName = isPart ? name.substring(0, name.length - 5) : name;
+      final timingsVersion = _timingsCacheFileName
+          .firstMatch(baseName)
+          ?.group(1);
+      final isCurrentTimings =
+          timingsVersion != null &&
+          int.tryParse(timingsVersion) == kQuranTimingsCacheVersion;
+      // بقايا توقيتات (بلا إصدار أو بإصدار قديم، R-09):
+      // لا تُقرأ أبدًا فتُكنس دائمًا، و`.part` منها كذلك
+      // إن مات؛ الجاري منها حديث التعديل فيبقى كأي تنزيل.
+      final isTimingsResidue =
+          !isCurrentTimings &&
+          (timingsVersion != null || _timingsLegacyFileName.hasMatch(baseName));
+      if (!isCurrentTimings &&
+          !isTimingsResidue &&
+          !_cacheFileName.hasMatch(baseName)) {
+        continue;
+      }
       final stat = await entity.stat();
       // اختفى بين الإدراج والفحص (إخلاء متزامن): لا يُحسب.
       if (stat.type != FileSystemEntityType.file) continue;
-      if (isPart) {
-        final stale = now.difference(stat.modified) > kQuranAudioStalePartAge;
+      if (isPart || isTimingsResidue) {
+        final stale =
+            !isPart || now.difference(stat.modified) > kQuranAudioStalePartAge;
         if (stale && !_protectedPaths.contains(entity.path)) {
           freed += await _evictFile(entity, stat.size);
         }
