@@ -130,6 +130,13 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     final items = _selected.values.toList();
     if (items.isEmpty) return;
     final l10n = AppLocalizations.of(context);
+    // GAL-16: السلة من API 30 فقط؛ تحتها (أو SDK مجهول) يُخفى
+    // الخيار ويبقى الحذف النهائي وحده بدل نقل يفشل حتمًا.
+    final showTrash = galleryTrashSupported(
+      isAndroid: Platform.isAndroid,
+      sdkInt: Platform.isAndroid ? await galleryAndroidSdkInt() : null,
+    );
+    if (!mounted) return;
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -143,7 +150,7 @@ extension _GalleryScreenSelection on _GalleryScreenState {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (Platform.isAndroid) ...[
+            if (showTrash) ...[
               FilledButton.icon(
                 onPressed: () => Navigator.pop(ctx, 'trash'),
                 icon: const Icon(Icons.delete_outline_rounded),
