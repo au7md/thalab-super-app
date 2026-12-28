@@ -81,7 +81,11 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         )
     }
 
-    /** الهجري من لقطة ١٤ يومًا حتى لا يبلى عند منتصف الليل. */
+    /**
+     * الهجري من لقطة ١٤ يومًا حتى لا يبلى عند منتصف الليل،
+     * وبعد انتهائها بلا فتح التطبيق يُحسب أصليًا لليوم الحالي
+     * (GEN-02) — لا سقوط على تاريخ يوم اللقطة المجمد أبدًا.
+     */
     private fun hijriLabel(context: Context): String {
         val snapshot = ThalabWidgetStore.snapshot(context)
         val days = snapshot?.optJSONArray("hijriDays")
@@ -95,8 +99,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 }
             }
         }
-        val direct = snapshot?.optString("hijriLabel") ?: ""
-        return direct.ifEmpty { ThalabWidgetStore.dateLine(context) }
+        return ThalabWidgetStore.hijriLine(context)
     }
 
     private fun progressPermille(
