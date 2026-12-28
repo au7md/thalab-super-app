@@ -283,6 +283,23 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                       'openBatterySettings',
                     ),
             ),
+            // ADH-06: إذن الشاشة الكاملة محسوب في التشخيص
+            // الأصلي من زمان بلا صف ولا زر، فالمنع على
+            // أندرويد 14+ كان صامتًا: تنبيه عالٍ بدل شاشة
+            // الأذان فوق القفل بلا سبب معروض ولا طريق منح.
+            // الصف عند المنع الصريح فقط؛ المنح (أو غياب
+            // القيمة خارج أندرويد) لا يعرض شيئًا.
+            if (diag['canUseFullScreenIntent'] == false)
+              _statusRow(
+                icon: Icons.fullscreen_rounded,
+                title: l10n.notifFullScreenTitle,
+                subtitle: l10n.notifFullScreenOff,
+                ok: false,
+                actionLabel: l10n.notifFullScreenButton,
+                onAction: () => RafiqNotificationsService.instance.nativeAction(
+                  'openFullScreenSettings',
+                ),
+              ),
             if (diag['dnd'] == true)
               _statusRow(
                 icon: Icons.do_not_disturb_on_rounded,
