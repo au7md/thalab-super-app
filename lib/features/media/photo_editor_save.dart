@@ -104,27 +104,28 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
       final out = await pic.toImage(width, height);
       pic.dispose();
 
-      Uint8List encoded;
+      // GAL-07: تُحرَّر صورة الإخراج فور أخذ بايتاتها، لا بعد انتهاء
+      // ترميز JPEG في العزلة؛ بقاؤها كان نسخة RGBA كاملة زائدة في
+      // ذروة الحفظ طوال الترميز.
+      final ByteData? bd;
       try {
-        if (plan.extension == 'png') {
-          final bd = await out.toByteData(format: ui.ImageByteFormat.png);
-          if (bd == null) throw StateError('png encode returned null');
-          encoded = bd.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes);
-        } else {
-          final bd = await out.toByteData(
-            format: ui.ImageByteFormat.rawStraightRgba,
-          );
-          if (bd == null) throw StateError('raw encode returned null');
-          final raw = bd.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes);
-          encoded = await compute(_encodeJpgIsolate, {
-            'bytes': raw,
-            'w': width,
-            'h': height,
-          });
-        }
+        bd = await out.toByteData(
+          format: plan.extension == 'png'
+              ? ui.ImageByteFormat.png
+              : ui.ImageByteFormat.rawStraightRgba,
+        );
       } finally {
         out.dispose();
       }
+      if (bd == null) throw StateError('${plan.extension} encode null');
+      final raw = bd.buffer.asUint8List(bd.offsetInBytes, bd.lengthInBytes);
+      final encoded = plan.extension == 'png'
+          ? raw
+          : await compute(_encodeJpgIsolate, {
+              'bytes': raw,
+              'w': width,
+              'h': height,
+            });
 
       final stamp = DateTime.now().millisecondsSinceEpoch;
       final saved = await PhotoManager.editor.saveImage(
