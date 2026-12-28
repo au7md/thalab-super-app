@@ -315,6 +315,12 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   double _blurStrength = 1;
   double _textFont = 0.07;
   PhotoAnnotation? _draft;
+
+  /// جامع نقاط مسودة الفرشاة/الممحاة: قائمته النامية هي نفسها
+  /// قائمة نقاط المسودة، و[_draftRevision] يزداد مع كل نقطة محفوظة
+  /// حتى يعيد الرسّام الرسم رغم ثبات هوية المسودة وقائمتها.
+  StrokePointsBuilder? _draftPoints;
+  int _draftRevision = 0;
   Offset? _dragStart;
   int? _selectedText;
   bool _draggingText = false;

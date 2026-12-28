@@ -599,6 +599,57 @@ void main() {
       expect(clampNormPoint(const Offset(-1, 2)), const Offset(0, 1));
     });
 
+    test('جامع نقاط السحب: قائمة نامية في مكانها ومسافة دنيا', () {
+      final b = StrokePointsBuilder(const Offset(0, 0));
+      final sameList = b.points;
+      // أقرب من المسافة الدنيا: لا نمو ولا نسخ.
+      expect(b.add(const Offset(0.0005, 0)), isFalse);
+      expect(b.add(const Offset(0.001, 0)), isFalse);
+      expect(b.points, [const Offset(0, 0)]);
+      // أبعد منها: تُضاف في نفس القائمة بعينها (لا قائمة جديدة).
+      expect(b.add(const Offset(0.5, 0.5)), isTrue);
+      expect(identical(b.points, sameList), isTrue);
+      expect(b.points, [const Offset(0, 0), const Offset(0.5, 0.5)]);
+      // آخر نقطة خام تُحفظ عند الإنهاء ولو قربت، كتخفيف ما بعد السحب.
+      expect(b.add(const Offset(0.5005, 0.5)), isFalse);
+      expect(b.finish(), [
+        const Offset(0, 0),
+        const Offset(0.5, 0.5),
+        const Offset(0.5005, 0.5),
+      ]);
+      // إنهاء بلا حركة: نقطة واحدة كما هي.
+      expect(StrokePointsBuilder(const Offset(0.2, 0.2)).finish(), [
+        const Offset(0.2, 0.2),
+      ]);
+    });
+
+    test('جامع النقاط + التخفيف = تخفيف كل النقاط الخام كما كان', () {
+      // مسار كثيف متعرج: النتيجة الملتزمة لا تتغير عن السلوك القديم.
+      final raw = <Offset>[
+        for (var i = 0; i <= 2000; i++)
+          Offset(i / 2000, 0.5 + (i.isEven ? 0.0004 : -0.0004)),
+      ];
+      final b = StrokePointsBuilder(raw.first);
+      for (final p in raw.skip(1)) {
+        b.add(p);
+      }
+      expect(simplifyStrokePoints(b.finish()), simplifyStrokePoints(raw));
+      // والكثافة انهارت أثناء السحب نفسه لا عند الإفلات فقط.
+      expect(b.points.length, lessThan(raw.length ~/ 2));
+    });
+
+    test('عقد التوصيل: السحب لا ينسخ قائمة النقاط كل حركة', () {
+      final draw = File('lib/features/media/photo_editor_draw.dart')
+          .readAsStringSync();
+      expect(draw, contains('StrokePointsBuilder'));
+      expect(draw, isNot(contains('[...draft.points')));
+      // القائمة النامية نفسها تحتاج عدّاد مراجعة حتى يعيد الرسّام
+      // الرسم رغم ثبات هوية المسودة وقائمتها.
+      final painters = File('lib/features/media/photo_editor_painters.dart')
+          .readAsStringSync();
+      expect(painters, contains('draftRevision'));
+    });
+
     test('مستطيل التمويه: معكوس السحب صالح، والضئيل مرفوض', () {
       expect(
         normalizedBlurRect(const Offset(0.8, 0.7), const Offset(0.2, 0.3)),
