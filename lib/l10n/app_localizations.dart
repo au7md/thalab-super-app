@@ -1991,6 +1991,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تجهيز النسخة الآمنة، ولم يُشارك الأصل'**
   String get galleryViewerShareSafeFailed;
 
+  /// No description provided for @galleryViewerShareSafeTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'الصورة كبيرة جدًا للمشاركة الآمنة، ولم يُشارك الأصل'**
+  String get galleryViewerShareSafeTooLarge;
+
   /// No description provided for @galleryViewerInfoTitle.
   ///
   /// In ar, this message translates to:

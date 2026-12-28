@@ -1060,6 +1060,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تعذّر تجهيز النسخة الآمنة، ولم يُشارك الأصل';
 
   @override
+  String get galleryViewerShareSafeTooLarge =>
+      'الصورة كبيرة جدًا للمشاركة الآمنة، ولم يُشارك الأصل';
+
+  @override
   String get galleryViewerInfoTitle => 'تفاصيل الملف';
 
   @override

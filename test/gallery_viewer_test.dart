@@ -115,4 +115,195 @@ void main() {
       expect(jpegHasGps(Uint8List.fromList([1, 2, 3])), isFalse);
     });
   });
+
+  group('safeSharePreflight (GAL-10: فحص قبل جلب البايتات)', () {
+    test('صورة عادية ضمن السقف تمر بلا فك نظامي', () {
+      final r = safeSharePreflight(
+        width: 4032,
+        height: 3024,
+        fileSizeBytes: 4 * 1024 * 1024,
+        mimeType: 'image/jpeg',
+        title: 'IMG_1.jpg',
+      );
+      expect(r.block, SafeShareBlock.none);
+      expect(r.needsSystemDecode, isFalse);
+    });
+
+    test('بكسلات فوق السقف تُرفض من البيانات الوصفية وحدها', () {
+      final r = safeSharePreflight(
+        width: 12000,
+        height: 9000,
+        fileSizeBytes: 1024,
+        mimeType: 'image/jpeg',
+        title: 'huge.jpg',
+      );
+      expect(r.block, SafeShareBlock.tooLarge);
+    });
+
+    test('حجم ملف فوق السقف يُرفض قبل أي جلب', () {
+      final r = safeSharePreflight(
+        width: 100,
+        height: 100,
+        fileSizeBytes: kSafeShareMaxBytes + 1,
+        mimeType: 'image/png',
+        title: 'big.png',
+      );
+      expect(r.block, SafeShareBlock.tooLarge);
+    });
+
+    test('HEIC/HEIF/AVIF تحتاج فكًا نظاميًا ولا تُرفض', () {
+      for (final (mime, title) in [
+        ('image/heic', 'IMG_2.heic'),
+        ('image/heif', 'IMG_3.heif'),
+        ('image/avif', 'IMG_4.avif'),
+        (null, 'IMG_5.HEIC'),
+      ]) {
+        final r = safeSharePreflight(
+          width: 4032,
+          height: 3024,
+          fileSizeBytes: 2 * 1024 * 1024,
+          mimeType: mime,
+          title: title,
+        );
+        expect(r.block, SafeShareBlock.none, reason: '$mime $title');
+        expect(r.needsSystemDecode, isTrue, reason: '$mime $title');
+      }
+    });
+
+    test('WebP ثابت يمر وGIF متحرك يُرفض كمتحرك', () {
+      expect(
+        safeSharePreflight(
+          width: 800,
+          height: 600,
+          fileSizeBytes: 10,
+          mimeType: 'image/webp',
+          title: 'a.webp',
+        ).block,
+        SafeShareBlock.none,
+      );
+      expect(
+        safeSharePreflight(
+          width: 800,
+          height: 600,
+          fileSizeBytes: 10,
+          mimeType: 'image/gif',
+          title: 'a.gif',
+        ).block,
+        SafeShareBlock.animated,
+      );
+    });
+
+    test('حجم مجهول (صفر/سالب) لا يرفض وحده', () {
+      final r = safeSharePreflight(
+        width: 800,
+        height: 600,
+        fileSizeBytes: 0,
+        mimeType: 'image/jpeg',
+        title: 'a.jpg',
+      );
+      expect(r.block, SafeShareBlock.none);
+    });
+  });
+
+  group('webpIsAnimated + strip (GAL-10)', () {
+    Uint8List riffWebp(List<String> chunks) {
+      final body = <int>[];
+      for (final c in chunks) {
+        body.addAll(c.codeUnits);
+        body.addAll([0, 0, 0, 0]); // حجم chunk = 0
+      }
+      final riffSize = 4 + body.length;
+      return Uint8List.fromList([
+        ...'RIFF'.codeUnits,
+        riffSize & 0xff,
+        (riffSize >> 8) & 0xff,
+        (riffSize >> 16) & 0xff,
+        (riffSize >> 24) & 0xff,
+        ...'WEBP'.codeUnits,
+        ...body,
+      ]);
+    }
+
+    test('ANIM تعني متحركًا وتُرفض النسخة الآمنة بدل تسطيحها', () {
+      final animated = riffWebp(['VP8X', 'ANIM', 'ANMF']);
+      expect(webpIsAnimated(animated), isTrue);
+      expect(stripImageMetadata(animated), isNull);
+    });
+
+    test('WebP ثابت بلا ANIM ليس متحركًا، وغير WebP كذلك', () {
+      expect(webpIsAnimated(riffWebp(['VP8 '])), isFalse);
+      expect(webpIsAnimated(Uint8List.fromList([1, 2, 3])), isFalse);
+    });
+
+    test('بايتات فوق سقف الحجم تُرفض في strip نفسه دفاعًا أخيرًا', () {
+      final huge = Uint8List(kSafeShareMaxBytes + 1);
+      expect(stripImageMetadata(huge), isNull);
+    });
+  });
+
+  group('imageHeadHasGps (GAL-10: GPS خارج JPEG)', () {
+    // TIFF صغير: IFD0 فيه مؤشر GPS (0x8825) إلى IFD فيه خط العرض.
+    Uint8List tiffWithGps() {
+      final b = ByteData(8 + 2 + 12 + 4 + 2 + 12 + 4);
+      b.setUint8(0, 0x49);
+      b.setUint8(1, 0x49); // II
+      b.setUint16(2, 42, Endian.little);
+      b.setUint32(4, 8, Endian.little); // IFD0 عند 8
+      b.setUint16(8, 1, Endian.little);
+      b.setUint16(10, 0x8825, Endian.little); // GPSInfo
+      b.setUint16(12, 4, Endian.little); // LONG
+      b.setUint32(14, 1, Endian.little);
+      b.setUint32(18, 26, Endian.little); // GPS IFD عند 26
+      b.setUint32(22, 0, Endian.little);
+      b.setUint16(26, 1, Endian.little);
+      b.setUint16(28, 0x0002, Endian.little); // GPSLatitude
+      b.setUint16(30, 5, Endian.little); // RATIONAL
+      b.setUint32(32, 3, Endian.little);
+      b.setUint32(36, 0, Endian.little);
+      b.setUint32(40, 0, Endian.little);
+      return b.buffer.asUint8List();
+    }
+
+    test('PNG بـeXIf فيه GPS يُكشف', () {
+      final tiff = tiffWithGps();
+      final png = Uint8List.fromList([
+        0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a,
+        0, 0, 0, tiff.length,
+        ...'eXIf'.codeUnits,
+        ...tiff,
+        0, 0, 0, 0, // CRC لا يفحصه الكاشف
+      ]);
+      expect(imageHeadHasGps(png), isTrue);
+    });
+
+    test('WebP بـEXIF فيه GPS يُكشف، وبلا GPS لا يُنذر', () {
+      final tiff = tiffWithGps();
+      Uint8List webp(Uint8List exif) {
+        final body = <int>[
+          ...'EXIF'.codeUnits,
+          exif.length & 0xff,
+          (exif.length >> 8) & 0xff,
+          0,
+          0,
+          ...exif,
+          if (exif.length.isOdd) 0,
+        ];
+        final riffSize = 4 + body.length;
+        return Uint8List.fromList([
+          ...'RIFF'.codeUnits,
+          riffSize & 0xff,
+          (riffSize >> 8) & 0xff,
+          0,
+          0,
+          ...'WEBP'.codeUnits,
+          ...body,
+        ]);
+      }
+
+      expect(imageHeadHasGps(webp(tiff)), isTrue);
+      expect(imageHeadHasGps(webp(Uint8List.fromList([1, 2, 3, 4]))), isFalse);
+      expect(imageHeadHasGps(_jpegWithGps()), isTrue);
+      expect(imageHeadHasGps(Uint8List.fromList([9, 9, 9])), isFalse);
+    });
+  });
 }

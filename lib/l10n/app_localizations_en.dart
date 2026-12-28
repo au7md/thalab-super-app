@@ -1070,6 +1070,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Couldn\'t prepare the safe copy; the original was not shared';
 
   @override
+  String get galleryViewerShareSafeTooLarge =>
+      'This image is too large for safe sharing; the original was not shared';
+
+  @override
   String get galleryViewerInfoTitle => 'File details';
 
   @override
