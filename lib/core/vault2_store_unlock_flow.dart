@@ -239,9 +239,9 @@ extension Vault2StoreUnlockFlow on Vault2Store {
     return Vault2SetupResult.success;
   }
 
-  /// تسجيل محاولة خاطئة؛ يُرجع عدد المحاولات الحالي.
-  Future<int> registerFail() async {
-    final prefs = await _prefs;
+  /// تسجيل محاولة خاطئة داخل المخزن وحده (M-03): الواجهة
+  /// تقرأ العداد والقفل ولا تسجّل بنفسها فلا يتضاعف العدّ.
+  Future<int> _registerFail(SharedPreferences prefs) async {
     final fails = ((prefs.getInt(Vault2Store.kFails) ?? 0) + 1).clamp(0, 50);
     await prefs.setInt(Vault2Store.kFails, fails);
     if (fails >= Vault2Store.maxFails) {

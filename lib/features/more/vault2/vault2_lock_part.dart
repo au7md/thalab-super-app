@@ -80,6 +80,21 @@ extension _Vault2LockPart on _Vault2ScreenState {
     });
   }
 
+  /// قراءة عدّاد المحاولات والقفل من المخزن بعد محاولة رقم:
+  /// التسجيل والفرض داخل المخزن (M-03)، والواجهة تعرض فقط.
+  /// يُرجع موعد انتهاء القفل إن بدأ/استمر.
+  Future<DateTime?> _refreshAttemptLock() async {
+    final fails = await _store.failCount();
+    final until = await _store.lockUntil();
+    if (!mounted) return until;
+    _setState(() {
+      _fails = fails;
+      _lockUntil = until;
+    });
+    _startTicker();
+    return until;
+  }
+
   Future<void> _biometric({int attempt = 0}) async {
     final l10n = AppLocalizations.of(context);
     // حارس موافقة: بلا تفعيل صريح لا موجّه بصمة أبدًا، حتى لو
@@ -224,10 +239,20 @@ extension _Vault2LockPart on _Vault2ScreenState {
     });
     try {
       if (_verifyingCurrent) {
-        final ok = await _store.unlock(pin);
+        // التحقق الحالي محاولة رقم كاملة: المخزن يسجّل فشلها
+        // ويحجبها أثناء القفل كالفتح العادي (M-03).
+        final result = await _store.unlockDetailed(pin);
+        final ok =
+            result == Vault2UnlockResult.success ||
+            result == Vault2UnlockResult.indexUnreadable;
         if (!ok) {
           Haptics.heavyImpact();
-          _toast(l10n.vaultCurrentPinWrong);
+          final until = await _refreshAttemptLock();
+          _toast(
+            result == Vault2UnlockResult.lockedOut || until != null
+                ? l10n.vaultTooManyAttempts
+                : l10n.vaultCurrentPinWrong,
+          );
           return;
         }
         _autoLockTimer?.cancel();
@@ -370,7 +395,13 @@ extension _Vault2LockPart on _Vault2ScreenState {
       }
       Haptics.heavyImpact();
       // غير الرقم الغلط: سبب دقيق، بلا عدّاد ولا قفل محاولات.
+      // المحجوب بقفل سارٍ يعرض القفل ويحدّث العدّاد التنازلي.
       if (unlockResult != Vault2UnlockResult.wrongPin) {
+        if (unlockResult == Vault2UnlockResult.lockedOut) {
+          await _refreshAttemptLock();
+          _toast(l10n.vaultTooManyAttempts);
+          return;
+        }
         _toast(switch (unlockResult) {
           Vault2UnlockResult.keystoreUnavailable =>
             l10n.vaultKeystoreUnavailable,
@@ -380,14 +411,10 @@ extension _Vault2LockPart on _Vault2ScreenState {
         });
         return;
       }
-      final fails = await _store.registerFail();
-      final until = await _store.lockUntil();
+      // المخزن سجّل الفشل بنفسه؛ الواجهة تقرأ النتيجة فقط.
+      final until = await _refreshAttemptLock();
       if (!mounted) return;
-      _setState(() {
-        _fails = fails;
-        _lockUntil = until;
-      });
-      _startTicker();
+      final fails = _fails;
       if (until != null) {
         _toast(l10n.vaultTooManyAttempts);
       } else {
@@ -444,9 +471,9 @@ extension _Vault2LockPart on _Vault2ScreenState {
     }
     final current = await _askPin(l10n.vaultCurrentPinLabel, maxLength: 6);
     if (current == null || current.isEmpty) return;
-    final bool ok;
+    final Vault2UnlockResult result;
     try {
-      ok = await _store.unlock(current);
+      result = await _store.unlockDetailed(current);
     } on Vault2KeystoreTimeoutException {
       _toast(l10n.vaultTimeoutRetry);
       return;
@@ -454,8 +481,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
       _toast(l10n.vaultTimeoutRetry);
       return;
     }
+    final ok =
+        result == Vault2UnlockResult.success ||
+        result == Vault2UnlockResult.indexUnreadable;
     if (!ok) {
-      _toast(l10n.vaultCurrentPinWrong);
+      final until = await _refreshAttemptLock();
+      _toast(
+        result == Vault2UnlockResult.lockedOut || until != null
+            ? l10n.vaultTooManyAttempts
+            : l10n.vaultCurrentPinWrong,
+      );
       return;
     }
     if (!mounted) return;
