@@ -24,9 +24,10 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
     private class State(
         val city: String,
         val hijri: String,
-        val nextKey: String?,
         val nextName: String?,
         val nextAtMs: Long,
+        val followingName: String?,
+        val followingAtMs: Long,
         val today: List<Triple<String, String, Long>>,
         val progress: Int,
         val custom: ThalabWidgetCustom
@@ -66,15 +67,20 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         val today = ThalabWidgetStore.todaySlots(context)
             .map { Triple(it.key, it.name, it.atMs) }
         val next = ThalabWidgetStore.nextSlot(context)
+        // GEN-03: الذي بعد القادم من كل الخانات، فبعد العشاء
+        // «بعدها» فجر الغد، وبعد فجر الغد شروقه، لا أوقات مضت.
+        val following = if (next == null) null
+            else ThalabWidgetStore.slotAfter(context, next.atMs)
         val city = snapshot?.optString("locationLabel") ?: ""
         return State(
             city = city.ifEmpty {
                 ThalabLocale.pick(context, "مواقيت الصلاة", "Prayer times")
             },
             hijri = hijriLabel(context),
-            nextKey = next?.key,
             nextName = next?.name,
             nextAtMs = next?.atMs ?: 0L,
+            followingName = following?.name,
+            followingAtMs = following?.atMs ?: 0L,
             today = today,
             progress = progressPermille(today, next?.atMs ?: 0L),
             custom = ThalabWidgetTheme.custom(context)
@@ -292,7 +298,9 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         bindMeta(views, state, 14f, 13f, true)
         for (i in colIds.indices) {
             val slot = state.today.getOrNull(i)
-            val active = hasData && slot?.first == state.nextKey
+            // GEN-03: التمييز بلحظة القادم نفسها، فبعد العشاء
+            // لا يتميز فجر اليوم والقادم فجر الغد بالمفتاح نفسه.
+            val active = hasData && slot?.third == state.nextAtMs
             views.setInt(
                 colIds[i], "setBackgroundResource",
                 ThalabWidgetTheme.cellResource(custom, active)
@@ -363,16 +371,14 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
                 R.id.w_next_time,
                 ThalabWidgetStore.timeText(context, state.nextAtMs)
             )
-            val index = state.today.indexOfFirst { it.first == state.nextKey }
-            val following = state.today.getOrNull(index + 1)
-                ?: state.today.firstOrNull()
             views.setTextViewText(
                 R.id.w_sub,
-                if (following != null) {
+                if (state.followingName != null && state.followingAtMs > 0L) {
                     ThalabLocale.pick(context, "بعدها ", "then ") +
-                        following.second + " " +
-                        ThalabWidgetStore.timeText(context, following.third)
-                            .substringBeforeLast(' ')
+                        state.followingName + " " +
+                        ThalabWidgetStore.timeText(
+                            context, state.followingAtMs
+                        ).substringBeforeLast(' ')
                 } else ""
             )
             views.setTextViewText(
