@@ -840,7 +840,7 @@ class MainActivity : FlutterFragmentActivity() {
                                         // بديل حقيقي بدل ملف تالف.
                                         runOnUiThread {
                                             AudioStudioTools.transcodeToM4a(
-                                                this, srcPath, dstPath, startMs, endMs
+                                                this, srcPath, srcUri, dstPath, startMs, endMs
                                             ) { ok, err ->
                                                 if (ok) {
                                                     result.success(true)
@@ -861,7 +861,7 @@ class MainActivity : FlutterFragmentActivity() {
                         mode == "keep" -> {
                             // غير AAC (MP3/WAV/FLAC...): تحويل Media3 إلى M4A.
                             AudioStudioTools.transcodeToM4a(
-                                this, srcPath, dstPath, startMs, endMs
+                                this, srcPath, srcUri, dstPath, startMs, endMs
                             ) { ok, err ->
                                 if (ok) {
                                     result.success(true)
