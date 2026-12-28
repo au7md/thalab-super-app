@@ -11,6 +11,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
     // خلفي الآن بأخطائه وحده، والحالة تُقرأ فورًا.
     unawaited(() async {
       try {
+        // بقايا ملف مشاركة مفكوك من جلسة قُتلت أثناء/بعد
+        // المشاركة (M-06): تُكنس أولًا قبل أي كنس بطيء حتى
+        // لا تسبقها مشاركة جديدة في هذه الجلسة.
+        await _store.clearExportTemp().timeout(const Duration(seconds: 5));
+      } catch (e) {
+        debugPrint('pocket export sweep: $e');
+      }
+      try {
         await Vault2Picker.sweepStale().timeout(const Duration(seconds: 10));
       } catch (e) {
         debugPrint('pocket picker sweep: $e');
@@ -787,6 +795,8 @@ extension _Vault2LockPart on _Vault2ScreenState {
     } catch (e) {
       if (mounted) _toast('$e');
     } finally {
+      // ملف الظرف المؤقت لا يبقى في الكاش بعد المشاركة (M-06).
+      await _store.clearExportTemp();
       if (mounted) _setState(() => _busy = false);
     }
   }
