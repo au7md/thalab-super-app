@@ -2030,6 +2030,29 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorSaveCopyAnyway => 'Save a copy anyway';
 
   @override
+  String get editorLossyTitle => 'Before saving';
+
+  @override
+  String get editorLossyBody =>
+      'A new edited copy will be saved, and the original won\'t be touched. But:';
+
+  @override
+  String get editorLossyAnimated =>
+      'The original is animated, and the copy will be saved as one still image with no motion.';
+
+  @override
+  String get editorLossyTransparency =>
+      'The original\'s transparency will be flattened onto a white background in the copy.';
+
+  @override
+  String get editorLossyMetadata =>
+      'Metadata (EXIF/GPS) won\'t be carried into the copy; removing it is intentional, to protect privacy.';
+
+  @override
+  String get editorLossyFormatChanged =>
+      'The copy will be saved as JPEG because the original format isn\'t kept here.';
+
+  @override
   String get editorSavedNewCopy =>
       'Edited photo saved as a new copy in the Thalab album ✓ The original is untouched, and location data was not carried into the copy.';
 

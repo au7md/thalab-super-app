@@ -100,6 +100,207 @@ Rect moveCropRect(Rect r, Offset d, Size bounds) {
 
 // ───────────── خطة الحفظ الصادقة ─────────────
 
+/// سمات في الأصل تضيع عند إعادة الترميز من البكسلات وحدها:
+/// حركة (الناتج إطار ثابت)، شفافية (تُسطَّح إن لم يكن الناتج PNG)،
+/// وبيانات وصفية EXIF/GPS (نزعها مقصود للخصوصية، لكنه يُقال).
+class PhotoSourceTraits {
+  final bool hasMetadata;
+  final bool isAnimated;
+  final bool hasTransparency;
+
+  const PhotoSourceTraits({
+    this.hasMetadata = false,
+    this.isAnimated = false,
+    this.hasTransparency = false,
+  });
+
+  PhotoSourceTraits copyWith({
+    bool? hasMetadata,
+    bool? isAnimated,
+    bool? hasTransparency,
+  }) => PhotoSourceTraits(
+    hasMetadata: hasMetadata ?? this.hasMetadata,
+    isAnimated: isAnimated ?? this.isAnimated,
+    hasTransparency: hasTransparency ?? this.hasTransparency,
+  );
+}
+
+/// فحص ترويسة فقط (أول 512KB كحد أقصى، بلا فك بكسلات) لسمات الأصل
+/// التي ستضيع في الحفظ. نتيجة false تعني «لم نجد» لا «مضمون الخلو»:
+/// بيانات أبعد من الحد أو في صيغة لا نفحصها لا تظهر هنا، لكن تغيّر
+/// الصيغة نفسه (HEIC/WebP/GIF...) ما يزال يفرض التحذير في الخطة.
+/// الحركة تُستكمل في الشاشة بعدد إطارات فك الترميز الفعلي.
+PhotoSourceTraits probePhotoSourceTraits(List<int> bytes) {
+  final limit = math.min(bytes.length, 512 * 1024);
+  bool asciiAt(int offset, String s) {
+    if (offset < 0 || offset + s.length > limit) return false;
+    for (var i = 0; i < s.length; i++) {
+      if (bytes[offset + i] != s.codeUnitAt(i)) return false;
+    }
+    return true;
+  }
+
+  int u32be(int o) =>
+      (bytes[o] << 24) |
+      (bytes[o + 1] << 16) |
+      (bytes[o + 2] << 8) |
+      bytes[o + 3];
+  int u32le(int o) =>
+      bytes[o] |
+      (bytes[o + 1] << 8) |
+      (bytes[o + 2] << 16) |
+      (bytes[o + 3] << 24);
+
+  var metadata = false;
+  var animated = false;
+  var transparency = false;
+
+  if (limit >= 2 && bytes[0] == 0xFF && bytes[1] == 0xD8) {
+    // JPEG: مسح مقاطع الترويسة حتى SOS؛ APP1 بـExif/XMP بيانات وصفية.
+    var o = 2;
+    while (o + 4 <= limit) {
+      if (bytes[o] != 0xFF) break;
+      var marker = bytes[o + 1];
+      while (marker == 0xFF && o + 2 < limit) {
+        o++;
+        marker = bytes[o + 1];
+      }
+      if (marker == 0xDA || marker == 0xD9) break; // SOS/EOI
+      if (marker == 0x01 || (marker >= 0xD0 && marker <= 0xD8)) {
+        o += 2; // علامات بلا طول
+        continue;
+      }
+      final length = (bytes[o + 2] << 8) | bytes[o + 3];
+      if (length < 2) break;
+      if (marker == 0xE1 &&
+          (asciiAt(o + 4, 'Exif\x00\x00') ||
+              asciiAt(o + 4, 'http://ns.adobe.com/xap/1.0/'))) {
+        metadata = true;
+      }
+      o += 2 + length;
+    }
+  } else if (asciiAt(0, '\x89PNG\r\n\x1a\n')) {
+    var o = 8;
+    while (o + 8 <= limit) {
+      final length = u32be(o);
+      if (length < 0) break;
+      if (asciiAt(o + 4, 'IHDR') && o + 8 + 10 <= limit) {
+        final colorType = bytes[o + 8 + 9];
+        if (colorType == 4 || colorType == 6) transparency = true;
+      } else if (asciiAt(o + 4, 'tRNS')) {
+        transparency = true;
+      } else if (asciiAt(o + 4, 'acTL')) {
+        animated = true;
+      } else if (asciiAt(o + 4, 'eXIf')) {
+        metadata = true;
+      } else if (asciiAt(o + 4, 'IEND')) {
+        break;
+      }
+      if (length > limit) break;
+      o += 12 + length; // طول+نوع+بيانات+CRC
+    }
+  } else if (asciiAt(0, 'GIF87a') || asciiAt(0, 'GIF89a')) {
+    // تحليل كتل GIF فعليًا (لا مسح بايتات مضغوطة): امتدادات وصور.
+    if (limit >= 13) {
+      var o = 13;
+      final packed = bytes[10];
+      if (packed & 0x80 != 0) o += 3 * (1 << ((packed & 0x07) + 1));
+      var frames = 0;
+      int skipSubBlocks(int start) {
+        var p = start;
+        while (p < limit) {
+          final size = bytes[p];
+          p++;
+          if (size == 0) break;
+          p += size;
+        }
+        return p;
+      }
+
+      while (o < limit) {
+        final introducer = bytes[o];
+        if (introducer == 0x3B) break;
+        if (introducer == 0x21 && o + 2 < limit) {
+          final label = bytes[o + 1];
+          if (label == 0xF9 && o + 4 < limit && bytes[o + 3] & 0x01 != 0) {
+            transparency = true; // علم الشفافية في GCE
+          }
+          if (label == 0xFF && asciiAt(o + 2, '\x0BNETSCAPE2.0')) {
+            animated = true;
+          }
+          o = skipSubBlocks(o + 2);
+        } else if (introducer == 0x2C && o + 10 <= limit) {
+          frames++;
+          final imagePacked = bytes[o + 9];
+          o += 10;
+          if (imagePacked & 0x80 != 0) {
+            o += 3 * (1 << ((imagePacked & 0x07) + 1));
+          }
+          o++; // الحد الأدنى لحجم رمز LZW
+          o = skipSubBlocks(o);
+        } else {
+          break;
+        }
+      }
+      if (frames > 1) animated = true;
+    }
+  } else if (asciiAt(0, 'RIFF') && asciiAt(8, 'WEBP')) {
+    var o = 12;
+    while (o + 8 <= limit) {
+      final length = u32le(o + 4);
+      if (length < 0) break;
+      if (asciiAt(o, 'VP8X') && o + 9 <= limit) {
+        final flags = bytes[o + 8];
+        if (flags & 0x02 != 0) animated = true;
+        if (flags & 0x10 != 0) transparency = true;
+        if (flags & 0x0C != 0) metadata = true; // EXIF أو XMP
+      } else if (asciiAt(o, 'ANIM')) {
+        animated = true;
+      } else if (asciiAt(o, 'ALPH')) {
+        transparency = true;
+      } else if (asciiAt(o, 'EXIF') || asciiAt(o, 'XMP ')) {
+        metadata = true;
+      } else if (asciiAt(o, 'VP8L') &&
+          o + 13 <= limit &&
+          bytes[o + 8] == 0x2F &&
+          bytes[o + 12] & 0x10 != 0) {
+        transparency = true; // بت ألفا في ترويسة VP8L
+      }
+      o += 8 + length + (length.isOdd ? 1 : 0);
+    }
+  } else if (asciiAt(4, 'ftyp')) {
+    // HEIF/AVIF: علامة العائلة في ftyp، وعنصر Exif يسبق بيانات الصورة
+    // في meta عادة؛ البحث محصور في أول 64KB حتى لا نمسح mdat المضغوط.
+    const brands = [
+      'heic',
+      'heix',
+      'hevc',
+      'heis',
+      'mif1',
+      'mif2',
+      'msf1',
+      'avif',
+      'avis',
+    ];
+    if (brands.any((b) => asciiAt(8, b))) {
+      final scanLimit = math.min(limit, 64 * 1024);
+      for (var o = 0; o + 4 <= scanLimit; o++) {
+        if (asciiAt(o, 'Exif')) {
+          metadata = true;
+          break;
+        }
+      }
+      if (asciiAt(8, 'avis')) animated = true;
+    }
+  }
+
+  return PhotoSourceTraits(
+    hasMetadata: metadata,
+    isAnimated: animated,
+    hasTransparency: transparency,
+  );
+}
+
 /// ما سيحدث فعلًا عند الحفظ، محسوبًا قبل التنفيذ حتى تُقال الحقيقة
 /// للمستخدم قبلها لا بعدها:
 /// - الحفظ دائمًا نسخة جديدة؛ الأصل لا يُمسّ أبدًا (لا كتابة فوقه:
@@ -108,13 +309,19 @@ Rect moveCropRect(Rect r, Offset d, Size bounds) {
 ///   جيدة لكنها تُقال صراحة، اتساقًا مع المشاركة الآمنة في العارض.
 /// - PNG يبقى PNG (شفافيته محفوظة)؛ غيره JPEG، فالصيغ الشفافة
 ///   الأخرى (WebP/GIF) تُسطَّح على أبيض لا أسود صامت.
+/// - الحركة تضيع دائمًا: الناتج إطار ثابت واحد.
 /// - الصور الأكبر من سقف فك الترميز تُحفظ أصغر من الأصل، ويُقال ذلك.
+/// أي فقد فعلي (حركة/تسطيح شفافية/بيانات/تغيّر صيغة) يفرض تحذيرًا
+/// صريحًا قبل الحفظ؛ الحفظ العادي بلا فقد لا يُزعَج بحوار.
 class PhotoSavePlan {
   final String extension; // 'png' أو 'jpg'
   final bool formatChanged;
   final bool flattenOnWhite;
   final bool downscaled;
   final bool needsNoChangeConfirm;
+  final bool losesAnimation;
+  final bool flattensTransparency;
+  final bool stripsMetadata;
 
   const PhotoSavePlan({
     required this.extension,
@@ -122,13 +329,21 @@ class PhotoSavePlan {
     required this.flattenOnWhite,
     required this.downscaled,
     required this.needsNoChangeConfirm,
+    this.losesAnimation = false,
+    this.flattensTransparency = false,
+    this.stripsMetadata = false,
   });
+
+  /// تحذير قبل الحفظ لأي فقد لا رجعة فيه في النسخة (الأصل باقٍ).
+  bool get needsLossyConfirm =>
+      formatChanged || losesAnimation || flattensTransparency || stripsMetadata;
 
   factory PhotoSavePlan.forSave({
     required String sourcePath,
     required bool dirty,
     required Size originalSize,
     required int maxSide,
+    PhotoSourceTraits traits = const PhotoSourceTraits(),
   }) {
     final lower = sourcePath.toLowerCase();
     final isPng = lower.endsWith('.png');
@@ -139,6 +354,10 @@ class PhotoSavePlan {
       flattenOnWhite: !isPng,
       downscaled: math.max(originalSize.width, originalSize.height) > maxSide,
       needsNoChangeConfirm: !dirty,
+      losesAnimation: traits.isAnimated,
+      // شفافية PNG محفوظة في PNG؛ غيرها تُسطَّح على أبيض في JPEG.
+      flattensTransparency: traits.hasTransparency && !isPng,
+      stripsMetadata: traits.hasMetadata,
     );
   }
 }

@@ -297,11 +297,13 @@ void main() {
       String path, {
       bool dirty = true,
       Size size = const Size(1000, 800),
+      PhotoSourceTraits traits = const PhotoSourceTraits(),
     }) => PhotoSavePlan.forSave(
       sourcePath: path,
       dirty: dirty,
       originalSize: size,
       maxSide: 4096,
+      traits: traits,
     );
 
     test('PNG يبقى PNG بشفافيته', () {
@@ -323,6 +325,156 @@ void main() {
       expect(plan('/x/a.jpg', dirty: false).needsNoChangeConfirm, isTrue);
       expect(plan('/x/a.jpg').needsNoChangeConfirm, isFalse);
       expect(plan('/x/a.jpg', size: const Size(6000, 4000)).downscaled, isTrue);
+    });
+
+    // GAL-08: التسطيح/نزع EXIF كان صامتًا عند الحفظ المعدَّل.
+    test('حفظ عادي بلا سمات فقد لا يزعج بتحذير', () {
+      final p = plan('/x/a.jpg');
+      expect(p.needsLossyConfirm, isFalse);
+      expect(p.losesAnimation, isFalse);
+      expect(p.flattensTransparency, isFalse);
+      expect(p.stripsMetadata, isFalse);
+      // PNG شفاف ثابت بلا بيانات: الشفافية محفوظة فلا فقد يُحذَّر منه.
+      final png = plan(
+        '/x/a.png',
+        traits: const PhotoSourceTraits(hasTransparency: true),
+      );
+      expect(png.flattensTransparency, isFalse);
+      expect(png.needsLossyConfirm, isFalse);
+    });
+
+    test('EXIF في JPEG يلزم تحذيرًا قبل الحفظ المعدَّل', () {
+      final jpeg = [
+        0xFF, 0xD8, // SOI
+        0xFF, 0xE1, 0x00, 0x10, // APP1 بطول 16
+        ...'Exif\x00\x00GPSDATA!'.codeUnits,
+        0xFF, 0xDA, // SOS: بعده بيانات مضغوطة لا تُمسح
+      ];
+      final traits = probePhotoSourceTraits(jpeg);
+      expect(traits.hasMetadata, isTrue);
+      final p = plan('/x/a.jpg', traits: traits);
+      expect(p.stripsMetadata, isTrue);
+      expect(p.needsLossyConfirm, isTrue);
+      // JPEG بلا APP1/EXIF لا يُتَّهم ببيانات ليست فيه.
+      expect(
+        probePhotoSourceTraits([0xFF, 0xD8, 0xFF, 0xDA]).hasMetadata,
+        isFalse,
+      );
+    });
+
+    test('PNG متحركة ذات EXIF: حركة وبيانات تضيعان، شفافية تبقى', () {
+      List<int> chunk(String type, List<int> data) => [
+        (data.length >> 24) & 0xFF,
+        (data.length >> 16) & 0xFF,
+        (data.length >> 8) & 0xFF,
+        data.length & 0xFF,
+        ...type.codeUnits,
+        ...data,
+        0, 0, 0, 0, // CRC لا يقرأه الفحص
+      ];
+      final png = [
+        137, 80, 78, 71, 13, 10, 26, 10,
+        // IHDR: عرض/ارتفاع ثم عمق 8 ونوع لون 6 (RGBA شفاف)
+        ...chunk('IHDR', [0, 0, 0, 2, 0, 0, 0, 2, 8, 6, 0, 0, 0]),
+        ...chunk('acTL', [0, 0, 0, 3, 0, 0, 0, 0]),
+        ...chunk('eXIf', [73, 73, 42, 0]),
+        ...chunk('IDAT', [0]),
+      ];
+      final traits = probePhotoSourceTraits(png);
+      expect(traits.isAnimated, isTrue);
+      expect(traits.hasTransparency, isTrue);
+      expect(traits.hasMetadata, isTrue);
+      final p = plan('/x/a.png', traits: traits);
+      expect(p.losesAnimation, isTrue);
+      expect(p.stripsMetadata, isTrue);
+      expect(p.flattensTransparency, isFalse);
+      expect(p.needsLossyConfirm, isTrue);
+    });
+
+    test('WebP متحركة شفافة ذات EXIF تُسطَّح إلى JPEG ثابت', () {
+      List<int> chunk(String type, List<int> data) => [
+        ...type.codeUnits,
+        data.length & 0xFF,
+        (data.length >> 8) & 0xFF,
+        (data.length >> 16) & 0xFF,
+        (data.length >> 24) & 0xFF,
+        ...data,
+        if (data.length.isOdd) 0,
+      ];
+      // VP8X: بايت أعلام فيه EXIF(0x08)|Alpha(0x10)|Animation(0x02)
+      final body = [
+        ...'WEBP'.codeUnits,
+        ...chunk('VP8X', [0x1A, 0, 0, 0, 1, 0, 0, 1, 0, 0]),
+        ...chunk('EXIF', [73, 73, 42, 0]),
+      ];
+      final webp = [
+        ...'RIFF'.codeUnits,
+        body.length & 0xFF,
+        (body.length >> 8) & 0xFF,
+        0,
+        0,
+        ...body,
+      ];
+      final traits = probePhotoSourceTraits(webp);
+      expect(traits.isAnimated, isTrue);
+      expect(traits.hasTransparency, isTrue);
+      expect(traits.hasMetadata, isTrue);
+      final p = plan('/x/a.webp', traits: traits);
+      expect(p.losesAnimation, isTrue);
+      expect(p.flattensTransparency, isTrue);
+      expect(p.stripsMetadata, isTrue);
+      expect(p.needsLossyConfirm, isTrue);
+    });
+
+    test('GIF متحركة شفافة وHEIC ذات EXIF يلزمان تحذيرًا', () {
+      final gif = [
+        ...'GIF89a'.codeUnits,
+        2, 0, 2, 0, 0, 0, 0, // LSD بلا جدول ألوان عام
+        0x21, 0xFF, 11, ...'NETSCAPE2.0'.codeUnits, 3, 1, 0, 0, 0,
+        0x21, 0xF9, 4, 0x01, 10, 0, 0, 0, // GCE بعلم شفافية
+        0x3B,
+      ];
+      final gifTraits = probePhotoSourceTraits(gif);
+      expect(gifTraits.isAnimated, isTrue);
+      expect(gifTraits.hasTransparency, isTrue);
+      expect(plan('/x/a.gif', traits: gifTraits).needsLossyConfirm, isTrue);
+
+      // HEIC: صندوق ftyp بعلامة heic ثم عنصر Exif في meta.
+      final heic = [
+        0,
+        0,
+        0,
+        24,
+        ...'ftyp'.codeUnits,
+        ...'heic'.codeUnits,
+        0,
+        0,
+        0,
+        0,
+        ...'heic'.codeUnits,
+        ...'mif1'.codeUnits,
+        0,
+        0,
+        0,
+        16,
+        ...'Exif'.codeUnits,
+        0,
+        0,
+        0,
+        0,
+        73,
+        73,
+        42,
+        0,
+      ];
+      final heicTraits = probePhotoSourceTraits(heic);
+      expect(heicTraits.hasMetadata, isTrue);
+      final p = plan('/x/a.heic', traits: heicTraits);
+      expect(p.formatChanged, isTrue);
+      expect(p.stripsMetadata, isTrue);
+      expect(p.needsLossyConfirm, isTrue);
+      // HEIC بلا EXIF مكشوف ما تزال صيغته تتغير إلى JPEG معلنًا قبلها.
+      expect(plan('/x/a.heic').needsLossyConfirm, isTrue);
     });
   });
 
@@ -596,7 +748,7 @@ void main() {
       }
     }
 
-    Widget app({Locale locale = const Locale('ar')}) => MaterialApp(
+    Widget app({Locale locale = const Locale('ar'), File? file}) => MaterialApp(
       locale: locale,
       supportedLocales: const [Locale('ar'), Locale('en')],
       localizationsDelegates: const [
@@ -605,17 +757,22 @@ void main() {
         GlobalWidgetsLocalizations.delegate,
         GlobalCupertinoLocalizations.delegate,
       ],
-      home: ProPhotoEditorScreen(imageFile: png),
+      // مفتاح بالمسار حتى لا تُعاد حالة محرر صورة سابقة لملف جديد.
+      home: ProPhotoEditorScreen(
+        key: ValueKey((file ?? png).path),
+        imageFile: file ?? png,
+      ),
     );
 
     Future<void> pumpEditor(
       WidgetTester t, {
       Locale locale = const Locale('ar'),
+      File? file,
     }) async {
       t.view.physicalSize = const Size(1080, 2340);
       t.view.devicePixelRatio = 2.75;
       addTearDown(t.view.reset);
-      await t.pumpWidget(app(locale: locale));
+      await t.pumpWidget(app(locale: locale, file: file));
       // فك ترميز الصورة عملية حقيقية خارج زمن الاختبار الوهمي
       await _waitLoaded(t);
     }
@@ -737,6 +894,44 @@ void main() {
       await t.tap(find.text('إلغاء'));
       await t.pumpAndSettle();
       expect(find.text('لا تعديلات بعد'), findsNothing);
+    });
+
+    testWidgets('GIF متحركة معدَّلة: تحذير فقد قبل الحفظ لا بعده', (t) async {
+      // إطاران متحركان: الحركة تضيع في JPEG الثابت. (مرمّز GIF في
+      // الاختبار يسقط ألفا أصلًا، فتسطيح الشفافية مغطى في وحدات
+      // الفحص/الخطة أعلاه لا هنا.)
+      imglib.Image frame(int r, int b) {
+        final img = imglib.Image(width: 60, height: 40, numChannels: 4);
+        imglib.fill(img, color: imglib.ColorRgba8(0, 0, 0, 0));
+        for (var y = 10; y < 30; y++) {
+          for (var x = 15; x < 45; x++) {
+            img.setPixelRgba(x, y, r, 40, b, 255);
+          }
+        }
+        return img;
+      }
+
+      final frame1 = frame(200, 40);
+      final frame2 = frame(40, 200);
+      frame1.addFrame(frame2);
+      final gif = File('${png.parent.path}/animated.gif')
+        ..writeAsBytesSync(imglib.encodeGif(frame1));
+      await pumpEditor(t, file: gif);
+      // تعديل فعلي أولًا حتى لا يكون هذا حوار «لا تعديلات».
+      await t.tap(find.text('فلاتر'));
+      await t.pump();
+      await t.tap(find.text('دافئ'));
+      await t.pump();
+      await t.tap(find.text('حفظ'));
+      await t.pumpAndSettle();
+      expect(find.text('قبل الحفظ'), findsOneWidget);
+      expect(find.textContaining('صورة ثابتة'), findsOneWidget);
+      expect(find.textContaining('بصيغة JPEG'), findsOneWidget);
+      // الإلغاء يبقي المستخدم في المحرر ولا يحفظ شيئًا.
+      await t.tap(find.text('إلغاء'));
+      await t.pumpAndSettle();
+      expect(find.text('قبل الحفظ'), findsNothing);
+      expect(find.text('استوديو تحرير الصورة'), findsOneWidget);
     });
 
     testWidgets('الإنجليزية تظهر باختيارها', (t) async {
