@@ -247,7 +247,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
       if (_disposed || token != _verifyToken) break;
       final batch = sizeScan.skip(i).take(batchSize).toList();
       final sizes = await Future.wait([
-        for (final asset in batch) asset.fileSize.catchError((_) => 0),
+        for (final asset in batch) asset.fileSize.catchError((Object e) => 0),
       ]);
       if (_disposed) break;
       done += batch.length;
