@@ -27,8 +27,14 @@ extension MusicControllerTracks on MusicController {
       if (t.isFileOnly) {
         try {
           final f = File(t.path);
-          if (await f.exists()) await f.delete();
-          deletedIds.add(t.id);
+          // احترام نتيجة الحذف الداخلي (AUD-13): الغياب وحده ليس
+          // حذفًا — مسار على تخزين غير مركّب يبدو غائبًا، وحسابه
+          // محذوفًا يطهر المفضلة والقوائم والعناوين لملف قد يعود.
+          // لا يُحسب إلا ملف كان موجودًا وحُذف وتأكد زواله.
+          if (await f.exists()) {
+            await f.delete();
+            if (!await f.exists()) deletedIds.add(t.id);
+          }
         } catch (e) {
           debugPrint('music_controller.dart: delete recording file failed: $e');
         }
@@ -46,7 +52,11 @@ extension MusicControllerTracks on MusicController {
               'paths': devicePaths,
             });
         if (removed != null) {
-          deletedIds.addAll(removed.map((e) => e.toString()));
+          // لا يُقبل من الإرجاع إلا معرّف طُلب في هذه الدفعة فعلًا،
+          // فلا يدخل تطهير التنظيم مقطع لم يُطلب حذفه.
+          deletedIds.addAll(
+            removed.map((e) => e.toString()).where(deviceIds.contains),
+          );
         }
       } catch (e) {
         debugPrint('music_controller.dart: delete device recording failed: $e');
