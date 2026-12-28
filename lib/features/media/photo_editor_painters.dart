@@ -6,6 +6,10 @@ class _EditPainter extends CustomPainter {
   final PhotoEditState state;
   final bool showFull;
   final PhotoAnnotation? draft;
+
+  /// يزداد مع كل نقطة تُحفظ في مسودة السحب؛ قائمة نقاطها نامية في
+  /// مكانها فلا تتغير هوية المسودة ولا مساواتها بين إطارين.
+  final int draftRevision;
   final String? fontFamily;
   final int? selectedText;
   final Color selectionColor;
@@ -14,6 +18,7 @@ class _EditPainter extends CustomPainter {
     this.state,
     this.showFull, {
     this.draft,
+    this.draftRevision = 0,
     this.fontFamily,
     this.selectedText,
     this.selectionColor = ThalabPalette.orange,
@@ -57,6 +62,7 @@ class _EditPainter extends CustomPainter {
       o.state != state ||
       o.showFull != showFull ||
       o.draft != draft ||
+      o.draftRevision != draftRevision ||
       o.fontFamily != fontFamily ||
       o.selectedText != selectedText ||
       o.selectionColor != selectionColor;

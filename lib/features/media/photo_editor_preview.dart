@@ -50,6 +50,7 @@ extension _PhotoEditorPreview on _ProPhotoEditorScreenState {
                       state,
                       showFull,
                       draft: showDrawUi ? _draft : null,
+                      draftRevision: _draftRevision,
                       fontFamily: fontFamily,
                       selectedText: showDrawUi ? _selectedText : null,
                       selectionColor: ThalabPalette.accent(context),
