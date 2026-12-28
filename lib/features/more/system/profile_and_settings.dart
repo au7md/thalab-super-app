@@ -287,6 +287,9 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     if (_sharing) return;
     Haptics.lightImpact();
     setState(() => _sharing = true);
+    // PNG الكارت مؤقت: يُحذف في finally بعد المشاركة —
+    // نجاحًا أو إلغاءً أو فشلًا — فلا تتراكم نسخ منه.
+    File? tempFile;
     try {
       final boundary =
           _idCardKey.currentContext?.findRenderObject()
@@ -296,12 +299,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       final data = await image.toByteData(format: ui.ImageByteFormat.png);
       if (data == null) throw StateError('id card encode failed');
       final dir = await getTemporaryDirectory();
-      final file = File(
+      tempFile = File(
         '${dir.path}/thalab_id_card_${DateTime.now().millisecondsSinceEpoch}.png',
       );
-      await file.writeAsBytes(data.buffer.asUint8List(), flush: true);
+      await tempFile.writeAsBytes(data.buffer.asUint8List(), flush: true);
       await Share.shareXFiles([
-        XFile(file.path, mimeType: 'image/png'),
+        XFile(tempFile.path, mimeType: 'image/png'),
       ], text: l10n.profileIdCardBrand);
     } catch (e) {
       debugPrint('id card share failed: $e');
@@ -311,6 +314,20 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ).showSnackBar(SnackBar(content: Text(l10n.profileIdCardShareFailed)));
       }
     } finally {
+      if (tempFile != null) {
+        try {
+          if (await tempFile.exists()) await tempFile.delete();
+        } catch (e) {
+          // فشل الحذف لا يخفي نتيجة المشاركة ولا يحوّلها لفشل.
+          ErrorLog.instance.record(
+            'profile: deleting temp id card file failed',
+            StackTrace.current,
+            kind: 'profile',
+            where: 'profile:id-card-temp-delete',
+            errorType: '${e.runtimeType}',
+          );
+        }
+      }
       if (mounted) setState(() => _sharing = false);
     }
   }
