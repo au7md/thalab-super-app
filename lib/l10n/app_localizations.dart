@@ -3556,6 +3556,42 @@ abstract class AppLocalizations {
   /// **'حفظ نسخة على أي حال'**
   String get editorSaveCopyAnyway;
 
+  /// No description provided for @editorLossyTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'قبل الحفظ'**
+  String get editorLossyTitle;
+
+  /// No description provided for @editorLossyBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ نسخة جديدة معدّلة، والأصل لن يُمسّ. لكن:'**
+  String get editorLossyBody;
+
+  /// No description provided for @editorLossyAnimated.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأصل متحرّك، وستُحفظ النسخة صورة ثابتة واحدة بلا حركة.'**
+  String get editorLossyAnimated;
+
+  /// No description provided for @editorLossyTransparency.
+  ///
+  /// In ar, this message translates to:
+  /// **'شفافية الأصل ستُسطَّح على خلفية بيضاء في النسخة.'**
+  String get editorLossyTransparency;
+
+  /// No description provided for @editorLossyMetadata.
+  ///
+  /// In ar, this message translates to:
+  /// **'لن تُنقل البيانات الوصفية (EXIF/GPS) إلى النسخة؛ نزعها مقصود لحماية الخصوصية.'**
+  String get editorLossyMetadata;
+
+  /// No description provided for @editorLossyFormatChanged.
+  ///
+  /// In ar, this message translates to:
+  /// **'ستُحفظ النسخة بصيغة JPEG لأن صيغة الأصل لا تُحفظ هنا.'**
+  String get editorLossyFormatChanged;
+
   /// No description provided for @editorSavedNewCopy.
   ///
   /// In ar, this message translates to:
