@@ -44,6 +44,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   VideoPlayerController? _controller;
   bool _isReady = false;
   bool _failed = false;
+
+  /// فشل التهيئة/التشغيل نفسه (غالبًا صيغة غير مدعومة) لا غياب
+  /// الملف: رسالته تذكر الصيغة صراحة (GAL-11).
+  bool _unsupportedFormat = false;
   bool _isLandscape = false;
   bool _isZoomFill = false;
   double _playbackSpeed = 1.0;
@@ -256,12 +260,19 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       return;
     }
     final ctrl = VideoPlayerController.file(file);
-    try {
-      await ctrl.initialize();
-    } catch (e) {
-      debugPrint('video init: $e');
+    // مهلة صريحة (GAL-11): صيغة غير مدعومة قد لا ترمي أبدًا
+    // فيدور مؤشر التحميل للأبد؛ عند المهلة/الفشل نتخلص من
+    // المتحكم ونعرض رسالة الصيغة مع إعادة المحاولة.
+    final init = await initializeVideoWithTimeout(ctrl.initialize);
+    if (init.outcome != VideoInitOutcome.ready) {
+      debugPrint('video init: ${init.outcome} ${init.error ?? ''}');
       await ctrl.dispose();
-      if (mounted) setState(() => _failed = true);
+      if (mounted) {
+        setState(() {
+          _failed = true;
+          _unsupportedFormat = true;
+        });
+      }
       return;
     }
     if (!mounted) {
@@ -282,6 +293,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     setState(() {
       _isReady = true;
       _failed = false;
+      _unsupportedFormat = false;
     });
     if (widget.isActivePage && !widget.suspended && !_userPaused) {
       await ctrl.play();
@@ -308,6 +320,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
     if (v.hasError && !_failed) {
       _failed = true;
+      _unsupportedFormat = true;
       setState(() {});
     }
     // لا setState مع كل نبضة: شريط التقدم والتشغيل يستمعان للمتحكم
@@ -335,6 +348,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     _completed = false;
     setState(() {
       _failed = false;
+      _unsupportedFormat = false;
       _isReady = false;
     });
     await old?.dispose();
@@ -512,9 +526,15 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
               size: 52,
             ),
             const SizedBox(height: 12),
-            Text(
-              l10n.galleryViewerVideoPlayFailed,
-              style: const TextStyle(color: Colors.white70),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 24),
+              child: Text(
+                _unsupportedFormat
+                    ? l10n.galleryViewerVideoUnsupportedFormat
+                    : l10n.galleryViewerVideoPlayFailed,
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.white70),
+              ),
             ),
             const SizedBox(height: 12),
             OutlinedButton.icon(

@@ -5398,6 +5398,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerVideoPlayFailed => 'This video couldn\'t be played';
 
   @override
+  String get galleryViewerVideoUnsupportedFormat =>
+      'This video couldn\'t be played — its format may not be supported on this device';
+
+  @override
   String get galleryViewerPortraitView => 'Portrait view';
 
   @override

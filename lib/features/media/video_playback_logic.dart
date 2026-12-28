@@ -1,4 +1,48 @@
-// منطق تشغيل فيديو نقي قابل للاختبار: تراكم ±10 وتنسيق الزمن.
+// منطق تشغيل فيديو نقي قابل للاختبار: تراكم ±10 وتنسيق الزمن
+// ومهلة التهيئة.
+
+import 'dart:async';
+
+/// مهلة تهيئة فيديو محلي: صيغة غير مدعومة قد لا ترمي خطأ أبدًا
+/// فيدور مؤشر التحميل للأبد (GAL-11)؛ ١٥ ثانية سخية لملف محلي.
+const Duration kVideoInitTimeout = Duration(seconds: 15);
+
+/// نتيجة تهيئة فيديو مصنّفة لعرض رسالة صادقة بدل دوّار أبدي.
+enum VideoInitOutcome { ready, failed, timedOut }
+
+/// يشغّل [initialize] بمهلة [timeout] ويعيد النتيجة بلا رمي:
+/// اكتمال في الوقت ready، ورمي failed مع الخطأ، وتجاوز المهلة
+/// timedOut. إكمال أو خطأ متأخر بعد المهلة يُبتلع ولا يهرب
+/// غير معالَج ولا يغيّر النتيجة، وعلى المستدعي التخلص من
+/// المتحكم عند غير ready.
+Future<({VideoInitOutcome outcome, Object? error})> initializeVideoWithTimeout(
+  Future<void> Function() initialize, {
+  Duration timeout = kVideoInitTimeout,
+}) {
+  final completer = Completer<({VideoInitOutcome outcome, Object? error})>();
+  final timer = Timer(timeout, () {
+    if (!completer.isCompleted) {
+      completer.complete((outcome: VideoInitOutcome.timedOut, error: null));
+    }
+  });
+  Future<void> run() async {
+    try {
+      await initialize();
+      if (!completer.isCompleted) {
+        completer.complete((outcome: VideoInitOutcome.ready, error: null));
+      }
+    } catch (e) {
+      if (!completer.isCompleted) {
+        completer.complete((outcome: VideoInitOutcome.failed, error: e));
+      }
+    } finally {
+      timer.cancel();
+    }
+  }
+
+  unawaited(run());
+  return completer.future;
+}
 
 /// هدف بحث متراكم: نقرات سريعة متتالية تُبنى على الهدف السابق لا
 /// على موضع المتحكم الذي لم يصل بعد، فيظهر المجموع (+20، -30...).
