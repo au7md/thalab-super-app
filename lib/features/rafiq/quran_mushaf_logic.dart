@@ -128,26 +128,89 @@ List<MushafVersePolygon> parseMushafVersePolygons(String jsonText) {
   return out;
 }
 
-/// هل تغطي المضلعات آيات الصفحة كلها فعلًا؟ بوابة القبول
+/// هل تغطي المضلعات آيات الصفحة فعلًا؟ بوابة القبول
 /// الوحيدة لأي مضلعات «حقيقية» — محفوظة على الجهاز أو
-/// مجلوبة للتو: الناقصة آية واحدة ليست حقيقية، فآيتها
-/// الغائبة لا تُضغط أو تُختار أقرب حاضرة مكانها (R-03).
-/// يستعملها محرك التنزيل والقارئ معًا حتى لا يقبل أحدهما
-/// ما يرفضه الآخر.
+/// مجلوبة للتو (R-03): فجوة داخلية أو اقتطاع كبير أو
+/// مضلعات صفحة أخرى ليست حقيقية، فآيتها الغائبة لا
+/// تُضغط أو تُختار أقرب حاضرة مكانها. يستعملها محرك
+/// التنزيل والقارئ معًا حتى لا يقبل أحدهما ما يرفضه الآخر.
+///
+/// لكن التطابق الحرفي مع `quran.getPageData` مرفوض
+/// كشرط: حدود صفحات مصدر المضلعات (نفس طبعة صور
+/// الصفحات) تزاح أحيانًا بآية أو آيتين عند طرف الصفحة
+/// عن حدود الحزمة — مثبتًا في 587 (المصدر ينتهي عند
+/// المطففين 4 والحزمة تقول 6) و588 و589، فكانت
+/// المضلعات الحقيقية تُرفض ولا تُحفظ أبدًا ويُحسب
+/// تنزيل الصفحات الثلاث ناقصًا رغم صورها العاملة دون
+/// اتصال. المقبول إذن إزاحة حدود فقط: نافذة آيات
+/// متصلة بلا فجوة، تغطي غالب آيات الصفحة، ونقصها
+/// وزيادتها عند الطرفين وحدهما وبقدر صغير.
 bool mushafPolygonsCoverPage(List<MushafVersePolygon> polygons, int page) {
   if (polygons.isEmpty) return false;
-  final found = {for (final p in polygons) '${p.surah}:${p.verse}'};
-  for (final segment in quran.getPageData(page)) {
-    final surah = segment['surah'] as int;
-    for (
-      var verse = segment['start'] as int;
-      verse <= (segment['end'] as int);
-      verse++
-    ) {
-      if (!found.contains('$surah:$verse')) return false;
-    }
+  final expected = <(int, int)>[
+    for (final segment in quran.getPageData(page))
+      for (
+        var verse = segment['start'] as int;
+        verse <= (segment['end'] as int);
+        verse++
+      )
+        (segment['surah'] as int, verse),
+  ];
+  if (expected.isEmpty) return false;
+  final found = {for (final p in polygons) (p.surah, p.verse)};
+
+  // مواضع آيات الصفحة الحاضرة: الغائب مسموح عند الطرفين
+  // فقط، فأي غياب بين أول حاضر وآخر حاضر فجوة داخلية.
+  var first = -1;
+  var last = -1;
+  var present = 0;
+  for (var i = 0; i < expected.length; i++) {
+    if (!found.contains(expected[i])) continue;
+    if (first < 0) first = i;
+    last = i;
+    present++;
   }
-  return true;
+  if (present == 0 || present != last - first + 1) return false;
+
+  // قدر الإزاحة المقبول: آيتان على الأقل، وربع آيات
+  // الصفحة على الأكثر — اقتطاع أكبر من ذلك نقص حقيقي.
+  final edgeAllowance = expected.length ~/ 4 < 2 ? 2 : expected.length ~/ 4;
+  if (expected.length - present > edgeAllowance) return false;
+
+  // الزيادة ملاصقة لطرفي الصفحة في ترتيب الآيات العام
+  // وحسب، والمجموعة كلها نافذة متصلة بلا فجوة: مضلعات
+  // صفحة بعيدة أو خليط غريب لا يمرّان من هنا.
+  final firstOrdinal = _verseOrdinal(expected.first);
+  final lastOrdinal = _verseOrdinal(expected.last);
+  var minOrdinal = 1 << 30;
+  var maxOrdinal = -1;
+  var extra = 0;
+  for (final verse in found) {
+    final ordinal = _verseOrdinal(verse);
+    if (ordinal < 0) return false;
+    if (ordinal < minOrdinal) minOrdinal = ordinal;
+    if (ordinal > maxOrdinal) maxOrdinal = ordinal;
+    if (ordinal < firstOrdinal || ordinal > lastOrdinal) extra++;
+  }
+  if (extra > edgeAllowance) return false;
+  if (minOrdinal < firstOrdinal - edgeAllowance ||
+      maxOrdinal > lastOrdinal + edgeAllowance) {
+    return false;
+  }
+  return found.length == maxOrdinal - minOrdinal + 1;
+}
+
+/// ترتيب آية في المصحف كله (0-based)، أو -1 لآية غير
+/// موجودة أصلًا.
+int _verseOrdinal((int, int) verse) {
+  final (surah, number) = verse;
+  if (surah < 1 || surah > 114) return -1;
+  if (number < 1 || number > quran.getVerseCount(surah)) return -1;
+  var ordinal = number - 1;
+  for (var s = 1; s < surah; s++) {
+    ordinal += quran.getVerseCount(s);
+  }
+  return ordinal;
 }
 
 /// فضاء إحداثيات مضلعات الصفحة في المصدر.
