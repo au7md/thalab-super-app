@@ -89,6 +89,46 @@ class MushafVersePolygon {
   }
 }
 
+/// سقف كاش مضلعات المصحف في الذاكرة (R-04): يكفي للتقليب
+/// ذهابًا وإيابًا حول الصفحة المعروضة وجاراتها في PageView،
+/// والمطرود يُعاد من ملفه المحلي أو مضلعات الافتتاح
+/// المحزومة، فلا حاجة للاحتفاظ بصفحات المصحف كلها.
+const int kMushafPolygonCacheCapacity = 24;
+
+/// كاش مضلعات صفحات بسقف LRU: كان `Map` ثابتًا بلا حد،
+/// فتصفح المصحف كله يُبقي مضلعات ٦٠٤ صفحات في الذاكرة
+/// طوال عمر العملية. القراءة والكتابة ترقّيان الصفحة،
+/// وتجاوز السقف يطرد الأقل استعمالًا أخيرًا — والصفحة
+/// المعروضة تحتفظ بنسختها في حالتها فلا يتأثر عرضها.
+class MushafPolygonCache {
+  MushafPolygonCache([this.capacity = kMushafPolygonCacheCapacity])
+    : assert(capacity > 0);
+
+  final int capacity;
+
+  /// ترتيب الإدخال هو ترتيب الاستعمال: الأول الأقدم.
+  final Map<int, List<MushafVersePolygon>> _entries = {};
+
+  int get length => _entries.length;
+
+  List<MushafVersePolygon>? operator [](int page) {
+    final polygons = _entries.remove(page);
+    if (polygons == null) return null;
+    _entries[page] = polygons;
+    return polygons;
+  }
+
+  void operator []=(int page, List<MushafVersePolygon> polygons) {
+    // الفارغ ليس مضلعات حقيقية: لا يُخزَّن ولا يطرد غيره.
+    if (polygons.isEmpty) return;
+    _entries.remove(page);
+    _entries[page] = polygons;
+    while (_entries.length > capacity) {
+      _entries.remove(_entries.keys.first);
+    }
+  }
+}
+
 /// يفك مضلعات صفحة بصيغتي المصدر:
 /// - صفحات عادية: `M x y L x y ... Z M ... Z` حلقة لكل سطر.
 /// - صفحتا الافتتاح: نقاط `x,y x,y ...` بلا M/Z، حلقة واحدة
