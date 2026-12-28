@@ -100,8 +100,10 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
             case _DrawTool.brush:
               _refresh(() {
                 _dragStart = p;
+                _draftPoints = StrokePointsBuilder(p);
+                _draftRevision++;
                 _draft = PhotoAnnotation.stroke(
-                  points: [p],
+                  points: _draftPoints!.points,
                   colorValue: annotationPalette[_brushColorIdx],
                   width: _brushWidth,
                 );
@@ -109,8 +111,10 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
             case _DrawTool.eraser:
               _refresh(() {
                 _dragStart = p;
+                _draftPoints = StrokePointsBuilder(p);
+                _draftRevision++;
                 _draft = PhotoAnnotation.eraser(
-                  points: [p],
+                  points: _draftPoints!.points,
                   width: _eraserWidth,
                 );
               });
@@ -166,11 +170,13 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
           switch (_tool) {
             case _DrawTool.brush:
             case _DrawTool.eraser:
-              final draft = _draft;
-              if (draft == null) return;
-              _refresh(
-                () => _draft = draft.copyWith(points: [...draft.points, p]),
-              );
+              final builder = _draftPoints;
+              if (_draft == null || builder == null) return;
+              // إضافة في مكانها بمسافة دنيا: لا نسخ للقائمة كل حركة،
+              // ولا إعادة بناء أصلًا إن سقطت النقطة لقربها.
+              if (builder.add(p)) {
+                _refresh(() => _draftRevision++);
+              }
             case _DrawTool.blur:
               final start = _dragStart;
               if (start == null) return;
@@ -237,7 +243,11 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
         if (draft != null) {
           _commit(
             _state.withAnnotation(
-              draft.copyWith(points: simplifyStrokePoints(draft.points)),
+              draft.copyWith(
+                points: simplifyStrokePoints(
+                  _draftPoints?.finish() ?? draft.points,
+                ),
+              ),
             ),
           );
         }
@@ -256,6 +266,7 @@ extension _PhotoEditorDraw on _ProPhotoEditorScreenState {
     }
     _refresh(() {
       _draft = null;
+      _draftPoints = null;
       _dragStart = null;
       _draggingText = false;
       _scalingText = false;
