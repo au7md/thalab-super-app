@@ -686,7 +686,10 @@ void main() {
       // مشرقية. يمر العدّاد عبر digits نفسها: مشرقية بالعربية
       // وغربية بالإنجليزية، في الدرجات الثلاث كلها.
       final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
-      expect(prayer, contains('context: Context,\n        views: RemoteViews,'));
+      expect(
+        prayer,
+        contains('context: Context,\n        views: RemoteViews,'),
+      );
       expect(
         prayer,
         contains(
