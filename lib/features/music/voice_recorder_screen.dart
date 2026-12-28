@@ -16,6 +16,7 @@ import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/audio_playback_coordinator.dart';
 import '../../core/design/thalab_design.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/haptics.dart';
@@ -91,6 +92,15 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
 
   final AudioChannelHub _hub = AudioChannelHub.instance;
   final AudioPlayer _preview = AudioPlayer();
+
+  /// AUD-07: موقف المعاينة عند إزاحتها بمشغّل أحدث، بمرجع
+  /// ثابت حتى يلغي إغلاق هذه الشاشة تسجيلها هي وحدها.
+  late final Future<void> Function() _coordinatorPauser = _pauseForCoordinator;
+
+  Future<void> _pauseForCoordinator() async {
+    if (_preview.playing) await _preview.pause();
+  }
+
   StreamSubscription<String>? _recSub;
   StreamSubscription<PlayerState>? _prevStateSub;
   StreamSubscription<Duration>? _prevPosSub;
@@ -139,6 +149,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // AUD-07: التسجيل عند الفتح، والمطالبة عند تشغيل
+    // المعاينة وحده فلا يوقف مجرد فتح المسجل تلاوة جارية.
+    AudioPlaybackCoordinator.instance.register(
+      AudioPlaybackOwner.recorderPreview,
+      _coordinatorPauser,
+    );
     _hub.init();
     _recSub = _rec.events.listen(_onRecEvent);
     // تسجيل جارٍ من قبل فتح الشاشة يظهر كما هو بعد المزامنة.
@@ -184,6 +200,10 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
 
   @override
   void dispose() {
+    AudioPlaybackCoordinator.instance.unregister(
+      AudioPlaybackOwner.recorderPreview,
+      _coordinatorPauser,
+    );
     WidgetsBinding.instance.removeObserver(this);
     _recSub?.cancel();
     _prevStateSub?.cancel();

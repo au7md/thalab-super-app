@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 
+import '../../core/audio_playback_coordinator.dart';
 import '../../core/haptics.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
@@ -65,6 +66,15 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   static const int _bars = 96;
 
   final AudioPlayer _player = AudioPlayer();
+
+  /// AUD-07: موقف القاصّ عند إزاحته بمشغّل أحدث، بمرجع
+  /// ثابت حتى يلغي إغلاق هذه الشاشة تسجيلها هي وحدها.
+  late final Future<void> Function() _coordinatorPauser = _pauseForCoordinator;
+
+  Future<void> _pauseForCoordinator() async {
+    if (_player.playing) await _player.pause();
+  }
+
   final ValueNotifier<double> _pos = ValueNotifier<double>(0.0);
   StreamSubscription<Duration>? _posSub;
   StreamSubscription<PlayerState>? _stateSub;
@@ -107,12 +117,23 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   void initState() {
     super.initState();
     _working = widget.filePath;
+    // AUD-07: التسجيل عند الفتح، والمطالبة عند أول تشغيل
+    // وحده فلا يوقف مجرد فتح القاصّ تلاوة جارية.
+    AudioPlaybackCoordinator.instance.register(
+      AudioPlaybackOwner.trimmer,
+      _coordinatorPauser,
+    );
     _stateSub = _player.playerStateStream.listen((st) {
       if (!mounted) return;
       if (st.playing != _playing) setState(() => _playing = st.playing);
       if (st.processingState == ProcessingState.completed) {
         _player.seek(_ms(_start));
-        if (_loop) {
+        // AUD-07: حلقة معلّقة بعد إزاحة القاصّ لا ترجع فوق
+        // الأحدث؛ الاستمرار يرث مطالبة القاصّ وحدها.
+        final activeOwner = AudioPlaybackCoordinator.instance.activeOwner;
+        if (_loop &&
+            (activeOwner == null ||
+                activeOwner == AudioPlaybackOwner.trimmer)) {
           _player.play();
         } else {
           _player.pause();
@@ -142,6 +163,10 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
 
   @override
   void dispose() {
+    AudioPlaybackCoordinator.instance.unregister(
+      AudioPlaybackOwner.trimmer,
+      _coordinatorPauser,
+    );
     _posSub?.cancel();
     _stateSub?.cancel();
     _player.dispose();
@@ -346,12 +371,20 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       _player.pause();
       return;
     }
-    final p = _pos.value;
-    if (p < _start - 0.01 || p >= _end - 0.05) {
-      _player.seek(_ms(_start));
-      _pos.value = _start;
-    }
-    _player.play();
+    // AUD-07: مطالبة قبل الصوت فتقف الموسيقى والتلاوة
+    // والمعاينة؛ إزاحة أو إغلاق أثناءها يمنع التشغيل.
+    unawaited(() async {
+      final stillActive = await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.trimmer,
+      );
+      if (!stillActive || !mounted || !_ready || _busy || _playing) return;
+      final p = _pos.value;
+      if (p < _start - 0.01 || p >= _end - 0.05) {
+        _player.seek(_ms(_start));
+        _pos.value = _start;
+      }
+      _player.play();
+    }());
   }
 
   void _seekTo(double sec) {

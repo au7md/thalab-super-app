@@ -186,8 +186,15 @@ void main() {
     final sleep = segment('void setSleepTimer(', 'Future<void> playItem(');
     expect(sleep, contains('_cancelPendingResume();'));
     final owner = segment('mediaOwnerChanges.listen', '_durationSub');
+    expect(owner, contains('_pauseForCoordinator()'));
+    // AUD-07: منطق الإزاحة استُخرج لموقف المنسق الواحد،
+    // ومستمع مالك الجلسة يناديه نفسه.
+    final pauser = segment(
+      'Future<void> _pauseForCoordinator()',
+      'Future<void> _load()',
+    );
     expect(
-      owner,
+      pauser,
       contains('_cancelPendingResume();'),
       reason: 'بدء الموسيقى أثناء انتظار استئناف يلغيه فلا صوتان معًا',
     );
