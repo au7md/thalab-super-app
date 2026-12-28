@@ -5,12 +5,14 @@ import android.content.ClipData
 import android.content.ContentUris
 import android.content.Intent
 import android.net.Uri
+import android.os.Build
 import android.provider.MediaStore
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 /**
  * أدوات الوسائط التي تحتاج النظام:
+ *  - sdkInt: SDK الجهاز (بوابة سلة المعرض API 30، GAL-16)، بلا معاملات.
  *  - openWith: فتح الصورة أو الفيديو بتطبيق آخر.
  * المعاملات: id (معرّف MediaStore كما يعطيه photo_manager)، video (bool).
  */
@@ -19,6 +21,10 @@ object MediaToolsChannel {
 
     fun register(engine: FlutterEngine, activity: Activity) {
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method == "sdkInt") {
+                result.success(Build.VERSION.SDK_INT)
+                return@setMethodCallHandler
+            }
             val idStr = call.argument<String>("id")
             val isVideo = call.argument<Boolean>("video") ?: false
             val id = idStr?.toLongOrNull()
