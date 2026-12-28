@@ -8,6 +8,87 @@ import 'package:flutter/foundation.dart';
 import 'recording_chapters.dart';
 import '../../core/error_log.dart';
 
+/// تنسيق التشغيل المركزي (R-06): صوت واحد في التطبيق كله —
+/// صوتيات ('music') أو تلاوات ('recitations') أو سماع آية داخل
+/// المصحف ('verse'). القرارات النقية هنا وحدها، وكل مشغّل
+/// يطبّقها على نفسه: الأذان يوقف سماع الآية نهائيًا، وباقي
+/// الصوتيات والتلاوات توقفه مؤقتًا بلا استئناف تلقائي، ولا
+/// استئناف خفي داخل just_audio لأيٍّ منها (الانقطاع يدوي كما
+/// في التلاوات AUD-12).
+enum PlaybackInterruptionKind { pause, duck, unknown }
+
+enum VersePlaybackAction { none, pauseNoResume, stopFinal }
+
+/// فعل انقطاع الجهاز على سماع الآية: أذان نشط يعني إيقافًا
+/// نهائيًا (الكارت يزول ولا رجوع إلا بضغطة استماع جديدة)،
+/// وغيره إيقاف مؤقت بلا استئناف وحده أبدًا عند عودة التركيز.
+VersePlaybackAction verseInterruptionAction({
+  required bool begin,
+  required PlaybackInterruptionKind kind,
+  required bool adhanActive,
+  required bool versePresent,
+}) {
+  if (!begin || !versePresent) return VersePlaybackAction.none;
+  if (kind == PlaybackInterruptionKind.duck) {
+    // خفض وحده لا يوقف وسائط (كما كان افتراضي just_audio).
+    return VersePlaybackAction.none;
+  }
+  return adhanActive
+      ? VersePlaybackAction.stopFinal
+      : VersePlaybackAction.pauseNoResume;
+}
+
+/// فعل بدء تشغيل آخر (نية أو ملكية) على سماع الآية: الصوتيات
+/// والتلاوات توقفه مؤقتًا ويبقى كارتها للاستئناف بضغطة فقط.
+VersePlaybackAction verseOtherPlaybackAction(String? ownerOrIntent) =>
+    (ownerOrIntent == 'music' || ownerOrIntent == 'recitations')
+    ? VersePlaybackAction.pauseNoResume
+    : VersePlaybackAction.none;
+
+enum MusicInterruptionAction {
+  none,
+  pauseResumeLater,
+  pauseNoResume,
+  resume,
+  cancelPending,
+}
+
+/// فعل انقطاع الجهاز على الصوتيات بيد المتحكم وحده: عابر
+/// (أذان/مكالمة) يوقف ويستأنف وحده كما كان افتراضيًا، لكن
+/// إن ملك غيرها التشغيل أثناء الانتظار (آية/تلاوة) أُلغي
+/// الاستئناف فلا يخرج فوقه، وفقدان دائم بلا استئناف.
+MusicInterruptionAction musicInterruptionAction({
+  required bool begin,
+  required PlaybackInterruptionKind kind,
+  required bool playingOrPending,
+  required bool resumePending,
+  required bool otherOwnsPlayback,
+}) {
+  if (kind == PlaybackInterruptionKind.duck) {
+    return MusicInterruptionAction.none;
+  }
+  if (begin) {
+    if (!playingOrPending && !resumePending) {
+      // إيقاف يدوي سابق لا يخلق استئنافًا من العدم.
+      return MusicInterruptionAction.none;
+    }
+    return kind == PlaybackInterruptionKind.unknown
+        ? MusicInterruptionAction.pauseNoResume
+        : MusicInterruptionAction.pauseResumeLater;
+  }
+  if (!resumePending) return MusicInterruptionAction.none;
+  if (kind == PlaybackInterruptionKind.unknown || otherOwnsPlayback) {
+    return MusicInterruptionAction.cancelPending;
+  }
+  return MusicInterruptionAction.resume;
+}
+
+/// أفعال السماعة/القفل لمالك التشغيل وحده: آية جارية تعني
+/// ألا تبدأ الصوتيات ولا التلاوات فوقها من السماعة، وبلا
+/// مالك تذهب الأفعال لصاحب الإشعار الباقي كما كانت.
+bool playbackMediaActionAllowed(String? owner, String self) =>
+    owner == null || owner == self;
+
 /// نقطة واحدة للتعامل مع قناة الصوتيات (Kotlin).
 /// قناة Flutter لا تقبل إلا مستمعاً واحداً، فهذا الصنف يوزّع الأحداث القادمة
 /// من النظام (أزرار الإشعار، إيقاف التسجيل...) على من يهمّه الأمر.
@@ -24,14 +105,27 @@ class AudioChannelHub {
   final StreamController<String> _rec = StreamController<String>.broadcast();
   bool _inited = false;
 
-  /// مالك جلسة وسائط الجهاز الحالية: 'music' للصوتيات أو
-  /// 'recitations' للتلاوات. جلسة وإشعار واحد في التطبيق كله
-  /// (MainActivity) فلا ازدواج؛ من يبدأ التشغيل يملكها، وأفعال
-  /// السماعة/القفل تذهب للمالك وحده، والآخر يوقف نفسه.
+  /// مالك التشغيل الحالي: 'music' للصوتيات أو 'recitations'
+  /// للتلاوات أو 'verse' لسماع آية داخل المصحف (R-06). جلسة
+  /// وإشعار وسائط واحد في التطبيق كله (MainActivity) فلا
+  /// ازدواج؛ من يبدأ التشغيل يملكها، وأفعال السماعة/القفل
+  /// تذهب للمالك وحده، والآخر يوقف نفسه ويلغي استئنافه
+  /// المعلّق. الآية لا إشعار لها، وملكيتها تعني فقط ألا يبدأ
+  /// غيرها فوقها وألا يستأنف وحده بعدها.
   String? mediaOwner;
   final StreamController<String?> _owner =
       StreamController<String?>.broadcast();
   Stream<String?> get mediaOwnerChanges => _owner.stream;
+
+  /// نية بدء تشغيل صريح قبل أول صوت: الملكية وحدها تصل بعد
+  /// بدء الصوت فعلًا (إشعار الوسائط)، فالنية توقف الطرف
+  /// الآخر أثناء التحميل فلا تداخل ولو لحظيًا. الاستئناف
+  /// التلقائي بعد انقطاع لا يعلن نية أبدًا: يفحص الملكية
+  /// ويقف إن ملك غيره.
+  final StreamController<String> _intent = StreamController<String>.broadcast();
+  Stream<String> get playbackIntents => _intent.stream;
+
+  void announcePlayback(String owner) => _intent.add(owner);
 
   void claimMedia(String owner) {
     if (mediaOwner == owner) return;
