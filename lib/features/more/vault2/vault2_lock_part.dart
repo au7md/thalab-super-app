@@ -233,6 +233,9 @@ extension _Vault2LockPart on _Vault2ScreenState {
   Future<void> _submitPin() async {
     final l10n = AppLocalizations.of(context);
     final pin = _entered;
+    // قفل أثناء الانتظار (خلفية/خمول) يبطل تطبيق النتيجة:
+    // لا فتح ولا تغيير ولا دخول إعداد يحدث في الخلفية.
+    final epoch = _lockEpoch;
     _setState(() {
       _entered = '';
       _busy = true;
@@ -242,6 +245,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
         // التحقق الحالي محاولة رقم كاملة: المخزن يسجّل فشلها
         // ويحجبها أثناء القفل كالفتح العادي (M-03).
         final result = await _store.unlockDetailed(pin);
+        if (epoch != _lockEpoch) {
+          // قُفلت أثناء التحقق: النجاح لا يفتح باب التغيير
+          // بعد العودة، والمخزن الذي فتحه التحقق يُقفل،
+          // والفشل/الحجب المسجَّل في المخزن يُعرض عدّاده.
+          if (result == Vault2UnlockResult.wrongPin ||
+              result == Vault2UnlockResult.lockedOut) {
+            await _refreshAttemptLock();
+          }
+          _store.lock();
+          return;
+        }
         final ok =
             result == Vault2UnlockResult.success ||
             result == Vault2UnlockResult.indexUnreadable;
@@ -298,6 +312,19 @@ extension _Vault2LockPart on _Vault2ScreenState {
             : await _store
                   .setupDetailed(pin, method: _chosenMethod)
                   .timeout(const Duration(seconds: 90));
+        if (epoch != _lockEpoch) {
+          // أُنشئ/غُيّر الرمز ثم قُفلت الشاشة أثناء الانتظار:
+          // لا دخول في الخلفية، والحالة تعرف أن خزنة صارت
+          // موجودة بطريقتها فالعودة لشاشة قفلها لا للإعداد.
+          if (result == Vault2SetupResult.success && mounted) {
+            _setState(() {
+              _hasPin = true;
+              _credMethod = _chosenMethod;
+            });
+          }
+          _store.lock();
+          return;
+        }
         if (result != Vault2SetupResult.success) {
           _setState(() => _first = null);
           Haptics.heavyImpact();
@@ -368,6 +395,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
                 ? Vault2UnlockResult.success
                 : Vault2UnlockResult.timeout,
           );
+      if (epoch != _lockEpoch) {
+        // قُفلت أثناء الفتح: النجاح لا يفتح في الخلفية،
+        // والرقم الغلط المؤكد سجّل المخزن فشله بنفسه (M-03)
+        // فلا يفلت من العدّاد بالخلفية؛ الواجهة تقرأ فقط.
+        if (unlockResult == Vault2UnlockResult.wrongPin ||
+            unlockResult == Vault2UnlockResult.lockedOut) {
+          await _refreshAttemptLock();
+        }
+        _store.lock();
+        return;
+      }
       if (unlockResult == Vault2UnlockResult.success ||
           unlockResult == Vault2UnlockResult.indexUnreadable) {
         if (unlockResult == Vault2UnlockResult.indexUnreadable) {
@@ -435,6 +473,12 @@ extension _Vault2LockPart on _Vault2ScreenState {
         ErrorLog.recordSwallowed(e, where: 'vault:has-pin-recheck');
         return _hasPin;
       });
+      if (epoch != _lockEpoch) {
+        // قُفلت أثناء الانتظار: اكتمال خلفي لا يفتح الواجهة.
+        if (mounted && has) _setState(() => _hasPin = true);
+        _store.lock();
+        return;
+      }
       if (mounted) {
         _setState(() {
           _first = null;
@@ -469,6 +513,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
       });
       return;
     }
+    final epoch = _lockEpoch;
     final current = await _askPin(l10n.vaultCurrentPinLabel, maxLength: 6);
     if (current == null || current.isEmpty) return;
     final Vault2UnlockResult result;
@@ -479,6 +524,17 @@ extension _Vault2LockPart on _Vault2ScreenState {
       return;
     } on TimeoutException {
       _toast(l10n.vaultTimeoutRetry);
+      return;
+    }
+    if (epoch != _lockEpoch) {
+      // قُفلت الخزنة والحوار/التحقق جارٍ: نجاحه لا يفتح باب
+      // التغيير بعد العودة بلا تحقق جديد، والفشل/الحجب
+      // المسجَّل في المخزن (M-03) يُعرض عدّاده.
+      if (result == Vault2UnlockResult.wrongPin ||
+          result == Vault2UnlockResult.lockedOut) {
+        await _refreshAttemptLock();
+      }
+      _store.lock();
       return;
     }
     final ok =
