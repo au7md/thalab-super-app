@@ -154,7 +154,6 @@ void main() {
         'saved_lat': 30.0444196,
         'saved_lng': 31.2357,
         'prayer_lat': 30.0444196,
-        'prayer_lng': 31.2357,
         'prayer_lng': 31.2357116,
         'mushaf_offline_downloaded': true,
       });

@@ -482,11 +482,11 @@ void main() {
       test(path, () {
         // المكتبات المقسّمة تُقرأ مع أجزائها؛ الباقي كما هو حتى لا يتغيّر
         // نطاق الحارس على ملفات خارج هذا التغيير.
-        const _split = {
+        const splitPaths = {
           'lib/features/music/voice_recorder_screen.dart',
           'lib/features/music/audio_trimmer_screen.dart',
         };
-        final src = _split.contains(path)
+        final src = splitPaths.contains(path)
             ? libSource(path)
             : File(path).readAsStringSync();
         final ranges = _keywordRanges(src);

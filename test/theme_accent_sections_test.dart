@@ -2,6 +2,7 @@
 // كريمي ثابت، والعناصر التفاعلية في الصوتيات/المعرض/رفيق من
 // لون الثيم المختار، ونسخته المقروءة تجتاز 4.5:1 لكل لون.
 
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -9,7 +10,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/theme.dart';
 
 double _ratio(Color a, Color b) {

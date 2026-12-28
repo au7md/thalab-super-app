@@ -2,15 +2,14 @@
 // والحفظ، الأذونات الإجبارية بمفاتيح وتبويب تفعيل مرة واحدة،
 // الاسم وتبويب الخطوط، التخطي بلا مسح، تقليل الحركة، وتكبير النص.
 
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
-import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:thalab_app/core/design/thalab_design.dart';
 import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/system/app_settings_screen.dart';

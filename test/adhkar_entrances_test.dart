@@ -1,6 +1,7 @@
 // توحيد مداخل الأذكار: كل مدخل (مسار عام/المزيد/العادات) يصل
 // لمركز الأذكار الواحد، والمفضلة المحفوظة
 // بمفتاح الشاشة القديمة تظهر قسمًا في المركز.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';

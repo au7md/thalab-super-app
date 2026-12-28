@@ -1,8 +1,8 @@
-// ignore: deprecated_member_use
 // سجل الأخطاء والإبلاغ عن مشكلة: التنقيح قبل التخزين/العرض/المشاركة،
 // تجميع المتكرر، والشاشة بالعربي والإنجليزي. مفيش إرسال تلقائي في أي
 // مسار — المشاركة بضغطة صريحة بس (مش متغطية هنا لأنها مشاركة نظام).
 
+// ignore_for_file: deprecated_member_use
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

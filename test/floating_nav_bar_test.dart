@@ -1,7 +1,9 @@
 // شريط الدرج السفلي: تباين النشط (AA)، رقعة منزلقة ومقبض سحب، اختصارات الضغط
 // المطوّل، دلالات قارئ الشاشة/لوحة المفاتيح، تقليل الحركة، التوطين.
 
+// ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
+import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
@@ -152,8 +154,8 @@ void main() {
       await tester.pump();
 
       final music = tester.getSemantics(find.text('الصوتيات'));
-      expect(music.hasFlag(SemanticsFlag.isButton), isTrue);
-      expect(music.hasFlag(SemanticsFlag.isSelected), isTrue);
+      expect(music.flagsCollection.isButton, isTrue);
+      expect(music.flagsCollection.isSelected, Tristate.isTrue);
       expect(music.label, 'الصوتيات');
       expect(music.hint, contains('مطوّلًا'));
       expect(music.getSemanticsData().hasAction(SemanticsAction.tap), isTrue);
@@ -163,7 +165,7 @@ void main() {
       );
 
       final gallery = tester.getSemantics(find.text('المعرض'));
-      expect(gallery.hasFlag(SemanticsFlag.isSelected), isFalse);
+      expect(gallery.flagsCollection.isSelected, Tristate.isFalse);
 
       // تفعيل قارئ الشاشة نفسه، لا مجرد وجود العقدة.
       tester.semantics.tap(find.semantics.byLabel('المعرض'));
@@ -430,9 +432,9 @@ void main() {
       );
       await tester.pump();
       final title = tester.getSemantics(find.text('اختصارات المعرض'));
-      expect(title.hasFlag(SemanticsFlag.isHeader), isTrue);
+      expect(title.flagsCollection.isHeader, isTrue);
       final photos = tester.getSemantics(find.text('الصور'));
-      expect(photos.hasFlag(SemanticsFlag.isButton), isTrue);
+      expect(photos.flagsCollection.isButton, isTrue);
       expect(photos.label, 'الصور');
       await tester.tap(find.text('الألبومات'));
       expect(picked?.label, 'الألبومات');

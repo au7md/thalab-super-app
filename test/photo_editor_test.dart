@@ -1,4 +1,5 @@
 // محرر الصور: منطق نقي (حالة/سجل تراجع/قص/خطة حفظ) + ويدجت الشاشة.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/material.dart';
@@ -782,7 +783,7 @@ void main() {
 
     // فك ترميز الصورة عملية حقيقية خارج زمن الاختبار الوهمي: ننتظر
     // حتى تختفي عجلة التحميل بدل مدة ثابتة هشة.
-    Future<void> _waitLoaded(WidgetTester t) async {
+    Future<void> waitLoaded(WidgetTester t) async {
       for (var i = 0; i < 50; i++) {
         await t.runAsync(
           () => Future<void>.delayed(const Duration(milliseconds: 100)),
@@ -818,7 +819,7 @@ void main() {
       addTearDown(t.view.reset);
       await t.pumpWidget(app(locale: locale, file: file));
       // فك ترميز الصورة عملية حقيقية خارج زمن الاختبار الوهمي
-      await _waitLoaded(t);
+      await waitLoaded(t);
     }
 
     testWidgets('تفتح بالعربية مع تبويبات وملاحظة حفظ صادقة وتراجع معطّل', (
@@ -1003,7 +1004,7 @@ void main() {
           home: ProPhotoEditorScreen(imageFile: bad),
         ),
       );
-      await _waitLoaded(t);
+      await waitLoaded(t);
       expect(find.text('تعذّر فتح الصورة للتحرير'), findsOneWidget);
       expect(find.text('إعادة المحاولة'), findsOneWidget);
     });

@@ -1,6 +1,7 @@
 // شاشة القبلة مع mock لقناة البوصلة: بلا قراءة تعرض الزاوية والاتجاه
 // بالاسم وبطاقة إرشاد بدون بوصلة، ومع قراءة محاذية تعرض حالة المحاذاة
 // ودقة الحساس — بالعربية والإنجليزية.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
