@@ -32,10 +32,17 @@ void main() {
           isEmpty,
           reason: 'غير الموثّق لا يحمل عزوًا: ${d.text}',
         );
+        // R-10: العزو المعروض في reference (رواه/متفق عليه/صححه)
+        // لا يجوز إلا بمصدر موثّق برقمه؛ القارئ يطبع reference بلا شرط.
+        expect(
+          d.reference,
+          isNot(matches(RegExp(r'رواه|متفق عليه|صححه|أخرجه'))),
+          reason: 'عزو بلا مصدر موثّق: ${d.reference} — ${d.text}',
+        );
       }
     }
-    expect(AdhkarRepository.verifiedSourceCount, 91);
-    expect(AdhkarRepository.unverifiedSourceCount, 27);
+    expect(AdhkarRepository.verifiedSourceCount, 116);
+    expect(AdhkarRepository.unverifiedSourceCount, 2);
     expect(
       AdhkarRepository.verifiedSourceCount +
           AdhkarRepository.unverifiedSourceCount,
@@ -54,6 +61,24 @@ void main() {
     );
     expect(AdhkarRepository.wakingUpAdhkar[1].source, 'صحيح البخاري 1154');
     expect(AdhkarRepository.wakingUpAdhkar[2].source, 'جامع الترمذي 3401');
+  });
+
+  test('R-10: عزو الصلاة عشرًا حُذف وبقي النص بلا مصدر مختلق', () {
+    final salawat = AdhkarRepository.allAdhkar.where(
+      (d) => d.text.contains('صَلِّ وَسَلِّمْ وَبَارِكْ'),
+    );
+    expect(salawat.length, 2); // صباحًا ومساءً
+    for (final d in salawat) {
+      expect(d.reference, isEmpty);
+      expect(d.source, isEmpty);
+      expect(d.sourceStatus, DhikrSourceStatus.unverified);
+    }
+    // تصحيح عزو «عالم الغيب… وأن أقترف»: أبو داود وحده لا الترمذي.
+    final alim = AdhkarRepository.morningAdhkar.firstWhere(
+      (d) => d.text.contains('عَالِمَ الْغَيْبِ'),
+    );
+    expect(alim.reference, 'رواه أبو داود');
+    expect(alim.source, contains('5083'));
   });
 
   test('الأسماء الحسنى بلا حالة تخريج (ليست أذكارًا مروية)', () {
@@ -99,6 +124,7 @@ void main() {
     expect(find.text('المصدر:'), findsOneWidget);
     expect(find.text('لم يُوثق مصدره بعد'), findsOneWidget);
     expect(find.bySemanticsLabel('المصدر: لم يُوثق مصدره بعد'), findsOneWidget);
+    expect(find.textContaining('رواه'), findsNothing);
     await unmountScreen(t);
   });
 }
