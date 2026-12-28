@@ -114,7 +114,14 @@ void main() {
     final sleep = segment('void setSleepTimer(', 'Future<void> playItem(');
     expect(sleep, contains('_gen++;'));
     final owner = segment('mediaOwnerChanges.listen', '_durationSub');
-    expect(owner, contains('_gen++;'));
+    expect(owner, contains('_pauseForCoordinator()'));
+    // AUD-07: منطق الإزاحة استُخرج لموقف المنسق الواحد،
+    // ومستمع مالك الجلسة يناديه نفسه.
+    final pauser = segment(
+      'Future<void> _pauseForCoordinator()',
+      'Future<void> _load()',
+    );
+    expect(pauser, contains('_gen++;'));
   });
 
   test('ضغطة أثناء التحميل تلغي نية التشغيل ولا تشغّل مصدرًا قديمًا', () {

@@ -20,7 +20,8 @@ extension MusicControllerSleep on MusicController {
       if (current == null) {
         playList(tracks, 0);
       } else {
-        player.play();
+        // AUD-07: بدء تلقائي مطالبة كأي بدء يدوي.
+        unawaited(_claimThenPlay());
       }
     }
     _sleepTimer = Timer.periodic(const Duration(seconds: 1), (t) {
