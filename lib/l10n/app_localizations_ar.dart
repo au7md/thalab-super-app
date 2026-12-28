@@ -6396,7 +6396,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifBirthdayBody(int age) {
-    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉';
+    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.';
   }
 
   @override
@@ -9844,7 +9844,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾';
 
   @override
-  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ 🎉';
+  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ';
 
   @override
   String get moreDailyTools => 'أدواتك اليومية';

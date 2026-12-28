@@ -6426,7 +6426,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifBirthdayBody(int age) {
-    return 'Today is your birthday, you turned $age. Thalab celebrates with you, have a wonderful year 🎉';
+    return 'Today is your birthday, you turned $age. Thalab celebrates with you, have a wonderful year.';
   }
 
   @override
@@ -9925,7 +9925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTourBubbleAllReady =>
-      'All ready! Let\'s go in and start 🎉';
+      'All ready! Let\'s go in and start';
 
   @override
   String get moreDailyTools => 'Your daily tools';
