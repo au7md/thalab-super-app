@@ -1575,6 +1575,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifBatteryButton => 'الاستثناء من توفير البطارية';
 
   @override
+  String get notifFullScreenTitle => 'شاشة الأذان الكاملة';
+
+  @override
+  String get notifFullScreenOff =>
+      'مقفولة — الأذان هيوصل بتنبيه عالٍ بس، من غير ما الشاشة تفتح فوق القفل في وقته';
+
+  @override
+  String get notifFullScreenButton => 'السماح بشاشة الأذان الكاملة';
+
+  @override
   String get notifDndOn =>
       'وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.';
 
