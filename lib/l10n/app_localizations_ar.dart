@@ -6137,6 +6137,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تم حفظ التسجيل في Music/Thalab Recordings ✓';
 
   @override
+  String get recorderSavedInAppOnly =>
+      'تعذر التصدير إلى Music — التسجيل محفوظ داخل التطبيق في «تسجيلاتي»';
+
+  @override
   String get recorderNameEmpty => 'اكتب اسمًا أولًا';
 
   @override

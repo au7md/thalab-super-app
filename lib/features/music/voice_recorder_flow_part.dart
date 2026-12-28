@@ -44,13 +44,19 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     final dir = await getApplicationDocumentsDirectory();
     final recDir = Directory('${dir.path}/voice_recordings');
     if (!await recDir.exists()) await recDir.create(recursive: true);
-    final n = DateTime.now();
-    String two(int v) => v.toString().padLeft(2, '0');
-    // بادئة اسم الملف على القرص ثابتة عمدًا (مفاتيح الفصول مشتقة من
-    // اسم الملف) فلا تتبع لغة الواجهة.
-    const filePrefix = 'تسجيل_';
-    final label =
-        '$filePrefix${n.year}-${two(n.month)}-${two(n.day)}_${two(n.hour)}-${two(n.minute)}-${two(n.second)}';
+    // الاسم بدقة ثانية، ولاحقة فريدة عند تصادمه مع موجود فعلًا
+    // (AUD-22): ملفات المجلد الخاص (بقاء بعد فشل تصدير) وقائمة
+    // التسجيلات المعروضة (المصدَّرة حذف ملفها الخاص بعد التصدير
+    // فلا يكفي فحص المجلد وحده).
+    final taken = <String>{
+      for (final r in _recs) ...<String>[
+        r.title,
+        AudioStudioUtils.bookmarkKey(r.path),
+      ],
+      for (final f in recDir.listSync().whereType<File>())
+        AudioStudioUtils.bookmarkKey(f.path),
+    };
+    final label = uniqueRecordingLabel(DateTime.now(), taken);
     final path = '${recDir.path}/$label.m4a';
     final q = _VoiceRecorderScreenState._qualities[_qualityIdx];
 
@@ -185,11 +191,13 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
     if (!mounted) return;
     setState(() {});
     Haptics.mediumImpact();
-    if (saved.isNotEmpty) {
-      _toast(l10n.recorderSavedToMusic);
-    } else {
-      _toast(l10n.recorderSaveFailed);
-    }
+    // تمييز النتيجة (AUD-22): فشل التصدير يرجع بالمسار الخاص
+    // والتسجيل باقٍ في «تسجيلاتي»، فلا يُعلن نجاح Music كاذبًا.
+    _toast(switch (recordingSaveOutcome(saved)) {
+      RecordingSaveOutcome.exportedToMusic => l10n.recorderSavedToMusic,
+      RecordingSaveOutcome.keptInApp => l10n.recorderSavedInAppOnly,
+      RecordingSaveOutcome.failed => l10n.recorderSaveFailed,
+    });
     await _loadRecordings();
     if (saved.isNotEmpty) {
       try {
@@ -245,9 +253,13 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
       final path = action.substring('stopped:'.length);
       _stopLiveTickers(resetElapsed: true);
       setState(() {});
-      _toast(
-        path.isNotEmpty ? l10n.recorderSavedCheck : l10n.recorderSaveFailed,
-      );
+      // نفس تمييز نتيجة الحفظ من الشاشة (AUD-22) عند الإيقاف من
+      // الإشعار: باقٍ داخل التطبيق لا يُعلن كأنه في Music.
+      _toast(switch (recordingSaveOutcome(path)) {
+        RecordingSaveOutcome.exportedToMusic => l10n.recorderSavedCheck,
+        RecordingSaveOutcome.keptInApp => l10n.recorderSavedInAppOnly,
+        RecordingSaveOutcome.failed => l10n.recorderSaveFailed,
+      });
       _loadRecordings();
     } else if (action == 'cancelled' || action == 'synced-idle') {
       _stopLiveTickers(resetElapsed: true);

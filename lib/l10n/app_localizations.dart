@@ -10529,6 +10529,12 @@ abstract class AppLocalizations {
   /// **'تم حفظ التسجيل في Music/Thalab Recordings ✓'**
   String get recorderSavedToMusic;
 
+  /// No description provided for @recorderSavedInAppOnly.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذر التصدير إلى Music — التسجيل محفوظ داخل التطبيق في «تسجيلاتي»'**
+  String get recorderSavedInAppOnly;
+
   /// No description provided for @recorderNameEmpty.
   ///
   /// In ar, this message translates to:
