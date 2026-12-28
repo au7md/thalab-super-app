@@ -402,7 +402,15 @@ class GalleryTrashStore {
       bool? trashed;
       try {
         trashed = await isTrashedLookup(record.id);
-      } catch (_) {
+      } catch (e, s) {
+        // خطأ الفحص يبقيه معلّقًا لمحاولة عند الفتح التالي.
+        ErrorLog.instance.record(
+          'media: trash pending lookup failed',
+          s,
+          kind: 'media',
+          where: 'media:trash-recover',
+          errorType: '${e.runtimeType}',
+        );
         out.add(record);
         continue;
       }
@@ -453,7 +461,7 @@ Future<BulkOutcome> moveAssetsToTrashWithJournal({
   final List<String> trashed;
   try {
     trashed = await moveToTrash(items);
-  } catch (_) {
+  } on Object {
     try {
       await store.rollbackPending(journal.map((r) => r.id));
     } catch (e, s) {
