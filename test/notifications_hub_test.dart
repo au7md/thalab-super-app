@@ -229,7 +229,9 @@ void main() {
         expect(find.text('تفعيل'), findsOneWidget);
         // دقة التذكيرات منفصلة عن دقة الأذان نفسه (منبّه نظام).
         expect(find.textContaining('الأذان نفسه دقيق دائمًا'), findsOneWidget);
-        expect(find.text('السماح بالمنبهات الدقيقة'), findsOneWidget);
+        // GEN-24: لا زر منح exact — USE_EXACT_ALARM ممنوح تلقائيًا
+        // من أندرويد 13، والصف إخباري فقط بلا مسار إصلاح ميت.
+        expect(find.text('السماح بالمنبهات الدقيقة'), findsNothing);
         expect(find.text('الاستثناء من توفير البطارية'), findsOneWidget);
         expect(find.textContaining('عدم الإزعاج مفعّل'), findsOneWidget);
         expect(find.textContaining('أذانات مجدولة: 150'), findsOneWidget);

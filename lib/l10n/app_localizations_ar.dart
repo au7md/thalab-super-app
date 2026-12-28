@@ -1555,10 +1555,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifExactOff =>
-      'قد تتأخر دقائق. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون، لكن تنبيهات قبل/بعد والأذكار تحتاج إذن المنبهات الدقيقة.';
-
-  @override
-  String get notifExactButton => 'السماح بالمنبهات الدقيقة';
+      'قد تتأخر دقائق على هذا الجهاز. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون.';
 
   @override
   String get notifBatteryTitle => 'استثناء البطارية';

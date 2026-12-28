@@ -1883,7 +1883,6 @@ object AdhanChannel {
                     "openBatterySettings" -> result.success(openBattery(ctx))
                     "openAutoStart" -> result.success(openAutoStart(ctx))
                     "openAppSettings" -> result.success(openAppSettings(ctx))
-                    "openExactAlarmSettings" -> result.success(openExactAlarm(ctx))
                     else -> result.notImplemented()
                 }
             } catch (e: Exception) {
@@ -1988,13 +1987,6 @@ object AdhanChannel {
             if (start(ctx, Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))) return true
         }
         return openAppSettings(ctx)
-    }
-
-    private fun openExactAlarm(ctx: Context): Boolean {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-            return start(ctx, Intent(Settings.ACTION_REQUEST_SCHEDULE_EXACT_ALARM, Uri.parse("package:" + ctx.packageName)))
-        }
-        return false
     }
 
     // شاشات "التشغيل التلقائي" الخاصة بـ Oppo / ColorOS / Realme

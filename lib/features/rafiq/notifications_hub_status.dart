@@ -253,19 +253,11 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                   ? l10n.notifExactOn
                   : l10n.notifExactOff,
               ok: diag['canExact'] == true,
-              actionLabel: diag['canExact'] == true
-                  ? null
-                  : l10n.notifExactButton,
-              onAction: diag['canExact'] == true
-                  ? null
-                  : () async {
-                      final opened = await RafiqNotificationsService.instance
-                          .nativeAction('openExactAlarmSettings');
-                      if (!opened) {
-                        await RafiqNotificationsService.instance
-                            .requestExactAlarmPermission();
-                      }
-                    },
+              // بلا زر (GEN-24): USE_EXACT_ALARM ممنوح تلقائيًا من
+              // أندرويد 13 فلا منح يُطلب، وعلى أندرويد 12 وحده قد
+              // تتأخر التنبيهات الثانوية ولا شاشة إعدادات تصلحها
+              // بلا SCHEDULE_EXACT_ALARM المحذوف — الصف إخباري فقط،
+              // والأذان نفسه دقيق دائمًا بـsetAlarmClock.
             ),
             _statusRow(
               icon: Icons.battery_saver_rounded,
