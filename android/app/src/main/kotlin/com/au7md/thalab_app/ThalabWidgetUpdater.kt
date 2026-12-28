@@ -457,7 +457,8 @@ object ThalabWidgetUpdater {
             try {
                 am.cancel(refreshPending(context, REQ_MINUTE))
                 am.cancel(refreshPending(context, REQ_REFRESH))
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // إلغاء منبّه غائب أصلًا لا يحتاج فعلًا.
             }
             return
         }
@@ -489,7 +490,8 @@ object ThalabWidgetUpdater {
             // أُزيلت آخر ويدجت صلاة: لا منبّه دقيق يعيش بعدها.
             try {
                 am.cancel(refreshPending(context, REQ_REFRESH))
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // إلغاء منبّه غائب أصلًا لا يحتاج فعلًا.
             }
             return
         }
