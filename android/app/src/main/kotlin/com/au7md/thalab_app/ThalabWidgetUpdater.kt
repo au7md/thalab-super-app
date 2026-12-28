@@ -11,14 +11,19 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.widget.RemoteViews
+import java.security.MessageDigest
 import java.util.Calendar
+import java.util.TimeZone
 
 // =============================================================================
 // معمارية واحدة للويدجت الأربع المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
-// التحديث: عند وقت الصلاة القادمة بالضبط (منبّه دقيق كما كان)،
-// وكل دقيقة بمنبّه غير دقيق لنصوص «بعد كذا دقيقة» وذكر الوقت —
-// لا تحديث كل ثانية مكلف للبطارية، والعدّادات الحية Chronometer
-// من النظام نفسه. منتصف الليل يدخل في نبضة الدقيقة نفسها.
+// التحديث (GEN-05): بصمة محتوى لكل ويدجت موضوعة، فلا إعادة بناء
+// RemoteViews إن لم يتغير الظاهر. نبضة الدقيقة لويدجت الصلاة
+// وحدها (عدّاد الدقيقة ونص «بعد كذا» وشريط التقدم)، وعند وقت
+// الصلاة القادمة بالضبط منبّه دقيق كما كان؛ والثابتة (اختصارات
+// ومفردات وtombstones ترسمها) لا نبضة لها إلا عند حدود قسم
+// الأذكار المرتبط بالوقت. العدّاد الحي Chronometer من النظام
+// نفسه، ومنتصف الليل يدخل في بصمة اليوم ونبضة الدقيقة.
 // =============================================================================
 
 /** القاعدة: أي ويدجت ترسم RemoteViews وخلاص؛ التحديث والجدولة هنا. */
@@ -32,8 +37,16 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
      */
     fun safeBuild(
         context: Context, appWidgetId: Int, manager: AppWidgetManager
-    ): RemoteViews = try {
-        build(context, appWidgetId, manager)
+    ): RemoteViews = safeBuildResult(context, appWidgetId, manager).first
+
+    /**
+     * مثل [safeBuild] مع علم نجاح: البصمة لا تُختم على بطاقة
+     * السقوط، فتعيد النبضة التالية المحاولة بدل تجميدها.
+     */
+    fun safeBuildResult(
+        context: Context, appWidgetId: Int, manager: AppWidgetManager
+    ): Pair<RemoteViews, Boolean> = try {
+        build(context, appWidgetId, manager) to true
     } catch (e: Exception) {
         RemoteViews(context.packageName, R.layout.widget_fallback).apply {
             setOnClickPendingIntent(
@@ -57,7 +70,7 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
                     "Open Thalab to refresh"
                 )
             )
-        }
+        } to false
     }
 
     override fun onUpdate(
@@ -66,9 +79,15 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
         appWidgetIds: IntArray
     ) {
         for (id in appWidgetIds) {
-            appWidgetManager.updateAppWidget(
-                id, safeBuild(context, id, appWidgetManager)
+            // طلب النظام نفسه (وضع/إقلاع/تحديث): بناء دائمًا،
+            // والبصمة تُحسب قبل البناء وتُختم بعده حتى لا تتخطى
+            // نبضة لاحقة محتوى لم يُرسم بعد.
+            val fingerprint = ThalabWidgetUpdater.fingerprintFor(
+                context, javaClass, id, appWidgetManager
             )
+            val (views, ok) = safeBuildResult(context, id, appWidgetManager)
+            appWidgetManager.updateAppWidget(id, views)
+            ThalabWidgetUpdater.recordFingerprint(context, id, fingerprint, ok)
         }
         ThalabWidgetUpdater.scheduleNextRefresh(context)
     }
@@ -79,9 +98,18 @@ abstract class ThalabWidgetBase : AppWidgetProvider() {
         appWidgetId: Int,
         newOptions: Bundle
     ) {
-        appWidgetManager.updateAppWidget(
-            appWidgetId, safeBuild(context, appWidgetId, appWidgetManager)
+        val fingerprint = ThalabWidgetUpdater.fingerprintFor(
+            context, javaClass, appWidgetId, appWidgetManager
         )
+        val (views, ok) = safeBuildResult(context, appWidgetId, appWidgetManager)
+        appWidgetManager.updateAppWidget(appWidgetId, views)
+        ThalabWidgetUpdater.recordFingerprint(
+            context, appWidgetId, fingerprint, ok
+        )
+    }
+
+    override fun onDeleted(context: Context, appWidgetIds: IntArray) {
+        ThalabWidgetUpdater.clearFingerprints(context, appWidgetIds)
     }
 
     override fun onEnabled(context: Context) {
@@ -176,28 +204,211 @@ object ThalabWidgetUpdater {
         )
     }
 
-    /** يحدّث كل الويدجت الموجودة على الشاشة، ثم يعيد جدولة المنبّهين. */
-    fun updateAll(context: Context) {
-        val manager = AppWidgetManager.getInstance(context)
-        for (cls in providers) {
+    /**
+     * GEN-05: المزوّدات التي ترسم ويدجت الصلاة فعلًا (المعتمدة
+     * وثلاثة tombstones تفوّضها حرفيًا في ThalabWidgetTombstones).
+     * هذه وحدها محتواها الظاهر يتغير كل دقيقة: عدّاد بلا ثوانٍ،
+     * ونص «بعد كذا دقيقة»، وشريط تقدم المربع. الباقي اختصارات
+     * ثابتة لا يتغير فيها إلا وجهة الأذكار عند حدود قسمها.
+     */
+    private val minuteSensitive: Set<Class<out ThalabWidgetBase>> = setOf(
+        ThalabPrayerNightWidgetReceiver::class.java,
+        ThalabPrayerWidgetReceiver::class.java,
+        ThalabPrayerDayWidgetReceiver::class.java,
+        ThalabHijriWidgetReceiver::class.java
+    )
+
+    // بصمات المحتوى الظاهر لكل ويدجت موضوعة، في ملف مستقل حتى
+    // لا تتلوث بيانات المتجر؛ تُمسح عند حذف الويدجت.
+    private const val FP_PREFS = "thalab_widget_fingerprints"
+    private const val FP_VERSION = 1
+
+    private fun fpPrefs(context: Context) =
+        context.getSharedPreferences(FP_PREFS, Context.MODE_PRIVATE)
+
+    /**
+     * قسم الأذكار المرتبط بالوقت، بنفس حدود W.adhkarKeyNow في
+     * ThalabWidgets حرفيًا: وجهة اختصار الأذكار وحدها تتغير به.
+     */
+    private fun adhkarBucket(hour: Int): String = when {
+        hour in 4..6 -> "istiqaz"
+        hour in 7..14 -> "sabah"
+        hour in 15..19 -> "masaa"
+        else -> "nawm"
+    }
+
+    /** مادة بصمة مشتركة تُحسب مرة واحدة في كل مرور تحديث. */
+    private class FingerprintBase(
+        // null عند فشل قراءة المدخلات: بصمة فارغة وإعادة بناء.
+        val material: String?,
+        val nowMs: Long,
+        val nextAtMs: Long,
+        val adhkar: String
+    )
+
+    private fun fingerprintBase(context: Context): FingerprintBase = try {
+        // الخام كما خزّنه ThalabWidgetStore حرفيًا (نفس الملف
+        // والمفاتيح): المواقيت واللقطة (فيها التخصيص والموقع
+        // والهجري) بلا تحليل JSON من جديد في كل نبضة.
+        val store = context.getSharedPreferences(
+            "thalab_widgets", Context.MODE_PRIVATE
+        )
+        val flutter = context.getSharedPreferences(
+            "FlutterSharedPreferences", Context.MODE_PRIVATE
+        )
+        val hijriOffset =
+            (flutter.all["flutter.hijri_day_offset"] as? Number)
+                ?.toInt() ?: 0
+        val now = System.currentTimeMillis()
+        val material = listOf(
+            FP_VERSION.toString(),
+            store.getString("slots_json", "") ?: "",
+            store.getString("snapshot_json", "") ?: "",
+            ThalabLocale.isEnglish(context).toString(),
+            TimeZone.getDefault().id,
+            ThalabWidgetStore.dayKey(0),
+            hijriOffset.toString(),
+            context.resources.configuration.orientation.toString()
+        ).joinToString("|")
+        FingerprintBase(
+            material = material,
+            nowMs = now,
+            nextAtMs = ThalabWidgetStore.nextSlot(context, now)?.atMs ?: 0L,
+            adhkar = adhkarBucket(
+                Calendar.getInstance().get(Calendar.HOUR_OF_DAY)
+            )
+        )
+    } catch (e: Exception) {
+        FingerprintBase(null, System.currentTimeMillis(), 0L, "")
+    }
+
+    private fun fingerprint(
+        manager: AppWidgetManager,
+        cls: Class<out ThalabWidgetBase>,
+        appWidgetId: Int,
+        base: FingerprintBase
+    ): String = try {
+        if (base.material == null) return ""
+        val options = manager.getAppWidgetOptions(appWidgetId)
+        // الصلاة: دقيقة العدّاد الظاهر + لحظة القادمة نفسها،
+        // فمنبّه وقت الصلاة داخل الدقيقة نفسها لا يُتخطى.
+        // الثابتة: قسم الأذكار فقط، فلا إعادة بناء كل دقيقة.
+        val bucket = if (cls in minuteSensitive) {
+            "m${base.nowMs / 60000L}|next${base.nextAtMs}"
+        } else {
+            "a${base.adhkar}"
+        }
+        val material = listOf(
+            base.material,
+            cls.name,
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH)
+                .toString(),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT)
+                .toString(),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH)
+                .toString(),
+            options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT)
+                .toString(),
+            bucket
+        ).joinToString("|")
+        MessageDigest.getInstance("SHA-256")
+            .digest(material.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+    } catch (e: Exception) {
+        // بصمة فارغة لا تُختم ولا تُتخطى: إعادة بناء آمنة.
+        ""
+    }
+
+    /** بصمة ويدجت بعينها لطلبات النظام في القاعدة. */
+    fun fingerprintFor(
+        context: Context,
+        cls: Class<out ThalabWidgetBase>,
+        appWidgetId: Int,
+        manager: AppWidgetManager
+    ): String = fingerprint(manager, cls, appWidgetId, fingerprintBase(context))
+
+    /** ختم بصمة مرسومة بنجاح، ومسحها عند سقوط البناء لإعادة المحاولة. */
+    fun recordFingerprint(
+        context: Context,
+        appWidgetId: Int,
+        fingerprint: String,
+        success: Boolean
+    ) {
+        try {
+            val editor = fpPrefs(context).edit()
+            if (success && fingerprint.isNotEmpty()) {
+                editor.putString("fp_$appWidgetId", fingerprint)
+            } else {
+                editor.remove("fp_$appWidgetId")
+            }
+            editor.apply()
+        } catch (e: Exception) {
+            // فشل الختم يعني إعادة بناء في النبضة التالية فقط.
+        }
+    }
+
+    fun clearFingerprints(context: Context, appWidgetIds: IntArray) {
+        try {
+            val editor = fpPrefs(context).edit()
+            for (id in appWidgetIds) editor.remove("fp_$id")
+            editor.apply()
+        } catch (e: Exception) {
+        }
+    }
+
+    /** الموضوع فعلًا على الشاشة وحده، بلا بناء أي مزوّد غائب. */
+    private fun placedWidgets(
+        context: Context,
+        manager: AppWidgetManager
+    ): List<Pair<Class<out ThalabWidgetBase>, IntArray>> =
+        providers.mapNotNull { cls ->
             val ids = manager.getAppWidgetIds(ComponentName(context, cls))
-            if (ids.isEmpty()) continue
-            val provider = try {
-                cls.getDeclaredConstructor().newInstance()
-            } catch (e: Exception) {
-                null
-            } ?: continue
+            if (ids.isEmpty()) null else cls to ids
+        }
+
+    /**
+     * تحديث صريح من التطبيق (بيانات جديدة/تحديث يدوي): الكل
+     * يُبنى كما كان، والبصمات تُختم حتى لا تعيد النبضة رسمه.
+     */
+    fun updateAll(context: Context) = updateAll(context, force = true)
+
+    /**
+     * مرور نبضة: لا يُبنى إلا من تغيرت بصمة محتواه الظاهر،
+     * فالثابتة لا تُلمس كل دقيقة والصلاة تتجدد بدقيقتها.
+     */
+    fun updateAll(context: Context, force: Boolean) {
+        val manager = AppWidgetManager.getInstance(context)
+        val placed = placedWidgets(context, manager)
+        val base = fingerprintBase(context)
+        val prefs = fpPrefs(context)
+        for ((cls, ids) in placed) {
+            var provider: ThalabWidgetBase? = null
             for (id in ids) {
-                try {
-                    manager.updateAppWidget(
-                        id, provider.safeBuild(context, id, manager)
-                    )
+                val fingerprint = fingerprint(manager, cls, id, base)
+                if (!force && fingerprint.isNotEmpty() &&
+                    prefs.getString("fp_$id", null) == fingerprint
+                ) {
+                    continue
+                }
+                val current = provider ?: try {
+                    cls.getDeclaredConstructor().newInstance()
                 } catch (e: Exception) {
-                    // ويدجت واحدة بايظة ما توقفش الباقي
+                    null
+                } ?: break
+                provider = current
+                try {
+                    val (views, ok) =
+                        current.safeBuildResult(context, id, manager)
+                    manager.updateAppWidget(id, views)
+                    recordFingerprint(context, id, fingerprint, ok)
+                } catch (e: Exception) {
+                    // ويدجت واحدة بايظة ما توقفش الباقي، وبصمتها
+                    // تُمسح فتعيد النبضة التالية المحاولة.
+                    recordFingerprint(context, id, fingerprint, false)
                 }
             }
         }
-        scheduleNextRefresh(context)
+        scheduleNextRefresh(context, placed)
     }
 
     private fun refreshPending(context: Context, request: Int): PendingIntent =
@@ -208,36 +419,81 @@ object ThalabWidgetUpdater {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
-    /** منبّه دقيق عند الصلاة القادمة + نبضة دقيقة غير دقيقة. */
+    /** أقرب حد قسم أذكار قادم (٤/٧/١٥/٢٠) لويدجت ثابتة وحدها. */
+    private fun nextAdhkarBoundaryMs(nowMs: Long): Long {
+        for (dayOffset in 0..1) {
+            for (hour in intArrayOf(4, 7, 15, 20)) {
+                val cal = Calendar.getInstance().apply {
+                    timeInMillis = nowMs
+                    add(Calendar.DAY_OF_MONTH, dayOffset)
+                    set(Calendar.HOUR_OF_DAY, hour)
+                    set(Calendar.MINUTE, 0)
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                }
+                if (cal.timeInMillis > nowMs) return cal.timeInMillis + 2000L
+            }
+        }
+        return nowMs + 60L * 60L * 1000L
+    }
+
     fun scheduleNextRefresh(context: Context) {
+        val manager = AppWidgetManager.getInstance(context)
+        scheduleNextRefresh(context, placedWidgets(context, manager))
+    }
+
+    /**
+     * نبضة دقيقة غير دقيقة لويدجت صلاة موضوعة (أو بناء ساقط
+     * ينتظر إعادة محاولة)، وحد قسم أذكار للثابتة وحدها، ومنبّه
+     * دقيق عند الصلاة القادمة لويدجت صلاة موضوعة فقط.
+     */
+    private fun scheduleNextRefresh(
+        context: Context,
+        placed: List<Pair<Class<out ThalabWidgetBase>, IntArray>>
+    ) {
         val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager
             ?: return
-        val manager = AppWidgetManager.getInstance(context)
-        val anyWidget = providers.any {
-            manager.getAppWidgetIds(ComponentName(context, it)).isNotEmpty()
-        }
-        if (!anyWidget) {
+        if (placed.isEmpty()) {
             try {
                 am.cancel(refreshPending(context, REQ_MINUTE))
                 am.cancel(refreshPending(context, REQ_REFRESH))
-            } catch (_: Exception) {
+            } catch (e: Exception) {
+                // إلغاء منبّه غائب أصلًا لا يحتاج فعلًا.
             }
             return
         }
-        // نبضة الدقيقة: أقرب بداية دقيقة قادمة، غير دقيقة وغير
-        // موقظة من النوم العميق (الشاشة الرئيسية ظاهرة أصلًا).
+        val hasPrayer = placed.any { it.first in minuteSensitive }
+        val prefs = fpPrefs(context)
+        val needsRetry = placed.any { (_, ids) ->
+            ids.any { prefs.getString("fp_$it", null) == null }
+        }
         try {
-            val cal = Calendar.getInstance().apply {
-                set(Calendar.SECOND, 0)
-                set(Calendar.MILLISECOND, 0)
-                add(Calendar.MINUTE, 1)
+            val at = if (hasPrayer || needsRetry) {
+                // أقرب بداية دقيقة قادمة، غير موقظة من النوم
+                // العميق (الشاشة الرئيسية ظاهرة أصلًا).
+                Calendar.getInstance().apply {
+                    set(Calendar.SECOND, 0)
+                    set(Calendar.MILLISECOND, 0)
+                    add(Calendar.MINUTE, 1)
+                }.timeInMillis
+            } else {
+                nextAdhkarBoundaryMs(System.currentTimeMillis())
             }
             am.setAndAllowWhileIdle(
-                AlarmManager.RTC, cal.timeInMillis,
+                AlarmManager.RTC, at,
                 refreshPending(context, REQ_MINUTE)
             )
         } catch (e: Exception) {
             // نبضة فائتة تلحقها التالية أو فتح التطبيق
+        }
+        if (!hasPrayer) {
+            // أُزيلت آخر ويدجت صلاة: لا منبّه دقيق يعيش بعدها.
+            try {
+                am.cancel(refreshPending(context, REQ_REFRESH))
+            } catch (e: Exception) {
+                // إلغاء منبّه غائب أصلًا لا يحتاج فعلًا.
+            }
+            return
         }
         val next = ThalabWidgetStore.nextSlot(context) ?: return
         val at = next.atMs + 2000L
