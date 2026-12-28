@@ -300,13 +300,22 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         if (_previewPlaying) {
           await _preview.pause();
         } else {
-          _preview.play();
+          // AUD-07: مطالبة قبل الصوت فتقف الموسيقى والتلاوة.
+          final stillActive = await AudioPlaybackCoordinator.instance.claim(
+            AudioPlaybackOwner.recorderPreview,
+          );
+          if (stillActive && mounted && !_previewPlaying) _preview.play();
         }
         return;
       }
       setState(() => _playingId = r.id);
       await _loadPreview(r);
-      _preview.play();
+      // AUD-07: المطالبة بعد نجاح التحميل وقبل الصوت، فلا
+      // يزيح تحميل فاشل مشغّلًا جاريًا.
+      final stillActive = await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.recorderPreview,
+      );
+      if (stillActive && mounted && _playingId == r.id) _preview.play();
     } catch (e) {
       ErrorLog.instance.record(
         'voice recorder: preview play failed',
@@ -496,7 +505,11 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         await _loadPreview(r);
       }
       await _preview.seek(Duration(seconds: sec));
-      _preview.play();
+      // AUD-07: قفز الفصل بدء صوت، مطالبة قبله كالتشغيل.
+      final stillActive = await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.recorderPreview,
+      );
+      if (stillActive && mounted && _playingId == r.id) _preview.play();
     } catch (e) {
       ErrorLog.instance.record(
         'voice recorder: preview seek failed',

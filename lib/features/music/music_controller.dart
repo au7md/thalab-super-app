@@ -8,6 +8,7 @@ import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/audio_playback_coordinator.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
@@ -41,7 +42,11 @@ class MusicController extends ChangeNotifier {
   /// نصوص رسائل/بيانات المتحكم بلغة الواجهة المحفوظة (بلا BuildContext).
   AppLocalizations get _l10n =>
       lookupAppLocalizations(LocaleController.instance.locale.value);
-  MusicController._();
+  MusicController._() {
+    // AUD-07: موقف الموسيقى عند إزاحتها بمشغّل آخر —
+    // pause() يلغي نية التحميل المعلّقة ويوقف مؤقتًا.
+    AudioPlaybackCoordinator.instance.register(AudioPlaybackOwner.music, pause);
+  }
   static final MusicController instance = MusicController._();
 
   /// المعادل الحقيقي للمنصة (AndroidEqualizer داخل just_audio، بلا حزمة

@@ -15,12 +15,12 @@ import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/arabic_text.dart';
+import '../../core/audio_playback_coordinator.dart';
 import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../music/audio_channel_hub.dart';
-import '../music/music_controller.dart';
 import 'quran_screen.dart';
 
 /// عنصر تلاوة واحد: قارئ + سورة. مفتاحه ثابت للحفظ والقوائم.
@@ -298,7 +298,13 @@ int wirdSurahForWeekday(int weekday) => switch (weekday) {
 };
 
 class RecitationsController extends ChangeNotifier {
-  RecitationsController._();
+  RecitationsController._() {
+    // AUD-07: موقف التلاوة عند إزاحتها بمشغّل آخر.
+    AudioPlaybackCoordinator.instance.register(
+      AudioPlaybackOwner.recitations,
+      _pauseForCoordinator,
+    );
+  }
   static final RecitationsController instance = RecitationsController._();
 
   /// مشغّل الركن الواحد: يبقى حيًا بين شاشات الركن والمصغّر،
@@ -435,6 +441,28 @@ class RecitationsController extends ChangeNotifier {
     return null;
   }
 
+  /// AUD-07: إزاحة التلاوة بمشغّل أحدث (منسق التشغيل، أو
+  /// خطف الموسيقى جلسة الوسائط): صوت واحد في التطبيق،
+  /// التلاوة تقف وتحفظ موضعها ولا تخطف الإشعار بإيقافها.
+  /// إبطال الجيل والنية حتى لو لم يخرج صوتها بعد (تحميل أو
+  /// وقفة آيات) فلا يبدأ بدء معلّق فوق الأحدث بعدها، وإلغاء
+  /// استئناف الأذان/الانقطاع المعلّق فلا يرجع فوقه وحده.
+  Future<void> _pauseForCoordinator() async {
+    _gen++;
+    _playIntent++;
+    final wasPlaying = player.playing;
+    final wasPending = _pausedForAdhan || _resumeAfterInterruption;
+    _cancelPendingResume();
+    if (wasPlaying || loadingSource) {
+      loadingSource = false;
+      await player.pause();
+      await _saveResumeNow();
+      notifyListeners();
+    } else if (wasPending) {
+      notifyListeners();
+    }
+  }
+
   Future<void> _load() async {
     var prefsOk = false;
     try {
@@ -511,25 +539,11 @@ class RecitationsController extends ChangeNotifier {
     _hub.init();
     _mediaSub ??= _hub.mediaActions.listen(_onMediaAction);
     _ownerSub ??= _hub.mediaOwnerChanges.listen((owner) {
-      // الصوتيات بدأت: صوت واحد في التطبيق، التلاوة تقف
-      // وتحفظ موضعها ولا تخطف الإشعار بإيقافها. إبطال الجيل
-      // والنية حتى لو لم يخرج صوتها بعد (تحميل أو وقفة آيات)
-      // فلا يبدأ بدء معلّق فوق الموسيقى بعدها.
+      // الصوتيات خطفت جلسة الوسائط: نفس إزاحة المنسق
+      // (AUD-07) حزامًا ثانيًا لو بدأت الموسيقى بمسار لا
+      // يطالب، فلا صوتان معًا ولا استئناف معلّق فوقها.
       if (owner == 'music') {
-        _gen++;
-        _playIntent++;
-        final wasPlaying = player.playing;
-        final wasPending = _pausedForAdhan || _resumeAfterInterruption;
-        // استئناف معلّق لا يرجع فوق الموسيقى بعد انقطاعه.
-        _cancelPendingResume();
-        if (wasPlaying || loadingSource) {
-          loadingSource = false;
-          unawaited(player.pause());
-          unawaited(_saveResumeNow());
-          notifyListeners();
-        } else if (wasPending) {
-          notifyListeners();
-        }
+        unawaited(_pauseForCoordinator());
       }
     });
     _durationSub ??= player.durationStream.listen(
@@ -871,8 +885,11 @@ class RecitationsController extends ChangeNotifier {
     lastErrorCode = null;
     notifyListeners();
     try {
-      // صوت واحد في التطبيق: التلاوة توقف الصوتيات.
-      await MusicController.instance.pause();
+      // AUD-07: صوت واحد في التطبيق: مطالبة المنسق توقف
+      // الموسيقى والقاصّ والمعاينة قبل أول صوت تلاوة.
+      await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.recitations,
+      );
       if (gen != _gen) return;
       final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
       if (ayahMode) {
@@ -1057,7 +1074,16 @@ class RecitationsController extends ChangeNotifier {
       await _saveResumeNow();
     } else {
       _cancelPendingResume();
-      await MusicController.instance.pause();
+      // AUD-07: استئناف يدوي مطالبة كاملة؛ إزاحة أثناءها
+      // تبطل النية فلا تشغيل فوق الأحدث.
+      final intent = _playIntent;
+      final stillActive = await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.recitations,
+      );
+      if (!stillActive || intent != _playIntent || player.playing) {
+        notifyListeners();
+        return;
+      }
       if (player.processingState == ProcessingState.completed ||
           !_currentSourceReady) {
         await _start(current!, verse: currentVerse);
@@ -1143,6 +1169,14 @@ class RecitationsController extends ChangeNotifier {
     _handlingComplete = true;
     final gen = _gen;
     try {
+      // AUD-07: اكتمال معلّق وصل بعد إزاحة التلاوة بمشغّل
+      // أحدث لا يرجع بآية/سورة تالية فوقه؛ الاستمرار يرث
+      // مطالبة التلاوة وحدها.
+      final activeOwner = AudioPlaybackCoordinator.instance.activeOwner;
+      if (activeOwner != null &&
+          activeOwner != AudioPlaybackOwner.recitations) {
+        return;
+      }
       final item = current!;
       final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
       if (settings.repeat == QuranAudioRepeat.ayah &&
@@ -1425,8 +1459,12 @@ class RecitationsController extends ChangeNotifier {
           return;
         }
         if (resumeGen != _resumeGen || player.playing) return;
-        await MusicController.instance.pause();
-        if (resumeGen != _resumeGen) return;
+        // AUD-07: استئناف الانقطاع مطالبة؛ إزاحة أثناءها
+        // تلغي المعلّق (resumeGen) فلا تشغيل فوق الأحدث.
+        await AudioPlaybackCoordinator.instance.claim(
+          AudioPlaybackOwner.recitations,
+        );
+        if (resumeGen != _resumeGen || player.playing) return;
         await player.play();
         _pushMediaNotification();
         notifyListeners();
@@ -1503,9 +1541,16 @@ class RecitationsController extends ChangeNotifier {
         if (_resumeAfterInterruption) return;
         _pausedForAdhan = false;
         if (current != null && _hub.mediaOwner == 'recitations') {
-          await MusicController.instance.pause();
-          await player.play();
-          _pushMediaNotification();
+          // AUD-07: استئناف الأذان مطالبة؛ إزاحة أثناء
+          // الانتظار كانت ستلغي المعلّق أصلًا فلا نصل هنا،
+          // وإزاحة أثناء المطالبة تمنع التشغيل فوق الأحدث.
+          final stillActive = await AudioPlaybackCoordinator.instance.claim(
+            AudioPlaybackOwner.recitations,
+          );
+          if (stillActive && !player.playing) {
+            await player.play();
+            _pushMediaNotification();
+          }
         }
         notifyListeners();
         _syncAdhanWatch();

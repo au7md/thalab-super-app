@@ -105,13 +105,26 @@ extension MusicControllerPlayback on MusicController {
     position.value = resumeAt ?? Duration.zero;
     duration.value = Duration(seconds: t.durationSeconds);
     _notify();
+    // AUD-07: مطالبة المنسق قبل أول صوت (والتشغيل المبكر
+    // نفسه) فتقف التلاوة والقاصّ والمعاينة. إزاحة أثناء
+    // المطالبة أو إلغاء النية أثناءها يلغي التشغيل وحده
+    // ويكمل التحميل موقوفًا كما في ضغطة أثناء التحميل.
+    var wantPlay = autoplay;
+    if (autoplay) {
+      final stillActive = await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.music,
+      );
+      if (gen != _playGen) return;
+      wantPlay = stillActive && _pendingAutoplayGen == gen;
+      if (!wantPlay) _pendingAutoplayGen = 0;
+    }
     // تشغيل مبكر (playWhenReady): نية التشغيل تُرسل مع التحميل
     // فيتداخل تفعيل جلسة الصوت مع التحضير بدل انتظاره، بشرط
     // ألا تختلف السرعة/الحجم عن المطلوب حتى لا يُسمَع لحظة
     // بسرعة غير مطلوبة؛ عند اختلافهما يبقى المسار بعد الجاهزية.
     final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
     final canEarlyPlay =
-        autoplay && player.speed == targetSpeed && player.volume == _fadeVol;
+        wantPlay && player.speed == targetSpeed && player.volume == _fadeVol;
     try {
       final loadFuture = _loadTrackSource(
         t,
@@ -223,9 +236,16 @@ extension MusicControllerPlayback on MusicController {
         await player.pause();
       } else {
         _pendingAutoplayGen = _playGen;
-        // المصدر الجديد عُيّن فعلًا والتحميل جارٍ: play هنا تضع
-        // playWhenReady فيبدأ الصوت لحظة الجاهزية بلا انتظارنا.
-        player.play();
+        // AUD-07: مطالبة قبل playWhenReady، وإزاحة أو ضغطة
+        // إلغاء أثناءها (تمسح النية) تمنع التشغيل فوق الأحدث.
+        final stillActive = await AudioPlaybackCoordinator.instance.claim(
+          AudioPlaybackOwner.music,
+        );
+        if (stillActive && _pendingAutoplayGen == _playGen) {
+          // المصدر الجديد عُيّن فعلًا والتحميل جارٍ: play هنا تضع
+          // playWhenReady فيبدأ الصوت لحظة الجاهزية بلا انتظارنا.
+          player.play();
+        }
       }
       _notify();
       return;
@@ -238,6 +258,11 @@ extension MusicControllerPlayback on MusicController {
       // أو سابق لا يطابق المعروض.
       await _playOrderPos(_orderPos);
     } else {
+      // AUD-07: استئناف محمّل مطالبة كاملة قبل الصوت.
+      final stillActive = await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.music,
+      );
+      if (!stillActive || player.playing) return;
       if (player.processingState == ProcessingState.completed) {
         _completionHandled = false;
         await player.seek(Duration.zero);
@@ -342,6 +367,13 @@ extension MusicControllerPlayback on MusicController {
       _say(_l10n.musicSleepTrackEndStopped);
       return;
     }
+    // AUD-07: اكتمال معلّق وصل بعد إزاحة الموسيقى بمشغّل
+    // أحدث لا يرجع بتكرار/التالي فوقه؛ الاستمرار يرث
+    // مطالبة الموسيقى وحدها.
+    final activeOwner = AudioPlaybackCoordinator.instance.activeOwner;
+    if (activeOwner != null && activeOwner != AudioPlaybackOwner.music) {
+      return;
+    }
     if (repeat == RepeatMode.one) {
       _completionHandled = false;
       // إعادة المقطع جلسة جديدة: تُحسب من جديد بعد عتبتها
@@ -390,7 +422,20 @@ extension MusicControllerPlayback on MusicController {
     await prefs.setDouble('audio_speed', speed);
   }
 
+  /// بدء مباشر بلا تحميل مصدر (تشغيل مؤقّت النوم التلقائي):
+  /// مطالبة المنسق أولًا كأي بدء (AUD-07).
+  Future<void> _claimThenPlay() async {
+    final stillActive = await AudioPlaybackCoordinator.instance.claim(
+      AudioPlaybackOwner.music,
+    );
+    if (stillActive && !player.playing) player.play();
+  }
+
+  /// إيقاف مؤقت صريح (وموقف المنسق عند إزاحة الموسيقى):
+  /// يلغي نية تشغيل معلّقة أثناء التحميل أيضًا، فلا يرجع
+  /// الصوت عند اكتماله فوق تلاوة/قاصّ بدأ بعده (AUD-07).
   Future<void> pause() async {
+    _pendingAutoplayGen = 0;
     if (player.playing) await player.pause();
   }
 
