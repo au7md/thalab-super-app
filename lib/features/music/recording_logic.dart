@@ -103,7 +103,9 @@ double expectedEditedDurationSec({
 
 /// هل مدة الملف الناتج تطابق المتوقع بهامش إطارات AAC والتقريب؟
 /// ناتج بلا مدة أو بمدة بعيدة جدًا ملف تالف لا يُحفظ ولا يُعرض
-/// كأنه نجاح.
+/// كأنه نجاح. السماح 10% بسقف 5 ثوانٍ (AUD-20): بلا سقف كان
+/// ناتج ساعة يمر ناقصًا 6 دقائق، وهامش الإطارات والتقريب لا
+/// يكبر مع طول الملف أصلًا.
 bool editedDurationPlausible({
   required double expectedSec,
   required double? actualSec,
@@ -112,7 +114,7 @@ bool editedDurationPlausible({
     return false;
   }
   if (!expectedSec.isFinite || expectedSec <= 0) return false;
-  final tolerance = math.max(0.75, expectedSec * 0.1);
+  final tolerance = math.min(5.0, math.max(0.75, expectedSec * 0.1));
   return (actualSec - expectedSec).abs() <= tolerance;
 }
 
