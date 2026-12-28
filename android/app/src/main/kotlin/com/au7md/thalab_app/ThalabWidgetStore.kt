@@ -173,6 +173,14 @@ object ThalabWidgetStore {
     fun nextSlot(context: Context, nowMs: Long = System.currentTimeMillis()): ThalabPrayerSlot? =
         slots(context).firstOrNull { it.atMs > nowMs }
 
+    /**
+     * الخانة التي بعد لحظة معينة من كل الخانات المخزنة
+     * (GEN-03): «بعدها» بعد العشاء فجر الغد لا فجر اليوم
+     * الماضي بالالتفاف داخل خانات اليوم.
+     */
+    fun slotAfter(context: Context, afterMs: Long): ThalabPrayerSlot? =
+        slots(context).firstOrNull { it.atMs > afterMs }
+
 
     /** ٠١٢٣ بدل 0123 — الأرقام العربية في كل نصوص الودجات. */
     fun arabic(input: String): String {
