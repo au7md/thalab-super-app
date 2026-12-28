@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:flutter/services.dart';
 import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -30,6 +31,32 @@ import '../../core/error_log.dart';
 /// MediaStore وأسماء ملفات خاصة بهذا الجهاز؛ على جهاز آخر قد تصطدم
 /// المعرّفات بوسائط مختلفة تمامًا فتكون الاستعادة خطرة).
 const String galleryTrashKey = 'gallery_trash_records_v1';
+
+/// أدنى SDK لسلة MediaStore: `IS_TRASHED` و`createTrashRequest`
+/// من API 30 (Android 11)، و`moveToTrash` في photo_manager يرفض
+/// ما تحتها. تحت 30 لا يُعرض خيار السلة أصلًا (GAL-16) بدل أن
+/// يختاره المستخدم فيفشل النقل.
+const int galleryTrashMinSdk = 30;
+
+/// هل يُعرض خيار «نقل إلى السلة»؟ Android وSDK معروف من 30 فأعلى
+/// فقط؛ SDK مجهول = مخفي، فلا نعد بما لا نعرفه.
+bool galleryTrashSupported({required bool isAndroid, required int? sdkInt}) =>
+    isAndroid && sdkInt != null && sdkInt >= galleryTrashMinSdk;
+
+/// SDK الجهاز من الأصلي (`Build.VERSION.SDK_INT` عبر قناة
+/// media_tools القائمة)؛ نص نسخة النظام في Dart غير صالح
+/// للتحليل رسميًا فلا يُبنى عليه قرار. أي غياب/خطأ = null.
+Future<int?> galleryAndroidSdkInt() async {
+  try {
+    final raw = await const MethodChannel('com.au7md.thalab_app/media_tools')
+        .invokeMethod<Object?>('sdkInt');
+    return raw is num ? raw.toInt() : null;
+  } on MissingPluginException {
+    return null;
+  } on PlatformException {
+    return null;
+  }
+}
 
 /// مفتاح معرّفات المفضلة (نفس مفتاح شاشة المعرض والعارض).
 const String galleryFavoriteIdsKey = 'gallery_favorite_ids';
