@@ -39,8 +39,11 @@ void main() {
       'lib/l10n/app_localizations_ar.dart',
       'lib/l10n/app_localizations_en.dart',
     ]) {
-      expect(File(path).readAsStringSync().contains('🎉'), isFalse,
-          reason: path);
+      expect(
+        File(path).readAsStringSync().contains('🎉'),
+        isFalse,
+        reason: path,
+      );
     }
   });
 
