@@ -249,11 +249,47 @@ const double annotationMaxFont = 0.18;
 Offset clampNormPoint(Offset p) =>
     Offset(p.dx.clamp(0.0, 1.0).toDouble(), p.dy.clamp(0.0, 1.0).toDouble());
 
+/// مسافة دنيا مُطبَّعة بين نقطتي سحب محفوظتين متتاليتين.
+const double strokeMinPointDistance = 0.0015;
+
+/// جامع نقاط سحب أثناء الحركة: قائمة واحدة نامية في مكانها، فلا
+/// تُنسخ كل النقاط مع كل حدث حركة (كان النسخ O(n²) في السحبة
+/// الطويلة)، وما قرب من آخر نقطة محفوظة بأقل من [minDistance]
+/// يُسقط فورًا لا عند الإفلات فقط. آخر نقطة خام تُحفظ عند
+/// [finish] ولو قربت، فنتيجة التخفيف بعدها هي نفسها نتيجة
+/// تخفيف كل النقاط الخام كما كان.
+class StrokePointsBuilder {
+  StrokePointsBuilder(Offset first, {this.minDistance = strokeMinPointDistance})
+    : points = [first],
+      _lastSeen = first;
+
+  final double minDistance;
+
+  /// النقاط المحفوظة؛ نفس القائمة بعينها طوال السحبة تنمو في مكانها.
+  final List<Offset> points;
+
+  Offset _lastSeen;
+
+  /// يضيف [p] إن بعدت عن آخر محفوظة؛ يرجع هل نمت القائمة فعلًا.
+  bool add(Offset p) {
+    _lastSeen = p;
+    if ((p - points.last).distance < minDistance) return false;
+    points.add(p);
+    return true;
+  }
+
+  /// يختم بآخر نقطة خام رُئيت ولو كانت أقرب من المسافة الدنيا.
+  List<Offset> finish() {
+    if (_lastSeen != points.last) points.add(_lastSeen);
+    return points;
+  }
+}
+
 /// تخفيف نقاط السحب: إسقاط ما قرب من آخر نقطة محفوظة حتى لا تتضخم
 /// الحالة بآلاف النقاط، مع إبقاء أول نقطة وآخرها دائمًا.
 List<Offset> simplifyStrokePoints(
   List<Offset> points, {
-  double minDistance = 0.0015,
+  double minDistance = strokeMinPointDistance,
 }) {
   if (points.length <= 2) return List.of(points);
   final out = <Offset>[points.first];
