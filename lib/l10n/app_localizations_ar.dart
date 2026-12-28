@@ -5381,6 +5381,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryViewerVideoPlayFailed => 'تعذّر تشغيل هذا الفيديو';
 
   @override
+  String get galleryViewerVideoUnsupportedFormat =>
+      'تعذّر تشغيل هذا الفيديو — قد تكون صيغته غير مدعومة على هذا الجهاز';
+
+  @override
   String get galleryViewerPortraitView => 'عرض عمودي';
 
   @override
