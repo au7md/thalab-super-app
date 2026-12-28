@@ -89,14 +89,28 @@ class WidgetCustomization {
     _ => 1,
   };
 
-  Color get accentColor => switch (accent) {
-    'gold' => const Color(0xFFE7B958),
-    'teal' => const Color(0xFF39C2A5),
-    'blue' => const Color(0xFF6EA8FE),
-    'rose' => const Color(0xFFF28BA8),
-    'purple' => const Color(0xFFB79CFF),
-    _ => const Color(0xFFF2A65A),
-  };
+  /// اللمسات المضيئة معتمدة على الكحلي والداكن، لكنها على السطح
+  /// الفاتح أقل من 3:1 (البرتقالية 1.73:1 على خلية النشط) وهي
+  /// لون نص وأيقونة وشريط تقدم؛ فعلى الفاتح وحده درجات داكنة من
+  /// نفس اللمسات بتباين لا يقل عن 4.5:1 على خلية النشط. يطابق
+  /// Kotlin في ThalabWidgetTheme حرفيًا حتى تصدق المعاينة.
+  Color get accentColor => surface == 'light'
+      ? switch (accent) {
+          'gold' => const Color(0xFF8A6414),
+          'teal' => const Color(0xFF0E7A63),
+          'blue' => const Color(0xFF2B62C4),
+          'rose' => const Color(0xFFB93A63),
+          'purple' => const Color(0xFF6D4BD8),
+          _ => const Color(0xFFA6530E),
+        }
+      : switch (accent) {
+          'gold' => const Color(0xFFE7B958),
+          'teal' => const Color(0xFF39C2A5),
+          'blue' => const Color(0xFF6EA8FE),
+          'rose' => const Color(0xFFF28BA8),
+          'purple' => const Color(0xFFB79CFF),
+          _ => const Color(0xFFF2A65A),
+        };
 
   Color get onAccent => const Color(0xFF231303);
 
