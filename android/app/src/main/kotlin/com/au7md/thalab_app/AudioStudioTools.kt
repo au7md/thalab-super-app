@@ -184,12 +184,29 @@ object AudioStudioTools {
     private var activeDone: ((Boolean, String?) -> Unit)? = null
 
     /**
+     * رابط مصدر Media3 بنفس قاعدة setExtractorSource: المسار إن كان
+     * مقروءًا، وإلا رابط المحتوى نفسه (يفتحه ContentResolver داخل
+     * Media3)، وnull إن لم يوجد مصدر صالح أصلًا.
+     */
+    fun mediaItemUri(inputPath: String, inputUri: String): Uri? {
+        val file = File(inputPath)
+        return when {
+            inputPath.isNotEmpty() && file.canRead() -> Uri.fromFile(file)
+            inputUri.isNotEmpty() -> Uri.parse(inputUri)
+            else -> null
+        }
+    }
+
+    /**
      * يحوّل/يقص أي ملف صوتي (MP3, WAV, OGG, FLAC, ...) إلى M4A (AAC) بمكتبة Media3 الرسمية.
-     * نطاق غير صالح (endMs <= startMs) يفشل صراحة. يجب استدعاؤها من الـ main thread.
+     * المصدر بمساره إن كان مقروءًا وإلا برابط محتواه (AUD-18: تجاهل الرابط
+     * كان يفشل أي ملف محجوب المسار بالتخزين المقيّد). نطاق غير صالح
+     * (endMs <= startMs) يفشل صراحة. يجب استدعاؤها من الـ main thread.
      */
     fun transcodeToM4a(
         context: Context,
-        input: String,
+        inputPath: String,
+        inputUri: String,
         output: String,
         startMs: Long,
         endMs: Long,
@@ -200,6 +217,11 @@ object AudioStudioTools {
             onDone(false, ThalabLocale.pick(context, "نطاق التحديد غير صالح", "Invalid selection range"))
             return
         }
+        val sourceUri = mediaItemUri(inputPath, inputUri)
+        if (sourceUri == null) {
+            onDone(false, ThalabLocale.pick(context, "الملف غير موجود", "File not found"))
+            return
+        }
         try {
             active?.cancel()
         } catch (_: Exception) {
@@ -208,7 +230,7 @@ object AudioStudioTools {
         activeDone?.invoke(false, ThalabLocale.pick(context, "أُلغي بتصدير جديد", "Cancelled by a new export"))
         activeDone = null
         try {
-            val itemBuilder = MediaItem.Builder().setUri(Uri.fromFile(File(input)))
+            val itemBuilder = MediaItem.Builder().setUri(sourceUri)
             if (endMs > startMs) {
                 val clip = ClippingConfiguration.Builder()
                     .setStartPositionMs(startMs)
