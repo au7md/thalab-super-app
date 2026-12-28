@@ -1886,6 +1886,20 @@ class MainActivity : FlutterFragmentActivity() {
         mediaRecorder = null
         try { tasbihSoundPool?.release() } catch (_: Exception) {}
         tasbihSoundPool = null
+        // AUD-24: إغلاق حقيقي لا إعادة تهيئة — المشغل والمسجل
+        // يموتان مع النشاط، فلا تبقى حماية أمامية ولا إشعار
+        // وسائط/تسجيل شبحي بأزرار ميتة إن عاشت العملية بعده.
+        if (!isChangingConfigurations) {
+            try {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE)
+                    as NotificationManager
+                nm.cancel(9092)
+                nm.cancel(9091)
+            } catch (_: Exception) {}
+            AudioForegroundService.stop(this, AudioForegroundService.MODE_PLAY)
+            AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
+            mediaSession?.isActive = false
+        }
         mediaSession?.release()
         // مستمع إملاء/نتيجة كاميرا معلّقة لا يعيشان بعد النشاط.
         super.onDestroy()
