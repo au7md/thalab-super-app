@@ -15,6 +15,7 @@ import '../../core/transitions.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../core/haptics.dart';
+import '../../core/khatma_ward_progress.dart';
 
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
