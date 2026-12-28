@@ -104,6 +104,21 @@ abstract final class TasbihStats {
   static String dayKey(DateTime d) =>
       'tasbih_daily_${d.year}_${d.month}_${d.day}';
 
+  /// أساس عدد «اليوم» قبل زيادة ضغطة: إن كان المحمّل من يوم سابق
+  /// (عبور منتصف الليل والشاشة مفتوحة) فالأساس محفوظ اليوم الجديد
+  /// وحده — لا مجموع الأمس، حتى لا تضيع الضغطة ولا تُنسب للأمس.
+  static int todayBase({
+    required String loadedDayKey,
+    required int loadedToday,
+    required DateTime now,
+    required int? Function(String key) read,
+  }) {
+    final key = dayKey(now);
+    return loadedDayKey == key
+        ? _nonNegative(loadedToday)
+        : _nonNegative(read(key));
+  }
+
   /// نسبة إتمام الهدف الحالي بين 0 و1.
   static double progress(int count, int target) {
     if (target <= 0) return 0;
