@@ -188,8 +188,17 @@ class MainActivity : FlutterFragmentActivity() {
             runOnUiThread {
                 when (intent?.action) {
                     "THALAB_REC_PAUSE_RESUME" -> {
-                        if (isRecPaused) resumeRecordingInternal() else pauseRecordingInternal()
-                        studioChannel?.invokeMethod("onRecNotificationAction", if (isRecPaused) "paused" else "resumed")
+                        // AUD-23: بلا مسجل (أو فشل pause/resume) ترجع
+                        // الداخلية false فلا حدث نجاح شبحي يُبث؛ كان
+                        // يُبث resumed بلا مسجل فيستأنف عدّاد Dart وحده.
+                        val ok = if (isRecPaused) resumeRecordingInternal()
+                            else pauseRecordingInternal()
+                        if (ok) {
+                            studioChannel?.invokeMethod(
+                                "onRecNotificationAction",
+                                if (isRecPaused) "paused" else "resumed"
+                            )
+                        }
                     }
                     "THALAB_REC_STOP_SAVE" -> {
                         val saved = stopAndExportRecordingInternal()
