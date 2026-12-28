@@ -74,16 +74,24 @@ extension _Vault2LockPart on _Vault2ScreenState {
   void _startTicker() {
     _ticker?.cancel();
     if (_lockUntil == null) return;
-    _ticker = Timer.periodic(const Duration(seconds: 1), (t) {
+    var querying = false;
+    _ticker = Timer.periodic(const Duration(seconds: 1), (t) async {
       if (!mounted) {
         t.cancel();
         return;
       }
-      if (_lockUntil != null && DateTime.now().isAfter(_lockUntil!)) {
-        _setState(() => _lockUntil = null);
-        t.cancel();
-      } else {
-        _setState(() {});
+      // انتهاء القفل يُسأل عنه المخزن (مرساة رتيبة M-04) لا
+      // ساعة الحائط: تقديم ساعة الجهاز كان يخفي العدّاد
+      // والقفل سارٍ، وتأخيرها كان يبقيه معروضًا بعد انتهائه.
+      if (querying) return;
+      querying = true;
+      try {
+        final until = await _store.lockUntil();
+        if (!mounted) return;
+        _setState(() => _lockUntil = until);
+        if (until == null) t.cancel();
+      } finally {
+        querying = false;
       }
     });
   }

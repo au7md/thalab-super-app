@@ -120,13 +120,109 @@ extension Vault2StoreSetup on Vault2Store {
     notifyListeners();
   }
 
+  /// موعد انتهاء قفل المحاولات للعرض والفرض معًا (M-04):
+  /// يُحسب من المرساة الرتيبة لا من ساعة الحائط، فتقديم
+  /// الساعة لا يقصّر القفل وتأخيرها لا يطيله ولا يلغيه.
+  /// يعيد «الآن + المتبقي الرتيب» حتى تعرض الواجهة عدّادًا
+  /// صحيحًا مهما كانت ساعة الجهاز، وnull إن لا قفل سارٍ.
   Future<DateTime?> lockUntil() async {
     final prefs = await _prefs;
-    final ms = prefs.getInt(Vault2Store.kLockUntil) ?? 0;
-    final nowMs = DateTime.now().millisecondsSinceEpoch;
-    // قيمة تالفة/ساعة كانت متقدمة: سقف ساعة، لا قفل لأسابيع.
-    if (ms <= nowMs || ms > nowMs + 3600000) return null;
-    return DateTime.fromMillisecondsSinceEpoch(ms);
+    final wallUntilMs = prefs.getInt(Vault2Store.kLockUntil) ?? 0;
+    final anchorMs = prefs.getInt(Vault2Store.kLockElapsedAnchorMs);
+    final elapsedUntilMs = prefs.getInt(Vault2Store.kLockElapsedUntilMs);
+    if (wallUntilMs <= 0 && anchorMs == null && elapsedUntilMs == null) {
+      return null;
+    }
+    final capMs = Vault2Store.lockoutCap.inMilliseconds;
+    // مدة القفل الأصلية مقصوصة للسقف: قيمة تالفة ضخمة لا
+    // تصنع قفلًا لأسابيع، وغيابها يرجع لجدول عدد المحاولات.
+    var durationMs = prefs.getInt(Vault2Store.kLockDurationMs) ?? 0;
+    if (durationMs <= 0) {
+      durationMs = Vault2Store.lockoutDurationForFails(
+        prefs.getInt(Vault2Store.kFails) ?? 0,
+      ).inMilliseconds;
+    }
+    durationMs = durationMs.clamp(0, capMs);
+    final elapsedNowMs = await Vault2Keystore.elapsedRealtimeMs();
+    if (anchorMs != null || elapsedUntilMs != null) {
+      // قفل بمرساة رتيبة: ساعة الحائط لا تُقرأ أصلًا.
+      if (elapsedNowMs == null || anchorMs == null || elapsedUntilMs == null) {
+        // مرساة موجودة والعداد الرتيب لا يردّ (أو مرساة ناقصة
+        // تالفة): إغلاق آمن بمدة القفل كاملة بدل فتح بقفل
+        // لا يمكن التحقق منه. على أندرويد القناة تردّ دائمًا،
+        // والمرساة لا تُكتب أصلًا حيث لا عداد رتيب.
+        return DateTime.now().add(Duration(milliseconds: durationMs));
+      }
+      if (elapsedNowMs < anchorMs) {
+        // العداد رجع عن المرساة: إعادة تشغيل (أو مرساة تالفة
+        // مستقبلية). زمن الإطفاء لا يُعرف رتيبًا، فتُعاد مدة
+        // القفل كاملة من الآن وتُرسى على الإقلاع الحالي:
+        // إعادة التشغيل لا تقصّر القفل أبدًا، وكلفته على
+        // صاحب الجهاز سقفها مدة قفل واحد.
+        await _anchorAttemptLock(prefs, durationMs, elapsedNowMs);
+        return DateTime.now().add(Duration(milliseconds: durationMs));
+      }
+      final remainingMs = elapsedUntilMs - elapsedNowMs;
+      if (remainingMs <= 0) {
+        await _clearAttemptLock(prefs);
+        return null;
+      }
+      // موعد رتيب أبعد من مدة القفل/السقف قيمة تالفة: يُقصّ
+      // المتبقي فلا يتجاوز قفلٌ واحد سقفه الموثّق.
+      final clampedMs = remainingMs.clamp(
+        0,
+        durationMs > 0 ? durationMs : capMs,
+      );
+      return DateTime.now().add(Duration(milliseconds: clampedMs));
+    }
+    // قفل قديم بساعة حائط فقط (إصدار قبل M-04) أو حيث لا عداد
+    // رتيب: المتبقي الحائطي مقصوصًا للسقف — موعد بعيد بساعة
+    // مؤخرة لا يلغي القفل كما كان، بل يقصّه للسقف — ويُرحَّل
+    // لمرساة رتيبة عند أول قراءة إن توفر العداد، فلا يعود
+    // تغيير الساعة بعدها مؤثرًا. تقديم الساعة قبل الترحيل
+    // نفسه لا يمكن كشفه بأثر رجعي.
+    final wallRemainingMs = wallUntilMs - DateTime.now().millisecondsSinceEpoch;
+    if (wallRemainingMs <= 0) return null;
+    final remainingMs = wallRemainingMs.clamp(0, capMs);
+    if (elapsedNowMs != null) {
+      await _anchorAttemptLock(prefs, remainingMs, elapsedNowMs);
+    }
+    return DateTime.now().add(Duration(milliseconds: remainingMs));
+  }
+
+  /// يكتب قفل محاولات مدته [durationMs] بمرساة رتيبة عند
+  /// [elapsedNowMs] (أو بلا مرساة حيث لا عداد رتيب)، وموعد
+  /// حائط للعرض/التوافق. كتابة واحدة لكل مفتاح بلا سرّ فيها.
+  Future<void> _anchorAttemptLock(
+    SharedPreferences prefs,
+    int durationMs,
+    int? elapsedNowMs,
+  ) async {
+    await prefs.setInt(Vault2Store.kLockDurationMs, durationMs);
+    await prefs.setInt(
+      Vault2Store.kLockUntil,
+      DateTime.now().millisecondsSinceEpoch + durationMs,
+    );
+    if (elapsedNowMs == null) {
+      await prefs.remove(Vault2Store.kLockElapsedAnchorMs);
+      await prefs.remove(Vault2Store.kLockElapsedUntilMs);
+    } else {
+      await prefs.setInt(Vault2Store.kLockElapsedAnchorMs, elapsedNowMs);
+      await prefs.setInt(
+        Vault2Store.kLockElapsedUntilMs,
+        elapsedNowMs + durationMs,
+      );
+    }
+  }
+
+  /// يمسح قفل المحاولات وحده (موعد الحائط والمرساة والمدة)
+  /// بلا مساس بعدّاد المحاولات: تصفير العدّاد قرار مسارات
+  /// الفتح الناجح/الإنشاء وحدها.
+  Future<void> _clearAttemptLock(SharedPreferences prefs) async {
+    await prefs.remove(Vault2Store.kLockUntil);
+    await prefs.remove(Vault2Store.kLockElapsedAnchorMs);
+    await prefs.remove(Vault2Store.kLockElapsedUntilMs);
+    await prefs.remove(Vault2Store.kLockDurationMs);
   }
 
   Future<int> failCount() async {

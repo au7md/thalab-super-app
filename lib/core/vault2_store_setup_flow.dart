@@ -135,7 +135,7 @@ extension Vault2StoreSetupFlow on Vault2Store {
     await _withinCleanupBudget(_dropLegacySecureDek);
     await prefs.setString(Vault2Store.kCredMethod, method.storageValue);
     await prefs.setInt(Vault2Store.kFails, 0);
-    await prefs.remove(Vault2Store.kLockUntil);
+    await _clearAttemptLock(prefs);
     notifyListeners();
     return Vault2SetupResult.success;
   }
