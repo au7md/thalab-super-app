@@ -1,8 +1,12 @@
 package com.au7md.thalab_app
 
 import android.content.Context
+import android.os.Build
 import org.json.JSONObject
 import java.text.SimpleDateFormat
+import java.time.LocalDate
+import java.time.chrono.HijrahDate
+import java.time.temporal.ChronoField
 import java.util.Calendar
 import java.util.Date
 import java.util.Locale
@@ -199,6 +203,55 @@ object ThalabWidgetStore {
         }
         val day = SimpleDateFormat("EEEE d MMMM", Locale("ar")).format(now)
         return arabic(day)
+    }
+
+    // أسماء الشهور الهجرية بنفس نصوص التطبيق (commonHijriMonth*)
+    // عبر pick حتى تتبع لغة التطبيق لا النظام.
+    private fun hijriMonthName(context: Context, month: Int): String =
+        when (month) {
+            1 -> ThalabLocale.pick(context, "محرم", "Muharram")
+            2 -> ThalabLocale.pick(context, "صفر", "Safar")
+            3 -> ThalabLocale.pick(context, "ربيع الأول", "Rabi' al-Awwal")
+            4 -> ThalabLocale.pick(context, "ربيع الآخر", "Rabi' al-Akhir")
+            5 -> ThalabLocale.pick(context, "جمادى الأولى", "Jumada al-Ula")
+            6 -> ThalabLocale.pick(context, "جمادى الآخرة", "Jumada al-Akhirah")
+            7 -> ThalabLocale.pick(context, "رجب", "Rajab")
+            8 -> ThalabLocale.pick(context, "شعبان", "Sha'ban")
+            9 -> ThalabLocale.pick(context, "رمضان", "Ramadan")
+            10 -> ThalabLocale.pick(context, "شوال", "Shawwal")
+            11 -> ThalabLocale.pick(context, "ذو القعدة", "Dhu al-Qa'dah")
+            else -> ThalabLocale.pick(context, "ذو الحجة", "Dhu al-Hijjah")
+        }
+
+    /**
+     * هجري اليوم محسوبًا أصليًا (أم القرى، نفس تقويم التطبيق)
+     * حين تنتهي لقطة ١٤ يومًا بلا فتح التطبيق (GEN-02): لا
+     * يجمد التاريخ عند يوم اللقطة أبدًا. إزاحة المستخدم نفسها
+     * من تفضيلات التطبيق مقصوصة بنفس الحد، واللغة والأرقام
+     * واللاحقة كما في لقطة Dart حرفيًا. قبل API 26 أو عند أي
+     * فشل: تاريخ ميلادي طازج بدل تاريخ مجمد مضلل.
+     */
+    fun hijriLine(context: Context): String {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) {
+            return dateLine(context)
+        }
+        return try {
+            val raw = context.getSharedPreferences(
+                "FlutterSharedPreferences", Context.MODE_PRIVATE
+            ).all["flutter.hijri_day_offset"] as? Number
+            val offset = (raw?.toInt() ?: 0).coerceIn(-2, 2)
+            val hijri = HijrahDate.from(
+                LocalDate.now().plusDays(offset.toLong())
+            )
+            val month = hijri.get(ChronoField.MONTH_OF_YEAR)
+            val day = hijri.get(ChronoField.DAY_OF_MONTH)
+            val year = hijri.get(ChronoField.YEAR)
+            val label = "$day ${hijriMonthName(context, month)} $year " +
+                ThalabLocale.pick(context, "هـ", "AH")
+            if (ThalabLocale.isEnglish(context)) label else arabic(label)
+        } catch (e: Exception) {
+            dateLine(context)
+        }
     }
 
     // ---------------------------------------------------------------------
