@@ -9,6 +9,7 @@ GalleryAssetMeta asset(
   int w = 4000,
   int h = 3000,
   int dur = 0,
+  int? size,
 }) => GalleryAssetMeta(
   id: id,
   title: title,
@@ -17,6 +18,7 @@ GalleryAssetMeta asset(
   width: w,
   height: h,
   durationSeconds: dur,
+  sizeBytes: size,
 );
 
 void main() {
@@ -155,6 +157,72 @@ void main() {
         ]),
         isEmpty,
       );
+    });
+
+    test('GAL-18: مرشح بالحجم يشمل المعاد تسميته بتاريخ مختلف', () {
+      // الاسم والتاريخ مختلفان تمامًا: الكشف الوصفي يفوتهما،
+      // وتجميع الحجم+الأبعاد يلتقطهما مرشحَين للتحقق بالمحتوى.
+      final assets = [
+        asset(
+          'a',
+          title: 'IMG_1.jpg',
+          created: DateTime(2026, 1, 1),
+          size: 123456,
+        ),
+        asset(
+          'b',
+          title: 'صورة البحر النهائية.jpg',
+          created: DateTime(2026, 12, 1),
+          size: 123456,
+        ),
+        asset('c', title: 'أخرى.jpg', created: DateTime(2026, 6, 1), size: 999),
+      ];
+      expect(findGalleryDuplicates(assets), isEmpty);
+      final candidates = findGalleryDuplicateCandidatesBySize(assets);
+      expect(candidates.length, 1);
+      expect(
+        candidates.single.reason,
+        GalleryDuplicateReason.sameSizeAndDimensions,
+      );
+      expect(candidates.single.items.map((e) => e.id), ['a', 'b']);
+    });
+
+    test('GAL-18: حجم واحد لا يكفي وحده — أبعاد/مدة/نوع وحجم موجب', () {
+      expect(
+        findGalleryDuplicateCandidatesBySize([
+          asset('a', size: 100),
+          asset('b', title: 'x.jpg', w: 2000, h: 1500, size: 100),
+        ]),
+        isEmpty,
+      );
+      expect(
+        findGalleryDuplicateCandidatesBySize([
+          asset('a', video: true, dur: 30, title: 'v.mp4', size: 100),
+          asset('b', video: true, dur: 31, title: 'w.mp4', size: 100),
+        ]),
+        isEmpty,
+      );
+      expect(
+        findGalleryDuplicateCandidatesBySize([
+          asset('a', size: 0),
+          asset('b', title: 'x.jpg', size: 0),
+          asset('c', title: 'y.jpg'),
+          asset('d', title: 'z.jpg'),
+        ]),
+        isEmpty,
+      );
+    });
+
+    test('GAL-18: مسح الحجم يقتصر على متشابهي الأبعاد والمدة', () {
+      final ids = galleryDupSizeScanCandidateIds([
+        asset('a'),
+        asset('b', title: 'x.jpg'),
+        asset('unique', title: 'u.jpg', w: 111, h: 222),
+        asset('zero1', title: 'z1.jpg', w: 0, h: 0),
+        asset('zero2', title: 'z2.jpg', w: 0, h: 0),
+        asset('vid', video: true, dur: 30, title: 'v.mp4'),
+      ]);
+      expect(ids, {'a', 'b'});
     });
 
     test('لا تجميع مزدوج: مجموعة الاسم تسبق مجموعة اللحظة', () {

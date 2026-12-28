@@ -5557,7 +5557,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryDuplicatesEmpty.
   ///
   /// In ar, this message translates to:
-  /// **'لا مكررات محتملة ضمن المحمّل — مكتبتك نظيفة على الأرجح.'**
+  /// **'لا مكررات معروضة ضمن المحمّل — شغّل «مسح بالحجم والتحقق بالعينة» للبحث عن نسخ معاد تسميتها أيضًا.'**
   String get galleryDuplicatesEmpty;
 
   /// No description provided for @galleryDuplicatesHeader.
@@ -5569,7 +5569,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryDuplicatesNote.
   ///
   /// In ar, this message translates to:
-  /// **'الكشف الأولي بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا موقع، فهي محتملة لا مؤكدة. التحقق الاختياري يقرأ حجم المرشحات وبصمة عينة من أولها ووسطها وآخرها فقط. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.'**
+  /// **'الكشف الأولي بالاسم والأبعاد والمدة وتاريخ الإنشاء بلا موقع، فهي محتملة لا مؤكدة وقد يفوته المعاد تسميته. المسح الاختياري يجلب حجم متشابهي الأبعاد فقط، يجمّع المتساوين حجمًا وأبعادًا ومدة، ولا يعرضهم مكررات إلا بعد تطابق بصمة عينة من أولهم ووسطهم وآخرهم. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.'**
   String get galleryDuplicatesNote;
 
   /// No description provided for @galleryDupReasonName.
@@ -5617,7 +5617,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryDupVerify.
   ///
   /// In ar, this message translates to:
-  /// **'تحقق بالحجم وبصمة عينة'**
+  /// **'مسح بالحجم والتحقق بالعينة'**
   String get galleryDupVerify;
 
   /// No description provided for @galleryDupVerifying.
@@ -17998,6 +17998,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المنبّهات'**
   String get backupSummaryAlarms;
+
+  /// No description provided for @galleryDupReasonSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح'**
+  String get galleryDupReasonSize;
 }
 
 class _AppLocalizationsDelegate

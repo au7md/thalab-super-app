@@ -60,6 +60,8 @@ extension _GalleryScreenData on _GalleryScreenState {
     width: a.orientatedWidth,
     height: a.orientatedHeight,
     durationSeconds: a.type == AssetType.video ? a.duration : 0,
+    // GAL-18: حجم معروف من مسح اختياري سابق أو من دليل تحقق قُرئ.
+    sizeBytes: _dupSizes[a.id] ?? _dupEvidence[a.id]?.sizeBytes,
   );
 
   GalleryMediaMeta _metaOf(AssetEntity a) => GalleryMediaMeta(
