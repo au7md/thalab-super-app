@@ -95,7 +95,21 @@ class Vault2Store extends ChangeNotifier {
   static const String kKekBundle = 'vault2_kek_bundle_v1';
   static const String kIndex = 'vault2_index_v1';
   static const String kFails = 'vault2_fail_count';
+
+  /// موعد انتهاء قفل المحاولات بساعة الحائط: للعرض والتوافق
+  /// مع قفل كتبه إصدار أقدم فقط، لا للفرض — تقديم ساعة الجهاز
+  /// كان ينهي القفل فورًا وتأخيرها كان يلغيه كـ«قيمة تالفة»
+  /// (M-04). الفرض بالمرساة الرتيبة أسفله.
   static const String kLockUntil = 'vault2_lock_until_ms';
+
+  /// مرساة القفل الرتيبة: قراءة elapsedRealtime (منذ الإقلاع،
+  /// شاملة النوم) لحظة بدء القفل وموعد انتهائه بها ومدته.
+  /// تغيير ساعة الحائط لا يمسّها، ورجوعها عن المرساة يعني
+  /// إعادة تشغيل فتُعاد المدة كاملة بدل تقصيرها. بادئة vault2_
+  /// تُبقيها خارج النسخة الاحتياطية كسائر مفاتيح الخزنة.
+  static const String kLockElapsedAnchorMs = 'vault2_lock_elapsed_anchor_ms';
+  static const String kLockElapsedUntilMs = 'vault2_lock_elapsed_until_ms';
+  static const String kLockDurationMs = 'vault2_lock_duration_ms';
   static const String kBio = 'vault2_biometric';
 
   /// مدة القفل التلقائي بالدقائق (تفضيل واجهة، ليس سرًّا).
@@ -161,6 +175,27 @@ class Vault2Store extends ChangeNotifier {
   ];
 
   static const int maxFails = 5;
+
+  /// سقف مهلة قفل المحاولات (M-04): كان 30 ثانية × الجولات
+  /// بسقف 5 دقائق، فتخمين PIN قصير يبقى سريعًا نسبيًا. الآن
+  /// دقيقة تتضاعف كل 5 محاولات خاطئة إضافية (1، 2، 4، 8،
+  /// 16) حتى سقف 30 دقيقة من المحاولة الثلاثين: بعدها كل
+  /// محاولة خاطئة تعيد 30 دقيقة، فلا أكثر من محاولتين في
+  /// الساعة، وهو أشدّ من قفل شاشة أندرويد المعتاد وأخفّ من
+  /// قفل ساعة كاملة يعاقب صاحب الجهاز على نسيان عابر.
+  static const Duration lockoutCap = Duration(minutes: 30);
+
+  /// مهلة القفل بعد [fails] محاولة خاطئة متراكمة: صفر قبل
+  /// [maxFails]، ثم الجدول الموثّق عند [lockoutCap].
+  static Duration lockoutDurationForFails(int fails) {
+    if (fails < maxFails) return Duration.zero;
+    final rounds = fails ~/ maxFails;
+    final minutes = 1 << (rounds - 1);
+    return minutes >= lockoutCap.inMinutes
+        ? lockoutCap
+        : Duration(minutes: minutes);
+  }
+
   static const int maxFileBytes = 40 * 1024 * 1024; // 40 ميجا
 
   /// سقف التصدير المشفر المستقل: الحمولة كلها (بما فيها بايتات

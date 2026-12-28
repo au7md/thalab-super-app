@@ -2,6 +2,7 @@ package com.au7md.thalab_app
 
 import android.os.Build
 import android.os.Handler
+import android.os.SystemClock
 import android.os.Looper
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyInfo
@@ -150,6 +151,11 @@ object VaultKeystoreChannel {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, CHANNEL)
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    // عداد رتيب منذ الإقلاع شاملًا النوم لقفل
+                    // المحاولات (M-04): قراءة فورية بلا Keystore
+                    // ولا خيط خلفي، ولا يمسّه تغيير ساعة الحائط.
+                    "elapsedRealtimeMs" ->
+                        result.success(SystemClock.elapsedRealtime())
                     "wrapPepper", "unwrapPepper", "wrapDek",
                     "deleteKeys", "deviceKeySecurityLevel",
                     "derivePinKey", "biometricStatus" ->
