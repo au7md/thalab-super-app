@@ -61,6 +61,9 @@ enum Vault2SetupResult {
 enum Vault2UnlockResult {
   success,
   wrongPin,
+
+  /// قفل محاولات سارٍ: الرقم لا يُختبر أصلًا ولا تُحسب المحاولة.
+  lockedOut,
   timeout,
   keystoreUnavailable,
   corruptEnvelope,
