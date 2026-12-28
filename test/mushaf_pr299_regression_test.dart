@@ -175,7 +175,19 @@ void main() {
     test('إعدادات المشغّل تستأنف الصوت وتعكس تغيير الشيخ على الكارت', () {
       final reader = libSource('lib/features/rafiq/quran_reader.dart');
       expect(reader, contains('final wasPlaying = _instantPlaying;'));
-      expect(reader, contains('if (wasPlaying) await _instantPlayer.play();'));
+      // R-06: الاستئناف عند العودة محروس — إن بدأ صوت آخر أو
+      // انقطاع أثناء الإعدادات لا ترجع الآية وحدها فوقه.
+      expect(
+        reader,
+        contains(
+          'final resumeAllowed = wasPlaying && !_instantAutoResumeBlocked;',
+        ),
+      );
+      expect(reader, contains('autoplay: resumeAllowed'));
+      expect(
+        reader,
+        contains('if (resumeAllowed) await _resumeInstantPlayback();'),
+      );
       expect(reader, contains('settings.reciterEdition != loadedEdition'));
       expect(reader, contains('autoplay: _instantPlaying'));
     });
