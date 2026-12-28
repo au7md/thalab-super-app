@@ -311,10 +311,13 @@ object ThalabWidgetTheme {
         bind: (Variant) -> RemoteViews
     ): RemoteViews {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            // GEN-05: الشريط بمقاسين نفس الدرجة والمحتوى، فيُبنى
+            // مرة واحدة ويُسلَّم للمقاسين بدل بناء مكرر كل نبضة.
+            val strip = bind(Variant.STRIP)
             val variants = mapOf(
-                SizeF(110f, 70f) to bind(Variant.STRIP),
+                SizeF(110f, 70f) to strip,
                 SizeF(140f, 150f) to bind(Variant.SQUARE),
-                SizeF(250f, 70f) to bind(Variant.STRIP),
+                SizeF(250f, 70f) to strip,
                 SizeF(250f, wideMinHeight.toFloat()) to bind(Variant.WIDE)
             )
             return RemoteViews(variants)

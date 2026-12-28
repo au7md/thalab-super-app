@@ -11,6 +11,10 @@ class ThalabWidgetRefreshReceiver : BroadcastReceiver() {
         // المنطقة الجديدة قبل الرسم، فلا تعرض الويدجت مواقيت
         // بلد سابق حتى يُفتح التطبيق (ADH-02).
         ThalabWidgetStore.reinterpretSlotsForTimezone(context)
-        ThalabWidgetUpdater.updateAll(context)
+        // GEN-05: نبضة المنبّه وحدها تمر بالبصمة فلا يُبنى إلا
+        // المتغير ظاهرًا؛ الإقلاع وتحديث الحزمة وتغير الوقت/
+        // المنطقة/التاريخ إعادة بناء قسرية كما كانت.
+        val pulse = intent.action == ThalabWidgetUpdater.ACTION_REFRESH
+        ThalabWidgetUpdater.updateAll(context, force = !pulse)
     }
 }
