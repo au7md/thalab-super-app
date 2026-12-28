@@ -3206,7 +3206,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryDuplicatesEmpty =>
-      'No possible duplicates in the loaded library — it looks clean.';
+      'No duplicates shown in the loaded library — run “Scan by size + verify samples” to also look for renamed copies.';
 
   @override
   String galleryDuplicatesHeader(String groups, String count) {
@@ -3215,7 +3215,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get galleryDuplicatesNote =>
-      'Initial detection uses metadata only (name, dimensions, duration, creation date) and no location, so these are possible, not confirmed. Optional verification reads only each candidate\'s size and a sample fingerprint from its start, middle, and end. Nothing is auto-deleted — review yourself; any deletion goes to the recoverable system trash.';
+      'Initial detection uses name, dimensions, duration and creation date, with no location, so these are possible, not confirmed, and can miss renamed copies. The optional scan fetches sizes only for items sharing dimensions, groups equal size + dimensions + duration, and shows them as duplicates only after a sample fingerprint from start, middle and end matches. Nothing is auto-deleted — review yourself; any deletion goes to the recoverable system trash.';
 
   @override
   String get galleryDupReasonName => 'Same base name and dimensions';
@@ -3223,6 +3223,10 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get galleryDupReasonMoment =>
       'Same creation moment and dimensions, different name';
+
+  @override
+  String get galleryDupReasonSize =>
+      'Same size, dimensions and sample fingerprint — most likely identical copies';
 
   @override
   String galleryDupGroupTitle(String count) {
@@ -3250,7 +3254,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get galleryDupVerify => 'Verify by size + sample fingerprint';
+  String get galleryDupVerify => 'Scan by size + verify samples';
 
   @override
   String galleryDupVerifying(String done, String total) {

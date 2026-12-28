@@ -40,6 +40,10 @@ class GalleryAssetMeta {
   /// مدة الفيديو بالثواني؛ صفر للصور.
   final int durationSeconds;
 
+  /// حجم الملف بالبايت إن جُلب بمسح الحجم الاختياري (GAL-18)؛
+  /// null أو صفر = غير معروف. لا يُجلب عند فتح المعرض، ولا يُحفظ.
+  final int? sizeBytes;
+
   const GalleryAssetMeta({
     required this.id,
     required this.title,
@@ -48,6 +52,7 @@ class GalleryAssetMeta {
     required this.width,
     required this.height,
     this.durationSeconds = 0,
+    this.sizeBytes,
   });
 }
 
@@ -247,6 +252,11 @@ enum GalleryDuplicateReason {
   /// نفس لحظة الإنشاء بالثانية والأبعاد والمدة باسم مختلف (تصدير/نسخ
   /// حافظ على التاريخ).
   sameMomentAndDimensions,
+
+  /// نفس الحجم الدقيق والأبعاد والمدة، مؤكد ببصمة عينة المحتوى
+  /// (GAL-18) — يشمل النسخة المعاد تسميتها بتاريخ مختلف. مجموعة
+  /// بهذا السبب لا تُعرض إلا بعد التحقق (انظر gallery_dupes).
+  sameSizeAndDimensions,
 }
 
 class GalleryDuplicateGroup {
@@ -276,9 +286,12 @@ String galleryDuplicateBaseName(String title) {
 
 /// كشف مكررات **محتملة** من البيانات الوصفية فقط.
 ///
-/// الصدق هنا مقصود: لا بصمة محتوى (قراءة كل ملف في المكتبة بطيئة
-/// وتستهلك بطارية، وحجم الملف غير متاح متزامنًا من AssetEntity)،
-/// فالنتيجة «محتملة» تُعرض للمراجعة اليدوية ولا حذف تلقائي أبدًا.
+/// الصدق هنا مقصود: لا بصمة محتوى في هذا الكشف الوصفي (قراءة كل
+/// ملف في المكتبة بطيئة وتستهلك بطارية، وحجم الملف غير متاح
+/// متزامنًا من AssetEntity)، فالنتيجة «محتملة» تُعرض للمراجعة
+/// اليدوية ولا حذف تلقائي أبدًا. النسخة المعاد تسميتها بتاريخ
+/// مختلف تفوت هذا الكشف، ويلتقطها مسح الحجم الاختياري أدناه
+/// (GAL-18) مرشحةً ثم مؤكدة ببصمة عينة قبل أن تُعرض.
 /// أصلان بنفس الأبعاد فقط (صور متتالية burst مثلًا) لا يُجمَّعان:
 /// يلزم تطابق الاسم الأساسي أو لحظة الإنشاء بالثانية فوق الأبعاد
 /// والنوع ومدة الفيديو. أبعاد صفرية (فشل EXIF) تُستبعد من الكشف.
@@ -336,6 +349,61 @@ List<GalleryDuplicateGroup> findGalleryDuplicates(
   groups.sort((a, b) {
     final bySize = b.items.length.compareTo(a.items.length);
     if (bySize != 0) return bySize;
+    DateTime newest(GalleryDuplicateGroup g) =>
+        g.items.map((a) => a.created).reduce((x, y) => x.isAfter(y) ? x : y);
+    return newest(b).compareTo(newest(a));
+  });
+  return groups;
+}
+
+String _galleryDupDimsKey(GalleryAssetMeta a) =>
+    '${a.isVideo ? 'v' : 'i'}:${a.width}x${a.height}:${a.durationSeconds}';
+
+/// من يستحق جلب حجمه في مسح GAL-18: من يشارك غيره النوع والأبعاد
+/// والمدة فقط — شرط لازم لتجميع الحجم، فلا يُسأل عن حجم أصل
+/// أبعاده فريدة أصلًا، ولا تُقرأ محتويات المكتبة. أبعاد صفرية
+/// (فشل EXIF) خارج المسح كالكشف الوصفي.
+Set<String> galleryDupSizeScanCandidateIds(List<GalleryAssetMeta> assets) {
+  final byDims = <String, List<GalleryAssetMeta>>{};
+  for (final a in assets) {
+    if (a.width <= 0 || a.height <= 0) continue;
+    byDims.putIfAbsent(_galleryDupDimsKey(a), () => []).add(a);
+  }
+  return {
+    for (final items in byDims.values)
+      if (items.length >= 2) ...items.map((a) => a.id),
+  };
+}
+
+/// مرشحو مكررات بالحجم الدقيق + الأبعاد + المدة + النوع، بصرف
+/// النظر عن الاسم وتاريخ الإنشاء — فيدخل المعاد تسميته (GAL-18).
+///
+/// **مرشحون لا مكررات معروضة**: تساوي الحجم والأبعاد وحده لا
+/// يُعرض للمستخدم؛ الشاشة تتحقق ببصمة عينة المحتوى أولًا
+/// (confirmedGallerySizeDuplicates في gallery_dupes) فلا تظهر
+/// إلا مجموعة تطابقت عيناتها، ولا حذف تلقائي أبدًا. حجم غير
+/// معروف/صفر أو أبعاد صفرية لا يدخل التجميع.
+List<GalleryDuplicateGroup> findGalleryDuplicateCandidatesBySize(
+  List<GalleryAssetMeta> assets,
+) {
+  final bySize = <String, List<GalleryAssetMeta>>{};
+  for (final a in assets) {
+    final size = a.sizeBytes;
+    if (size == null || size <= 0 || a.width <= 0 || a.height <= 0) continue;
+    bySize.putIfAbsent('${_galleryDupDimsKey(a)}|$size', () => []).add(a);
+  }
+  final groups = <GalleryDuplicateGroup>[
+    for (final items in bySize.values)
+      if (items.length >= 2)
+        GalleryDuplicateGroup(
+          List<GalleryAssetMeta>.of(items)
+            ..sort((a, b) => a.created.compareTo(b.created)),
+          GalleryDuplicateReason.sameSizeAndDimensions,
+        ),
+  ];
+  groups.sort((a, b) {
+    final byCount = b.items.length.compareTo(a.items.length);
+    if (byCount != 0) return byCount;
     DateTime newest(GalleryDuplicateGroup g) =>
         g.items.map((a) => a.created).reduce((x, y) => x.isAfter(y) ? x : y);
     return newest(b).compareTo(newest(a));
