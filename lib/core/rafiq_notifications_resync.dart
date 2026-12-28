@@ -7,6 +7,21 @@ part of 'rafiq_notifications_service.dart';
 /// إعادة الجدولة من الموقع المحفوظ، والمنطقة الزمنية، واسم المستخدم.
 /// اتقصّ من rafiq_notifications_service.dart زي ما هو، بلا أي تغيير.
 
+/// قاعدة تخمين المنطقة الزمنية من الإزاحة وحدها، عند فشل اسم IANA
+/// الحقيقي فقط، وهو المصدر الأول دائمًا.
+///
+/// القاعدة صريحة: إزاحتا مصر — ‎+2 شتاءً و‎+3 صيفًا بالتوقيت الصيفي —
+/// كلتاهما Africa/Cairo. الإزاحة وحدها لا تميّز ‎+3 صيف مصر عن الرياض
+/// الثابتة ‎+3 طوال العام، والتخمين القديم للرياض كان يضيع شتاء مصر
+/// فتنزاح الجدولة المستقبلية ساعة كاملة بعد انتهاء الصيفي. افتراضي
+/// التطبيق نفسه القاهرة (إحداثيات البديل في نفس الملف)، فالتخمين يتبعه.
+/// أي إزاحة أخرى — ومنها ‎+3:30 — بلا تخمين (null فيُستعمل UTC).
+@visibleForTesting
+String? fallbackTimeZoneNameForOffset(Duration offset) =>
+    offset == const Duration(hours: 2) || offset == const Duration(hours: 3)
+    ? 'Africa/Cairo'
+    : null;
+
 extension RafiqNotificationsResync on RafiqNotificationsService {
   /// إعادة الجدولة باستخدام الموقع المحفوظ (يُستعمل بعد منح الإذن).
   Future<void> resyncFromSavedLocation() async {
@@ -67,14 +82,8 @@ extension RafiqNotificationsResync on RafiqNotificationsService {
   }
 
   void _fallbackTimeZoneByOffset() {
-    final offset = DateTime.now().timeZoneOffset;
-    if (offset.inHours == 2) {
-      tz.setLocalLocation(tz.getLocation('Africa/Cairo'));
-    } else if (offset.inHours == 3) {
-      tz.setLocalLocation(tz.getLocation('Asia/Riyadh'));
-    } else {
-      tz.setLocalLocation(tz.UTC);
-    }
+    final name = fallbackTimeZoneNameForOffset(DateTime.now().timeZoneOffset);
+    tz.setLocalLocation(name == null ? tz.UTC : tz.getLocation(name));
   }
 
   Future<String> _getUserName() async {
