@@ -718,7 +718,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
   }
 
   /// مشاركة تعمل لكل درج إلا الحساب: ملاحظة/كبسولة مفتوحة نصًا،
-  /// وصورة/ملف نسخة مؤقتة مفكوكة تُمسح عند القفل.
+  /// وصورة/ملف نسخة مؤقتة مفكوكة تُمسح بعد المشاركة (M-06).
   Future<void> _shareItem(Vault2Item item) async {
     final l10n = AppLocalizations.of(context);
     if (item.kind == Vault2Kind.account) return;
@@ -747,6 +747,9 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     } catch (e) {
       _toast(l10n.vaultShareFailed);
     } finally {
+      // النسخة المفكوكة لا تبقى في الكاش بعد انتهاء المشاركة
+      // (M-06)؛ القتل أثناءها يكنسه init الجلسة التالية.
+      await _store.clearExportTemp();
       _pauseLock = false;
       _armAutoLock();
     }
