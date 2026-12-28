@@ -12,6 +12,12 @@ void main() {
       .readAsStringSync();
   final screen = File('lib/features/media/media_viewer_screen.dart')
       .readAsStringSync();
+  final trash = File('lib/features/media/gallery_trash.dart')
+      .readAsStringSync();
+  final helperFrom = trash.indexOf(
+    'Future<BulkOutcome> moveAssetsToTrashWithJournal',
+  );
+  final helper = helperFrom >= 0 ? trash.substring(helperFrom) : '';
 
   final from = actions.indexOf('Future<void> _deleteCurrent');
   final to = actions.indexOf('void _goToNext', from);
@@ -30,16 +36,28 @@ void main() {
   });
 
   test('النقل للسلة يسجّل السجل وينظّف المصغّرات ويبقي التنظيم', () {
+    // GAL-15: التسجيل انتقل للمساعد المشترك مع المعرض، فالعارض
+    // يستدعيه ولا يكتب السجل بنفسه بعد النقل كما كان.
+    expect(body, contains('moveAssetsToTrashWithJournal'));
     expect(body, contains('moveToTrash'));
-    expect(body, contains('GalleryTrashStore'));
-    expect(body, contains('TrashRecord.fromAsset'));
+    expect(body, contains('TrashJournalWriteException'));
     expect(body, contains('ThumbCache.instance.invalidate'));
     expect(body, contains('galleryTrashUnsupported'));
     expect(body, contains('galleryTrashedNone'));
-    // التسجيل بعد نجاح النظام فقط، لا قبله.
+    // داخل المساعد: السجل المعلّق يُكتب قبل طلب نقل النظام (لا
+    // بعده كما كان، حتى لا يضيع لو انقطع العمل بينهما)، ثم
+    // يُحسم بعد رد النظام.
+    expect(helper, isNotEmpty, reason: 'missing trash journal helper');
+    expect(helper, contains('GalleryTrashStore'));
+    expect(helper, contains('TrashRecord.fromAsset'));
+    expect(helper, contains('pending: true'));
     expect(
-      body.indexOf('moveToTrash'),
-      lessThan(body.indexOf('TrashRecord.fromAsset')),
+      helper.indexOf('addPending'),
+      lessThan(helper.indexOf('await moveToTrash(items)')),
+    );
+    expect(
+      helper.indexOf('await moveToTrash(items)'),
+      lessThan(helper.indexOf('settlePending')),
     );
   });
 

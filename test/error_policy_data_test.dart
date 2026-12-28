@@ -236,7 +236,12 @@ void main() {
       'lib/core/vault_visibility.dart': ['vault:visibility-load'],
       'lib/features/media/gallery_collage.dart': ['media:collage-decode'],
       'lib/features/media/gallery_organize.dart': ['media:organize-decode'],
-      'lib/features/media/gallery_trash.dart': ['media:trash-decode'],
+      'lib/features/media/gallery_trash.dart': [
+        'media:trash-decode',
+        'media:trash-recover',
+        'media:trash-journal',
+        'media:trash-journal',
+      ],
       'lib/features/media/media_file_info.dart': [
         'media:exif-gps-probe',
         'media:tiff-gps-probe',

@@ -4,15 +4,50 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/features/media/gallery_trash.dart';
 
-TrashRecord _record(String id, {int trashedAtMs = 1000, int typeInt = 1}) =>
-    TrashRecord(
-      id: id,
-      typeInt: typeInt,
-      title: 'IMG_$id.jpg',
-      width: 100,
-      height: 200,
-      trashedAtMs: trashedAtMs,
-    );
+TrashRecord _record(
+  String id, {
+  int trashedAtMs = 1000,
+  int typeInt = 1,
+  bool pending = false,
+}) => TrashRecord(
+  id: id,
+  typeInt: typeInt,
+  title: 'IMG_$id.jpg',
+  width: 100,
+  height: 200,
+  trashedAtMs: trashedAtMs,
+  pending: pending,
+);
+
+AssetEntity _asset(String id) => AssetEntity(
+  id: id,
+  typeInt: 1,
+  width: 100,
+  height: 200,
+  title: 'IMG_$id.jpg',
+);
+
+/// مخزن يفشل في كتابة السجل المعلّق: يجب ألا يُطلب نقل النظام أصلًا.
+class _JournalFailStore extends GalleryTrashStore {
+  const _JournalFailStore();
+
+  @override
+  Future<List<TrashRecord>> addPending(List<TrashRecord> records) async =>
+      throw StateError('journal write failed');
+}
+
+/// مخزن يفشل في التأكيد بعد نجاح النقل (يحاكي قتل التطبيق بعده):
+/// المعلّق يبقى ليسترده فتح السلة، ولا تُعلن العملية فاشلة.
+class _SettleFailStore extends GalleryTrashStore {
+  const _SettleFailStore();
+
+  @override
+  Future<List<TrashRecord>> settlePending(
+    List<TrashRecord> journal,
+    BulkOutcome outcome, {
+    DateTime? now,
+  }) async => throw StateError('settle failed');
+}
 
 void main() {
   group('bulkOutcome — نتيجة جماعية صادقة', () {
@@ -157,5 +192,147 @@ void main() {
         );
       },
     );
+  });
+
+  group('GAL-15 — سجل معلّق قبل نقل النظام', () {
+    test('المعلّق يذهب ويعود، والسجل القديم بلا علم = مؤكد', () {
+      final decoded = decodeTrashRecords(
+        encodeTrashRecords([_record('1', pending: true), _record('2')]),
+      );
+      expect(decoded.firstWhere((r) => r.id == '1').pending, isTrue);
+      expect(decoded.firstWhere((r) => r.id == '2').pending, isFalse);
+      final legacy = decodeTrashRecords(
+        '[{"id":"3","type":1,"title":"a.jpg","trashedAt":2000}]',
+      );
+      expect(legacy.single.pending, isFalse);
+    });
+
+    test('تكرار المعرّف: المؤكد يغلب معلّقًا أحدث فلا يُنزَّل', () {
+      final decoded = decodeTrashRecords(
+        encodeTrashRecords([
+          _record('1', trashedAtMs: 1000),
+          _record('1', trashedAtMs: 9000, pending: true),
+        ]),
+      );
+      expect(decoded, hasLength(1));
+      expect(decoded.single.pending, isFalse);
+    });
+
+    test('السجل المعلّق مكتوب قبل طلب النقل، والنجاح الجزئي يؤكد '
+        'الناجح وحده وينظّف الباقي', () async {
+      SharedPreferences.setMockInitialValues({});
+      const store = GalleryTrashStore();
+      var journalSeenBeforeMove = false;
+      final outcome = await moveAssetsToTrashWithJournal(
+        items: [_asset('1'), _asset('2')],
+        store: store,
+        moveToTrash: (items) async {
+          final during = await store.load();
+          journalSeenBeforeMove =
+              during.length == 2 && during.every((r) => r.pending);
+          return ['2'];
+        },
+      );
+      expect(journalSeenBeforeMove, isTrue);
+      expect(outcome.doneIds, ['2']);
+      expect(outcome.remainingIds, ['1']);
+      final after = await store.load();
+      expect(after.map((r) => r.id), ['2']);
+      expect(after.single.pending, isFalse);
+    });
+
+    test('رفض موافقة النظام (قائمة فارغة) ينظّف المعلّق كله', () async {
+      SharedPreferences.setMockInitialValues({});
+      const store = GalleryTrashStore();
+      final outcome = await moveAssetsToTrashWithJournal(
+        items: [_asset('1')],
+        store: store,
+        moveToTrash: (_) async => const [],
+      );
+      expect(outcome.noneDone, isTrue);
+      expect(await store.load(), isEmpty);
+    });
+
+    test('استثناء النقل يتراجع عن المعلّق ولا يمس مؤكدًا سابقًا', () async {
+      SharedPreferences.setMockInitialValues({});
+      const store = GalleryTrashStore();
+      await store.add([_record('1'), _record('9')]);
+      await expectLater(
+        moveAssetsToTrashWithJournal(
+          items: [_asset('1'), _asset('2')],
+          store: store,
+          moveToTrash: (_) async => throw StateError('system refused'),
+        ),
+        throwsStateError,
+      );
+      final after = await store.load();
+      expect(after.map((r) => r.id).toSet(), {'1', '9'});
+      expect(after.every((r) => !r.pending), isTrue);
+    });
+
+    test('فشل كتابة المعلّق يمنع طلب نقل النظام أصلًا', () async {
+      SharedPreferences.setMockInitialValues({});
+      var moveCalled = false;
+      await expectLater(
+        moveAssetsToTrashWithJournal(
+          items: [_asset('1')],
+          store: const _JournalFailStore(),
+          moveToTrash: (_) async {
+            moveCalled = true;
+            return ['1'];
+          },
+        ),
+        throwsA(isA<TrashJournalWriteException>()),
+      );
+      expect(moveCalled, isFalse);
+    });
+
+    test('فشل التأكيد بعد نجاح النقل لا يفقد السجل: المعلّق يبقى '
+        'والاسترداد يؤكده بلا تكرار', () async {
+      SharedPreferences.setMockInitialValues({});
+      final outcome = await moveAssetsToTrashWithJournal(
+        items: [_asset('1')],
+        store: const _SettleFailStore(),
+        moveToTrash: (_) async => ['1'],
+      );
+      expect(outcome.allDone, isTrue);
+      const store = GalleryTrashStore();
+      expect((await store.load()).single.pending, isTrue);
+      final recovered = await store.recoverPending(
+        isTrashedLookup: (_) async => true,
+      );
+      expect(recovered, hasLength(1));
+      expect(recovered.single.pending, isFalse);
+      // استرداد ثانٍ لا يكرر ولا يغير شيئًا.
+      final again = await store.recoverPending(
+        isTrashedLookup: (_) async => true,
+      );
+      expect(again, hasLength(1));
+      expect(again.single.pending, isFalse);
+    });
+
+    test('الاسترداد: حيّ غير منقول يُحذف معلّقه، والمجهول يبقى مؤكدًا، '
+        'وخطأ الفحص يبقيه معلّقًا لمحاولة لاحقة', () async {
+      SharedPreferences.setMockInitialValues({});
+      const store = GalleryTrashStore();
+      await store.addPending([
+        _record('alive'),
+        _record('unknown'),
+        _record('error'),
+      ]);
+      await store.add([_record('confirmed')]);
+      final recovered = await store.recoverPending(
+        isTrashedLookup: (id) async {
+          if (id == 'alive') return false;
+          if (id == 'error') throw StateError('no permission');
+          return null;
+        },
+      );
+      final byId = {for (final r in recovered) r.id: r};
+      expect(byId.keys.toSet(), {'unknown', 'error', 'confirmed'});
+      expect(byId['unknown']!.pending, isFalse);
+      expect(byId['error']!.pending, isTrue);
+      expect(byId['confirmed']!.pending, isFalse);
+    });
   });
 }

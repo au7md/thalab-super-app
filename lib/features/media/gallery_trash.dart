@@ -15,8 +15,14 @@ import '../../core/error_log.dart';
 /// لماذا سجل محلي؟ العناصر المنقولة للسلة تختفي من استعلامات MediaStore
 /// العادية فلا يمكن إعادة جلبها، لكن `restoreFromTrash`/`deleteWithIds`
 /// يحتاجان المعرّفات (ونوع الوسيط) فقط. نحفظ إذن سجلًا صغيرًا لكل عنصر
-/// نقلناه نحن فعلًا (لا نسجل إلا ما أعاده النظام في قائمة النجاح)،
-/// ونعيد بناء AssetEntity من السجل عند الاستعادة/الحذف.
+/// نقلناه نحن فعلًا، ونعيد بناء AssetEntity من السجل عند الاستعادة/الحذف.
+///
+/// GAL-15 — السجل يُكتب «معلّقًا» (pending) قبل طلب نقل النظام لا بعده:
+/// الكتابة بعد النقل كانت تضيع لو قُتل التطبيق أو فشلت الكتابة أو غادرت
+/// الشاشة بينهما، فيبقى العنصر في سلة النظام بلا سجل استعادة عندنا.
+/// بعد رد النظام: الناجح يُؤكَّد، والباقي (رفض موافقة/فشل جزئي) يُنظَّف
+/// معلّقه، والاستثناء يتراجع عن المعلّق كله. معلّق نجا من قتل التطبيق
+/// يُسترد عند فتح شاشة السلة بفحص MediaStore (انظر recoverPending).
 ///
 /// حدود صادقة:
 /// - السلة هنا تعرض ما نقله الثعلب فقط؛ ما حُذف من تطبيقات أخرى لا يظهر.
@@ -95,6 +101,11 @@ class TrashRecord {
   final int? createDateSecond;
   final int trashedAtMs;
 
+  /// GAL-15: سجل كُتب قبل طلب نقل النظام ولم يُؤكَّد بعد. المؤكد
+  /// (false) هو الأصل؛ المعلّق لا يبقى إلا لو انقطع العمل بين
+  /// الكتابة ورد النظام، فيُسترد عند فتح السلة.
+  final bool pending;
+
   const TrashRecord({
     required this.id,
     required this.typeInt,
@@ -104,9 +115,14 @@ class TrashRecord {
     this.durationSec = 0,
     this.createDateSecond,
     required this.trashedAtMs,
+    this.pending = false,
   });
 
-  factory TrashRecord.fromAsset(AssetEntity asset, DateTime now) => TrashRecord(
+  factory TrashRecord.fromAsset(
+    AssetEntity asset,
+    DateTime now, {
+    bool pending = false,
+  }) => TrashRecord(
     id: asset.id,
     typeInt: asset.typeInt,
     title: asset.title ?? '',
@@ -115,6 +131,19 @@ class TrashRecord {
     durationSec: asset.duration,
     createDateSecond: asset.createDateSecond,
     trashedAtMs: now.millisecondsSinceEpoch,
+    pending: pending,
+  );
+
+  TrashRecord copyWith({bool? pending, int? trashedAtMs}) => TrashRecord(
+    id: id,
+    typeInt: typeInt,
+    title: title,
+    width: width,
+    height: height,
+    durationSec: durationSec,
+    createDateSecond: createDateSecond,
+    trashedAtMs: trashedAtMs ?? this.trashedAtMs,
+    pending: pending ?? this.pending,
   );
 
   bool get isVideo => typeInt == AssetType.video.index;
@@ -155,6 +184,7 @@ class TrashRecord {
     'dur': durationSec,
     if (createDateSecond != null) 'created': createDateSecond,
     'trashedAt': trashedAtMs,
+    if (pending) 'pending': true,
   };
 
   /// فك متسامح: أي سجل مشوّه يُرفض وحده ولا يوقع باقي السلة.
@@ -175,6 +205,8 @@ class TrashRecord {
       durationSec: asInt(raw['dur']),
       createDateSecond: created is num ? created.toInt() : null,
       trashedAtMs: trashedAt,
+      // سجلات ما قبل GAL-15 بلا علم = مؤكدة كما كانت.
+      pending: raw['pending'] == true,
     );
   }
 }
@@ -183,7 +215,8 @@ String encodeTrashRecords(List<TrashRecord> records) =>
     jsonEncode(records.map((r) => r.toJson()).toList());
 
 /// فك متسامح: نص تالف = سلة فارغة، سجلات مشوّهة تُتخطى، والتكرار
-/// بالمعرّف يُحسم للأحدث نقلًا. الناتج مرتب الأحدث نقلًا أولًا.
+/// بالمعرّف يُحسم للأحدث نقلًا — إلا أن المؤكد يغلب المعلّق دائمًا
+/// فلا يُنزَّل سجل ثبت نقله بمعلّق أحدث. الناتج مرتب الأحدث أولًا.
 List<TrashRecord> decodeTrashRecords(String? raw) {
   if (raw == null || raw.isEmpty) return const [];
   Object? parsed;
@@ -206,7 +239,10 @@ List<TrashRecord> decodeTrashRecords(String? raw) {
     final record = TrashRecord.fromJson(entry);
     if (record == null) continue;
     final existing = byId[record.id];
-    if (existing == null || record.trashedAtMs >= existing.trashedAtMs) {
+    if (existing == null ||
+        (existing.pending && !record.pending) ||
+        (existing.pending == record.pending &&
+            record.trashedAtMs >= existing.trashedAtMs)) {
       byId[record.id] = record;
     }
   }
@@ -293,4 +329,164 @@ class GalleryTrashStore {
     await save(kept);
     return kept;
   }
+
+  /// GAL-15: كتابة السجل المعلّق قبل طلب نقل النظام. مؤكد سابق
+  /// لنفس المعرّف لا يُنزَّل لمعلّق (حسم الفك يضمنه).
+  Future<List<TrashRecord>> addPending(List<TrashRecord> records) =>
+      add(records.map((r) => r.copyWith(pending: true)).toList());
+
+  /// GAL-15: حسم المعلّق بعد رد النظام — الناجح يُؤكَّد (ويُدرج
+  /// مؤكدًا من السجل لو غاب لسبب ما)، والباقي يُحذف معلّقه وحده؛
+  /// مؤكد سابق لا يُمس في الحالتين.
+  Future<List<TrashRecord>> settlePending(
+    List<TrashRecord> journal,
+    BulkOutcome outcome, {
+    DateTime? now,
+  }) async {
+    final done = outcome.doneIds.toSet();
+    final remaining = outcome.remainingIds.toSet();
+    final settledAtMs = (now ?? DateTime.now()).millisecondsSinceEpoch;
+    final out = <TrashRecord>[];
+    final seen = <String>{};
+    for (final record in await load()) {
+      seen.add(record.id);
+      if (!record.pending) {
+        out.add(record);
+      } else if (done.contains(record.id)) {
+        out.add(record.copyWith(pending: false, trashedAtMs: settledAtMs));
+      } else if (!remaining.contains(record.id)) {
+        out.add(record);
+      }
+      // معلّق باقٍ (رفض/فشل جزئي): يُنظَّف فلا يظهر في السلة وهمًا.
+    }
+    for (final record in journal) {
+      if (done.contains(record.id) && !seen.contains(record.id)) {
+        out.add(record.copyWith(pending: false, trashedAtMs: settledAtMs));
+      }
+    }
+    final sorted = decodeTrashRecords(encodeTrashRecords(out));
+    await save(sorted);
+    return sorted;
+  }
+
+  /// GAL-15: تراجع عن المعلّق وحده عند استثناء النقل؛ مؤكد سابق
+  /// لنفس المعرّف يبقى كما هو.
+  Future<List<TrashRecord>> rollbackPending(Iterable<String> ids) async {
+    final drop = ids.toSet();
+    final kept = (await load())
+        .where((r) => !(r.pending && drop.contains(r.id)))
+        .toList();
+    await save(kept);
+    return kept;
+  }
+
+  /// GAL-15: استرداد معلّق نجا من انقطاع (قتل التطبيق أثناء حوار
+  /// النظام أو بعده قبل التأكيد). [isTrashedLookup] يعيد: true =
+  /// في سلة النظام فعلًا فيُؤكَّد، false = حيّ غير منقول (الرفض
+  /// سبق القتل) فيُحذف معلّقه فلا يتكرر في المعرض والسلة، null =
+  /// غير موجود/مجهول (منقول مخفي، أو حذفه النظام نهائيًا، أو وصول
+  /// محدود) فيُؤكَّد ويبقى «نسيان السجل» مخرجه الصريح — لا فقد
+  /// صامت. خطأ الفحص يبقيه معلّقًا لمحاولة عند الفتح التالي.
+  Future<List<TrashRecord>> recoverPending({
+    required Future<bool?> Function(String id) isTrashedLookup,
+  }) async {
+    final records = await load();
+    if (!records.any((r) => r.pending)) return records;
+    final out = <TrashRecord>[];
+    var changed = false;
+    for (final record in records) {
+      if (!record.pending) {
+        out.add(record);
+        continue;
+      }
+      bool? trashed;
+      try {
+        trashed = await isTrashedLookup(record.id);
+      } catch (e, s) {
+        // خطأ الفحص يبقيه معلّقًا لمحاولة عند الفتح التالي.
+        ErrorLog.instance.record(
+          'media: trash pending lookup failed',
+          s,
+          kind: 'media',
+          where: 'media:trash-recover',
+          errorType: '${e.runtimeType}',
+        );
+        out.add(record);
+        continue;
+      }
+      changed = true;
+      if (trashed == false) continue;
+      out.add(record.copyWith(pending: false));
+    }
+    final sorted = decodeTrashRecords(encodeTrashRecords(out));
+    if (changed) await save(sorted);
+    return sorted;
+  }
+}
+
+/// GAL-15: فشلت كتابة السجل المعلّق فلم يُطلب نقل النظام أصلًا —
+/// مميَّز عن فشل النقل نفسه لتعرض الواجهة «لم يُنقل شيء» بصدق
+/// لا «غير مدعوم».
+class TrashJournalWriteException implements Exception {
+  final Object cause;
+  const TrashJournalWriteException(this.cause);
+
+  @override
+  String toString() => 'TrashJournalWriteException: $cause';
+}
+
+/// GAL-15: نقل للسلة بسجل معلّق مكتوب قبل طلب النظام — المسار
+/// المشترك بين تحديد المعرض والعارض فلا يفترقان.
+///
+/// - فشل كتابة المعلّق يرمي قبل أي طلب للنظام: لا نقل بلا سجل.
+/// - استثناء النقل يتراجع عن المعلّق ثم يعيد الرمي كما هو.
+/// - رفض الموافقة/الفشل الجزئي يظهر في [BulkOutcome] ويُنظَّف
+///   معلّق الباقي وحده.
+/// - فشل التأكيد بعد نجاح النظام لا يرمي ولا يفقد: المعلّق يبقى
+///   ويؤكده استرداد فتح السلة، والنتيجة تعلن ما فعله النظام فعلًا.
+Future<BulkOutcome> moveAssetsToTrashWithJournal({
+  required List<AssetEntity> items,
+  required Future<List<String>> Function(List<AssetEntity> items) moveToTrash,
+  GalleryTrashStore store = const GalleryTrashStore(),
+  DateTime Function() now = DateTime.now,
+}) async {
+  final journal = items
+      .map((a) => TrashRecord.fromAsset(a, now(), pending: true))
+      .toList();
+  try {
+    await store.addPending(journal);
+  } catch (e) {
+    throw TrashJournalWriteException(e);
+  }
+  final List<String> trashed;
+  try {
+    trashed = await moveToTrash(items);
+  } on Object {
+    try {
+      await store.rollbackPending(journal.map((r) => r.id));
+    } catch (e, s) {
+      // التراجع نفسه فشل: المعلّق يبقى ويحسمه استرداد فتح السلة.
+      ErrorLog.instance.record(
+        'media: trash pending rollback failed',
+        s,
+        kind: 'media',
+        where: 'media:trash-journal',
+        errorType: '${e.runtimeType}',
+      );
+    }
+    rethrow;
+  }
+  final outcome = bulkOutcome(items.map((a) => a.id).toList(), trashed);
+  try {
+    await store.settlePending(journal, outcome, now: now());
+  } catch (e, s) {
+    ErrorLog.instance.record(
+      'media: trash pending settle failed',
+      s,
+      kind: 'media',
+      where: 'media:trash-journal',
+      errorType: '${e.runtimeType}',
+    );
+  }
+  return outcome;
 }

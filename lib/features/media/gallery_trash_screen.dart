@@ -36,7 +36,14 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
   }
 
   Future<void> _load() async {
-    final records = await _store.load();
+    // GAL-15: حسم أي سجل معلّق نجا من انقطاع قبل العرض — حيّ غير
+    // منقول يُنظَّف، ومنقول/مجهول يُؤكَّد، فلا فقد ولا تكرار.
+    final records = await _store.recoverPending(
+      isTrashedLookup: (id) async {
+        final asset = await AssetEntity.fromId(id);
+        return asset?.isTrashed;
+      },
+    );
     if (!mounted) return;
     setState(() {
       _records = records;
