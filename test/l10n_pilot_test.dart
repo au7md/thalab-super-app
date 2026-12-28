@@ -2,6 +2,7 @@
 // العربية هي الافتراضي ونصوصها كما كانت حرفيًا، والإنجليزية تظهر فقط
 // باختيار صريح من الإعدادات ويُحفظ الاختيار.
 
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

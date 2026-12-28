@@ -1,6 +1,7 @@
 // ركن التلاوات: بحث القرّاء/السور، مفضلة وقوائم واستكمال
 // بحفظ محلي، وتسعة قرّاء من مصدرين موثقين، وشاشة الركن
 // تفتح بلا فيض.
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart' show Icons, TextField;
 
 import 'package:flutter_test/flutter_test.dart';

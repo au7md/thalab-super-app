@@ -6,7 +6,7 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 
-import '../lib/core/arabic_text.dart';
+import 'package:thalab_app/core/arabic_text.dart';
 
 import 'support/lib_source.dart';
 

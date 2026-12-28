@@ -4,6 +4,7 @@
 // كل الألوان الثانوية الفاتحة (< 2.8:1)؛ توكنا onAccent /
 // onAccentSecondary في ThalabAccentPreset هما المقدمة الصحيحة لكل لون.
 
+// ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

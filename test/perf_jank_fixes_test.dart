@@ -24,7 +24,7 @@ void main() {
               'quran_reader_page.dart',
               'quran_reader_search.dart',
             ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .map((f) => File('lib/features/rafiq/$f').readAsStringSync())
             .join('\n')
       : File(path).readAsStringSync();
 

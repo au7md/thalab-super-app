@@ -2,6 +2,7 @@
 // والإضافة وعدم الاستماع، خلط صادق لا يغيّر المجموعة، محطات
 // محفوظة كقواعد تدخل النسخة الاحتياطية، وعرض موطّن مدمج بالبحث
 // والمفضلة والبحث الشامل.
+// ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

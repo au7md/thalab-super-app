@@ -7,7 +7,7 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../lib/core/corrupt_json_quarantine.dart';
+import 'package:thalab_app/core/corrupt_json_quarantine.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

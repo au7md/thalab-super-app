@@ -3,6 +3,7 @@
 // وفرق التواريخ منه)، وتدفقات الشاشتين بحفظ محلي حقيقي
 // بمفاتيح موحّدة واحدة (more_sadaqah_*).
 
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -352,10 +353,8 @@ void main() {
           supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
           localizationsDelegates: const [
             AppLocalizations.delegate,
-            // ignore: deprecated_member_use
             GlobalMaterialLocalizations.delegate,
             GlobalWidgetsLocalizations.delegate,
-            // ignore: deprecated_member_use
             GlobalCupertinoLocalizations.delegate,
           ],
           builder: (context, child) => MediaQuery(

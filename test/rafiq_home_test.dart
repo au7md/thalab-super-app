@@ -1,6 +1,7 @@
 // تبويب رفيق الرئيسي: عدّاد الصلاة + ستة أبواب فقط (مصحف، أذكار،
 // بنتو v15: مصحف طويل وجنبه أذكار/سبحة، قبلة/تقويم، رمضان، رفيقي، ملخص.
 
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,6 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/rafiq/rafiq_tab.dart';
-import 'package:thalab_app/main.dart';
 
 import 'support/screen_harness.dart';
 

@@ -1,5 +1,6 @@
 // إحصاء الاستماع: عدّ صادق بعتبة استماع فعلي، فكّ متسامح للبيانات
 // المشوّهة، قرار نسخة احتياطية يجرّد المسارات، وعرض موطّن.
+// ignore_for_file: deprecated_member_use
 import 'dart:convert';
 
 import 'package:flutter/material.dart';

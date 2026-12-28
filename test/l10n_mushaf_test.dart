@@ -2,6 +2,7 @@
 // عربية صلبة — اسم السورة ونص الآية يبقيان عربيًا من بيانات
 // المصحف، وإطار الواجهة حولهما فقط هو المترجم.
 
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';

@@ -1,6 +1,7 @@
 // دلالات PressableScale: زر معلن لقارئ الشاشة، قابل للتفعيل دلاليًا
 // وبلوحة المفاتيح، ومعطّل معلن عند غياب أي إجراء — من غير تغيير بصري.
 
+// ignore_for_file: deprecated_member_use
 import 'dart:ui' show Tristate;
 
 import 'package:flutter/material.dart';
