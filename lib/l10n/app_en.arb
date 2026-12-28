@@ -2461,8 +2461,6 @@
   },
   "galleryWeekdayMonday": "Monday",
   "galleryViewerDeleteTitle": "Delete from device?",
-  "galleryViewerDeleteVideoBody": "This video will be permanently deleted from your device.",
-  "galleryViewerDeletePhotoBody": "This photo will be permanently deleted from your device.",
   "galleryViewerDeleteFailed": "The file was not deleted",
   "galleryViewerSlideshowRunning": "Slideshow running — tap the screen to stop",
   "galleryViewerOpenWithFailed": "Couldn't open the file",

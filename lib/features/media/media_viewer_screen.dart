@@ -34,6 +34,8 @@ import 'package:pdf/widgets.dart' as pw;
 
 import '../music/music_controller.dart';
 import 'media_events.dart';
+import 'gallery_trash.dart';
+import 'media_thumb_cache.dart';
 import 'photo_editor_screen.dart';
 import 'system_volume.dart';
 import 'video_playback_logic.dart';

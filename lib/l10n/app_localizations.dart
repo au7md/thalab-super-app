@@ -9077,18 +9077,6 @@ abstract class AppLocalizations {
   /// **'حذف من الجهاز؟'**
   String get galleryViewerDeleteTitle;
 
-  /// No description provided for @galleryViewerDeleteVideoBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيتم حذف هذا الفيديو نهائيًا من جهازك.'**
-  String get galleryViewerDeleteVideoBody;
-
-  /// No description provided for @galleryViewerDeletePhotoBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'سيتم حذف هذه الصورة نهائيًا من جهازك.'**
-  String get galleryViewerDeletePhotoBody;
-
   /// No description provided for @galleryViewerDeleteFailed.
   ///
   /// In ar, this message translates to:
