@@ -825,6 +825,21 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           ) ??
           '';
       if (exported.isEmpty) throw Exception('export failed');
+      // الفصول تنتقل للناتج الجديد بمفتاح اسمه الفعلي: التصدير
+      // يرجع المسار الحقيقي (النظام قد يضيف (1) عند التصادم)،
+      // فالحفظ بالاسم المطلوب يعلّقها بملف آخر. قصّ الحفظ يعيد
+      // تخطيطها على النطاق المحفوظ، والحفظ كما هو يبقيها.
+      await AudioStudioUtils.saveBookmarks(
+        exported,
+        willEdit
+            ? remapBookmarksAfterEdit(
+                bookmarks: _bookmarks,
+                mode: 'keep',
+                start: _start,
+                end: _end,
+              )
+            : _bookmarks,
+      );
       messenger.showSnackBar(SnackBar(content: Text(l10n.trimmerSaved)));
       nav.pop(true);
     } catch (e) {
