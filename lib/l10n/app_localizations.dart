@@ -9233,6 +9233,12 @@ abstract class AppLocalizations {
   /// **'تعذّر تشغيل هذا الفيديو'**
   String get galleryViewerVideoPlayFailed;
 
+  /// No description provided for @galleryViewerVideoUnsupportedFormat.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تشغيل هذا الفيديو — قد تكون صيغته غير مدعومة على هذا الجهاز'**
+  String get galleryViewerVideoUnsupportedFormat;
+
   /// No description provided for @galleryViewerPortraitView.
   ///
   /// In ar, this message translates to:

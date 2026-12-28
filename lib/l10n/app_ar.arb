@@ -3470,6 +3470,7 @@
     }
   },
   "galleryViewerVideoPlayFailed": "تعذّر تشغيل هذا الفيديو",
+  "galleryViewerVideoUnsupportedFormat": "تعذّر تشغيل هذا الفيديو — قد تكون صيغته غير مدعومة على هذا الجهاز",
   "galleryViewerPortraitView": "عرض عمودي",
   "galleryViewerRotateScreen": "تدوير الشاشة",
   "galleryViewerPlaybackOptions": "خيارات التشغيل",
