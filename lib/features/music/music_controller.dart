@@ -175,6 +175,10 @@ class MusicController extends ChangeNotifier {
   int _pendingAutoplayGen = 0;
   int _lastPersistSec = -1;
 
+  /// آخر دفع لإشعار الوسائط؛ التصحيح الدوري لموضعه أثناء
+  /// التشغيل يقاس منه (AUD-11) كما في التلاوات.
+  DateTime _lastMediaPush = DateTime.fromMillisecondsSinceEpoch(0);
+
   // ---------------- المؤقّت ----------------
   Timer? _sleepTimer;
   DateTime? _sleepDeadline;
