@@ -108,6 +108,35 @@ void main() {
       );
     });
 
+    test('AUD-20: سماح 10% له سقف فلا يمر ناتج طويل مقتطع', () {
+      // تحت السقف تبقى النسبة كما هي: 40 ثانية سماحها 4.
+      expect(editedDurationPlausible(expectedSec: 40, actualSec: 36.5), isTrue);
+      expect(
+        editedDurationPlausible(expectedSec: 40, actualSec: 35.5),
+        isFalse,
+      );
+      // عند 50 ثانية يبلغ السماح سقفه 5 ثوانٍ ويقف عنده.
+      expect(editedDurationPlausible(expectedSec: 50, actualSec: 45), isTrue);
+      expect(
+        editedDurationPlausible(expectedSec: 50, actualSec: 44.9),
+        isFalse,
+      );
+      // ناتج ساعة ناقص 6 ثوانٍ كان يمر بسماح 360 ثانية؛ الآن مرفوض،
+      // ونقص داخل السقف (4.5) ما زال مقبولًا لهامش الإطارات والتقريب.
+      expect(
+        editedDurationPlausible(expectedSec: 3600, actualSec: 3594),
+        isFalse,
+      );
+      expect(
+        editedDurationPlausible(expectedSec: 3600, actualSec: 3595.5),
+        isTrue,
+      );
+      expect(
+        editedDurationPlausible(expectedSec: 3600, actualSec: 3606),
+        isFalse,
+      );
+    });
+
     test('العلامات تُعاد موضعتها بعد التحرير', () {
       expect(
         remapBookmarksAfterEdit(
