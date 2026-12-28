@@ -1280,12 +1280,11 @@
   "galleryMemoryYearsAgoTwo": "2 years ago",
   "galleryMemoryYearsAgoMany": "{years} years ago",
   "galleryMemorySectionSemantic": "{label}, {count} items",
-  "galleryDuplicatesEmpty": "No duplicates shown in the loaded library — run \u201cScan by size + verify samples\u201d to also look for renamed copies.",
+  "galleryDuplicatesEmpty": "No duplicates shown in the loaded library — run “Scan by size + verify samples” to also look for renamed copies.",
   "galleryDuplicatesHeader": "{groups} possible-duplicate groups ({count} items)",
   "galleryDuplicatesNote": "Initial detection uses name, dimensions, duration and creation date, with no location, so these are possible, not confirmed, and can miss renamed copies. The optional scan fetches sizes only for items sharing dimensions, groups equal size + dimensions + duration, and shows them as duplicates only after a sample fingerprint from start, middle and end matches. Nothing is auto-deleted — review yourself; any deletion goes to the recoverable system trash.",
   "galleryDupReasonName": "Same base name and dimensions",
   "galleryDupReasonMoment": "Same creation moment and dimensions, different name",
-  "galleryDupReasonSize": "Same size, dimensions and sample fingerprint — most likely identical copies",
   "galleryDupGroupTitle": "Group of {count} items",
   "galleryDupKeepOldest": "Suggested to keep (oldest): {name}",
   "galleryDupKeepFavorite": "Suggested to keep (protected favorite): {name}",
@@ -5448,5 +5447,6 @@
   "settingsThemeModeSub": "Changes instantly, no confirmation",
   "moreHubAlarmNext": "Next",
   "moreHubAlarmVibrationOn": "Vibration on",
-  "backupSummaryAlarms": "Alarms"
+  "backupSummaryAlarms": "Alarms",
+  "galleryDupReasonSize": "Same size, dimensions and sample fingerprint — most likely identical copies"
 }

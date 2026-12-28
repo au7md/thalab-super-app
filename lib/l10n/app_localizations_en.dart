@@ -3225,10 +3225,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Same creation moment and dimensions, different name';
 
   @override
-  String get galleryDupReasonSize =>
-      'Same size, dimensions and sample fingerprint — most likely identical copies';
-
-  @override
   String galleryDupGroupTitle(String count) {
     return 'Group of $count items';
   }
@@ -10451,4 +10447,8 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get backupSummaryAlarms => 'Alarms';
+
+  @override
+  String get galleryDupReasonSize =>
+      'Same size, dimensions and sample fingerprint — most likely identical copies';
 }

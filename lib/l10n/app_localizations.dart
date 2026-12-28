@@ -5578,12 +5578,6 @@ abstract class AppLocalizations {
   /// **'نفس لحظة الإنشاء والأبعاد باسم مختلف'**
   String get galleryDupReasonMoment;
 
-  /// No description provided for @galleryDupReasonSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح'**
-  String get galleryDupReasonSize;
-
   /// No description provided for @galleryDupGroupTitle.
   ///
   /// In ar, this message translates to:
@@ -17998,6 +17992,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المنبّهات'**
   String get backupSummaryAlarms;
+
+  /// No description provided for @galleryDupReasonSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح'**
+  String get galleryDupReasonSize;
 }
 
 class _AppLocalizationsDelegate

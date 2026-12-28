@@ -3198,10 +3198,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryDupReasonMoment => 'نفس لحظة الإنشاء والأبعاد باسم مختلف';
 
   @override
-  String get galleryDupReasonSize =>
-      'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح';
-
-  @override
   String galleryDupGroupTitle(String count) {
     return 'مجموعة من $count عناصر';
   }
@@ -10358,4 +10354,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupSummaryAlarms => 'المنبّهات';
+
+  @override
+  String get galleryDupReasonSize =>
+      'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح';
 }
