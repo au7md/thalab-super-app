@@ -9,16 +9,18 @@ import 'package:flutter_test/flutter_test.dart';
 /// فجر اليوم بعد العشاء رغم أن القادم فجر الغد. التالي
 /// والذي بعده من كل الخانات المخزنة، والتمييز باللحظة نفسها.
 void main() {
-  const kotlinDir =
-      'android/app/src/main/kotlin/com/au7md/thalab_app';
+  const kotlinDir = 'android/app/src/main/kotlin/com/au7md/thalab_app';
   final store = File('$kotlinDir/ThalabWidgetStore.kt').readAsStringSync();
-  final widget =
-      File('$kotlinDir/ThalabPrayerCombinedWidget.kt').readAsStringSync();
+  final widget = File('$kotlinDir/ThalabPrayerCombinedWidget.kt')
+      .readAsStringSync();
 
   test('GEN-03: الخانة التالية من كل الخانات لا من اليوم', () {
     final at = store.indexOf('fun slotAfter');
-    expect(at, greaterThanOrEqualTo(0),
-        reason: 'لا توجد slotAfter في مخزن الويدجت');
+    expect(
+      at,
+      greaterThanOrEqualTo(0),
+      reason: 'لا توجد slotAfter في مخزن الويدجت',
+    );
     final body = store.substring(at, at + 220);
     expect(body, contains('slots(context).firstOrNull { it.atMs > afterMs }'));
     expect(body, isNot(contains('todaySlots')));
@@ -26,7 +28,10 @@ void main() {
 
   test('GEN-03: «بعدها» من slotAfter بلا التفاف لخانات اليوم', () {
     expect(widget, contains('ThalabWidgetStore.slotAfter(context, next.atMs)'));
-    expect(widget, isNot(contains('indexOfFirst { it.first == state.nextKey }')));
+    expect(
+      widget,
+      isNot(contains('indexOfFirst { it.first == state.nextKey }')),
+    );
     expect(widget, isNot(contains('state.today.firstOrNull()')));
   });
 
