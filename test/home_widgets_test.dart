@@ -680,6 +680,32 @@ void main() {
       expect(snapshot, isNot(contains('(7 أيام)')));
     });
 
+    test('GEN-08: عدّاد الويدجت النصي بأرقام لغة التطبيق', () {
+      // إخفاء الثواني يعرض ساعة:دقيقة نصيًا؛ كان التنسيق خامًا
+      // فيظهر بأرقام غربية حتى بالعربية، بينما المواقيت حوله
+      // مشرقية. يمر العدّاد عبر digits نفسها: مشرقية بالعربية
+      // وغربية بالإنجليزية، في الدرجات الثلاث كلها.
+      final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
+      expect(prayer, contains('context: Context,\n        views: RemoteViews,'));
+      expect(
+        prayer,
+        contains(
+          'ThalabWidgetStore.digits(\n'
+          '                    context,\n'
+          '                    "%d:%02d".format('
+          'totalMinutes / 60, totalMinutes % 60)\n'
+          '                )',
+        ),
+      );
+      for (final sp in ['42f', '38f', '30f']) {
+        expect(
+          prayer,
+          contains('bindCountdown(context, views, state, hasData, $sp)'),
+        );
+      }
+      expect(prayer, isNot(contains('bindCountdown(views, state')));
+    });
+
     test('قاعدة التخصيص في إعدادات المزيد وقابلة للبحث', () {
       final entry = kSettingsMap.singleWhere((e) => e.id == 'home_widgets');
       expect(entry.section, SettingsSection.appearanceLanguage);
