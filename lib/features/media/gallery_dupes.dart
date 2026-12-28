@@ -17,13 +17,53 @@ import 'gallery_organize.dart';
 /// حجم عينة واحدة من الملف عند التحقق (أول/وسط/آخر).
 const int galleryDupSampleBytes = 64 * 1024;
 
-/// دليل تحقق أصل واحد: حجمه الدقيق وبصمة عيناته. لا محتوى يُحفظ —
+/// دليل تحقق أصل واحد: حجمه الدقيق وبصمة عيناته وختم تعديله
+/// (الحجم + وقت تعديل الملف لحظة القراءة). لا محتوى يُحفظ —
 /// البصمة رقم لا يمكن عكسه لصورة، ولا تُخزَّن أصلًا (ذاكرة الشاشة).
+///
+/// الختم هو ما يُبطل الدليل (GAL-19): ملف تغيّر بعد التحقق — من
+/// محرر خارجي مثلًا — لا يبقى حكمه «متطابق على الأرجح» صالحًا
+/// لتحديد زائد قد يُحذف. [modifiedMillis] صفر يعني ختمًا غير
+/// معروف، ودليل كهذا لا يُعد صالحًا أبدًا فيُعاد التحقق منه.
 class GalleryDupEvidence {
   final int sizeBytes;
   final String fingerprint;
-  const GalleryDupEvidence(this.sizeBytes, this.fingerprint);
+
+  /// وقت تعديل الملف (millisecondsSinceEpoch) لحظة قراءة العينة.
+  final int modifiedMillis;
+  const GalleryDupEvidence(
+    this.sizeBytes,
+    this.fingerprint, [
+    this.modifiedMillis = 0,
+  ]);
 }
+
+/// هل ما زال [evidence] يصف الملف الحالي؟ يلزم تطابق الحجم ووقت
+/// التعديل معًا؛ اختلاف أيٍّ منهما — أو ختم مجهول — يُبطل الدليل.
+bool galleryDupEvidenceIsCurrent(
+  GalleryDupEvidence evidence, {
+  required int sizeBytes,
+  required int modifiedMillis,
+}) =>
+    evidence.modifiedMillis != 0 &&
+    evidence.sizeBytes == sizeBytes &&
+    evidence.modifiedMillis == modifiedMillis;
+
+/// مطابقة ختم الدليل لثانية تعديل MediaStore (DATE_MODIFIED
+/// بالثواني، وهي ما يعرفه AssetEntity بلا قراءة ملف): اختلاف
+/// الثانية يعني أن الملف تغيّر منذ التحقق فيُسقط الدليل عند
+/// إعادة تحميل المعرض. غياب الثانية (null/صفر) يُبطل أيضًا —
+/// الاتجاه الآمن إعادةُ التحقق لا حكمٌ بائت. حدّ صادق: تعديل
+/// داخل الثانية نفسها وبالحجم نفسه لا تلتقطه هذه المطابقة،
+/// ويلتقطه ختم الميلي ثانية عند إعادة التحقق الصريحة.
+bool galleryDupEvidenceMatchesSecond(
+  GalleryDupEvidence evidence,
+  int? modifiedSecond,
+) =>
+    evidence.modifiedMillis != 0 &&
+    modifiedSecond != null &&
+    modifiedSecond != 0 &&
+    evidence.modifiedMillis ~/ 1000 == modifiedSecond;
 
 /// حكم مجموعة بعد التحقق (أو قبله).
 enum GalleryDupVerdict {

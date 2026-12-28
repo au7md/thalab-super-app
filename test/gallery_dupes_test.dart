@@ -15,7 +15,8 @@ GalleryAssetMeta asset(
   height: 3000,
 );
 
-GalleryDupEvidence ev(int size, String fp) => GalleryDupEvidence(size, fp);
+GalleryDupEvidence ev(int size, String fp, [int modifiedMillis = 0]) =>
+    GalleryDupEvidence(size, fp, modifiedMillis);
 
 void main() {
   group('نطاقات العينة', () {
@@ -81,6 +82,60 @@ void main() {
         isNot(a),
       );
       expect(a.length, 16);
+    });
+  });
+
+  group('بطلان الدليل بتغير الملف (GAL-19)', () {
+    test('الدليل صالح فقط عند تطابق الحجم ووقت التعديل معًا', () {
+      final e = ev(1000, 'a', 1700000000123);
+      expect(
+        galleryDupEvidenceIsCurrent(
+          e,
+          sizeBytes: 1000,
+          modifiedMillis: 1700000000123,
+        ),
+        isTrue,
+      );
+      // تغير الحجم وحده أو وقت التعديل وحده يُبطل الدليل
+      expect(
+        galleryDupEvidenceIsCurrent(
+          e,
+          sizeBytes: 1001,
+          modifiedMillis: 1700000000123,
+        ),
+        isFalse,
+      );
+      expect(
+        galleryDupEvidenceIsCurrent(
+          e,
+          sizeBytes: 1000,
+          modifiedMillis: 1700000000456,
+        ),
+        isFalse,
+      );
+    });
+
+    test('دليل بلا وقت تعديل (صفر) لا يُعد صالحًا أبدًا', () {
+      expect(
+        galleryDupEvidenceIsCurrent(
+          ev(1000, 'a'),
+          sizeBytes: 1000,
+          modifiedMillis: 0,
+        ),
+        isFalse,
+      );
+    });
+
+    test('مطابقة ثانية التعديل: اختلاف الثانية يُبطل، وغيابها يُبطل', () {
+      final e = ev(1000, 'a', 1700000000123);
+      expect(galleryDupEvidenceMatchesSecond(e, 1700000000), isTrue);
+      expect(galleryDupEvidenceMatchesSecond(e, 1700000001), isFalse);
+      expect(galleryDupEvidenceMatchesSecond(e, null), isFalse);
+      expect(galleryDupEvidenceMatchesSecond(e, 0), isFalse);
+      expect(
+        galleryDupEvidenceMatchesSecond(ev(1000, 'a'), 1700000000),
+        isFalse,
+      );
     });
   });
 

@@ -168,7 +168,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
                         ),
                       ),
                       TextButton(
-                        onPressed: () => _verifyToken++,
+                        onPressed: _cancelDupVerify,
                         child: Text(l10n.commonCancel),
                       ),
                     ],
@@ -203,17 +203,53 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
     );
   }
 
-  /// مسح GAL-18 + تحقق، بضغطة صريحة فقط وقابل للإلغاء:
-  /// (1) جلب حجم من يشارك غيره الأبعاد والمدة فقط (بيانات وصفية
-  /// من MediaStore، بلا قراءة محتوى) وتجميع المتساوين حجمًا
-  /// وأبعادًا ومدة — فيدخل المعاد تسميته بتاريخ مختلف؛
-  /// (2) بصمة عينة (أول/وسط/آخر) لمرشحي الحجم والمجموعات
-  /// الوصفية فقط، فلا تُقرأ المكتبة كلها ولا يُعرض مرشح حجم
-  /// مكررًا قبل تطابق عينته. ما جُلب/قُرئ يبقى عند الإلغاء.
+  /// إسقاط أدلة أصول تغيّرت منذ التحقق (GAL-19): يُستدعى عند
+  /// كل إعادة تحميل للمعرض، فيبطل حكم «متطابق على الأرجح»
+  /// البائت قبل أن يتيح تحديد زائد. أصل غائب من القائمة
+  /// المحمّلة (تحميل جزئي) لا يُمسّ دليله — غيابه ليس تغيّرًا.
+  void _pruneStaleDupEvidence(List<AssetEntity> loaded) {
+    if (_dupEvidence.isEmpty && _dupUnreadable.isEmpty) return;
+    for (final asset in loaded) {
+      final evidence = _dupEvidence[asset.id];
+      if (evidence != null &&
+          !galleryDupEvidenceMatchesSecond(
+            evidence,
+            asset.modifiedDateSecond,
+          )) {
+        _dupEvidence.remove(asset.id);
+      }
+    }
+  }
+
+  /// إلغاء بضغطة المستخدم: قتل isolate التحقق فورًا وإعادة
+  /// حالة الواجهة ورسالة الإلغاء هنا، لأن حلقة الدفعة ستخرج
+  /// بـtoken مختلف ولن تلمس الحالة (GAL-19).
+  void _cancelDupVerify() {
+    _verifyToken++;
+    _dupVerifier?.cancel();
+    _dupVerifier = null;
+    if (_disposed || !mounted) return;
+    _refresh(() => _verifyingDups = false);
+    _snack(AppLocalizations.of(context).galleryDupVerifyCancelled);
+  }
+
+  /// مسح GAL-18 + تحقق GAL-19، بضغطة صريحة فقط وقابل للإلغاء
+  /// فورًا: (1) جلب `fileSize` لمتشابهي الأبعاد والمدة فقط
+  /// دفعات 32 وتجميع المتساوين حجمًا دقيقًا وأبعادًا ومدة —
+  /// فيدخل المعاد تسميته بتاريخ مختلف مرشحًا لا معروضًا؛
+  /// (2) بصمة عينة للمرشحين والمجموعات الوصفية في isolate
+  /// العامل بختم (حجم + وقت تعديل)، فلا يُعرض مرشح حجم
+  /// مكررًا قبل تطابق عينته، ولا تُقرأ المكتبة كلها.
+  /// ما جُلب/قُرئ يبقى عند الإلغاء.
   Future<void> _verifyDuplicates(List<GalleryDuplicateGroup> groups) async {
-    if (_verifyingDups) return;
     final l10n = AppLocalizations.of(context);
+    // بدء جديد يلغي أي تحقق جارٍ فعليًا (قتل isolate) بدل
+    // تركه يعمل خلف الدفعة الجديدة (GAL-19).
+    _dupVerifier?.cancel();
+    final token = ++_verifyToken;
     final byId = {for (final a in _allAssets) a.id: a};
+    // GAL-18: من يستحق جلب حجمه — من يشارك غيره الأبعاد والمدة
+    // فقط، ممن لا حجم معروفًا له من مسح سابق أو دليل تحقق.
     final metas = _allAssets.map(_assetMetaOf).toList();
     final sizeScan = galleryDupSizeScanCandidateIds(metas)
         .where(
@@ -222,26 +258,53 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
         .map((id) => byId[id])
         .whereType<AssetEntity>()
         .toList();
-    bool evidenceKnown(String id) => _dupEvidence.containsKey(id);
-    final knownEvidenceNeeded = <String>{
-      for (final g in groups) ...g.items.map((m) => m.id),
-      for (final g in findGalleryDuplicateCandidatesBySize(metas))
-        ...g.items.map((m) => m.id),
-    }.where((id) => !evidenceKnown(id)).length;
-    if (sizeScan.isEmpty && knownEvidenceNeeded == 0) {
+    // كل أعضاء المجموعات مرشحون، لا من لا دليل له فقط: صاحب
+    // الدليل يُفحص ختمه (حجم + وقت تعديل) في الـisolate، فإن
+    // تغيّر ملفه أُعيدت قراءته وبطل دليله القديم، وإن لم يتغير
+    // رجع unchanged بلا قراءة. ما تعذّرت قراءته سابقًا يُعاد
+    // محاولته بضغطة جديدة صريحة كما كان.
+    final seen = <String>{};
+    var candidates = <AssetEntity>[];
+    for (final group in groups) {
+      for (final item in group.items) {
+        final asset = byId[item.id];
+        if (asset != null && seen.add(asset.id)) candidates.add(asset);
+      }
+    }
+    // GAL-18: مرشحو حجم معروفين قبل المسح (حجم من مسح/دليل
+    // سابق) يدخلون فحص الختم نفسه ولو لم يظهروا وصفيًا.
+    for (final group in findGalleryDuplicateCandidatesBySize(metas)) {
+      for (final item in group.items) {
+        final asset = byId[item.id];
+        if (asset != null && seen.add(asset.id)) candidates.add(asset);
+      }
+    }
+    if (sizeScan.isEmpty && candidates.isEmpty) {
+      if (_verifyingDups) _refresh(() => _verifyingDups = false);
       _snack(l10n.galleryDupVerifyDone('${_dupEvidence.length}'));
       return;
     }
-    final token = ++_verifyToken;
-    var done = 0;
     _refresh(() {
+      _dupUnreadable.removeAll(candidates.map((a) => a.id));
       _verifyingDups = true;
       _verifyDone = 0;
-      _verifyTotal = sizeScan.length + knownEvidenceNeeded;
+      _verifyTotal = sizeScan.length + candidates.length;
     });
+    var done = 0;
+    void progress(void Function() apply) {
+      done++;
+      if (mounted && token == _verifyToken) {
+        _refresh(() {
+          apply();
+          _dupDataVersion++;
+          _verifyDone = done;
+        });
+      }
+    }
 
-    // (1) أحجام متشابهي الأبعاد فقط، دفعات صغيرة حتى لا تتحول
-    // مكتبة كبيرة إلى آلاف النداءات المتسلسلة أو دفعة واحدة ضاغطة.
+    // (1) GAL-18: أحجام متشابهي الأبعاد فقط، دفعات 32 حتى لا
+    // تتحول مكتبة كبيرة إلى آلاف النداءات المتسلسلة أو دفعة
+    // واحدة ضاغطة. بيانات وصفية من MediaStore بلا قراءة محتوى.
     const batchSize = 32;
     for (var i = 0; i < sizeScan.length; i += batchSize) {
       if (_disposed || token != _verifyToken) break;
@@ -249,95 +312,133 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
       final sizes = await Future.wait([
         for (final asset in batch) asset.fileSize.catchError((Object e) => 0),
       ]);
-      if (_disposed) break;
+      // ما جُلب يبقى حتى عند الإلغاء، بلا لمس حالة واجهة لم
+      // تعد تخص هذه الدفعة (إلغاء GAL-19 أعادها بنفسه).
+      for (var j = 0; j < batch.length; j++) {
+        // صفر = سُئل ولم يُعرف؛ يُحفظ حتى لا يُعاد سؤاله كل مرة.
+        _dupSizes[batch[j].id] = sizes[j] > 0 ? sizes[j] : 0;
+      }
+      _dupDataVersion++;
+      if (_disposed || token != _verifyToken) break;
       done += batch.length;
       if (mounted) {
-        _refresh(() {
-          for (var j = 0; j < batch.length; j++) {
-            // صفر = سُئل ولم يُعرف؛ يُحفظ حتى لا يُعاد سؤاله كل مرة.
-            _dupSizes[batch[j].id] = sizes[j] > 0 ? sizes[j] : 0;
-          }
-          _dupDataVersion++;
-          _verifyDone = done;
-        });
+        _refresh(() => _verifyDone = done);
       }
     }
 
-    // (2) عينة المرشحين فقط: مرشحو الحجم الجدد + الوصفية.
-    if (!_disposed && token == _verifyToken) {
+    // (2) مرشحو العينة بعد المسح: المعروضة وصفيًا/مؤكدة +
+    // الوصفية الطازجة + مرشحو الحجم الجدد، كلهم لفحص الختم
+    // والقراءة في isolate GAL-19 أدناه — ومرشح الحجم لا
+    // يُعرض قبل تطابق بصمته (confirmedGallerySizeDuplicates).
+    if (!_disposed && token == _verifyToken && sizeScan.isNotEmpty) {
       final freshMetas = _allAssets.map(_assetMetaOf).toList();
-      final candidateIds = <String>{
-        for (final g in findGalleryDuplicates(freshMetas))
-          ...g.items.map((m) => m.id),
-        for (final g in findGalleryDuplicateCandidatesBySize(freshMetas))
-          ...g.items.map((m) => m.id),
-      };
-      final candidates = candidateIds
-          .map((id) => byId[id])
-          .whereType<AssetEntity>()
-          // ما تعذّرت قراءته سابقًا يُعاد محاولته بضغطة جديدة صريحة
-          .where((a) => !_dupEvidence.containsKey(a.id))
-          .toList();
+      final freshSeen = <String>{};
+      final fresh = <AssetEntity>[];
+      for (final group in [
+        ...groups,
+        ...findGalleryDuplicates(freshMetas),
+        ...findGalleryDuplicateCandidatesBySize(freshMetas),
+      ]) {
+        for (final item in group.items) {
+          final asset = byId[item.id];
+          if (asset != null && freshSeen.add(asset.id)) fresh.add(asset);
+        }
+      }
+      candidates = fresh;
       if (mounted) {
         _refresh(() {
           _dupUnreadable.removeAll(candidates.map((a) => a.id));
           _verifyTotal = done + candidates.length;
         });
       }
-      for (final asset in candidates) {
-        if (_disposed || token != _verifyToken) break;
-        final evidence = await _readDupEvidence(asset);
-        if (_disposed || token != _verifyToken) break;
-        done++;
-        if (mounted) {
-          _refresh(() {
-            if (evidence != null) {
-              _dupEvidence[asset.id] = evidence;
-              _dupSizes[asset.id] = evidence.sizeBytes;
-            } else {
-              _dupUnreadable.add(asset.id);
-            }
-            _dupDataVersion++;
-            _verifyDone = done;
-          });
-        }
-      }
     }
-    if (_disposed || !mounted) return;
-    final cancelled = token != _verifyToken;
+
+    // حلّ المسارات وحده يبقى هنا (قناة المنصة)، والإلغاء بين
+    // الأصول؛ القراءة والبصمة كلها في isolate العامل بعدها.
+    final jobs = <GalleryDupVerifyJob>[];
+    for (final asset in candidates) {
+      if (_disposed || token != _verifyToken) break;
+      File? file;
+      try {
+        file = await asset.originFile ?? await asset.file;
+      } catch (e) {
+        debugPrint('dup evidence path ${asset.id}: $e');
+      }
+      if (_disposed || token != _verifyToken) break;
+      if (file == null) {
+        progress(() {
+          _dupEvidence.remove(asset.id);
+          _dupUnreadable.add(asset.id);
+        });
+        continue;
+      }
+      final known = _dupEvidence[asset.id];
+      jobs.add(
+        GalleryDupVerifyJob(
+          id: asset.id,
+          path: file.path,
+          knownSizeBytes: known?.sizeBytes,
+          knownModifiedMillis: known?.modifiedMillis,
+        ),
+      );
+    }
+    if (!_disposed && token == _verifyToken && jobs.isNotEmpty) {
+      final verifier = GalleryDupVerifier();
+      _dupVerifier = verifier;
+      await for (final result in verifier.run(jobs)) {
+        if (_disposed || token != _verifyToken) {
+          verifier.cancel();
+          break;
+        }
+        progress(() {
+          if (result.evidence != null) {
+            _dupEvidence[result.id] = result.evidence!;
+            _dupSizes[result.id] = result.evidence!.sizeBytes;
+          } else if (result.unreadable) {
+            // دليل سابق لملف لم يعد يُقرأ/تغيّر أثناء القراءة
+            // باطل: يُسقط ولا يبقى حكمه قائمًا.
+            _dupEvidence.remove(result.id);
+            _dupUnreadable.add(result.id);
+          }
+          // unchanged: الدليل السابق ما زال يصف الملف، يبقى.
+        });
+      }
+      if (identical(_dupVerifier, verifier)) _dupVerifier = null;
+    }
+    if (_disposed || !mounted || token != _verifyToken) {
+      // أُلغي (زر الإلغاء أعاد الحالة ورسالتها بنفسه) أو بدأت
+      // دفعة أحدث أو أُغلقت الشاشة: لا لمس لحالة لا تخص هذه
+      // الدفعة، ولا رسالة ختام كاذبة.
+      return;
+    }
     _refresh(() => _verifyingDups = false);
-    _snack(
-      cancelled
-          ? l10n.galleryDupVerifyCancelled
-          : l10n.galleryDupVerifyDone('$done'),
-    );
+    _snack(l10n.galleryDupVerifyDone('$done'));
   }
 
-  Future<GalleryDupEvidence?> _readDupEvidence(AssetEntity asset) async {
-    try {
-      final File? file = await asset.originFile ?? await asset.file;
-      if (file == null) return null;
-      final size = await file.length();
-      if (size <= 0) return null;
-      final chunks = <List<int>>[];
-      for (final (start, end) in galleryDupSampleRanges(size)) {
-        final bytes = <int>[];
-        await for (final part in file.openRead(start, end)) {
-          bytes.addAll(part);
-          if (bytes.length > end - start) break;
-        }
-        if (bytes.length != end - start) return null; // ملف تغيّر أثناء القراءة
-        chunks.add(bytes);
-      }
-      return GalleryDupEvidence(size, galleryDupFingerprint(size, chunks));
-    } catch (e) {
-      debugPrint('dup evidence ${asset.id}: $e');
-      return null;
-    }
-  }
-
-  void _selectDupExtras(GalleryDupKeepPlan plan) {
+  void _selectDupExtras(GalleryDupKeepPlan plan, List<String> groupIds) {
     final byId = {for (final a in _allAssets) a.id: a};
+    // حارس أخير قبل تحديد قد ينتهي بحذف (GAL-19): دليل أي
+    // عضو — المُبقى والزائد — لم تعد ثانية تعديله تطابق الأصل
+    // الحالي باطل، فيُسقط ويُعاد البناء بحكم غير متحقق وزر
+    // معطّل بدل تحديد مبني على ملف تغيّر بعد التحقق.
+    var stale = false;
+    for (final id in groupIds) {
+      final evidence = _dupEvidence[id];
+      final asset = byId[id];
+      if (evidence == null ||
+          asset == null ||
+          !galleryDupEvidenceMatchesSecond(
+            evidence,
+            asset.modifiedDateSecond,
+          )) {
+        stale = true;
+        _dupEvidence.remove(id);
+      }
+    }
+    if (stale) {
+      _refresh(() {});
+      return;
+    }
     final extras = plan.extraIds
         .map((id) => byId[id])
         .whereType<AssetEntity>()
@@ -621,7 +722,10 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
               label: l10n.galleryDupSelectExtras('${plan.extraIds.length}'),
               child: FilledButton.tonalIcon(
                 onPressed: canSelectExtras
-                    ? () => _selectDupExtras(plan)
+                    ? () => _selectDupExtras(
+                        plan,
+                        group.items.map((m) => m.id).toList(),
+                      )
                     : null,
                 icon: const Icon(Icons.checklist_rounded, size: 18),
                 label: Text(
