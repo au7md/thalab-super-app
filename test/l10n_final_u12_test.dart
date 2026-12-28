@@ -73,8 +73,9 @@ const _knownArabicFiles = <String, String>{
   'lib/features/music/audio_trimmer_painters_part.dart':
       'trim studio labels kept from the original screen',
   'lib/features/music/voice_recorder_screen.dart': 'recording filename prefix',
-  'lib/features/music/voice_recorder_flow_part.dart':
-      'recording filename prefix',
+  // AUD-22: بادئة اسم ملف التسجيل انتقلت لباني الاسم الفريد هنا؛
+  // ثابتة على القرص عمدًا (مفاتيح الفصول مشتقة منها) فلا تُوطَّن.
+  'lib/features/music/recording_logic.dart': 'recording filename prefix',
   // بانتظار مزامنة U7 (المعرض) عند الشحن، لا توطين جديد هنا.
   'lib/features/media/gallery_filter.dart': 'gallery pending U7 sync',
   'lib/features/media/gallery_grid.dart': 'gallery pending U7 sync',

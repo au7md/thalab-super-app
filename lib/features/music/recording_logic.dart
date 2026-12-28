@@ -147,6 +147,43 @@ List<int> remapBookmarksAfterEdit({
   return out;
 }
 
+/// اسم ملف تسجيل جديد: «تسجيل_التاريخ_الوقت» بدقة ثانية، ولاحقة
+/// «_2»/«_3»… عند تصادمه مع اسم موجود فعلًا (AUD-22) — تسجيلان
+/// في الثانية نفسها كانا يتشاركان المسار فيكتب الثاني فوق الأول
+/// أو يلتبس عنواناهما وفصولهما. بلا تصادم يبقى الاسم المألوف كما
+/// هو. البادئة ثابتة عمدًا (مفاتيح الفصول مشتقة من اسم الملف)
+/// فلا تتبع لغة الواجهة. [taken] أسماء بلا امتداد.
+String uniqueRecordingLabel(DateTime now, Set<String> taken) {
+  String two(int v) => v.toString().padLeft(2, '0');
+  final base =
+      'تسجيل_${now.year}-${two(now.month)}-${two(now.day)}_'
+      '${two(now.hour)}-${two(now.minute)}-${two(now.second)}';
+  if (!taken.contains(base)) return base;
+  var n = 2;
+  while (taken.contains('${base}_$n')) {
+    n++;
+  }
+  return '${base}_$n';
+}
+
+/// نتيجة حفظ تسجيل كما يرجع بها الأصلي من `stopRecord`:
+/// مسار في Music عند نجاح التصدير، والمسار الخاص داخل التطبيق
+/// (`voice_recordings`) عند فشل التصدير مع بقاء التسجيل سليمًا،
+/// وفارغ عند فشل الحفظ نفسه.
+enum RecordingSaveOutcome { exportedToMusic, keptInApp, failed }
+
+/// تمييز نتيجة الحفظ من المسار المرجع (AUD-22): الواجهة كانت
+/// تعلن «تم الحفظ في Music» لأي مسار غير فارغ، ففشل التصدير
+/// وبقاء التسجيل داخل التطبيق كان يظهر نجاحًا كاذبًا.
+RecordingSaveOutcome recordingSaveOutcome(String savedPath) {
+  final path = savedPath.trim();
+  if (path.isEmpty) return RecordingSaveOutcome.failed;
+  if (path.contains('/voice_recordings/')) {
+    return RecordingSaveOutcome.keptInApp;
+  }
+  return RecordingSaveOutcome.exportedToMusic;
+}
+
 /// حجم ملف مقروء لملخص تسجيلاتي وتفاصيل التسجيل.
 String formatRecordingBytes(int bytes) {
   if (bytes <= 0) return '0 KB';
