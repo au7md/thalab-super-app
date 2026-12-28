@@ -292,6 +292,84 @@ void main() {
       expect(await foreign.exists(), isTrue);
       expect(await kept.exists(), isTrue);
     });
+
+    // R-09: توقيتات التلاوات وبقاياها كانت خارج السقف:
+    // ملفات timings في نفس مجلد الكاش لا تُحسب ولا تُخلى،
+    // والقديمة/المُصدَّرة القديمة و`.part` الميت منها تبقى
+    // للأبد ما لم تُفتح السورة نفسها عند القارئ نفسه.
+    test('توقيتات حالية تُحسب في السقف وتُخلى LRU مع الصوت', () async {
+      final timings = await sized(
+        'timings_v2_ar_alafasy_2.json',
+        600,
+        DateTime(2026, 1, 1),
+      );
+      final middle = await sized('surah_36.mp3', 400, DateTime(2026, 1, 2));
+      final newest = await sized('surah_2.mp3', 400, DateTime(2026, 1, 3));
+      // ١٤٠٠ بالحساب الكامل؛ بلا التوقيتات ٨٠٠ تحت السقف فلا إخلاء.
+      final freed = await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(freed, 600);
+      expect(await timings.exists(), isFalse);
+      expect(await middle.exists(), isTrue);
+      expect(await newest.exists(), isTrue);
+    });
+
+    test('توقيتات أحدث من صوت قديم: الصوت الأقدم يُخلى أولًا', () async {
+      final oldest = await sized('surah_36.mp3', 600, DateTime(2026, 1, 1));
+      final timings = await sized(
+        'timings_v2_mp3quran_yasser-dosari_36.json',
+        400,
+        DateTime(2026, 1, 2),
+      );
+      final newest = await sized('surah_2.mp3', 400, DateTime(2026, 1, 3));
+      final freed = await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(freed, 600);
+      expect(await oldest.exists(), isFalse);
+      expect(await timings.exists(), isTrue);
+      expect(await newest.exists(), isTrue);
+    });
+
+    test('بقايا توقيتات قديمة تُكنس ولو تحت السقف', () async {
+      final legacy = await sized(
+        'timings_ar_alafasy_2.json',
+        300,
+        DateTime(2026, 1, 1),
+      );
+      final oldVersion = await sized(
+        'timings_v1_ar_alafasy_2.json',
+        200,
+        DateTime(2026, 1, 2),
+      );
+      final current = await sized(
+        'timings_v2_ar_alafasy_2.json',
+        100,
+        DateTime(2026, 1, 3),
+      );
+      final foreign = await sized('timings_notes.json', 5000, DateTime(2026));
+      final freed = await QuranAudioStore.enforceCacheLimit(maxBytes: 100000);
+      expect(freed, 500);
+      expect(await legacy.exists(), isFalse);
+      expect(await oldVersion.exists(), isFalse);
+      expect(await current.exists(), isTrue);
+      expect(await foreign.exists(), isTrue);
+    });
+
+    test('part توقيتات ميت يُكنس والجاري يبقى', () async {
+      final stalePart = await sized(
+        'timings_v2_ar_alafasy_2.json.part',
+        900,
+        DateTime.now().subtract(const Duration(hours: 2)),
+      );
+      final freshPart = await sized(
+        'timings_v2_ar_alafasy_36.json.part',
+        900,
+        DateTime.now(),
+      );
+      final kept = await sized('surah_2.mp3', 400, DateTime(2026, 1, 2));
+      await QuranAudioStore.enforceCacheLimit(maxBytes: 1000);
+      expect(await stalePart.exists(), isFalse);
+      expect(await freshPart.exists(), isTrue);
+      expect(await kept.exists(), isTrue);
+    });
   });
   test('توقيتات الآيات تُفك وتزامن الآية مع الموضع', () {
     // R-08: تغطية كاملة فقط؛ الجزئية كانت تُحفظ للأبد.

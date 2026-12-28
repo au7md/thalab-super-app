@@ -840,6 +840,20 @@ class RecitationsController extends ChangeNotifier {
             final tmp = File('${file.path}.part');
             await tmp.writeAsString(text, flush: true);
             await tmp.rename(file.path);
+            // R-09: كتابة التوقيتات نموّ للكاش كتنزيل الصوت،
+            // فيُفرض السقف الإجمالي بعدها والجديد محمي؛
+            // تعثّر الفرض يُسجَّل ولا يُسقط توقيتات وصلت.
+            try {
+              await QuranAudioStore.enforceCacheLimit(keepPaths: {file.path});
+            } catch (e) {
+              ErrorLog.instance.record(
+                'recitations: timings cache enforce failed',
+                StackTrace.current,
+                kind: 'quran',
+                where: 'recitations:timings-cache-enforce',
+                errorType: '${e.runtimeType}',
+              );
+            }
           }
         }
         // تجديد فشل أو جاء جزئيًا: المنتهي الكامل يخدم
