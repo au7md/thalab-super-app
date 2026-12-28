@@ -2855,6 +2855,24 @@ abstract class AppLocalizations {
   /// **'الاستثناء من توفير البطارية'**
   String get notifBatteryButton;
 
+  /// No description provided for @notifFullScreenTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'شاشة الأذان الكاملة'**
+  String get notifFullScreenTitle;
+
+  /// No description provided for @notifFullScreenOff.
+  ///
+  /// In ar, this message translates to:
+  /// **'مقفولة — الأذان هيوصل بتنبيه عالٍ بس، من غير ما الشاشة تفتح فوق القفل في وقته'**
+  String get notifFullScreenOff;
+
+  /// No description provided for @notifFullScreenButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'السماح بشاشة الأذان الكاملة'**
+  String get notifFullScreenButton;
+
   /// No description provided for @notifDndOn.
   ///
   /// In ar, this message translates to:
