@@ -17,6 +17,8 @@ extension MusicControllerSleep on MusicController {
     sleepLeft.value = total.inSeconds;
     sleepLabel.value = label;
     if (autoPlay && !player.playing && tracks.isNotEmpty) {
+      _cancelPendingResume();
+      _hub.announcePlayback('music');
       if (current == null) {
         playList(tracks, 0);
       } else {
@@ -36,6 +38,10 @@ extension MusicControllerSleep on MusicController {
         _sleepDeadline = null;
         sleepLeft.value = 0;
         sleepLabel.value = '';
+        // انتهاء المؤقّت أثناء انتظار استئناف انقطاع يلغيه:
+        // لا صوت يرجع وحده بعد موعد النوم.
+        _cancelPendingResume();
+        _pendingAutoplayGen = 0;
         player.pause();
         _fadeVol = 1.0;
         player.setVolume(1.0);

@@ -15,11 +15,11 @@ import '../../core/transitions.dart';
 import 'package:flutter/rendering.dart';
 
 import '../../core/haptics.dart';
-import '../../core/khatma_ward_progress.dart';
 
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
+import 'package:audio_session/audio_session.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:share_plus/share_plus.dart';
@@ -35,6 +35,7 @@ import '../../core/screen_awake.dart';
 import '../../l10n/app_localizations.dart';
 import 'mushaf_page_fill.dart';
 import 'quran_search.dart';
+import '../music/audio_channel_hub.dart';
 import 'recitations_screen.dart';
 import '../../core/error_log.dart';
 import '../../core/content_sources.dart';

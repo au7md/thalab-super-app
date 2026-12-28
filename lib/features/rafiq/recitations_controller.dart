@@ -511,11 +511,12 @@ class RecitationsController extends ChangeNotifier {
     _hub.init();
     _mediaSub ??= _hub.mediaActions.listen(_onMediaAction);
     _ownerSub ??= _hub.mediaOwnerChanges.listen((owner) {
-      // الصوتيات بدأت: صوت واحد في التطبيق، التلاوة تقف
-      // وتحفظ موضعها ولا تخطف الإشعار بإيقافها. إبطال الجيل
-      // والنية حتى لو لم يخرج صوتها بعد (تحميل أو وقفة آيات)
-      // فلا يبدأ بدء معلّق فوق الموسيقى بعدها.
-      if (owner == 'music') {
+      // الصوتيات أو سماع آية بدأ: صوت واحد في التطبيق (R-06)،
+      // التلاوة تقف وتحفظ موضعها ولا تخطف الإشعار بإيقافها.
+      // إبطال الجيل والنية حتى لو لم يخرج صوتها بعد (تحميل أو
+      // وقفة آيات) فلا يبدأ بدء معلّق فوقه بعدها، وإلغاء
+      // الاستئناف المعلّق فلا ترجع وحده بعد انتهاء الآية.
+      if (owner == 'music' || owner == 'verse') {
         _gen++;
         _playIntent++;
         final wasPlaying = player.playing;
@@ -685,6 +686,9 @@ class RecitationsController extends ChangeNotifier {
     bool? fullSurah,
   }) async {
     final intent = ++_playIntent;
+    // نية بدء صريح قبل أول صوت: سماع آية جارٍ يقف مؤقتًا
+    // الآن لا بعد خروج صوت التلاوة (R-06).
+    _hub.announcePlayback('recitations');
     await ensureLoaded();
     if (intent != _playIntent) return;
     if (fullSurah != null) {
@@ -864,6 +868,7 @@ class RecitationsController extends ChangeNotifier {
     int positionSeconds = 0,
   }) async {
     final gen = ++_gen;
+    _hub.announcePlayback('recitations');
     current = item;
     currentVerse = verse.clamp(1, quran.getVerseCount(item.surah));
     loadingSource = true;
@@ -1057,6 +1062,7 @@ class RecitationsController extends ChangeNotifier {
       await _saveResumeNow();
     } else {
       _cancelPendingResume();
+      _hub.announcePlayback('recitations');
       await MusicController.instance.pause();
       if (player.processingState == ProcessingState.completed ||
           !_currentSourceReady) {

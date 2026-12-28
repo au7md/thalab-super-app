@@ -93,6 +93,12 @@ extension MusicControllerPlayback on MusicController {
     int skipBudget = 5,
   }) async {
     if (pos < 0 || pos >= _order.length) return;
+    if (autoplay) {
+      // بدء صريح أو تالٍ تلقائي: نية قبل أول صوت توقف آية
+      // أو تلاوة جارية، ونية أحدث تلغي استئناف انقطاع معلّقًا.
+      _cancelPendingResume();
+      _hub.announcePlayback('music');
+    }
     _orderPos = pos;
     final gen = ++_playGen;
     final t = _queue[_order[pos]];
@@ -220,8 +226,11 @@ extension MusicControllerPlayback on MusicController {
       // إضافية تؤجل الصوت أكثر — «لا يعمل أول مرة ويحتاج ضغطات».
       if (_pendingAutoplayGen == _playGen) {
         _pendingAutoplayGen = 0;
+        _cancelPendingResume();
         await player.pause();
       } else {
+        _cancelPendingResume();
+        _hub.announcePlayback('music');
         _pendingAutoplayGen = _playGen;
         // المصدر الجديد عُيّن فعلًا والتحميل جارٍ: play هنا تضع
         // playWhenReady فيبدأ الصوت لحظة الجاهزية بلا انتظارنا.
@@ -231,6 +240,7 @@ extension MusicControllerPlayback on MusicController {
       return;
     }
     if (player.playing) {
+      _cancelPendingResume();
       await player.pause();
     } else if (!_sourceLoaded) {
       // لا مصدر محمّل (فشل سابق/استعادة فاشلة): إعادة تحميل
@@ -244,6 +254,8 @@ extension MusicControllerPlayback on MusicController {
         final t = current;
         if (t != null) _beginSession(t);
       }
+      _cancelPendingResume();
+      _hub.announcePlayback('music');
       player.play();
     }
   }
@@ -263,6 +275,7 @@ extension MusicControllerPlayback on MusicController {
         }
         np = 0;
       } else {
+        _cancelPendingResume();
         await player.pause();
         await player.seek(Duration.zero);
         return;
@@ -337,6 +350,7 @@ extension MusicControllerPlayback on MusicController {
     }
     if (sleepAtTrackEnd) {
       cancelSleep();
+      _cancelPendingResume();
       player.pause();
       player.seek(Duration.zero);
       _say(_l10n.musicSleepTrackEndStopped);
@@ -390,11 +404,17 @@ extension MusicControllerPlayback on MusicController {
     await prefs.setDouble('audio_speed', speed);
   }
 
+  /// إيقاف لبدء غيرها أو بيد المستخدم: يلغي الاستئناف
+  /// المعلّق ونية تحميل معلّقة معًا، فلا يرجع الصوت وحده
+  /// فوق آية أو تلاوة بعد أذان أو مكالمة أو اكتمال تحميل.
   Future<void> pause() async {
+    _cancelPendingResume();
+    _pendingAutoplayGen = 0;
     if (player.playing) await player.pause();
   }
 
   Future<void> stopAndClear() async {
+    _cancelPendingResume();
     _playGen++;
     _loadingGen = 0;
     _pendingAutoplayGen = 0;

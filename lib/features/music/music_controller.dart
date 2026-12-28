@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import 'dart:math' as math;
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:path_provider/path_provider.dart';
@@ -50,7 +51,15 @@ class MusicController extends ChangeNotifier {
   /// ونطاقاته/مداه يأتيان من الجهاز نفسه. خارج أندرويد لا يُركَّب أصلًا
   /// وتقول الواجهة بصدق إنه غير متاح بدل منزلقات وهمية.
   final AndroidEqualizer equalizer = AndroidEqualizer();
+
+  /// الانقطاع بيد المتحكم وحده (`handleInterruptions: false`
+  /// كما التلاوات AUD-12): الافتراضي يستأنف وحده بعد أذان أو
+  /// مكالمة ولو بدأ سماع آية أو تلاوة أثناء الانتظار، وإيقاف
+  /// المشغّل وهو موقوف أصلًا لا يمسح ذلك الاستئناف الخفي
+  /// (R-06). المتحكم يستمع بنفسه ويستأنف فقط إن لم يملك
+  /// غيره التشغيل.
   late final AudioPlayer player = AudioPlayer(
+    handleInterruptions: false,
     audioPipeline: Platform.isAndroid
         ? AudioPipeline(androidAudioEffects: <AndroidAudioEffect>[equalizer])
         : null,
@@ -95,6 +104,15 @@ class MusicController extends ChangeNotifier {
   Future<void>? _initFuture;
   int _playGen = 0;
   bool _bound = false;
+
+  /// استئناف معلّق بعد انقطاع عابر تولّاه المتحكم يدويًا:
+  /// إلغاؤه (إيقاف صريح/مؤقّت نوم/بدء آية أو تلاوة) يمسحه
+  /// من نقطة واحدة فلا مالك ثانٍ خفي يستأنف فوق غيره.
+  bool _resumeAfterInterruption = false;
+  int _resumeGen = 0;
+  StreamSubscription<AudioInterruptionEvent>? _interruptionSub;
+  StreamSubscription<void>? _noisySub;
+  bool _audioSessionHooking = false;
 
   // ---------------- المكتبة ----------------
   List<ThalabAudioTrack> tracks = <ThalabAudioTrack>[];

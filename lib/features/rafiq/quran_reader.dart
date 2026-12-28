@@ -182,8 +182,11 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   /// مشغّل الاستماع الفوري داخل القارئ: ضغطة «استماع» تشغّل
   /// الآية مباشرة بصوت الشيخ المحفوظ، بلا دخول شيت التلاوة،
-  /// وشريط تحكمه يحل محل شريط الاختصارات السفلي.
-  final AudioPlayer _instantPlayer = AudioPlayer();
+  /// وشريط تحكمه يحل محل شريط الاختصارات السفلي. الانقطاع
+  /// بيد القارئ وحده (`handleInterruptions: false` كما
+  /// التلاوات AUD-12): الافتراضي كان يستأنف وحده بعد الأذان
+  /// خلاف قرار أحمد أن الأذان يوقف الآية نهائيًا (R-06).
+  final AudioPlayer _instantPlayer = AudioPlayer(handleInterruptions: false);
   (int, int)? _instantVerse;
   String _instantReciterName = '';
   bool _instantPlaying = false;
@@ -212,6 +215,20 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   /// جيل التشغيل الفوري: إيقاف/تنقّل/إغلاق يلغي أي
   /// انتقال مؤجَّل (وقفة بين الآيات).
   int _instantGeneration = 0;
+
+  /// تنسيق التشغيل المركزي (R-06): مالك واحد في
+  /// AudioChannelHub — الآية تملكه عند بدئها فيقف غيرها،
+  /// وبدء صوتيات/تلاوات يوقفها مؤقتًا بلا استئناف تلقائي.
+  final AudioChannelHub _playbackHub = AudioChannelHub.instance;
+  StreamSubscription<String?>? _instantOwnerSub;
+  StreamSubscription<String>? _instantIntentSub;
+  StreamSubscription<AudioInterruptionEvent>? _instantInterruptionSub;
+  StreamSubscription<void>? _instantNoisySub;
+  Timer? _instantAdhanTimer;
+
+  /// أوقفها غيرها أو انقطاع جهاز: لا استئناف تلقائي بأي
+  /// مسار (عودة من إعدادات التلاوات مثلًا) إلا بضغطة صريحة.
+  bool _instantAutoResumeBlocked = false;
 
   bool get _isNight => _readerTheme == 'dark';
 
@@ -264,6 +281,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       });
       if (completed) unawaited(_onInstantCompleted());
     });
+    _hookInstantCoordination();
     _initReaderPrefs();
     if (widget.isKhatmahMode) unawaited(_loadKhatmaPlan());
     if (_selectedVerse != null) {
@@ -277,6 +295,13 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
 
   @override
   void dispose() {
+    _instantGeneration++;
+    _instantAdhanTimer?.cancel();
+    unawaited(_instantOwnerSub?.cancel());
+    unawaited(_instantIntentSub?.cancel());
+    unawaited(_instantInterruptionSub?.cancel());
+    unawaited(_instantNoisySub?.cancel());
+    _playbackHub.releaseMedia('verse');
     unawaited(ScreenAwake.apply(false));
     unawaited(_instantPlayer.stop());
     if (_instantProtectedFile != null) {
@@ -916,23 +941,151 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     );
   }
 
+  /// ربط تنسيق التشغيل المركزي مرة واحدة عند فتح القارئ
+  /// (R-06): ملكية أو نية صوتيات/تلاوات توقف الآية مؤقتًا،
+  /// وانقطاع الجهاز يوقفه بيد القارئ فلا استئناف خفي.
+  void _hookInstantCoordination() {
+    _instantOwnerSub = _playbackHub.mediaOwnerChanges.listen((owner) {
+      if (verseOtherPlaybackAction(owner) ==
+          VersePlaybackAction.pauseNoResume) {
+        unawaited(_pauseInstantForOther());
+      }
+    });
+    _instantIntentSub = _playbackHub.playbackIntents.listen((owner) {
+      if (verseOtherPlaybackAction(owner) ==
+          VersePlaybackAction.pauseNoResume) {
+        unawaited(_pauseInstantForOther());
+      }
+    });
+    unawaited(_hookInstantAudioSession());
+  }
+
+  Future<void> _hookInstantAudioSession() async {
+    try {
+      final session = await AudioSession.instance;
+      if (!mounted) return;
+      _instantInterruptionSub = session.interruptionEventStream.listen(
+        (event) => unawaited(_onInstantInterruption(event)),
+      );
+      _instantNoisySub = session.becomingNoisyEventStream.listen(
+        (_) => unawaited(_pauseInstantForOther()),
+      );
+    } catch (e) {
+      // غياب الجلسة (اختبار/منصة أخرى): مسح الأذان الدوري
+      // يبقى حارس الإيقاف النهائي، ولا استئناف وهمي يُخترع.
+      ErrorLog.instance.record(
+        'mushaf instant audio session unavailable',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'mushaf:instant-audio-session',
+        errorType: '${e.runtimeType}',
+      );
+    }
+  }
+
+  Future<bool> _instantAdhanActive() async =>
+      (await RafiqNotificationsService.instance.adhanState())['active'] == true;
+
+  /// مسح أذان احتياطي ما دام كارت الآية حاضرًا (جارية أو
+  /// موقوفة مؤقتًا): الأذان ينهيها نهائيًا ولو فات حدث
+  /// الانقطاع أو بدأ صامتًا ثم علا صوته.
+  void _syncInstantAdhanWatch() {
+    if (_instantVerse != null && _instantAdhanTimer == null) {
+      _instantAdhanTimer = Timer.periodic(
+        const Duration(seconds: 4),
+        (_) => unawaited(_checkInstantAdhan()),
+      );
+    } else if (_instantVerse == null) {
+      _instantAdhanTimer?.cancel();
+      _instantAdhanTimer = null;
+    }
+  }
+
+  Future<void> _checkInstantAdhan() async {
+    if (_instantVerse == null) return;
+    if (await _instantAdhanActive()) {
+      await _stopInstantListen(clear: true);
+    }
+  }
+
+  /// صوتيات أو تلاوات بدأت (أو فصلت سماعة): الآية تقف
+  /// مؤقتًا ويبقى كارتها وموضعها، ولا تستأنف وحدها أبدًا —
+  /// الاستئناف بضغطة صريحة تملك التشغيل من جديد (R-06).
+  /// إبطال الجيل يلغي تحميلًا أو وقفة آيات أو تكرارًا معلّقًا
+  /// فلا يخرج صوتها بعد قصد أحدث.
+  Future<void> _pauseInstantForOther() async {
+    if (_instantVerse == null) return;
+    _instantAutoResumeBlocked = true;
+    _instantGeneration++;
+    _playbackHub.releaseMedia('verse');
+    await _instantPlayer.pause();
+    if (mounted && _instantVerse != null) {
+      setState(() {
+        _instantPlaying = false;
+        _instantLoading = false;
+      });
+    }
+  }
+
+  /// انقطاع جهاز (أذان/مكالمة/تطبيق آخر): إيقاف فوري أولًا
+  /// فلا تعلو الآية فوقه أثناء فحص الأذان، ثم القرار: أذان
+  /// نشط إيقاف نهائي يزيل الكارت، وغيره مؤقت بلا استئناف
+  /// وحده عند عودة التركيز (R-06).
+  Future<void> _onInstantInterruption(AudioInterruptionEvent event) async {
+    if (_instantVerse == null || !event.begin) return;
+    final kind = switch (event.type) {
+      AudioInterruptionType.pause => PlaybackInterruptionKind.pause,
+      AudioInterruptionType.duck => PlaybackInterruptionKind.duck,
+      AudioInterruptionType.unknown => PlaybackInterruptionKind.unknown,
+    };
+    if (kind == PlaybackInterruptionKind.duck) return;
+    _instantAutoResumeBlocked = true;
+    final generation = ++_instantGeneration;
+    _playbackHub.releaseMedia('verse');
+    await _instantPlayer.pause();
+    final action = verseInterruptionAction(
+      begin: true,
+      kind: kind,
+      adhanActive: await _instantAdhanActive(),
+      versePresent: _instantVerse != null,
+    );
+    if (action == VersePlaybackAction.stopFinal) {
+      await _stopInstantListen(clear: true);
+    } else if (generation == _instantGeneration &&
+        mounted &&
+        _instantVerse != null) {
+      setState(() {
+        _instantPlaying = false;
+        _instantLoading = false;
+      });
+    }
+  }
+
   Future<void> _stopInstantListen({bool clear = false}) async {
     _instantGeneration++;
+    _playbackHub.releaseMedia('verse');
     await _instantPlayer.stop();
     if (_instantProtectedFile != null) {
       QuranAudioStore.unprotect(_instantProtectedFile!);
       _instantProtectedFile = null;
     }
-    if (mounted && clear) {
-      setState(() {
+    if (clear) {
+      _instantAutoResumeBlocked = false;
+      if (mounted) {
+        setState(() {
+          _instantVerse = null;
+          _instantAnchor = null;
+          _instantLoadedEdition = null;
+          _instantLoadedVerse = null;
+          _instantPlaying = false;
+          _instantLoading = false;
+          _instantPosition = Duration.zero;
+          _instantDuration = null;
+        });
+      } else {
         _instantVerse = null;
-        _instantAnchor = null;
-        _instantLoadedEdition = null;
-        _instantPlaying = false;
-        _instantLoading = false;
-        _instantPosition = Duration.zero;
-        _instantDuration = null;
-      });
+      }
+      _syncInstantAdhanWatch();
     }
   }
 
@@ -949,9 +1102,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     final surah = rawSurah.clamp(1, 114);
     final verse = rawVerse.clamp(1, quran.getVerseCount(surah));
     // جيل جديد لكل نقل: حدث انتهاء الآية السابقة أو تحميلها
-    // المتأخر لا يتقدم بالآية الحالية خطوة ثانية (١ ← ٣).
+    // المتأخر لا يتقدم بالآية الحالية خطوة ثانية (١ ← ٣)،
+    // وبدء صوت آخر أو أذان أثناء التحميل يبطل هذا البدء عند
+    // أول فحص بعد انتظاره فلا يخرج فوق قصد أحدث (R-06).
     final generation = ++_instantGeneration;
     _instantLoadedVerse = null;
+    if (autoplay) _instantAutoResumeBlocked = false;
     Haptics.selectionClick();
     if (resetAnchor) _instantAnchor = (surah, verse);
     // تثبيت الآية والحالة فورًا قبل أي انتظار، فلا يقرأ
@@ -965,9 +1121,26 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         _instantDragMs = null;
       });
     }
+    _syncInstantAdhanWatch();
     final l10n = AppLocalizations.of(context);
     try {
+      if (autoplay) {
+        // الأذان يوقف سماع الآية نهائيًا: بدء أثناء أذان
+        // نشط (ولو صامتًا منتظرًا) لا يخرج فوقه أصلًا.
+        if (await _instantAdhanActive()) {
+          if (generation == _instantGeneration) {
+            await _stopInstantListen(clear: true);
+          }
+          return;
+        }
+        if (!mounted || generation != _instantGeneration) return;
+        // ملكية التشغيل قبل التحميل وأول صوت: الصوتيات
+        // والتلاوات تقف ويلغى استئنافها المعلّق الآن، فلا
+        // تداخل أثناء تحميل الآية ولا استئناف وحده بعدها.
+        _playbackHub.claimMedia('verse');
+      }
       final settings = await QuranAudioSettings.load();
+      if (!mounted || generation != _instantGeneration) return;
       _instantSettings = settings;
       final times = settings.repeatAyahTimes;
       _instantRepeatsLeft = times > 0 ? times - 1 : 0;
@@ -994,16 +1167,19 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
         _instantDuration = null;
       });
       await _instantPlayer.stop();
+      if (generation != _instantGeneration) return;
       if (_instantProtectedFile != null) {
         QuranAudioStore.unprotect(_instantProtectedFile!);
         _instantProtectedFile = null;
       }
       if (await file.exists()) {
+        if (generation != _instantGeneration) return;
         _instantProtectedFile = file;
         QuranAudioStore.protect(file);
         QuranAudioStore.markUsed(file);
         await _instantPlayer.setFilePath(file.path);
       } else {
+        if (generation != _instantGeneration) return;
         await _instantPlayer.setUrl(
           quranMp3QuranAyahUrl(
                 surah,
@@ -1017,11 +1193,22 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       _instantLoadedEdition = settings.reciterEdition;
       _instantLoadedVerse = (surah, verse);
       await _instantPlayer.setSpeed(settings.speed);
+      if (generation != _instantGeneration) return;
       if (autoplay) {
+        // أذان بدأ أثناء التحميل ولم يصل حدث انقطاعه بعد:
+        // فحص أخير قبل أول صوت، وإيقاف نهائي إن نشط.
+        if (await _instantAdhanActive()) {
+          if (generation == _instantGeneration) {
+            await _stopInstantListen(clear: true);
+          }
+          return;
+        }
+        if (generation != _instantGeneration) return;
         await _instantPlayer.play();
       } else if (mounted) {
         // تحميل صامت بعد تغيير الشيخ أثناء الإيقاف: الكارت
-        // يعرض الشيخ الجديد والضغطة التالية تشغّل صوته هو.
+        // يعرض الشيخ الجديد والضغطة التالية تشغّل صوته هو،
+        // بلا ملكية تشغيل ولا إيقاف لصوت آخر ما دام صامتًا.
         setState(() {
           _instantLoading = false;
           _instantPlaying = false;
@@ -1029,7 +1216,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       }
     } catch (e) {
       debugPrint('mushaf instant listen: $e');
-      if (!mounted) return;
+      // فشل بدء أبطله قصد أحدث لا يحرر ملكية غيره ولا
+      // يعرض رسالة عن آية لم تعد مطلوبة.
+      if (!mounted || generation != _instantGeneration) return;
+      if (autoplay) _playbackHub.releaseMedia('verse');
       setState(() {
         _instantLoading = false;
         _instantPlaying = false;
@@ -1050,12 +1240,29 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     // لا تقدم إلا لآية محمّلة فعلًا هي نفسها المعروضة.
     if (current == null || _instantLoadedVerse != current) return;
     _instantLoadedVerse = null;
+    // صوت آخر أو انقطاع أوقفها عند حد الانتهاء: لا تكرار
+    // ولا انتقال تلقائي فوقه (R-06).
+    if (_instantAutoResumeBlocked) {
+      _playbackHub.releaseMedia('verse');
+      return;
+    }
+    final generation = _instantGeneration;
     final settings = _instantSettings;
     if (settings.repeat == QuranAudioRepeat.ayah &&
         (settings.repeatAyahTimes == 0 || _instantRepeatsLeft > 0)) {
       if (_instantRepeatsLeft > 0) _instantRepeatsLeft--;
       try {
+        // أذان بدأ عند حد الانتهاء: إيقاف نهائي لا تكرار فوقه.
+        if (await _instantAdhanActive()) {
+          if (generation == _instantGeneration) {
+            await _stopInstantListen(clear: true);
+          }
+          return;
+        }
+        if (generation != _instantGeneration) return;
         await _instantPlayer.seek(Duration.zero);
+        if (generation != _instantGeneration) return;
+        _instantLoadedVerse = current;
         await _instantPlayer.play();
       } catch (e) {
         debugPrint('mushaf instant repeat: $e');
@@ -1074,6 +1281,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
       if (settings.range == QuranAudioRange.surah &&
           settings.repeat == QuranAudioRepeat.surah) {
         await _advanceInstantTo(current.$1, 1, resetAnchor: true);
+      } else {
+        // حد النطاق: الملكية تُحرَّر فتعود أفعال السماعة
+        // لصاحب إشعارها، والكارت يبقى للتشغيل بضغطة.
+        _playbackHub.releaseMedia('verse');
       }
       return;
     }
@@ -1192,10 +1403,41 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
     }
   }
 
+  /// استئناف صريح بضغطة أو عودة إعدادات لم يبدأ فيها صوت
+  /// آخر: فحص أذان وملكية تشغيل قبل أول صوت، وتحميل جديد
+  /// إن أُلغي تحميل الآية المعروضة أثناء إيقافها فلا يُشغَّل
+  /// مصدر آية سابقة فوق اسمها (R-06).
+  Future<void> _resumeInstantPlayback() async {
+    final verse = _instantVerse;
+    if (verse == null) return;
+    if (_instantLoadedVerse != verse ||
+        _instantLoadedEdition != _instantSettings.reciterEdition) {
+      await _playVerseInstant(verse.$1, verse.$2, resetAnchor: false);
+      return;
+    }
+    final generation = ++_instantGeneration;
+    _instantAutoResumeBlocked = false;
+    if (await _instantAdhanActive()) {
+      if (generation == _instantGeneration) {
+        await _stopInstantListen(clear: true);
+      }
+      return;
+    }
+    if (generation != _instantGeneration) return;
+    _playbackHub.claimMedia('verse');
+    if (_instantPlayer.processingState == ProcessingState.completed) {
+      await _instantPlayer.seek(Duration.zero);
+      if (generation != _instantGeneration) return;
+      _instantLoadedVerse = verse;
+    }
+    await _instantPlayer.play();
+  }
+
   Future<void> _openInstantRecitationSettings() async {
     final wasPlaying = _instantPlaying;
     final loadedEdition = _instantLoadedEdition;
     _instantGeneration++;
+    _playbackHub.releaseMedia('verse');
     await _instantPlayer.pause();
     if (!mounted) return;
     // وصول واحد فقط للتلاوة: ركن التلاوات الجديد نفسه،
@@ -1212,17 +1454,21 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
           ? reciter.nameAr
           : reciter.nameEn;
     });
+    // بدأت تلاوة أو صوتيات داخل شاشة الإعدادات أو أوقفها
+    // انقطاع: العودة لا تستأنف الآية وحدها فوقها (R-06)؛
+    // بلا صوت آخر تبقى استمرارية ما كان جاريًا كما كانت.
+    final resumeAllowed = wasPlaying && !_instantAutoResumeBlocked;
     if (settings.reciterEdition != loadedEdition) {
       final current = _instantVerse!;
       await _playVerseInstant(
         current.$1,
         current.$2,
         resetAnchor: false,
-        autoplay: wasPlaying,
+        autoplay: resumeAllowed,
       );
     } else {
       await _instantPlayer.setSpeed(settings.speed);
-      if (wasPlaying) await _instantPlayer.play();
+      if (resumeAllowed) await _resumeInstantPlayback();
     }
   }
 
@@ -1409,23 +1655,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
                       onTap: () async {
                         if (_instantPlaying) {
                           _instantGeneration++;
+                          _playbackHub.releaseMedia('verse');
                           await _instantPlayer.pause();
-                        } else if (_instantLoadedEdition !=
-                            _instantSettings.reciterEdition) {
-                          final verse = _instantVerse;
-                          if (verse != null) {
-                            await _playVerseInstant(
-                              verse.$1,
-                              verse.$2,
-                              resetAnchor: false,
-                            );
-                          }
                         } else {
-                          if (_instantPlayer.processingState ==
-                              ProcessingState.completed) {
-                            await _instantPlayer.seek(Duration.zero);
-                          }
-                          await _instantPlayer.play();
+                          await _resumeInstantPlayback();
                         }
                       },
                       child: SizedBox(
