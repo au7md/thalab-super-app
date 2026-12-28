@@ -1895,7 +1895,9 @@ class MainActivity : FlutterFragmentActivity() {
                     as NotificationManager
                 nm.cancel(9092)
                 nm.cancel(9091)
-            } catch (_: Exception) {}
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
+            }
             AudioForegroundService.stop(this, AudioForegroundService.MODE_PLAY)
             AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
             mediaSession?.isActive = false
