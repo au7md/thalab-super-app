@@ -30,6 +30,7 @@ import 'gallery_grouping.dart';
 import 'gallery_trash.dart';
 import 'gallery_trash_screen.dart';
 import 'gallery_collage_screen.dart';
+import 'gallery_dup_verify.dart';
 import 'gallery_dupes.dart';
 import 'gallery_organize.dart';
 import 'gallery_permission_resume.dart';
@@ -156,6 +157,10 @@ class _GalleryScreenState extends State<GalleryScreen>
   int _verifyTotal = 0;
   int _verifyToken = 0;
 
+  /// مقبض isolate التحقق الجاري (GAL-19): إلغاؤه قتل فعلي
+  /// للعمل، لا راية تنتظر انتهاء قراءة عالقة.
+  GalleryDupVerifier? _dupVerifier;
+
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => ThalabPalette.card(context);
   Color get _borderColor => ThalabPalette.border(context);
@@ -237,6 +242,7 @@ class _GalleryScreenState extends State<GalleryScreen>
     WidgetsBinding.instance.removeObserver(this);
     _disposed = true;
     _verifyToken++; // إلغاء أي تحقق جارٍ عند إغلاق الشاشة
+    _dupVerifier?.cancel(); // قتل isolate التحقق فورًا (GAL-19)
     _changeDebounce?.cancel();
     PhotoManager.removeChangeCallback(_onMediaChanged);
     MediaEvents.revision.removeListener(_onRevision);

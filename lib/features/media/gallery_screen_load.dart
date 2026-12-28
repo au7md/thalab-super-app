@@ -144,6 +144,9 @@ extension _GalleryScreenLoad on _GalleryScreenState {
         _isLimited = ps == PermissionState.limited;
         _allPath = allPath;
         _allAssets = loaded;
+        // GAL-19: ملف تغيّر منذ تحقق المكررات يُبطل دليله فورًا
+        // فلا يبقى حكم «متطابق» بائتًا يتيح تحديد زائد.
+        _pruneStaleDupEvidence(loaded);
         _allLoadedFromPath = loadedFromPath;
         _allTotal = total;
         _imageTotal = imgs;
