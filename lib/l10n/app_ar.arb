@@ -4012,6 +4012,7 @@
     }
   },
   "recorderSavedToMusic": "تم حفظ التسجيل في Music/Thalab Recordings ✓",
+  "recorderSavedInAppOnly": "تعذر التصدير إلى Music — التسجيل محفوظ داخل التطبيق في «تسجيلاتي»",
   "recorderNameEmpty": "اكتب اسمًا أولًا",
   "recorderRenamed": "تم تغيير الاسم ✓",
   "recorderShareFailed": "تعذر مشاركة هذا التسجيل",

@@ -6166,6 +6166,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Recording saved in Music/Thalab Recordings ✓';
 
   @override
+  String get recorderSavedInAppOnly =>
+      'Could not export to Music — the recording is saved inside the app in My recordings';
+
+  @override
   String get recorderNameEmpty => 'Enter a name first';
 
   @override

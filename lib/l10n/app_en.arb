@@ -3057,6 +3057,7 @@
     }
   },
   "recorderSavedToMusic": "Recording saved in Music/Thalab Recordings ✓",
+  "recorderSavedInAppOnly": "Could not export to Music — the recording is saved inside the app in My recordings",
   "recorderNameEmpty": "Enter a name first",
   "recorderRenamed": "Name changed ✓",
   "recorderShareFailed": "Could not share this recording",
