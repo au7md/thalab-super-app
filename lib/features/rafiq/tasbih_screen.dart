@@ -148,14 +148,13 @@ class _TasbihScreenState extends State<TasbihScreen>
   /// والأذكار المخصصة والخيارات مع كل ضغطة.
   Future<void> _persistCount() async {
     final prefs = await SharedPreferences.getInstance();
-    // بعد منتصف الليل لا يُكتب مجموع الأمس تحت مفتاح اليوم.
-    final todayKey = TasbihStats.dayKey(DateTime.now());
-    if (_loadedDayKey != todayKey) {
-      _loadedDayKey = todayKey;
-      _today = prefs.getInt(todayKey) ?? 0;
-      if (mounted) setState(() {});
+    // المجموع يُكتب تحت يومه المحمّل نفسه: فحص اليوم وتبديله يحدث
+    // قبل الزيادة في _increment، فلا يصفّر الحفظُ ضغطةَ عبور
+    // منتصف الليل ولا يكتب مجموع الأمس تحت مفتاح اليوم.
+    if (_loadedDayKey.isEmpty) {
+      _loadedDayKey = TasbihStats.dayKey(DateTime.now());
     }
-    await prefs.setInt(todayKey, _today);
+    await prefs.setInt(_loadedDayKey, _today);
     await prefs.setInt('tasbih_current', _count);
     await prefs.setInt('tasbih_rounds', _rounds);
     await prefs.setInt('tasbih_lifetime', _lifetime);
@@ -233,6 +232,22 @@ class _TasbihScreenState extends State<TasbihScreen>
 
   Future<void> _increment() async {
     if (!_loaded) return;
+    // فحص اليوم قبل الزيادة: شاشة مفتوحة عبر منتصف الليل تحمل
+    // مجموع الأمس، فالضغطة الأولى في اليوم الجديد تبني على محفوظه
+    // (قد يكون فيه عدّ من «رفيقي») لا على مجموع الأمس ثم تضيع.
+    if (_loadedDayKey != TasbihStats.dayKey(DateTime.now())) {
+      final prefs = await SharedPreferences.getInstance();
+      if (!mounted) return;
+      final now = DateTime.now();
+      _today = TasbihStats.todayBase(
+        loadedDayKey: _loadedDayKey,
+        loadedToday: _today,
+        now: now,
+        read: prefs.getInt,
+      );
+      _loadedDayKey = TasbihStats.dayKey(now);
+    }
+    if (!mounted) return;
     if (ThalabMotion.reduced(context)) {
       _beadAnim.value = 0;
     } else {

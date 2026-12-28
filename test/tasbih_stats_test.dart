@@ -1,3 +1,5 @@
+import 'dart:io';
+
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -60,6 +62,67 @@ void main() {
       expect(TasbihStats.sum(week), 43);
       expect(TasbihStats.bestDay(week), 33);
       expect(TasbihStats.bestDay(const []), 0);
+    });
+  });
+
+  group('ضغطة عبور منتصف الليل (R-17)', () {
+    test('نفس اليوم: الأساس هو المحمّل لا المحفوظ', () {
+      final base = TasbihStats.todayBase(
+        loadedDayKey: 'tasbih_daily_2026_12_28',
+        loadedToday: 41,
+        now: DateTime(2026, 12, 28, 23, 59),
+        read: (_) => 7,
+      );
+      expect(base, 41);
+    });
+
+    test('عبور منتصف الليل: الضغطة تبدأ من محفوظ اليوم الجديد لا تضيع', () {
+      final store = <String, int>{'tasbih_daily_2026_12_28': 99};
+      final base = TasbihStats.todayBase(
+        loadedDayKey: 'tasbih_daily_2026_12_28',
+        loadedToday: 99,
+        now: DateTime(2026, 12, 29, 0, 0, 1),
+        read: (k) => store[k],
+      );
+      // الأساس صفر اليوم الجديد، فالضغطة تجعله 1 لا 100 ولا صفرًا ضائعًا.
+      expect(base, 0);
+      expect(base + 1, 1);
+    });
+
+    test('عبور مع عدّ محفوظ لليوم الجديد (رفيقي) يبني عليه', () {
+      final base = TasbihStats.todayBase(
+        loadedDayKey: 'tasbih_daily_2026_12_28',
+        loadedToday: 99,
+        now: DateTime(2026, 12, 29, 0, 5),
+        read: (_) => 7,
+      );
+      expect(base, 7);
+    });
+
+    test('محفوظ سالب لليوم الجديد يُحسب صفرًا', () {
+      final base = TasbihStats.todayBase(
+        loadedDayKey: 'tasbih_daily_2026_12_28',
+        loadedToday: 99,
+        now: DateTime(2027, 1, 1),
+        read: (_) => -3,
+      );
+      expect(base, 0);
+    });
+
+    test('الشاشة تفحص اليوم قبل الزيادة والحفظ يكتب تحت يومه', () {
+      final src = File('lib/features/rafiq/tasbih_screen.dart')
+          .readAsStringSync();
+      final increment = src.substring(src.indexOf('Future<void> _increment'));
+      final checkAt = increment.indexOf('TasbihStats.todayBase');
+      final pressAt = increment.indexOf('_today++');
+      expect(checkAt, greaterThanOrEqualTo(0));
+      expect(pressAt, greaterThan(checkAt));
+      final persist = src.substring(
+        src.indexOf('Future<void> _persistCount'),
+        src.indexOf('Future<void> _persist()'),
+      );
+      expect(persist, contains('setInt(_loadedDayKey, _today)'));
+      expect(persist, isNot(contains('_today = prefs.getInt')));
     });
   });
 
