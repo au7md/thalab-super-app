@@ -189,7 +189,8 @@ void _dupVerifyWorker(List<Object?> args) {
       } finally {
         raf.closeSync();
       }
-    } catch (_) {
+    } on Object {
+      // نتيجة صريحة للواجهة: غير مقروء، لا دليل بائت.
       send.send([id, 'unreadable']);
     }
   }
