@@ -39,10 +39,16 @@ void main() {
   });
 
   test('إغلاق النشاط يلغي إشعاري التشغيل والتسجيل', () {
-    expect(destroyBody.contains('cancel(9092)'), isTrue,
-        reason: 'إشعار وسائط شبحي بأزرار ميتة');
-    expect(destroyBody.contains('cancel(9091)'), isTrue,
-        reason: 'إشعار تسجيل شبحي بعد إيقاف المسجل');
+    expect(
+      destroyBody.contains('cancel(9092)'),
+      isTrue,
+      reason: 'إشعار وسائط شبحي بأزرار ميتة',
+    );
+    expect(
+      destroyBody.contains('cancel(9091)'),
+      isTrue,
+      reason: 'إشعار تسجيل شبحي بعد إيقاف المسجل',
+    );
   });
 
   test('إعادة التهيئة لا تقتل حماية جارية', () {
