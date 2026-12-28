@@ -295,6 +295,10 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
 
   ui.Image? _img;
   Size _originalSize = Size.zero;
+
+  /// سمات الأصل التي تضيع في الحفظ (حركة/شفافية/EXIF)، تُفحص من
+  /// الترويسة عند التحميل حتى يُحذَّر منها قبل الحفظ لا بعده.
+  PhotoSourceTraits _sourceTraits = const PhotoSourceTraits();
   bool _loadFailed = false;
   bool _saving = false;
   bool _compare = false;
@@ -366,6 +370,12 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
         targetWidth: big && landscape ? _maxSide : null,
         targetHeight: big && !landscape ? _maxSide : null,
       );
+      // عدد الإطارات الفعلي يكمل فحص الترويسة: متحركة مهما كانت
+      // صيغتها (GIF/WebP/APNG/HEIF) تُحذَّر قبل تسطيحها لثابتة.
+      final probed = probePhotoSourceTraits(bytes);
+      final traits = probed.copyWith(
+        isAnimated: probed.isAnimated || codec.frameCount > 1,
+      );
       final frame = await codec.getNextFrame();
       codec.dispose();
       if (!mounted) {
@@ -375,6 +385,7 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       setState(() {
         _img = frame.image;
         _originalSize = original;
+        _sourceTraits = traits;
       });
     } catch (e) {
       debugPrint('photo editor load: $e');

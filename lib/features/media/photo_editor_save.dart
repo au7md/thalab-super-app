@@ -12,10 +12,14 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
       dirty: _dirty,
       originalSize: _originalSize,
       maxSide: _ProPhotoEditorScreenState._maxSide,
+      traits: _sourceTraits,
     );
-    // بلا تعديلات الحفظ إعادة ترميز صامتة تنزع البيانات وتقلّل الجودة:
-    // لا تحدث إلا بموافقة صريحة بعد شرحها.
-    if (plan.needsNoChangeConfirm) {
+    // بلا تعديلات الحفظ إعادة ترميز تنزع البيانات وتقلّل الجودة،
+    // وبأي فقد (حركة/شفافية مسطّحة/EXIF/تغيّر صيغة) النسخة تخسر
+    // شيئًا من الأصل: لا يحدث أيٌّ منهما إلا بموافقة صريحة بعد
+    // شرحه، في حوار واحد لا حوارين متتاليين. الحفظ العادي بلا فقد
+    // يمر مباشرة بلا إزعاج.
+    if (plan.needsNoChangeConfirm || plan.needsLossyConfirm) {
       final ok = await showDialog<bool>(
         context: context,
         builder: (ctx) => AlertDialog(
@@ -24,7 +28,9 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
             borderRadius: BorderRadius.circular(22),
           ),
           title: Text(
-            l10n.editorNoChangeTitle,
+            plan.needsNoChangeConfirm
+                ? l10n.editorNoChangeTitle
+                : l10n.editorLossyTitle,
             style: const TextStyle(
               color: Colors.white,
               fontWeight: FontWeight.w900,
@@ -32,7 +38,16 @@ extension _PhotoEditorSave on _ProPhotoEditorScreenState {
           ),
           content: Text(
             [
-              l10n.editorNoChangeBody,
+              if (plan.needsNoChangeConfirm)
+                l10n.editorNoChangeBody
+              else
+                l10n.editorLossyBody,
+              if (plan.losesAnimation) l10n.editorLossyAnimated,
+              if (plan.flattensTransparency) l10n.editorLossyTransparency,
+              // نص «لا تعديلات» يشرح نزع EXIF أصلًا فلا يُكرَّر.
+              if (plan.stripsMetadata && !plan.needsNoChangeConfirm)
+                l10n.editorLossyMetadata,
+              if (plan.formatChanged) l10n.editorLossyFormatChanged,
               if (plan.downscaled) l10n.editorNoChangeDownscaled,
             ].join('\n\n'),
             style: const TextStyle(color: Colors.white70),

@@ -2018,6 +2018,29 @@ class AppLocalizationsAr extends AppLocalizations {
   String get editorSaveCopyAnyway => 'حفظ نسخة على أي حال';
 
   @override
+  String get editorLossyTitle => 'قبل الحفظ';
+
+  @override
+  String get editorLossyBody =>
+      'ستُحفظ نسخة جديدة معدّلة، والأصل لن يُمسّ. لكن:';
+
+  @override
+  String get editorLossyAnimated =>
+      'الأصل متحرّك، وستُحفظ النسخة صورة ثابتة واحدة بلا حركة.';
+
+  @override
+  String get editorLossyTransparency =>
+      'شفافية الأصل ستُسطَّح على خلفية بيضاء في النسخة.';
+
+  @override
+  String get editorLossyMetadata =>
+      'لن تُنقل البيانات الوصفية (EXIF/GPS) إلى النسخة؛ نزعها مقصود لحماية الخصوصية.';
+
+  @override
+  String get editorLossyFormatChanged =>
+      'ستُحفظ النسخة بصيغة JPEG لأن صيغة الأصل لا تُحفظ هنا.';
+
+  @override
   String get editorSavedNewCopy =>
       'تم حفظ الصورة المعدّلة كنسخة جديدة في ألبوم Thalab ✓ الأصل كما هو، وبيانات الموقع لم تُنقل إلى النسخة.';
 
