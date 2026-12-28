@@ -545,8 +545,13 @@ bool _isRemoteLocation(String loc) =>
 
 /// مطابقة مداخل M3U بمكتبة الجهاز، بترتيب قوة الدليل:
 /// 1. مسار كامل مطابق. 2. أطول لاحقة مسار مشتركة (مجلد+ملف على
-/// الأقل) — تنقذ مسارات جهاز آخر ومسارات نسبية. 3. اسم ملف فريد.
-/// 4. عنوان EXTINF فريد (أو فريد داخل المرشحين الملتبسين).
+/// الأقل) — تنقذ مسارات جهاز آخر ومسارات نسبية. 3. اسم ملف فريد
+/// لا تخالفه مدة EXTINF مخالفة صريحة (الاسم العام وحده — ‎01.mp3‎ —
+/// قد يكون مقطعًا آخر تمامًا، والمدة المعروفة عند الطرفين شاهد).
+/// 4. عند التباس المسار أو غيابه: العنوان والمدة معًا — عنوان فريد
+/// لا تخالفه المدة، أو عنوان مكرر تحسمه مدة متوافقة مع واحد وحده
+/// ومخالفة للباقين صراحة. المدة وحدها لا تطابق أبدًا بلا مرشح مسار
+/// أو عنوان، والمجهولة عند أي طرف لا تحسم ولا تمنع.
 /// الالتباس لا يُحسم عشوائيًا؛ يُبلَّغ. الروابط لا تُطابَق أبدًا.
 M3uMatchResult matchM3uEntries(
   List<M3uEntry> entries,
@@ -574,6 +579,8 @@ M3uMatchResult matchM3uEntries(
     }
   }
 
+  final byId = <String, M3uTrackRef>{for (final t in library) t.id: t};
+
   final matchedIds = <String>[];
   final matchedSet = <String>{};
   final unmatched = <String>[];
@@ -591,8 +598,22 @@ M3uMatchResult matchM3uEntries(
           ? const <M3uTrackRef>[]
           : (byBasename[segs.last.toLowerCase()] ?? const <M3uTrackRef>[]);
       if (candidates.length == 1) {
-        // اسم ملف فريد في المكتبة كلها: دليل كافٍ وحده.
-        matchedId = candidates.single.id;
+        final candidate = candidates.single;
+        // لاحقة مجلد+ملف مشتركة دليل مسار قائم وحده. أما اسم الملف
+        // وحده فلا يكفي إن خالفته المدة صراحة ولم يؤكده العنوان:
+        // يُترك المدخل لمطابقة العنوان أسفله أو يُبلَّغ غير مطابَق.
+        final shared = _sharedSuffixLength(
+          segs,
+          librarySegments[candidate.id]!,
+        );
+        final titleAffirms =
+            entry.title != null &&
+            _titleCandidates(entry.title!, byTitle).contains(candidate.id);
+        if (shared >= 2 ||
+            titleAffirms ||
+            _durationCompatible(entry, candidate) != false) {
+          matchedId = candidate.id;
+        }
       } else if (candidates.length > 1) {
         // جرّب أطول لاحقة مشتركة أولًا؛ أول طول له مرشحون يحسم:
         // واحد = مطابقة، أكثر = التباس (الأقصر لن يقلّلهم).
@@ -615,21 +636,36 @@ M3uMatchResult matchM3uEntries(
         if (suffixHits != null && suffixHits.length == 1) {
           matchedId = suffixHits.single.id;
         } else {
-          // التباس مسار: العنوان قد يحسم داخل المرشحين فقط.
+          // التباس مسار: العنوان والمدة قد يحسمان داخل المرشحين فقط.
           final pool = (suffixHits ?? candidates).map((t) => t.id).toSet();
-          matchedId = _titleMatch(entry.title, byTitle, restrictTo: pool);
+          matchedId = _decideAmong(
+            entry,
+            pool,
+            byTitle,
+            byId,
+            durationMayDecideAlone: true,
+          );
           isAmbiguous = matchedId == null;
         }
       }
     }
 
-    // لا مرشح مسار أصلًا: عنوان فريد في المكتبة كلها آخر ملاذ.
+    // لا مرشح مسار حسم: العنوان والمدة معًا آخر ملاذ. عنوان فريد
+    // تخالفه المدة صراحة غير مطابَق لا ملتبس، وعنوان مكرر لا تحسمه
+    // المدة ملتبس.
     if (matchedId == null && !isAmbiguous && !_isRemoteLocation(loc)) {
-      matchedId = _titleMatch(entry.title, byTitle);
-      if (matchedId == null &&
-          entry.title != null &&
-          _titleCandidates(entry.title!, byTitle).length > 1) {
-        isAmbiguous = true;
+      final titleIds = entry.title == null
+          ? const <String>{}
+          : _titleCandidates(entry.title!, byTitle);
+      if (titleIds.isNotEmpty) {
+        matchedId = _decideAmong(
+          entry,
+          titleIds,
+          byTitle,
+          byId,
+          durationMayDecideAlone: false,
+        );
+        isAmbiguous = matchedId == null && titleIds.length > 1;
       }
     }
 
@@ -669,15 +705,74 @@ Set<String> _titleCandidates(String title, Map<String, Set<String>> byTitle) {
   return out;
 }
 
-String? _titleMatch(
-  String? title,
-  Map<String, Set<String>> byTitle, {
-  Set<String>? restrictTo,
+/// توافق مدة EXTINF مع مدة مقطع المكتبة: true متوافقة بهامش تقريب
+/// (ثانيتان أو ٢٪ أيهما أكبر بسقف ١٠ ثوانٍ)، false مخالفة صريحة،
+/// null مجهولة عند أي طرف فلا تحسم ولا تمنع.
+bool? _durationCompatible(M3uEntry entry, M3uTrackRef track) {
+  final seconds = entry.durationSeconds;
+  if (seconds == null || seconds <= 0 || track.durationSeconds <= 0) {
+    return null;
+  }
+  var tolerance = (seconds * 0.02).ceil();
+  if (tolerance < 2) tolerance = 2;
+  if (tolerance > 10) tolerance = 10;
+  return (seconds - track.durationSeconds).abs() <= tolerance;
+}
+
+int _sharedSuffixLength(List<String> a, List<String> b) {
+  var shared = 0;
+  while (shared < a.length &&
+      shared < b.length &&
+      a[a.length - 1 - shared].toLowerCase() ==
+          b[b.length - 1 - shared].toLowerCase()) {
+    shared++;
+  }
+  return shared;
+}
+
+/// المدة تحسم وحدها بين مرشحين قائمين بدليل آخر (مسار ملتبس أو
+/// عنوان مكرر): متوافقة مع واحد وحده ومخالفة صراحة لكل الباقين.
+/// مجهولة عند باقٍ تعني أنه قد يكون هو فلا حسم.
+String? _durationDecides(
+  M3uEntry entry,
+  Set<String> pool,
+  Map<String, M3uTrackRef> byId,
+) {
+  String? compatible;
+  for (final id in pool) {
+    final verdict = _durationCompatible(entry, byId[id]!);
+    if (verdict == true) {
+      if (compatible != null) return null;
+      compatible = id;
+    } else if (verdict == null) {
+      return null;
+    }
+  }
+  return compatible;
+}
+
+/// حسم داخل مجموعة مرشحين بالعنوان والمدة: عنوان فريد داخلها لا
+/// تخالفه المدة، فإن تكرر العنوان حسمته المدة، فإن غاب العنوان
+/// حسمت المدة وحدها بين مرشحي مسار فقط لا بين مكتبة كاملة.
+String? _decideAmong(
+  M3uEntry entry,
+  Set<String> pool,
+  Map<String, Set<String>> byTitle,
+  Map<String, M3uTrackRef> byId, {
+  required bool durationMayDecideAlone,
 }) {
-  if (title == null || title.trim().isEmpty) return null;
-  var candidates = _titleCandidates(title, byTitle);
-  if (restrictTo != null) candidates = candidates.intersection(restrictTo);
-  return candidates.length == 1 ? candidates.single : null;
+  final titleIdsAll = entry.title == null || entry.title!.trim().isEmpty
+      ? const <String>{}
+      : _titleCandidates(entry.title!, byTitle);
+  final titleIds = titleIdsAll.intersection(pool);
+  // عنوان يشير صراحة لمقطع خارج المرشحين تعارض لا تحسمه المدة وحدها.
+  if (titleIds.isEmpty && titleIdsAll.isNotEmpty) return null;
+  if (titleIds.length == 1) {
+    final id = titleIds.single;
+    return _durationCompatible(entry, byId[id]!) == false ? null : id;
+  }
+  if (titleIds.length > 1) return _durationDecides(entry, titleIds, byId);
+  return durationMayDecideAlone ? _durationDecides(entry, pool, byId) : null;
 }
 
 /// اسم قائمة غير مستخدم: المطلوب بعد القص أو [fallback]، وعند
