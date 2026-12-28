@@ -7,6 +7,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
+import 'package:audio_session/audio_session.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
@@ -229,6 +230,61 @@ AdhanPauseDecision adhanPauseDecision({
   return AdhanPauseDecision.none;
 }
 
+/// انقطاع صوت الجهاز أثناء التلاوة (أذان/مكالمة/تطبيق آخر):
+/// المتحكم مالكه الوحيد يدويًا، فلا استئناف خفي داخل
+/// just_audio لا يستطيع المستخدم إلغاءه (AUD-12).
+enum RecitationInterruptionKind { pause, duck, unknown }
+
+enum RecitationInterruptionDecision {
+  none,
+  pauseAndResumeLater,
+  pauseNoResume,
+  resume,
+  handToAdhanPoll,
+  cancelPending,
+}
+
+RecitationInterruptionDecision recitationInterruptionDecision({
+  required bool begin,
+  required RecitationInterruptionKind kind,
+  required bool playing,
+  required bool pausedForAdhan,
+  required bool resumePending,
+}) {
+  if (kind == RecitationInterruptionKind.duck) {
+    // خفض وحده لا يوقف التلاوة (كما كان افتراضي just_audio
+    // لاستعمال وسائط لا لعبة) ولا يمس استئنافًا معلّقًا.
+    return RecitationInterruptionDecision.none;
+  }
+  if (begin) {
+    if (kind == RecitationInterruptionKind.unknown) {
+      // فقدان تركيز دائم: إيقاف بلا استئناف وحده.
+      return (playing || pausedForAdhan || resumePending)
+          ? RecitationInterruptionDecision.pauseNoResume
+          : RecitationInterruptionDecision.none;
+    }
+    // عابر: يستأنف وحده إن كان الإيقاف بسببه، أو يحجز
+    // استئناف أذان معلّقًا حتى ينتهي الانقطاع والأذان معًا.
+    // إيقاف يدوي سابق لا يخلق استئنافًا من العدم.
+    return (playing || pausedForAdhan)
+        ? RecitationInterruptionDecision.pauseAndResumeLater
+        : RecitationInterruptionDecision.none;
+  }
+  if (kind == RecitationInterruptionKind.unknown) {
+    return resumePending
+        ? RecitationInterruptionDecision.cancelPending
+        : RecitationInterruptionDecision.none;
+  }
+  if (!resumePending || playing) {
+    return RecitationInterruptionDecision.none;
+  }
+  // الأذان ما زال يملك الاستئناف: مسحه الدوري يستأنف عند
+  // انتهائه، فلا تشغيل فوقه لمجرد عودة التركيز.
+  return pausedForAdhan
+      ? RecitationInterruptionDecision.handToAdhanPoll
+      : RecitationInterruptionDecision.resume;
+}
+
 /// ورد اليوم: سورة ثابتة لكل يوم (الكهف الجمعة)، بلا ادعاء
 /// فضل مخصص؛ اختيار استماع يومي هادئ فقط.
 int wirdSurahForWeekday(int weekday) => switch (weekday) {
@@ -247,7 +303,9 @@ class RecitationsController extends ChangeNotifier {
 
   /// مشغّل الركن الواحد: يبقى حيًا بين شاشات الركن والمصغّر،
   /// ويوقف مشغّل الصوتيات عند بدء التلاوة فلا صوتان معًا.
-  final AudioPlayer player = AudioPlayer();
+  /// الانقطاع بيد المتحكم وحده (`handleInterruptions: false`)
+  /// فإلغاء المستخدم للاستئناف يلغيه فعلًا (AUD-12).
+  final AudioPlayer player = AudioPlayer(handleInterruptions: false);
 
   static const _kFavReciters = 'recitations_fav_reciters';
   static const _kFavItems = 'recitations_fav_items';
@@ -288,6 +346,9 @@ class RecitationsController extends ChangeNotifier {
   StreamSubscription<Map<String, dynamic>>? _mediaSub;
   StreamSubscription<String?>? _ownerSub;
   StreamSubscription<Duration?>? _durationSub;
+  StreamSubscription<AudioInterruptionEvent>? _interruptionSub;
+  StreamSubscription<void>? _noisySub;
+  bool _audioSessionHooking = false;
 
   /// جلسة وسائط الجهاز نفسها التي تستعملها الصوتيات
   /// (MediaSession + إشعار + خدمة أمامية في MainActivity):
@@ -300,6 +361,15 @@ class RecitationsController extends ChangeNotifier {
   Timer? _adhanTimer;
   bool _pausedForAdhan = false;
   bool get pausedForAdhan => _pausedForAdhan;
+
+  /// استئناف معلّق بعد انقطاع عابر (أذان/مكالمة) تولّاه
+  /// المتحكم يدويًا: إلغاؤه بيد المستخدم يمسحه مع علم
+  /// الأذان في `_cancelPendingResume` فلا مالك ثانٍ خفي.
+  bool _resumeAfterInterruption = false;
+
+  /// جيل الاستئناف المعلّق: إلغاؤه يبطل استئناف انقطاع
+  /// ينتظر فحص الأذان، بلا مساس بنية آخر ضغطة تشغيل.
+  int _resumeGen = 0;
   DateTime _lastMediaPush = DateTime.fromMillisecondsSinceEpoch(0);
 
   /// آيات قائمة التشغيل المتتابعة الحالية (وضع آية بآية
@@ -449,11 +519,15 @@ class RecitationsController extends ChangeNotifier {
         _gen++;
         _playIntent++;
         final wasPlaying = player.playing;
+        final wasPending = _pausedForAdhan || _resumeAfterInterruption;
+        // استئناف معلّق لا يرجع فوق الموسيقى بعد انقطاعه.
+        _cancelPendingResume();
         if (wasPlaying || loadingSource) {
-          _pausedForAdhan = false;
           loadingSource = false;
           unawaited(player.pause());
           unawaited(_saveResumeNow());
+          notifyListeners();
+        } else if (wasPending) {
           notifyListeners();
         }
       }
@@ -461,6 +535,7 @@ class RecitationsController extends ChangeNotifier {
     _durationSub ??= player.durationStream.listen(
       (_) => _pushMediaNotification(),
     );
+    unawaited(_hookAudioSession());
     if (prefsOk) {
       _loaded = true;
     } else {
@@ -593,6 +668,7 @@ class RecitationsController extends ChangeNotifier {
         _gen++;
         _playIntent++;
         loadingSource = false;
+        _cancelPendingResume();
         await player.pause();
         notifyListeners();
       });
@@ -629,6 +705,7 @@ class RecitationsController extends ChangeNotifier {
     }
     _rangeAnchor = (item.surah, verse);
     _resetRepeats();
+    _cancelPendingResume();
     await _start(item, verse: verse, positionSeconds: positionSeconds);
   }
 
@@ -952,11 +1029,11 @@ class RecitationsController extends ChangeNotifier {
       await playResume();
       return;
     }
-    if (_pausedForAdhan && !player.playing) {
-      // ضغطة أثناء انتظار انتهاء الأذان تلغي الاستكمال
-      // التلقائي وتبقى التلاوة واقفة كما قصد المستخدم.
-      _pausedForAdhan = false;
-      _syncAdhanWatch();
+    if ((_pausedForAdhan || _resumeAfterInterruption) && !player.playing) {
+      // ضغطة أثناء انتظار انتهاء الأذان/الانقطاع تلغي
+      // الاستكمال التلقائي كله وتبقى التلاوة واقفة كما
+      // قصد المستخدم؛ لا استئناف خفي بعده (AUD-12).
+      _cancelPendingResume();
       _pushMediaNotification();
       notifyListeners();
       return;
@@ -968,15 +1045,18 @@ class RecitationsController extends ChangeNotifier {
       _gen++;
       loadingSource = false;
       _playlistVerses = const [];
+      _cancelPendingResume();
       await player.pause();
       await _saveResumeNow();
       notifyListeners();
       return;
     }
     if (player.playing) {
+      _cancelPendingResume();
       await player.pause();
       await _saveResumeNow();
     } else {
+      _cancelPendingResume();
       await MusicController.instance.pause();
       if (player.processingState == ProcessingState.completed ||
           !_currentSourceReady) {
@@ -1194,11 +1274,20 @@ class RecitationsController extends ChangeNotifier {
         unawaited(togglePlay());
       case 'play':
         if (!player.playing) {
-          _pausedForAdhan = false;
+          // تشغيل صريح من القفل/السماعة يلغي الانتظار ويشغّل،
+          // لا يُقرأ ضغطة إلغاء استئناف.
+          _cancelPendingResume();
           unawaited(togglePlay());
         }
       case 'pause':
-        if (player.playing) unawaited(togglePlay());
+        if (player.playing) {
+          unawaited(togglePlay());
+        } else if (_pausedForAdhan || _resumeAfterInterruption) {
+          // إيقاف صريح أثناء الانتظار يلغي الاستئناف وحده.
+          _cancelPendingResume();
+          _pushMediaNotification();
+          notifyListeners();
+        }
       case 'stop':
         unawaited(stopMediaSession());
       case 'next':
@@ -1221,7 +1310,7 @@ class RecitationsController extends ChangeNotifier {
   /// إيقاف من السماعة/القفل: حفظ الموضع وإخفاء الإشعار
   /// وتحرير الجلسة، والاستكمال يبقى في الركن.
   Future<void> stopMediaSession() async {
-    _pausedForAdhan = false;
+    _cancelPendingResume();
     // إبطال بدء أو وقفة آيات معلّقة فلا يرجع الصوت بعد الإيقاف.
     _gen++;
     _playIntent++;
@@ -1234,6 +1323,131 @@ class RecitationsController extends ChangeNotifier {
   }
 
   // ---- الأذان أثناء التلاوة ----
+
+  // ---- انقطاع الصوت بيد المتحكم (AUD-12) ----
+
+  /// ربط انقطاع جلسة الصوت وفصل السماعة مرة واحدة: المشغّل
+  /// لا يعالجهما وحده، فالاستئناف المعلّق هنا وحده ويُلغى
+  /// بضغطة المستخدم فعلًا.
+  Future<void> _hookAudioSession() async {
+    if (_interruptionSub != null || _audioSessionHooking) return;
+    _audioSessionHooking = true;
+    try {
+      final session = await AudioSession.instance;
+      _interruptionSub ??= session.interruptionEventStream.listen(
+        (event) => unawaited(_onInterruption(event)),
+      );
+      _noisySub ??= session.becomingNoisyEventStream.listen(
+        (_) => unawaited(_onBecomingNoisy()),
+      );
+    } catch (e) {
+      // غياب الجلسة (اختبار/منصة أخرى): مسح الأذان يبقى
+      // مالك استئناف الأذان، ولا استئناف وهمي يُخترع.
+      ErrorLog.instance.record(
+        'recitations: audio session unavailable',
+        StackTrace.current,
+        kind: 'recitations',
+        where: 'recitations:audio-session',
+        errorType: '${e.runtimeType}',
+      );
+    } finally {
+      _audioSessionHooking = false;
+    }
+  }
+
+  /// إلغاء كل استئناف معلّق (أذان وانقطاع معًا): نقطة واحدة
+  /// تمر بها ضغطة المستخدم وإيقاف القفل والمؤقّت والموسيقى،
+  /// فلا يبقى مالك ثانٍ يستأنف بعد قصد الإيقاف.
+  void _cancelPendingResume() {
+    _pausedForAdhan = false;
+    _resumeAfterInterruption = false;
+    // إبطال استئناف انقطاع ينتظر فحص حالة الأذان الآن.
+    _resumeGen++;
+    _syncAdhanWatch();
+  }
+
+  Future<void> _onInterruption(AudioInterruptionEvent event) async {
+    final kind = switch (event.type) {
+      AudioInterruptionType.pause => RecitationInterruptionKind.pause,
+      AudioInterruptionType.duck => RecitationInterruptionKind.duck,
+      AudioInterruptionType.unknown => RecitationInterruptionKind.unknown,
+    };
+    final decision = recitationInterruptionDecision(
+      begin: event.begin,
+      kind: kind,
+      playing: player.playing,
+      pausedForAdhan: _pausedForAdhan,
+      resumePending: _resumeAfterInterruption,
+    );
+    switch (decision) {
+      case RecitationInterruptionDecision.none:
+        return;
+      case RecitationInterruptionDecision.cancelPending:
+        _resumeAfterInterruption = false;
+        notifyListeners();
+      case RecitationInterruptionDecision.pauseNoResume:
+        _cancelPendingResume();
+        if (player.playing) {
+          await player.pause();
+          await _saveResumeNow();
+        }
+        _pushMediaNotification();
+        notifyListeners();
+      case RecitationInterruptionDecision.pauseAndResumeLater:
+        _resumeAfterInterruption = true;
+        if (player.playing) {
+          await player.pause();
+          await _saveResumeNow();
+        }
+        _pushMediaNotification();
+        notifyListeners();
+      case RecitationInterruptionDecision.handToAdhanPoll:
+        _resumeAfterInterruption = false;
+        notifyListeners();
+        _syncAdhanWatch();
+        unawaited(_checkAdhan());
+      case RecitationInterruptionDecision.resume:
+        _resumeAfterInterruption = false;
+        if (current == null || _hub.mediaOwner != 'recitations') {
+          notifyListeners();
+          return;
+        }
+        final resumeGen = _resumeGen;
+        // عودة التركيز والأذان ما زال نشطًا (كُتم ثم عاد
+        // تركيزه قبله): الاستئناف ينتقل لمسح الأذان فلا
+        // تخرج التلاوة فوق الأذان.
+        if (await _adhanActive() == true) {
+          if (resumeGen != _resumeGen) return;
+          _pausedForAdhan = true;
+          _syncAdhanWatch();
+          _pushMediaNotification();
+          notifyListeners();
+          return;
+        }
+        if (resumeGen != _resumeGen || player.playing) return;
+        await MusicController.instance.pause();
+        if (resumeGen != _resumeGen) return;
+        await player.play();
+        _pushMediaNotification();
+        notifyListeners();
+        _syncAdhanWatch();
+    }
+  }
+
+  /// فصل السماعة: إيقاف بلا استئناف وحده على مكبّر الصوت،
+  /// ويلغي أي استئناف معلّق كما كان الافتراضي يوقف فقط.
+  Future<void> _onBecomingNoisy() async {
+    if (!player.playing && !_pausedForAdhan && !_resumeAfterInterruption) {
+      return;
+    }
+    _cancelPendingResume();
+    if (player.playing) {
+      await player.pause();
+      await _saveResumeNow();
+    }
+    _pushMediaNotification();
+    notifyListeners();
+  }
 
   void _syncAdhanWatch() {
     final shouldWatch = player.playing || _pausedForAdhan;
@@ -1249,16 +1463,15 @@ class RecitationsController extends ChangeNotifier {
     }
   }
 
-  Future<void> _checkAdhan() async {
-    bool active;
+  /// حالة الأذان من الأصلي، و`null` عند غياب القناة فلا
+  /// إيقاف ولا استكمال وهمي.
+  Future<bool?> _adhanActive() async {
     try {
       final state = await _adhanChannel.invokeMapMethod<String, dynamic>(
         'state',
       );
-      active = state?['active'] == true;
+      return state?['active'] == true;
     } catch (e) {
-      // غياب القناة (اختبار/منصة أخرى): لا إيقاف ولا استكمال
-      // وهمي، والتلاوة تكمل كما هي.
       ErrorLog.instance.record(
         'recitations: adhan state unavailable',
         StackTrace.current,
@@ -1266,8 +1479,13 @@ class RecitationsController extends ChangeNotifier {
         where: 'recitations:adhan-state',
         errorType: '${e.runtimeType}',
       );
-      return;
+      return null;
     }
+  }
+
+  Future<void> _checkAdhan() async {
+    final active = await _adhanActive();
+    if (active == null) return;
     switch (adhanPauseDecision(
       adhanActive: active,
       playing: player.playing,
@@ -1280,6 +1498,9 @@ class RecitationsController extends ChangeNotifier {
         _pushMediaNotification();
         notifyListeners();
       case AdhanPauseDecision.resume:
+        // انقطاع جارٍ فوق انتظار الأذان (مكالمة): الاستئناف
+        // يبقى معلّقًا حتى ينتهي الانقطاع فيسلّم للمسح.
+        if (_resumeAfterInterruption) return;
         _pausedForAdhan = false;
         if (current != null && _hub.mediaOwner == 'recitations') {
           await MusicController.instance.pause();
@@ -1289,10 +1510,11 @@ class RecitationsController extends ChangeNotifier {
         notifyListeners();
         _syncAdhanWatch();
       case AdhanPauseDecision.none:
-        if (!active && _pausedForAdhan && player.playing) {
+        if (!active &&
+            (_pausedForAdhan || _resumeAfterInterruption) &&
+            player.playing) {
           // المستخدم شغّل بنفسه أثناء الأذان: لا استكمال مكرر.
-          _pausedForAdhan = false;
-          _syncAdhanWatch();
+          _cancelPendingResume();
         }
     }
   }
