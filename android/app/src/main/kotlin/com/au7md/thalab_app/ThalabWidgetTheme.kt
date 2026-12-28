@@ -53,14 +53,30 @@ data class ThalabWidgetCustom(
             else -> 0xFFC7D2E8.toInt()
         }
 
+    // اللمسات المضيئة معتمدة على الكحلي والداكن، لكنها على السطح
+    // الفاتح أقل من 3:1 (البرتقالية 1.73:1 على خلية النشط) وهي
+    // لون نص الصلاة القادمة وأيقونات الاختصارات وشريط التقدم؛
+    // فعلى الفاتح وحده درجات داكنة من نفس اللمسات بتباين لا يقل
+    // عن 4.5:1 على خلية النشط، مطابقة لمعاينة Dart حرفيًا.
     val accentColor: Int
-        get() = when (accent) {
-            "gold" -> 0xFFE7B958.toInt()
-            "teal" -> 0xFF39C2A5.toInt()
-            "blue" -> 0xFF6EA8FE.toInt()
-            "rose" -> 0xFFF28BA8.toInt()
-            "purple" -> 0xFFB79CFF.toInt()
-            else -> 0xFFF2A65A.toInt()
+        get() = if (surface == "light") {
+            when (accent) {
+                "gold" -> 0xFF8A6414.toInt()
+                "teal" -> 0xFF0E7A63.toInt()
+                "blue" -> 0xFF2B62C4.toInt()
+                "rose" -> 0xFFB93A63.toInt()
+                "purple" -> 0xFF6D4BD8.toInt()
+                else -> 0xFFA6530E.toInt()
+            }
+        } else {
+            when (accent) {
+                "gold" -> 0xFFE7B958.toInt()
+                "teal" -> 0xFF39C2A5.toInt()
+                "blue" -> 0xFF6EA8FE.toInt()
+                "rose" -> 0xFFF28BA8.toInt()
+                "purple" -> 0xFFB79CFF.toInt()
+                else -> 0xFFF2A65A.toInt()
+            }
         }
 
     val onAccent: Int get() = 0xFF231303.toInt()
