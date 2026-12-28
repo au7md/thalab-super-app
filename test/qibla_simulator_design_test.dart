@@ -3,7 +3,6 @@
 // (رجوع وعنوان فقط)، بطاقة موقع/تغيير مدينة/GPS/يدوي، بطاقتا زاوية
 // ومسافة، وصفّا معايرة (بشارة دقة) وتفاصيل وإعدادات داخل الشاشة.
 // ignore_for_file: deprecated_member_use
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';

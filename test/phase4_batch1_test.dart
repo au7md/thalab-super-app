@@ -15,7 +15,7 @@ void main() {
       'quran_reader_settings.dart',
       'quran_reader_page.dart',
       'quran_reader_search.dart',
-    ].map((f) => File('lib/features/rafiq/' + f).readAsStringSync()).join('\n');
+    ].map((f) => File('lib/features/rafiq/$f').readAsStringSync()).join('\n');
     expect(reader.contains('selectedForegroundColor: Colors.white'), isFalse);
     expect(reader.contains('ThalabTheme.onAccent'), isTrue);
     expect(reader.contains('ThalabTouch.min'), isTrue);

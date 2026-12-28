@@ -4,6 +4,7 @@
 // حاصل تكبير النظام × اختيار «أصغر/أكبر» معًا عند 1.6،
 // و«أصغر» يصغّر فعلًا حتى تحت السقف وبأرضية 0.8 بلا انهيار.
 
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 

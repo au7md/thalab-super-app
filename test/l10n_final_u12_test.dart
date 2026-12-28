@@ -6,6 +6,7 @@
 // وحدة U7 عند الشحن؛ بعدها تخرج من الجرد تلقائيًا لأن الاختبار
 // يمنع المجهول ولا يفرض بقاء المعلوم.
 
+// ignore_for_file: deprecated_member_use
 import 'dart:convert';
 import 'dart:io';
 

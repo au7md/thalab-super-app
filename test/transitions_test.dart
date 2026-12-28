@@ -1,6 +1,7 @@
 // نظام انتقالات الثعلب الموحّد: SharedAxis للتنقّل،
 // OpenContainer للبطاقة، Hero للعنصر المشترك، وتقليل
 // الحركة يوقف الثلاثة.
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:animations/animations.dart';

@@ -11,7 +11,6 @@ import 'package:thalab_app/core/adhkar_data.dart';
 import 'package:thalab_app/core/fox_mascot.dart';
 import 'package:thalab_app/features/rafiq/adhkar_reader_screen.dart';
 import 'package:thalab_app/features/rafiq/rafiq_tab.dart';
-import 'package:thalab_app/main.dart';
 
 import 'support/screen_harness.dart';
 

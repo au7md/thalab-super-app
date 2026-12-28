@@ -20,7 +20,7 @@ void main() {
               'prayer_times_widget_prefs.dart',
               'prayer_times_nawafil.dart',
             ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .map((f) => File('lib/features/rafiq/$f').readAsStringSync())
             .join('\n')
       : path.contains('ramadan_mode_screen')
       ? [
@@ -34,7 +34,7 @@ void main() {
               'ramadan_lastten.dart',
               'ramadan_timetable.dart',
             ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .map((f) => File('lib/features/rafiq/$f').readAsStringSync())
             .join('\n')
       : path.contains('hijri_events_screen')
       ? [
@@ -46,7 +46,7 @@ void main() {
               'hijri_calendar_tab.dart',
               'hijri_converter.dart',
             ]
-            .map((f) => File('lib/features/rafiq/' + f).readAsStringSync())
+            .map((f) => File('lib/features/rafiq/$f').readAsStringSync())
             .join('\n')
       : libSource(path);
 

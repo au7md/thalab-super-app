@@ -1,7 +1,7 @@
 // الملف الشخصي «دفترك الأنيق»: كارت غلاف دفتر فوق فيه الاسم وتاريخ
 // الميلاد والمتبقي، وصفحات مسطرة: صورتك أو ثعلبك، اسمك ونبذتك، تفاصيلك،
 // ذكر/أنثى فقط بلا خيار ثالث، وحفظ فعلي ونسخ احتياطي.
-// ignore: deprecated_member_use
+// ignore_for_file: deprecated_member_use
 import 'dart:io';
 
 import 'package:flutter/material.dart';

@@ -1,5 +1,6 @@
 // أساسيات التصميم (مرحلة 3 من دليل الواجهات): اتجاه هادئ روحاني
 // زمردي/رملي اختاره أحمد، زجاج على التنقل فقط، تباين جسم ≥ 4.5:1.
+// ignore_for_file: deprecated_member_use
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';

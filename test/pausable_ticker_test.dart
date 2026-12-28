@@ -3,6 +3,7 @@
 // الخلفية بتاكل بطارية. الاختبار ده بيثبت التوقف والاستئناف
 // وidempotency (الانتقال الواحد بينادي أكتر من نداء).
 
+// ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
