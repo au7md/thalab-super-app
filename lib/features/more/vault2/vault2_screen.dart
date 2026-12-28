@@ -91,6 +91,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
   /// التحقق من الرمز الحالي قبل تغيير الطريقة (غير الرقم ٦).
   bool _verifyingCurrent = false;
 
+  /// جيل القفل: يزيد مع كل قفل، فأي تحقق/فتح جارٍ أثناء القفل
+  /// يعرف أن نتيجته بطلت ولا يطبّقها بعد العودة من الخلفية.
+  int _lockEpoch = 0;
+
   /// داخل الخزنة: الخزانة المعتمدة أولًا، والدرج المفتوح بعدها.
   bool _drawerOpen = false;
   String _entered = '';
@@ -165,14 +169,21 @@ class _Vault2ScreenState extends State<Vault2Screen>
     }
   }
 
-  /// قفل فوري: المفتاح والمحتوى والبحث يخرجون من الذاكرة.
+  /// قفل فوري لأي حالة غير مقفولة: مفتوحة أو تغيير أو تحقق
+  /// من الرمز الحالي أو إدخال جزئي/أول إدخال — المفتاح
+  /// والمحتوى والبحث والسر الجزئي يخرجون من الذاكرة. التحقق
+  /// الحالي يدخله المستخدم من خزنة مفتوحة فمفتاح المخزن حي
+  /// أثناءه، وحارسه القديم (`_unlocked || _changing`) كان
+  /// يتركه كله بعد الخلفية. أول إعداد بلا خزنة يبقى على
+  /// اختيار الطريقة (لا شيء يُقفل) مع مسح أي إدخال.
   void _lockNow() {
     _autoLockTimer?.cancel();
-    if ((_unlocked || _changing) && mounted) {
+    _lockEpoch++;
+    if (mounted) {
       setState(() {
         _unlocked = false;
         _changing = false;
-        _choosingMethod = false;
+        _choosingMethod = !_hasPin && !_orphanIndex;
         _verifyingCurrent = false;
         _drawerOpen = false;
         _vaultFilter = 0;
@@ -180,8 +191,8 @@ class _Vault2ScreenState extends State<Vault2Screen>
         _entered = '';
         _clearSearch();
       });
-      _store.lock();
     }
+    _store.lock();
   }
 
   /// تسليح/إعادة تسليح القفل التلقائي بالخمول. لا يعمل أثناء
