@@ -159,6 +159,24 @@ class Vault2Keystore {
     }
   }
 
+  /// عداد رتيب منذ إقلاع الجهاز شاملًا النوم
+  /// (SystemClock.elapsedRealtime) لقفل المحاولات (M-04):
+  /// لا يمسّه تغيير ساعة الحائط، ويتصفّر عند إعادة التشغيل
+  /// فيكشفها المخزن برجوعه عن المرساة. null حيث لا قناة
+  /// (غير أندرويد/اختبارات بلا بديل) أو فشل/مهلة قصيرة،
+  /// فيرجع المخزن لموعد الحائط المقصوص بدل تعليق الفتح.
+  static Future<int?> elapsedRealtimeMs() async {
+    try {
+      final ms = await channel
+          .invokeMethod<int>('elapsedRealtimeMs')
+          .timeout(const Duration(seconds: 2));
+      return (ms != null && ms >= 0) ? ms : null;
+    } catch (e) {
+      debugPrint('pocket elapsedRealtime: $e');
+      return null;
+    }
+  }
+
   /// حذف مفاتيح Keystore (مسح الجيب الكامل فقط). أفضل جهد:
   /// مهلته تعيد false ولا توقف بقية المسح ولا تعلّقه.
   static Future<bool> deleteKeys() async {

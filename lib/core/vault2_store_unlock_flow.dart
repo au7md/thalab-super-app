@@ -63,7 +63,7 @@ extension Vault2StoreUnlockFlow on Vault2Store {
   Future<void> _afterSuccessfulUnlock(SharedPreferences prefs) async {
     await _dropLegacyPinHash(prefs);
     await prefs.setInt(Vault2Store.kFails, 0);
-    await prefs.remove(Vault2Store.kLockUntil);
+    await _clearAttemptLock(prefs);
     // التنظيف بميزانية انتظار: لفّ بصمة/حذف تخزين آمن بطيء
     // يكمل في الخلفية ولا يحبس دخولًا برقم صحيح، ويُعاد عند
     // الفتح الناجح التالي إن لم يتم.
@@ -241,13 +241,18 @@ extension Vault2StoreUnlockFlow on Vault2Store {
 
   /// تسجيل محاولة خاطئة داخل المخزن وحده (M-03): الواجهة
   /// تقرأ العداد والقفل ولا تسجّل بنفسها فلا يتضاعف العدّ.
+  /// القفل بمرساة رتيبة وجدول متصاعد بسقف 30 دقيقة (M-04):
+  /// تغيير ساعة الجهاز لا يقصّره.
   Future<int> _registerFail(SharedPreferences prefs) async {
     final fails = ((prefs.getInt(Vault2Store.kFails) ?? 0) + 1).clamp(0, 50);
     await prefs.setInt(Vault2Store.kFails, fails);
-    if (fails >= Vault2Store.maxFails) {
-      final rounds = fails ~/ Vault2Store.maxFails;
-      final until = DateTime.now().add(Duration(seconds: 30 * rounds));
-      await prefs.setInt(Vault2Store.kLockUntil, until.millisecondsSinceEpoch);
+    final lock = Vault2Store.lockoutDurationForFails(fails);
+    if (lock > Duration.zero) {
+      await _anchorAttemptLock(
+        prefs,
+        lock.inMilliseconds,
+        await Vault2Keystore.elapsedRealtimeMs(),
+      );
     }
     return fails;
   }
