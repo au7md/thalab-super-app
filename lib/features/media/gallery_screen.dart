@@ -152,6 +152,13 @@ class _GalleryScreenState extends State<GalleryScreen>
   // لا تُحفظ ولا تدخل نسخة احتياطية، وتُنسى بإغلاق الشاشة.
   final Map<String, GalleryDupEvidence> _dupEvidence = {};
   final Set<String> _dupUnreadable = {};
+
+  // GAL-18: أحجام جُلبت بمسح الحجم الاختياري (ذاكرة فقط كالأدلة؛
+  // صفر = سُئل ولم يُعرف فلا يُعاد سؤاله كل ضغطة). نسخة البيانات
+  // تُبطل ذاكرتي المجموعات والقائمة المعروضة عند كل دفعة جديدة،
+  // فالمجموعة المؤكدة بالعينة تظهر فور اكتمال تحققها.
+  final Map<String, int> _dupSizes = {};
+  int _dupDataVersion = 0;
   bool _verifyingDups = false;
   int _verifyDone = 0;
   int _verifyTotal = 0;
@@ -279,10 +286,19 @@ class _GalleryScreenState extends State<GalleryScreen>
   /// مجموعات المكررات تُحسب مرة واحدة في build وتُمرَّر للعرض
   /// والرأس والأقسام، بدل إعادة حسابها في كلٍّ منها.
   List<GalleryDuplicateGroup> _duplicateGroups() {
-    final key = (_allAssets, _fingerprint(_allAssets));
+    final key = (_allAssets, _fingerprint(_allAssets), _dupDataVersion);
     final cached = _dupCache;
     if (cached != null && key == _dupKey) return cached;
-    final groups = findGalleryDuplicates(_allAssets.map(_assetMetaOf).toList());
+    final metas = _allAssets.map(_assetMetaOf).toList();
+    // GAL-18: الوصفية المحتملة كما هي، وفوقها مرشحو الحجم بعد
+    // تأكيدهم ببصمة العينة فقط — مرشح حجم لم يتحقق لا يُعرض.
+    final groups = mergeGalleryDuplicateGroups(
+      descriptive: findGalleryDuplicates(metas),
+      confirmedSize: confirmedGallerySizeDuplicates(
+        findGalleryDuplicateCandidatesBySize(metas),
+        _dupEvidence,
+      ),
+    );
     _dupKey = key;
     _dupCache = groups;
     return groups;
@@ -310,6 +326,9 @@ class _GalleryScreenState extends State<GalleryScreen>
       now.year,
       now.month,
       now.day,
+      // GAL-18: مجموعات مكررات تأكدت بالمسح تغيّر قائمة الفئة 9
+      // ولو لم تتغير الأصول نفسها.
+      _selectedCategory == 9 ? _dupDataVersion : 0,
     );
     final cached = _displayedCache;
     if (cached != null && key == _displayedKey) return cached;

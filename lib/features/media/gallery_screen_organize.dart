@@ -108,7 +108,9 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
               ),
             ),
           ],
-          if (_selectedCategory == 9 && list.isNotEmpty)
+          // GAL-18: المسح بالحجم متاح ولو لا مجموعات وصفية أصلًا —
+          // المعاد تسميته وحده سبب وجوده، فشرطه وجود أصول لا قائمة.
+          if (_selectedCategory == 9 && _allAssets.isNotEmpty)
             _dupVerifyControls(list, dupGroups),
         ],
       ),
@@ -231,6 +233,14 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
     _snack(AppLocalizations.of(context).galleryDupVerifyCancelled);
   }
 
+  /// مسح GAL-18 + تحقق GAL-19، بضغطة صريحة فقط وقابل للإلغاء
+  /// فورًا: (1) جلب `fileSize` لمتشابهي الأبعاد والمدة فقط
+  /// دفعات 32 وتجميع المتساوين حجمًا دقيقًا وأبعادًا ومدة —
+  /// فيدخل المعاد تسميته بتاريخ مختلف مرشحًا لا معروضًا؛
+  /// (2) بصمة عينة للمرشحين والمجموعات الوصفية في isolate
+  /// العامل بختم (حجم + وقت تعديل)، فلا يُعرض مرشح حجم
+  /// مكررًا قبل تطابق عينته، ولا تُقرأ المكتبة كلها.
+  /// ما جُلب/قُرئ يبقى عند الإلغاء.
   Future<void> _verifyDuplicates(List<GalleryDuplicateGroup> groups) async {
     final l10n = AppLocalizations.of(context);
     // بدء جديد يلغي أي تحقق جارٍ فعليًا (قتل isolate) بدل
@@ -238,20 +248,38 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
     _dupVerifier?.cancel();
     final token = ++_verifyToken;
     final byId = {for (final a in _allAssets) a.id: a};
+    // GAL-18: من يستحق جلب حجمه — من يشارك غيره الأبعاد والمدة
+    // فقط، ممن لا حجم معروفًا له من مسح سابق أو دليل تحقق.
+    final metas = _allAssets.map(_assetMetaOf).toList();
+    final sizeScan = galleryDupSizeScanCandidateIds(metas)
+        .where(
+          (id) => !_dupSizes.containsKey(id) && !_dupEvidence.containsKey(id),
+        )
+        .map((id) => byId[id])
+        .whereType<AssetEntity>()
+        .toList();
     // كل أعضاء المجموعات مرشحون، لا من لا دليل له فقط: صاحب
     // الدليل يُفحص ختمه (حجم + وقت تعديل) في الـisolate، فإن
     // تغيّر ملفه أُعيدت قراءته وبطل دليله القديم، وإن لم يتغير
     // رجع unchanged بلا قراءة. ما تعذّرت قراءته سابقًا يُعاد
     // محاولته بضغطة جديدة صريحة كما كان.
     final seen = <String>{};
-    final candidates = <AssetEntity>[];
+    var candidates = <AssetEntity>[];
     for (final group in groups) {
       for (final item in group.items) {
         final asset = byId[item.id];
         if (asset != null && seen.add(asset.id)) candidates.add(asset);
       }
     }
-    if (candidates.isEmpty) {
+    // GAL-18: مرشحو حجم معروفين قبل المسح (حجم من مسح/دليل
+    // سابق) يدخلون فحص الختم نفسه ولو لم يظهروا وصفيًا.
+    for (final group in findGalleryDuplicateCandidatesBySize(metas)) {
+      for (final item in group.items) {
+        final asset = byId[item.id];
+        if (asset != null && seen.add(asset.id)) candidates.add(asset);
+      }
+    }
+    if (sizeScan.isEmpty && candidates.isEmpty) {
       if (_verifyingDups) _refresh(() => _verifyingDups = false);
       _snack(l10n.galleryDupVerifyDone('${_dupEvidence.length}'));
       return;
@@ -260,7 +288,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
       _dupUnreadable.removeAll(candidates.map((a) => a.id));
       _verifyingDups = true;
       _verifyDone = 0;
-      _verifyTotal = candidates.length;
+      _verifyTotal = sizeScan.length + candidates.length;
     });
     var done = 0;
     void progress(void Function() apply) {
@@ -268,7 +296,59 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
       if (mounted && token == _verifyToken) {
         _refresh(() {
           apply();
+          _dupDataVersion++;
           _verifyDone = done;
+        });
+      }
+    }
+
+    // (1) GAL-18: أحجام متشابهي الأبعاد فقط، دفعات 32 حتى لا
+    // تتحول مكتبة كبيرة إلى آلاف النداءات المتسلسلة أو دفعة
+    // واحدة ضاغطة. بيانات وصفية من MediaStore بلا قراءة محتوى.
+    const batchSize = 32;
+    for (var i = 0; i < sizeScan.length; i += batchSize) {
+      if (_disposed || token != _verifyToken) break;
+      final batch = sizeScan.skip(i).take(batchSize).toList();
+      final sizes = await Future.wait([
+        for (final asset in batch) asset.fileSize.catchError((Object e) => 0),
+      ]);
+      // ما جُلب يبقى حتى عند الإلغاء، بلا لمس حالة واجهة لم
+      // تعد تخص هذه الدفعة (إلغاء GAL-19 أعادها بنفسه).
+      for (var j = 0; j < batch.length; j++) {
+        // صفر = سُئل ولم يُعرف؛ يُحفظ حتى لا يُعاد سؤاله كل مرة.
+        _dupSizes[batch[j].id] = sizes[j] > 0 ? sizes[j] : 0;
+      }
+      _dupDataVersion++;
+      if (_disposed || token != _verifyToken) break;
+      done += batch.length;
+      if (mounted) {
+        _refresh(() => _verifyDone = done);
+      }
+    }
+
+    // (2) مرشحو العينة بعد المسح: المعروضة وصفيًا/مؤكدة +
+    // الوصفية الطازجة + مرشحو الحجم الجدد، كلهم لفحص الختم
+    // والقراءة في isolate GAL-19 أدناه — ومرشح الحجم لا
+    // يُعرض قبل تطابق بصمته (confirmedGallerySizeDuplicates).
+    if (!_disposed && token == _verifyToken && sizeScan.isNotEmpty) {
+      final freshMetas = _allAssets.map(_assetMetaOf).toList();
+      final freshSeen = <String>{};
+      final fresh = <AssetEntity>[];
+      for (final group in [
+        ...groups,
+        ...findGalleryDuplicates(freshMetas),
+        ...findGalleryDuplicateCandidatesBySize(freshMetas),
+      ]) {
+        for (final item in group.items) {
+          final asset = byId[item.id];
+          if (asset != null && freshSeen.add(asset.id)) fresh.add(asset);
+        }
+      }
+      candidates = fresh;
+      if (mounted) {
+        _refresh(() {
+          _dupUnreadable.removeAll(candidates.map((a) => a.id));
+          _verifyTotal = done + candidates.length;
         });
       }
     }
@@ -313,6 +393,7 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
         progress(() {
           if (result.evidence != null) {
             _dupEvidence[result.id] = result.evidence!;
+            _dupSizes[result.id] = result.evidence!.sizeBytes;
           } else if (result.unreadable) {
             // دليل سابق لملف لم يعد يُقرأ/تغيّر أثناء القراءة
             // باطل: يُسقط ولا يبقى حكمه قائمًا.
@@ -485,9 +566,12 @@ extension _GalleryScreenOrganize on _GalleryScreenState {
       unreadableIds: _dupUnreadable,
     );
     final title = l10n.galleryDupGroupTitle('${group.items.length}');
-    final reason = group.reason == GalleryDuplicateReason.sameNameAndDimensions
-        ? l10n.galleryDupReasonName
-        : l10n.galleryDupReasonMoment;
+    final reason = switch (group.reason) {
+      GalleryDuplicateReason.sameNameAndDimensions => l10n.galleryDupReasonName,
+      GalleryDuplicateReason.sameMomentAndDimensions =>
+        l10n.galleryDupReasonMoment,
+      GalleryDuplicateReason.sameSizeAndDimensions => l10n.galleryDupReasonSize,
+    };
     final keepLabel = plan.keepIsFavorite
         ? l10n.galleryDupKeepFavorite(keep.title)
         : l10n.galleryDupKeepOldest(keep.title);

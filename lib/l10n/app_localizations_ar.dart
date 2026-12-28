@@ -3184,7 +3184,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryDuplicatesEmpty =>
-      'لا مكررات محتملة ضمن المحمّل — مكتبتك نظيفة على الأرجح.';
+      'لا مكررات معروضة ضمن المحمّل — شغّل «مسح بالحجم والتحقق بالعينة» للبحث عن نسخ معاد تسميتها أيضًا.';
 
   @override
   String galleryDuplicatesHeader(String groups, String count) {
@@ -3193,7 +3193,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryDuplicatesNote =>
-      'الكشف الأولي بالبيانات الوصفية فقط (الاسم والأبعاد والمدة وتاريخ الإنشاء) بلا موقع، فهي محتملة لا مؤكدة. التحقق الاختياري يقرأ حجم المرشحات وبصمة عينة من أولها ووسطها وآخرها فقط. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.';
+      'الكشف الأولي بالاسم والأبعاد والمدة وتاريخ الإنشاء بلا موقع، فهي محتملة لا مؤكدة وقد يفوته المعاد تسميته. المسح الاختياري يجلب حجم متشابهي الأبعاد فقط، يجمّع المتساوين حجمًا وأبعادًا ومدة، ولا يعرضهم مكررات إلا بعد تطابق بصمة عينة من أولهم ووسطهم وآخرهم. لا حذف تلقائي أبدًا — راجع بنفسك، وأي حذف يمر بسلة النظام القابلة للاستعادة.';
 
   @override
   String get galleryDupReasonName => 'نفس الاسم الأساسي والأبعاد';
@@ -3227,7 +3227,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get galleryDupVerify => 'تحقق بالحجم وبصمة عينة';
+  String get galleryDupVerify => 'مسح بالحجم والتحقق بالعينة';
 
   @override
   String galleryDupVerifying(String done, String total) {
@@ -10358,4 +10358,8 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupSummaryAlarms => 'المنبّهات';
+
+  @override
+  String get galleryDupReasonSize =>
+      'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح';
 }

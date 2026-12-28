@@ -276,6 +276,81 @@ void main() {
     });
   });
 
+  group('GAL-18: تأكيد مرشحي الحجم بالمحتوى قبل العرض', () {
+    GalleryDuplicateGroup candidate(List<String> ids) => GalleryDuplicateGroup([
+      for (final id in ids) asset(id, title: '$id.jpg'),
+    ], GalleryDuplicateReason.sameSizeAndDimensions);
+
+    test('بلا بصمات أو ببصمة واحدة: لا شيء يُعرض كمكرر', () {
+      expect(
+        confirmedGallerySizeDuplicates([
+          candidate(['a', 'b']),
+        ], {}),
+        isEmpty,
+      );
+      expect(
+        confirmedGallerySizeDuplicates(
+          [
+            candidate(['a', 'b']),
+          ],
+          {'a': ev(100, 'x')},
+        ),
+        isEmpty,
+      );
+    });
+
+    test('حجم واحد وبصمة مختلفة: لا مجموعة (محتوى مختلف)', () {
+      expect(
+        confirmedGallerySizeDuplicates(
+          [
+            candidate(['a', 'b']),
+          ],
+          {'a': ev(100, 'x'), 'b': ev(100, 'y')},
+        ),
+        isEmpty,
+      );
+    });
+
+    test('تطابق جزئي: المتطابقان فقط مجموعة، والمختلف يخرج', () {
+      final groups = confirmedGallerySizeDuplicates(
+        [
+          candidate(['a', 'b', 'c']),
+        ],
+        {'a': ev(100, 'x'), 'b': ev(100, 'x'), 'c': ev(100, 'y')},
+      );
+      expect(groups.length, 1);
+      expect(groups.single.items.map((e) => e.id), ['a', 'b']);
+      expect(
+        groups.single.reason,
+        GalleryDuplicateReason.sameSizeAndDimensions,
+      );
+    });
+
+    test('الدمج: المؤكدة أولًا ولا أصل يظهر في مجموعتين', () {
+      final descriptive = [
+        GalleryDuplicateGroup([
+          asset('a'),
+          asset('b', title: 'IMG_1 (1).jpg'),
+        ], GalleryDuplicateReason.sameNameAndDimensions),
+        GalleryDuplicateGroup([
+          asset('c', title: 'VID.mp4'),
+          asset('d', title: 'VID (1).mp4'),
+        ], GalleryDuplicateReason.sameNameAndDimensions),
+      ];
+      final merged = mergeGalleryDuplicateGroups(
+        descriptive: descriptive,
+        confirmedSize: [
+          candidate(['a', 'b']),
+        ],
+      );
+      expect(merged.length, 2);
+      expect(merged.first.reason, GalleryDuplicateReason.sameSizeAndDimensions);
+      final allIds = merged.expand((g) => g.items.map((e) => e.id)).toList();
+      expect(allIds.toSet().length, allIds.length);
+      expect(merged.last.items.map((e) => e.id), ['c', 'd']);
+    });
+  });
+
   group('أقسام الذكريات بالسنة', () {
     test('الأقرب سنة أولًا وداخل السنة الأحدث أولًا', () {
       final today = DateTime(2026, 12, 13);
