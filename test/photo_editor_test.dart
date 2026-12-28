@@ -327,6 +327,16 @@ void main() {
       expect(plan('/x/a.jpg', size: const Size(6000, 4000)).downscaled, isTrue);
     });
 
+    test('GAL-07: مربعة داخل سقف الضلع لكن فوق سقف البكسلات تُعلن مصغّرة', () {
+      // 4096×4096 = 16.8MP: الضلع داخل السقف لكن الذاكرة ضخمة.
+      expect(plan('/x/a.jpg', size: const Size(4096, 4096)).downscaled, isTrue);
+      // صورة هاتف معتادة 12MP لا تُصغَّر ولا تُعلن مصغّرة.
+      expect(
+        plan('/x/a.jpg', size: const Size(4000, 3000)).downscaled,
+        isFalse,
+      );
+    });
+
     // GAL-08: التسطيح/نزع EXIF كان صامتًا عند الحفظ المعدَّل.
     test('حفظ عادي بلا سمات فقد لا يزعج بتحذير', () {
       final p = plan('/x/a.jpg');
@@ -475,6 +485,40 @@ void main() {
       expect(p.needsLossyConfirm, isTrue);
       // HEIC بلا EXIF مكشوف ما تزال صيغته تتغير إلى JPEG معلنًا قبلها.
       expect(plan('/x/a.heic').needsLossyConfirm, isTrue);
+    });
+  });
+
+  group('GAL-07: سقف بكسلات فك الترميز', () {
+    test('داخل السقفين يُفك كما هو بلا تصغير', () {
+      final t = editorDecodeTarget(4000, 3000);
+      expect(t.width, 4000);
+      expect(t.height, 3000);
+      expect(t.downscaled, isFalse);
+    });
+
+    test('المربعة الضخمة تُصغَّر لسقف البكسلات مع حفظ النسبة', () {
+      final t = editorDecodeTarget(4096, 4096);
+      expect(t.downscaled, isTrue);
+      expect(t.width, t.height);
+      expect(t.width * t.height, lessThanOrEqualTo(photoEditorMaxPixels));
+      expect(t.width, lessThan(4096));
+    });
+
+    test('الطويلة تُصغَّر لسقف الضلع والبكسلات معًا', () {
+      final t = editorDecodeTarget(12000, 9000);
+      expect(t.downscaled, isTrue);
+      expect(t.width, lessThanOrEqualTo(photoEditorMaxSide));
+      expect(t.height, lessThanOrEqualTo(photoEditorMaxSide));
+      expect(t.width * t.height, lessThanOrEqualTo(photoEditorMaxPixels));
+      expect(t.width / t.height, closeTo(4 / 3, 0.01));
+    });
+
+    test('بانوراما عريضة: الضلع وحده يحكم ولا تكبير أبدًا', () {
+      final t = editorDecodeTarget(20000, 1000);
+      expect(t.width, photoEditorMaxSide);
+      expect(t.height, lessThan(1000));
+      final small = editorDecodeTarget(800, 600);
+      expect((small.width, small.height), (800, 600));
     });
   });
 

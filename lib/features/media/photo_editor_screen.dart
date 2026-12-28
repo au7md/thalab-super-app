@@ -276,7 +276,8 @@ Uint8List _encodeJpgIsolate(Map<String, dynamic> a) {
     numChannels: 4,
     order: imglib.ChannelOrder.rgba,
   );
-  return Uint8List.fromList(imglib.encodeJpg(image, quality: 92));
+  // encodeJpg يرجّع Uint8List جاهزة؛ fromList كانت نسخة زائدة كاملة.
+  return imglib.encodeJpg(image, quality: 92);
 }
 
 // ═════════════════════════ الشاشة ═════════════════════════
@@ -291,7 +292,7 @@ class ProPhotoEditorScreen extends StatefulWidget {
 class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
-  static const int _maxSide = 4096;
+  static const int _maxSide = photoEditorMaxSide;
 
   ui.Image? _img;
   Size _originalSize = Size.zero;
@@ -361,23 +362,24 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
       final buf = await ui.ImmutableBuffer.fromUint8List(bytes);
       final desc = await ui.ImageDescriptor.encoded(buf);
       final original = Size(desc.width.toDouble(), desc.height.toDouble());
-      final big = math.max(desc.width, desc.height) > _maxSide;
-      final landscape = desc.width >= desc.height;
-      desc.dispose();
-      buf.dispose();
-      final codec = await ui.instantiateImageCodec(
-        bytes,
-        targetWidth: big && landscape ? _maxSide : null,
-        targetHeight: big && !landscape ? _maxSide : null,
+      // فك بسقف ضلع وبكسلات معًا (GAL-07) من نفس المخزن، بلا تمرير
+      // البايتات المضغوطة مرة ثانية لمسار فك منفصل. التصغير إن حدث
+      // يُعلن عند الحفظ عبر PhotoSavePlan.downscaled.
+      final target = editorDecodeTarget(desc.width, desc.height);
+      final codec = await desc.instantiateCodec(
+        targetWidth: target.downscaled ? target.width : null,
+        targetHeight: target.downscaled ? target.height : null,
       );
-      // عدد الإطارات الفعلي يكمل فحص الترويسة: متحركة مهما كانت
-      // صيغتها (GIF/WebP/APNG/HEIF) تُحذَّر قبل تسطيحها لثابتة.
+      // عدد الإطارات الفعلي يكمل فحص الترويسة (GAL-08): متحركة مهما
+      // كانت صيغتها (GIF/WebP/APNG/HEIF) تُحذَّر قبل تسطيحها لثابتة.
       final probed = probePhotoSourceTraits(bytes);
       final traits = probed.copyWith(
         isAnimated: probed.isAnimated || codec.frameCount > 1,
       );
       final frame = await codec.getNextFrame();
       codec.dispose();
+      desc.dispose();
+      buf.dispose();
       if (!mounted) {
         frame.image.dispose();
         return;
