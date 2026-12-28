@@ -104,37 +104,234 @@ class M3uMatchResult {
   int get matchedCount => matchedIds.length;
 }
 
-/// فكّ بايتات ملف M3U: UTF-8 أولًا (M3U8)، ثم UTF-16 بعلامة BOM
-/// (تصدير ويندوز الشائع)، وإلا Latin-1 كملاذ أخير — مسارات ASCII
-/// تبقى سليمة حتى لو تشوّهت عناوين عربية بترميز قديم، والمطابقة
-/// تعتمد المسار/اسم الملف قبل العنوان أصلًا.
+/// فكّ بايتات ملف M3U بترتيب الكشف: UTF-16 بعلامة BOM (تصدير
+/// ويندوز الشائع)، ثم UTF-16 بلا BOM (نمط وحدات معقولة فيه سطر
+/// جديد — بايتاته NUL صالحة شكليًا في UTF-8 فلا بد أن يسبقه)، ثم
+/// UTF-8 (M3U8)، فإذا فشل وكان المحتوى كلمات عربية متصلة بترميز
+/// Windows-1256 القديم فُكّ به (وإلا تشوّه العنوان واسم الملف
+/// العربي معًا في Latin-1 وسقطت المطابقة بهما)، وإلا Latin-1
+/// كملاذ أخير يحفظ الأسماء الغربية المشكّلة ومسارات ASCII.
 String decodeM3uBytes(List<int> bytes) {
   if (bytes.length >= 2 &&
       ((bytes[0] == 0xFF && bytes[1] == 0xFE) ||
           (bytes[0] == 0xFE && bytes[1] == 0xFF))) {
-    final littleEndian = bytes[0] == 0xFF;
-    final units = <int>[];
-    for (var i = 2; i + 1 < bytes.length; i += 2) {
-      units.add(
-        littleEndian
-            ? bytes[i] | (bytes[i + 1] << 8)
-            : (bytes[i] << 8) | bytes[i + 1],
-      );
-    }
-    return String.fromCharCodes(units);
+    return _decodeUtf16(bytes, littleEndian: bytes[0] == 0xFF, offset: 2);
+  }
+  final utf16NoBom = _detectUtf16NoBom(bytes);
+  if (utf16NoBom != null) {
+    return _decodeUtf16(bytes, littleEndian: utf16NoBom, offset: 0);
   }
   try {
     return utf8.decode(bytes);
   } catch (e) {
+    final cp1256 = _looksLikeCp1256Arabic(bytes);
     ErrorLog.instance.record(
-      'music: playlist is not UTF-8, used latin1',
+      cp1256
+          ? 'music: playlist is not UTF-8, used windows-1256'
+          : 'music: playlist is not UTF-8, used latin1',
       StackTrace.current,
       kind: 'music',
       where: 'music:m3u-utf8-fallback',
       errorType: '${e.runtimeType}',
     );
-    return latin1.decode(bytes);
+    return cp1256 ? _decodeCp1256(bytes) : latin1.decode(bytes);
   }
+}
+
+String _decodeUtf16(
+  List<int> bytes, {
+  required bool littleEndian,
+  required int offset,
+}) {
+  final units = <int>[];
+  for (var i = offset; i + 1 < bytes.length; i += 2) {
+    units.add(
+      littleEndian
+          ? bytes[i] | (bytes[i + 1] << 8)
+          : (bytes[i] << 8) | bytes[i + 1],
+    );
+  }
+  return String.fromCharCodes(units);
+}
+
+/// كشف UTF-16 بلا BOM: تُقرأ البايتات وحداتٍ بالاتجاهين، ولا يُقبل
+/// اتجاه إلا إن كانت ٩٠٪ على الأقل من وحداته حروفًا معقولة في قائمة
+/// تشغيل (ASCII مطبوع/سطر جديد/عربي/لاتيني ممتد/ترقيم عام/بدائل
+/// إيموجي) وفيه وحدة سطر جديد، وتفوّق على الاتجاه الآخر. بايتات
+/// ترميز أحادي (UTF-8/CP1256/Latin-1) مقروءة وحداتٍ تقع أغلبها
+/// خارج هذه النطاقات فلا تُسرق من مسارها.
+bool? _detectUtf16NoBom(List<int> bytes) {
+  final pairs = bytes.length ~/ 2;
+  if (pairs < 4) return null;
+  bool plausible(int unit) =>
+      unit == 0x09 ||
+      unit == 0x0A ||
+      unit == 0x0D ||
+      (unit >= 0x20 && unit <= 0x7E) ||
+      (unit >= 0x00A0 && unit <= 0x024F) ||
+      (unit >= 0x0600 && unit <= 0x06FF) ||
+      (unit >= 0x2000 && unit <= 0x206F) ||
+      (unit >= 0xD800 && unit <= 0xDFFF) ||
+      (unit >= 0xFB50 && unit <= 0xFDFF) ||
+      (unit >= 0xFE70 && unit <= 0xFEFF);
+  int score(bool littleEndian) {
+    var ok = 0;
+    var hasNewline = false;
+    for (var i = 0; i + 1 < bytes.length; i += 2) {
+      final unit = littleEndian
+          ? bytes[i] | (bytes[i + 1] << 8)
+          : (bytes[i] << 8) | bytes[i + 1];
+      if (plausible(unit)) ok++;
+      if (unit == 0x0A || unit == 0x0D) hasNewline = true;
+    }
+    return hasNewline ? ok : 0;
+  }
+
+  final le = score(true);
+  final be = score(false);
+  final threshold = (pairs * 9 + 9) ~/ 10; // ٩٠٪ مقربًا لأعلى
+  if (le >= threshold && le > be) return true;
+  if (be >= threshold && be > le) return false;
+  return null;
+}
+
+/// هل البايتات عربي Windows-1256؟ العربي فيه كلمات متصلة من بايتات
+/// عالية أغلبها حروف/حركات عربية، أما Latin-1 الغربي فحروف مشكّلة
+/// معزولة وسط ASCII (ö وü وñ بايتاتها حركات عربية في CP1256 لكنها
+/// لا تتصل كلمةً). فلا يُختار CP1256 إلا بسلسلة ٣ بايتات عالية
+/// متصلة على الأقل ونصف البايتات العالية عربيًا على الأقل.
+bool _looksLikeCp1256Arabic(List<int> bytes) {
+  var high = 0;
+  var arabic = 0;
+  var run = 0;
+  var longestRun = 0;
+  for (final b in bytes) {
+    if (b < 0x80) {
+      run = 0;
+      continue;
+    }
+    high++;
+    run++;
+    if (run > longestRun) longestRun = run;
+    if (_isCp1256ArabicByte(b)) arabic++;
+  }
+  return arabic >= 3 && longestRun >= 3 && arabic * 2 >= high;
+}
+
+/// بايتات CP1256 التي تقابل حرفًا أو حركة أو ترقيمًا عربيًا.
+bool _isCp1256ArabicByte(int b) =>
+    (b >= 0xC1 && b <= 0xD6) || // ء..ض
+    (b >= 0xD8 && b <= 0xDF) || // ط..ك وبينهما التطويل
+    b == 0xE1 || // ل
+    (b >= 0xE3 && b <= 0xE6) || // م ن ه و
+    b == 0xEC || // ى
+    b == 0xED || // ي
+    (b >= 0xF0 && b <= 0xF3) || // ً ٌ ٍ َ
+    b == 0xF5 || // ُ
+    b == 0xF6 || // ِ
+    b == 0xF8 || // ّ
+    b == 0xFA || // ْ
+    b == 0xA1 || // ،
+    b == 0xBA || // ؛
+    b == 0xBF || // ؟
+    b == 0xC0 || // ہ
+    b == 0xFF || // ے
+    b == 0x81 || // پ
+    b == 0x8A || // ٹ
+    b == 0x8D || // چ
+    b == 0x8E || // ژ
+    b == 0x8F || // ڈ
+    b == 0x90 || // گ
+    b == 0x98 || // ک
+    b == 0x9A || // ڑ
+    b == 0x9F || // ں
+    b == 0xAA; // ھ
+
+String _decodeCp1256(List<int> bytes) =>
+    String.fromCharCodes(bytes.map(_cp1256CodePoint));
+
+/// نقطة ترميز بايت Windows-1256. الحروف العربية نطاقات متصلة في
+/// الجدول، وما عداها (ترقيم ويندوز وحروف لاتينية محفوظة كـ é وü)
+/// خريطة صريحة، فلا dependency جديد لفكّ ترميز واحد.
+int _cp1256CodePoint(int b) {
+  if (b < 0x80) return b;
+  if (b >= 0xC1 && b <= 0xD6) return 0x0621 + (b - 0xC1); // ء..ض
+  if (b >= 0xD8 && b <= 0xDB) return 0x0637 + (b - 0xD8); // ط..غ
+  if (b == 0xDC) return 0x0640; // ـ
+  if (b >= 0xDD && b <= 0xDF) return 0x0641 + (b - 0xDD); // ف..ك
+  if (b == 0xE1) return 0x0644; // ل
+  if (b >= 0xE3 && b <= 0xE6) return 0x0645 + (b - 0xE3); // م..و
+  if (b == 0xEC) return 0x0649; // ى
+  if (b == 0xED) return 0x064A; // ي
+  if (b >= 0xF0 && b <= 0xF3) return 0x064B + (b - 0xF0); // ً..َ
+  if (b == 0xF5) return 0x064F; // ُ
+  if (b == 0xF6) return 0x0650; // ِ
+  if (b == 0xF8) return 0x0651; // ّ
+  if (b == 0xFA) return 0x0652; // ْ
+  // نطاقات Latin-1 المحفوظة كما هي في CP1256.
+  if (b >= 0xA0 && b <= 0xA9) return b == 0xA1 ? 0x060C : b; // ،
+  if (b >= 0xAB && b <= 0xB9) return b == 0xBA ? 0x061B : b; // ؛ (BA خارج)
+  return switch (b) {
+    0x80 => 0x20AC, // €
+    0x81 => 0x067E, // پ
+    0x82 => 0x201A, // ‚
+    0x83 => 0x0192, // ƒ
+    0x84 => 0x201E, // „
+    0x85 => 0x2026, // …
+    0x86 => 0x2020, // †
+    0x87 => 0x2021, // ‡
+    0x88 => 0x02C6, // ˆ
+    0x89 => 0x2030, // ‰
+    0x8A => 0x0679, // ٹ
+    0x8B => 0x2039, // ‹
+    0x8C => 0x0152, // Œ
+    0x8D => 0x0686, // چ
+    0x8E => 0x0698, // ژ
+    0x8F => 0x0688, // ڈ
+    0x90 => 0x06AF, // گ
+    0x91 => 0x2018, // ‘
+    0x92 => 0x2019, // ’
+    0x93 => 0x201C, // “
+    0x94 => 0x201D, // ”
+    0x95 => 0x2022, // •
+    0x96 => 0x2013, // –
+    0x97 => 0x2014, // —
+    0x98 => 0x06A9, // ک
+    0x99 => 0x2122, // ™
+    0x9A => 0x0691, // ڑ
+    0x9B => 0x203A, // ›
+    0x9C => 0x0153, // œ
+    0x9D => 0x200C, // ZWNJ
+    0x9E => 0x200D, // ZWJ
+    0x9F => 0x06BA, // ں
+    0xAA => 0x06BE, // ھ
+    0xBA => 0x061B, // ؛
+    0xBB => 0x00BB, // »
+    0xBC => 0x00BC, // ¼
+    0xBD => 0x00BD, // ½
+    0xBE => 0x00BE, // ¾
+    0xBF => 0x061F, // ؟
+    0xC0 => 0x06C1, // ہ
+    0xD7 => 0x00D7, // ×
+    0xE0 => 0x00E0, // à
+    0xE2 => 0x00E2, // â
+    0xE7 => 0x00E7, // ç
+    0xE8 => 0x00E8, // è
+    0xE9 => 0x00E9, // é
+    0xEA => 0x00EA, // ê
+    0xEB => 0x00EB, // ë
+    0xEE => 0x00EE, // î
+    0xEF => 0x00EF, // ï
+    0xF4 => 0x00F4, // ô
+    0xF7 => 0x00F7, // ÷
+    0xF9 => 0x00F9, // ù
+    0xFB => 0x00FB, // û
+    0xFC => 0x00FC, // ü
+    0xFD => 0x200E, // LRM
+    0xFE => 0x200F, // RLM
+    0xFF => 0x06D2, // ے
+    _ => b,
+  };
 }
 
 /// تحليل محتوى M3U بتسامح: BOM، نهايات CRLF/CR/LF، تعليقات ‎#‎،
