@@ -30,11 +30,6 @@ extension RafiqNotificationsPlatform on RafiqNotificationsService {
     }
   }
 
-  /// يفتح شاشة إعداد "المنبهات والتذكيرات" في النظام.
-  Future<void> requestExactAlarmPermission() async {
-    await _android?.requestExactAlarmsPermission();
-  }
-
   /// يُستدعى من الواجهة بعد أول إطار (وليس من main) لأن طلب الإذن يحتاج Activity.
   /// يعيد true إذا كان الإشعار مسموحاً، ويعيد جدولة كل شيء عند المنح.
   Future<bool> requestPermissionsFromUi() async {

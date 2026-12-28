@@ -1565,10 +1565,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifExactOff =>
-      'May arrive minutes late. The adhan itself is always exact (a system alarm that bypasses Doze), but before/after and adhkar reminders need the exact-alarm permission.';
-
-  @override
-  String get notifExactButton => 'Allow exact alarms';
+      'May arrive minutes late on this device. The adhan itself is always exact (a system alarm that bypasses Doze).';
 
   @override
   String get notifBatteryTitle => 'Battery exemption';

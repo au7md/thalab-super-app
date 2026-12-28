@@ -2822,14 +2822,8 @@ abstract class AppLocalizations {
   /// No description provided for @notifExactOff.
   ///
   /// In ar, this message translates to:
-  /// **'قد تتأخر دقائق. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون، لكن تنبيهات قبل/بعد والأذكار تحتاج إذن المنبهات الدقيقة.'**
+  /// **'قد تتأخر دقائق على هذا الجهاز. الأذان نفسه دقيق دائمًا لأنه منبّه نظام يتجاوز وضع السكون.'**
   String get notifExactOff;
-
-  /// No description provided for @notifExactButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'السماح بالمنبهات الدقيقة'**
-  String get notifExactButton;
 
   /// No description provided for @notifBatteryTitle.
   ///
