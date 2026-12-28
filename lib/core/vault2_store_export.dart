@@ -71,7 +71,8 @@ extension Vault2StoreExport on Vault2Store {
   }
 
   /// يكتب نسخة مؤقتة مفكوكة لمشاركتها مع تطبيق آخر (تُحذف من
-  /// الكاش عند القفل أو قبل أي تصدير جديد).
+  /// الكاش بعد المشاركة وعند القفل وقبل أي تصدير جديد، وبقايا
+  /// جلسة مقتولة تُكنس عند تهيئة الخزنة — M-06).
   Future<String?> exportToTemp(String id) async {
     final item = itemById(id);
     if (item == null) return null;
