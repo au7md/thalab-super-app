@@ -29,6 +29,85 @@ class SafeShareImage {
 /// خطيرًا على أجهزة ضعيفة، فنرفض بدل أن ننهار أو نشارك الأصل صامتًا.
 const int kSafeShareMaxPixels = 60000000; // 60MP
 
+/// أقصى حجم ملف نجلب بايتاته للنسخة الآمنة: فوقه تجتمع نسخ
+/// الأصل والمفكوك والمعاد ترميزه في الذاكرة دفعة واحدة. يُفحص
+/// من البيانات الوصفية (حجم الملف) قبل جلب أي بايت (GAL-10).
+const int kSafeShareMaxBytes = 64 * 1024 * 1024; // 64MiB
+
+/// سبب منع المشاركة الآمنة قبل جلب البايتات، أو [none].
+enum SafeShareBlock { none, tooLarge, animated }
+
+/// نتيجة الفحص المسبق: المنع إن وُجد، وهل الصيغة لا تفكّها حزمة
+/// image (HEIC/HEIF/AVIF) فتحتاج فكًّا نظاميًا (JPEG من النظام)
+/// قبل نزع البيانات — بلا ذلك كانت تفشل صامتة كـ«تعذّر التجهيز».
+class SafeSharePreflight {
+  final SafeShareBlock block;
+  final bool needsSystemDecode;
+  const SafeSharePreflight(this.block, {this.needsSystemDecode = false});
+}
+
+const _systemDecodeMimes = {'image/heic', 'image/heif', 'image/avif'};
+const _systemDecodeExts = {'.heic', '.heif', '.avif'};
+
+/// فحص المشاركة الآمنة من البيانات الوصفية وحدها (الأبعاد وحجم
+/// الملف والنوع والاسم) قبل جلب البايتات كاملة: سقف البكسلات
+/// والحجم والحركة يُحسم هنا، فلا تُحمَّل صورة عملاقة ثم تُرفض.
+/// حجم مجهول (null/صفر) لا يرفض وحده — يُعاد فحص طول الملف
+/// الفعلي قبل قراءته في مسار المشاركة.
+SafeSharePreflight safeSharePreflight({
+  required int width,
+  required int height,
+  int? fileSizeBytes,
+  String? mimeType,
+  String? title,
+}) {
+  final mime = mimeType?.split(';').first.trim().toLowerCase();
+  final name = (title ?? '').toLowerCase();
+  if (mime == 'image/gif' || isAnimatedImageName(title)) {
+    return const SafeSharePreflight(SafeShareBlock.animated);
+  }
+  if (width > 32768 ||
+      height > 32768 ||
+      (width > 0 && height > 0 && width * height > kSafeShareMaxPixels) ||
+      (fileSizeBytes != null && fileSizeBytes > kSafeShareMaxBytes)) {
+    return const SafeSharePreflight(SafeShareBlock.tooLarge);
+  }
+  final needsSystemDecode =
+      _systemDecodeMimes.contains(mime) || _systemDecodeExts.any(name.endsWith);
+  return SafeSharePreflight(
+    SafeShareBlock.none,
+    needsSystemDecode: needsSystemDecode,
+  );
+}
+
+/// هل بايتات WebP متحركة؟ وجود chunk باسم ANIM في حاوية RIFF.
+/// إعادة ترميزها تسطّحها لإطار واحد، فتُرفض كـGIF تمامًا —
+/// والفحص على الترويسة فقط بلا فكّ بكسلات.
+bool webpIsAnimated(Uint8List bytes) {
+  if (bytes.length < 20) return false;
+  bool tagAt(int offset, String tag) {
+    for (var i = 0; i < 4; i++) {
+      if (bytes[offset + i] != tag.codeUnitAt(i)) return false;
+    }
+    return true;
+  }
+
+  if (!tagAt(0, 'RIFF') || !tagAt(8, 'WEBP')) return false;
+  var offset = 12;
+  while (offset + 8 <= bytes.length) {
+    if (tagAt(offset, 'ANIM')) return true;
+    final size =
+        bytes[offset + 4] |
+        (bytes[offset + 5] << 8) |
+        (bytes[offset + 6] << 16) |
+        (bytes[offset + 7] << 24);
+    // chunks مبطّنة لحد زوجي؛ وحجم فاسد يوقف المسح بدل تجاوز الحدود.
+    if (size < 0) return false;
+    offset += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  return false;
+}
+
 /// هل الاسم يشير لصورة متحركة (GIF)؟ إعادة ترميزها تُسطّحها لإطار
 /// واحد، فالمشاركة الآمنة لا تُعرض لها أصلًا.
 bool isAnimatedImageName(String? name) {
@@ -59,10 +138,131 @@ bool jpegHasGps(Uint8List bytes) {
   }
 }
 
+/// كشف GPS من ترويسة الصورة أيًّا كانت صيغتها القابلة للقراءة هنا:
+/// JPEG عبر [jpegHasGps]، وPNG من chunk ‏eXIf، وWebP من chunk
+/// ‏EXIF — وكلاهما TIFF يُقرأ منه مؤشر GPS (0x8825) ثم وسما
+/// العرض/الطول. قبل GAL-10 كان الكشف JPEG فقط، فصورة PNG/WebP
+/// بموقع تمرّ بلا تحذير. false تعني «لم نجد» لا «مضمون الخلو»
+/// (HEIC مثلًا لا تُقرأ ترويسته هنا، والمشاركة الآمنة تنزع بياناته
+/// عبر الفك النظامي وإعادة الترميز على أي حال).
+bool imageHeadHasGps(Uint8List bytes) {
+  if (jpegHasGps(bytes)) return true;
+  final tiff = _pngExifTiff(bytes) ?? _webpExifTiff(bytes);
+  return tiff != null && _tiffHasGps(tiff);
+}
+
+Uint8List? _pngExifTiff(Uint8List bytes) {
+  const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (bytes.length < 8) return null;
+  for (var i = 0; i < 8; i++) {
+    if (bytes[i] != signature[i]) return null;
+  }
+  var offset = 8;
+  while (offset + 8 <= bytes.length) {
+    final size =
+        (bytes[offset] << 24) |
+        (bytes[offset + 1] << 16) |
+        (bytes[offset + 2] << 8) |
+        bytes[offset + 3];
+    if (size < 0 || offset + 8 + size > bytes.length) return null;
+    final type = String.fromCharCodes(bytes.sublist(offset + 4, offset + 8));
+    if (type == 'eXIf') {
+      return Uint8List.sublistView(bytes, offset + 8, offset + 8 + size);
+    }
+    if (type == 'IEND') return null;
+    offset += 8 + size + 4; // + CRC
+  }
+  return null;
+}
+
+Uint8List? _webpExifTiff(Uint8List bytes) {
+  if (bytes.length < 20) return null;
+  bool tagAt(int offset, String tag) {
+    for (var i = 0; i < 4; i++) {
+      if (bytes[offset + i] != tag.codeUnitAt(i)) return false;
+    }
+    return true;
+  }
+
+  if (!tagAt(0, 'RIFF') || !tagAt(8, 'WEBP')) return null;
+  var offset = 12;
+  while (offset + 8 <= bytes.length) {
+    final size =
+        bytes[offset + 4] |
+        (bytes[offset + 5] << 8) |
+        (bytes[offset + 6] << 16) |
+        (bytes[offset + 7] << 24);
+    if (size < 0 || offset + 8 + size > bytes.length) return null;
+    if (tagAt(offset, 'EXIF')) {
+      return Uint8List.sublistView(bytes, offset + 8, offset + 8 + size);
+    }
+    offset += 8 + size + (size.isOdd ? 1 : 0);
+  }
+  return null;
+}
+
+/// قراءة TIFF دنيا: تتبع مؤشر GPS في IFD0 ثم وسوم العرض/الطول
+/// في GPS IFD. أي خلل بنيوي يرجع false بلا استثناء.
+bool _tiffHasGps(Uint8List tiff) {
+  try {
+    if (tiff.length < 8) return false;
+    final data = ByteData.sublistView(tiff);
+    final Endian endian;
+    if (tiff[0] == 0x49 && tiff[1] == 0x49) {
+      endian = Endian.little;
+    } else if (tiff[0] == 0x4d && tiff[1] == 0x4d) {
+      endian = Endian.big;
+    } else {
+      return false;
+    }
+    if (data.getUint16(2, endian) != 42) return false;
+
+    int? gpsIfdOffset;
+    var ifdOffset = data.getUint32(4, endian);
+    // IFD0 ثم التالي إن وُجد، بحدّ صغير ضد حلقات فاسدة.
+    for (var hop = 0; hop < 4 && ifdOffset != 0; hop++) {
+      if (ifdOffset + 2 > tiff.length) return false;
+      final count = data.getUint16(ifdOffset, endian);
+      for (var i = 0; i < count; i++) {
+        final entry = ifdOffset + 2 + i * 12;
+        if (entry + 12 > tiff.length) return false;
+        if (data.getUint16(entry, endian) == 0x8825) {
+          gpsIfdOffset = data.getUint32(entry + 8, endian);
+        }
+      }
+      final nextAt = ifdOffset + 2 + count * 12;
+      if (nextAt + 4 > tiff.length) break;
+      ifdOffset = data.getUint32(nextAt, endian);
+    }
+    if (gpsIfdOffset == null || gpsIfdOffset + 2 > tiff.length) return false;
+    final gpsCount = data.getUint16(gpsIfdOffset, endian);
+    for (var i = 0; i < gpsCount; i++) {
+      final entry = gpsIfdOffset + 2 + i * 12;
+      if (entry + 12 > tiff.length) return false;
+      final tag = data.getUint16(entry, endian);
+      if (tag == 0x0002 || tag == 0x0004) return true;
+    }
+    return false;
+  } catch (e) {
+    ErrorLog.instance.record(
+      'media: TIFF GPS probe failed',
+      StackTrace.current,
+      kind: 'media',
+      where: 'media:tiff-gps-probe',
+      errorType: '${e.runtimeType}',
+    );
+    return false;
+  }
+}
+
 /// ينتج نسخة من الصورة بلا EXIF/موقع/نصوص مضمّنة، أو null إن تعذّر
 /// فكّها أو تجاوزت حد البكسلات. PNG (أو أي صورة بشفافية) تبقى PNG
 /// حتى لا تضيع الشفافية، وغيرها JPEG بجودة 92.
 SafeShareImage? stripImageMetadata(Uint8List bytes) {
+  // دفاع أخير لو وصلت بايتات فوق السقف رغم الفحص المسبق،
+  // وWebP المتحرك يُرفض بدل تسطيحه صامتًا (GAL-10).
+  if (bytes.length > kSafeShareMaxBytes) return null;
+  if (webpIsAnimated(bytes)) return null;
   // حد البكسلات من الترويسة قبل الفك: فحص ما بعد الفك متأخر،
   // لأن التخصيص العملاق يكون قد حدث فعلًا.
   if (!imageWithinPixelBudget(bytes, maxPixels: kSafeShareMaxPixels)) {

@@ -596,6 +596,7 @@
   "galleryViewerSharePreparing": "جاري تجهيز النسخة الآمنة…",
   "galleryViewerShareFailed": "تعذّر تجهيز الملف للمشاركة",
   "galleryViewerShareSafeFailed": "تعذّر تجهيز النسخة الآمنة، ولم يُشارك الأصل",
+  "galleryViewerShareSafeTooLarge": "الصورة كبيرة جدًا للمشاركة الآمنة، ولم يُشارك الأصل",
   "galleryViewerInfoTitle": "تفاصيل الملف",
   "galleryViewerInfoName": "الاسم",
   "galleryViewerInfoType": "النوع",
