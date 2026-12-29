@@ -4668,6 +4668,20 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String mushafDownloadApproxSize(String size) {
+    return 'Approximate size still needed: $size';
+  }
+
+  @override
+  String get mushafDownloadCancelled =>
+      'Download cancelled. What finished stays saved, and you can resume anytime.';
+
+  @override
+  String mushafDownloadNoSpace(String size) {
+    return 'Not enough free space: what\'s missing needs about $size. Free up space and try again.';
+  }
+
+  @override
   String get mushafFilterFavorites => 'Favorites';
 
   @override

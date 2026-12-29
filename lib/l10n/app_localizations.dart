@@ -8045,6 +8045,24 @@ abstract class AppLocalizations {
   /// **'تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'**
   String mushafDownloadPartial(int count);
 
+  /// No description provided for @mushafDownloadApproxSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم التقريبي للناقص: {size}'**
+  String mushafDownloadApproxSize(String size);
+
+  /// No description provided for @mushafDownloadCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.'**
+  String get mushafDownloadCancelled;
+
+  /// No description provided for @mushafDownloadNoSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا {size}. حرّر مساحة ثم أعد المحاولة.'**
+  String mushafDownloadNoSpace(String size);
+
   /// No description provided for @mushafFilterFavorites.
   ///
   /// In ar, this message translates to:

@@ -2969,6 +2969,23 @@
       }
     }
   },
+  "mushafDownloadApproxSize": "الحجم التقريبي للناقص: {size}",
+  "@mushafDownloadApproxSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafDownloadCancelled": "أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.",
+  "mushafDownloadNoSpace": "المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا {size}. حرّر مساحة ثم أعد المحاولة.",
+  "@mushafDownloadNoSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafFilterFavorites": "المفضلة",
   "mushafJuzTitle": "الجزء {juz}",
   "@mushafJuzTitle": {

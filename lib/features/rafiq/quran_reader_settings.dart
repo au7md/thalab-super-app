@@ -369,17 +369,13 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
   /// رسالة نتيجة تنزيل صادقة بنطاقها: الكامل وحده يُقال عنه
   /// «المصحف كاملًا»، والسورة/الجزء يُقال نطاقه، والنقص يُعدّ.
   String _downloadResultMessage(MushafDownloadResult result) {
-    final l10n = AppLocalizations.of(context);
-    if (!result.complete) {
-      return _uiDigits(context, l10n.mushafDownloadPartial(result.missing));
-    }
-    if (result.isFullMushaf || _localPages.length >= 604) {
-      return _uiDigits(context, l10n.mushafDownloadComplete);
-    }
     return _uiDigits(
       context,
-      '${l10n.mushafDownloadByPart} ✓ • '
-      '${l10n.mushafPagesRange(result.fromPage, result.toPage)}',
+      mushafDownloadResultMessage(
+        AppLocalizations.of(context),
+        result,
+        localPages: _localPages.length,
+      ),
     );
   }
 
@@ -441,398 +437,461 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
   /// ظاهرًا قابلًا لإعادة المحاولة لا اكتمالًا مدّعى.
   Widget _downloadChoicesCard(BuildContext sheetContext) {
     final l10n = AppLocalizations.of(context);
-    var busy = false;
-    var done = 0;
-    var total = 0;
-    MushafDownloadResult? lastResult;
+    // الحالة من المحرك لا من عمر اللوحة: إعادة فتح «المزيد»
+    // أثناء جولة أو بعدها تُظهر التقدم/النتيجة كما هي.
+    final engineStatus = MushafDownloadEngine.status.value;
+    var busy = engineStatus?.running ?? false;
+    var done = engineStatus?.done ?? 0;
+    var total = engineStatus?.total ?? 0;
+    MushafDownloadResult? lastResult = busy ? null : engineStatus?.result;
     VoidCallback? retryLast;
     return StatefulBuilder(
       builder: (cardContext, setCardState) {
-        final pageData = quran.getPageData(_currentPage);
-        final firstSurah = pageData.first['surah'] as int;
-        final firstVerse = pageData.first['start'] as int;
-        final juz = quran.getJuzNumber(firstSurah, firstVerse);
-        final downloadedCount = _localPages.length.clamp(0, 604);
-        final full = downloadedCount >= 604;
-        final border = _isNight
-            ? const Color(0xFF4A3A2A)
-            : const Color(0xFFE3D5B8);
-        final cardColor = _isNight
-            ? ThalabPalette.nightCard
-            : const Color(0xFFFFFDF8);
+        // تقدم حي من المحرك حتى لو بدأت الجولة من سطح آخر أو
+        // أُعيد فتح اللوحة أثناءها؛ المحلي احتياط لبدء هذه
+        // البطاقة نفسها قبل أن يلتقطه المحرك.
+        return ValueListenableBuilder<MushafDownloadStatus?>(
+          valueListenable: MushafDownloadEngine.status,
+          builder: (context, status, _) {
+            final engineRunning = status?.running ?? false;
+            final effectiveBusy = busy || engineRunning;
+            final effectiveDone = engineRunning ? status!.done : done;
+            final effectiveTotal = engineRunning ? status!.total : total;
+            final effectiveResult =
+                lastResult ?? (engineRunning ? null : status?.result);
+            final pageData = quran.getPageData(_currentPage);
+            final firstSurah = pageData.first['surah'] as int;
+            final firstVerse = pageData.first['start'] as int;
+            final juz = quran.getJuzNumber(firstSurah, firstVerse);
+            final downloadedCount = _localPages.length.clamp(0, 604);
+            final full = downloadedCount >= 604;
+            final border = _isNight
+                ? const Color(0xFF4A3A2A)
+                : const Color(0xFFE3D5B8);
+            final cardColor = _isNight
+                ? ThalabPalette.nightCard
+                : const Color(0xFFFFFDF8);
 
-        Future<void> runDownload(
-          Future<MushafDownloadResult> Function(
-            void Function(int, int) onProgress,
-          )
-          start,
-          int rangeTotal,
-        ) async {
-          if (busy) return;
-          setCardState(() {
-            busy = true;
-            done = 0;
-            total = rangeTotal;
-            lastResult = null;
-          });
-          final result = await start((d, t) {
-            if (cardContext.mounted) {
+            Future<void> runDownload(
+              Future<MushafDownloadResult> Function(
+                void Function(int, int) onProgress,
+              )
+              start,
+              int rangeTotal,
+            ) async {
+              if (busy) return;
               setCardState(() {
-                done = d;
-                total = t;
+                busy = true;
+                done = 0;
+                total = rangeTotal;
+                lastResult = null;
+              });
+              final result = await start((d, t) {
+                if (cardContext.mounted) {
+                  setCardState(() {
+                    done = d;
+                    total = t;
+                  });
+                }
+              });
+              await _refreshLocalPages();
+              if (!cardContext.mounted || !mounted) return;
+              // النتيجة داخل البطاقة نفسها: رسالة أسفل الشاشة
+              // كانت تختبئ خلف لوحة «المزيد» فلا تُرى ولا تُضغط
+              // إعادة محاولتها.
+              setCardState(() {
+                busy = false;
+                lastResult = result;
+                retryLast = result.complete
+                    ? null
+                    : () => unawaited(runDownload(start, rangeTotal));
               });
             }
-          });
-          await _refreshLocalPages();
-          if (!cardContext.mounted || !mounted) return;
-          // النتيجة داخل البطاقة نفسها: رسالة أسفل الشاشة
-          // كانت تختبئ خلف لوحة «المزيد» فلا تُرى ولا تُضغط
-          // إعادة محاولتها.
-          setCardState(() {
-            busy = false;
-            lastResult = result;
-            retryLast = result.complete
-                ? null
-                : () => unawaited(runDownload(start, rangeTotal));
-          });
-        }
 
-        Widget choice({
-          required Key key,
-          required IconData icon,
-          required String title,
-          required String subtitle,
-          required VoidCallback onTap,
-          bool primary = false,
-          bool downloaded = false,
-        }) {
-          return Expanded(
-            child: Material(
-              color: primary
-                  ? (_isNight ? const Color(0xFF96653A) : ThalabPalette.orange)
-                  : (_isNight
-                        ? ThalabPalette.nightSoft
-                        : const Color(0xFFFFF3DC)),
-              borderRadius: BorderRadius.circular(18),
-              child: InkWell(
-                key: key,
-                borderRadius: BorderRadius.circular(18),
-                onTap: busy ? null : onTap,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 13,
-                  ),
-                  child: Column(
-                    children: [
-                      Stack(
-                        clipBehavior: Clip.none,
+            Widget choice({
+              required Key key,
+              required IconData icon,
+              required String title,
+              required String subtitle,
+              required VoidCallback onTap,
+              bool primary = false,
+              bool downloaded = false,
+            }) {
+              return Expanded(
+                child: Material(
+                  color: primary
+                      ? (_isNight
+                            ? const Color(0xFF96653A)
+                            : ThalabPalette.orange)
+                      : (_isNight
+                            ? ThalabPalette.nightSoft
+                            : const Color(0xFFFFF3DC)),
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    key: key,
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: effectiveBusy ? null : onTap,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 13,
+                      ),
+                      child: Column(
                         children: [
-                          Icon(
-                            icon,
-                            size: 26,
-                            color: primary
-                                ? (_isNight
-                                      ? const Color(0xFFFFF6EA)
-                                      : ThalabTheme.onAccent)
-                                : _accent,
-                          ),
-                          if (downloaded)
-                            PositionedDirectional(
-                              end: -9,
-                              top: -7,
-                              child: Container(
-                                key: Key('${key.toString()}_check'),
-                                width: 17,
-                                height: 17,
-                                decoration: const BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  color: ThalabPalette.sageDeep,
-                                ),
-                                child: const Icon(
-                                  Icons.check_rounded,
-                                  size: 12,
-                                  color: Colors.white,
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                      const SizedBox(height: 7),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          title,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: primary
-                                ? (_isNight
-                                      ? const Color(0xFFFFF6EA)
-                                      : ThalabTheme.onAccent)
-                                : _readerInk,
-                            fontSize: 13,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 3),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          subtitle,
-                          maxLines: 1,
-                          softWrap: false,
-                          style: TextStyle(
-                            color: primary
-                                ? (_isNight
+                          Stack(
+                            clipBehavior: Clip.none,
+                            children: [
+                              Icon(
+                                icon,
+                                size: 26,
+                                color: primary
+                                    ? (_isNight
                                           ? const Color(0xFFFFF6EA)
                                           : ThalabTheme.onAccent)
-                                      .withValues(alpha: 0.88)
-                                : _readerMuted,
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w700,
+                                    : _accent,
+                              ),
+                              if (downloaded)
+                                PositionedDirectional(
+                                  end: -9,
+                                  top: -7,
+                                  child: Container(
+                                    key: Key('${key.toString()}_check'),
+                                    width: 17,
+                                    height: 17,
+                                    decoration: const BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      color: ThalabPalette.sageDeep,
+                                    ),
+                                    child: const Icon(
+                                      Icons.check_rounded,
+                                      size: 12,
+                                      color: Colors.white,
+                                    ),
+                                  ),
+                                ),
+                            ],
                           ),
-                        ),
+                          const SizedBox(height: 7),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              title,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                color: primary
+                                    ? (_isNight
+                                          ? const Color(0xFFFFF6EA)
+                                          : ThalabTheme.onAccent)
+                                    : _readerInk,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w900,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              subtitle,
+                              maxLines: 1,
+                              softWrap: false,
+                              style: TextStyle(
+                                color: primary
+                                    ? (_isNight
+                                              ? const Color(0xFFFFF6EA)
+                                              : ThalabTheme.onAccent)
+                                          .withValues(alpha: 0.88)
+                                    : _readerMuted,
+                                fontSize: 10.5,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
                 ),
+              );
+            }
+
+            final juzRange = mushafJuzPageRange(juz);
+            final surahRange = mushafSurahPageRange(firstSurah);
+            final juzDownloaded = mushafRangeDownloaded(
+              _localPages,
+              juzRange.$1,
+              juzRange.$2,
+            );
+            final surahDownloaded = mushafRangeDownloaded(
+              _localPages,
+              surahRange.$1,
+              surahRange.$2,
+            );
+            String rangeSubtitle((int, int) range, String name) {
+              final have = mushafDownloadedInRange(
+                _localPages,
+                range.$1,
+                range.$2,
+              );
+              final count = range.$2 - range.$1 + 1;
+              if (have == 0 || have == count) return name;
+              return _uiDigits(context, '$name • $have/$count');
+            }
+
+            return Container(
+              key: const Key('mushaf_download_card'),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: cardColor,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: border),
               ),
-            ),
-          );
-        }
-
-        final juzRange = mushafJuzPageRange(juz);
-        final surahRange = mushafSurahPageRange(firstSurah);
-        final juzDownloaded = mushafRangeDownloaded(
-          _localPages,
-          juzRange.$1,
-          juzRange.$2,
-        );
-        final surahDownloaded = mushafRangeDownloaded(
-          _localPages,
-          surahRange.$1,
-          surahRange.$2,
-        );
-        String rangeSubtitle((int, int) range, String name) {
-          final have = mushafDownloadedInRange(_localPages, range.$1, range.$2);
-          final count = range.$2 - range.$1 + 1;
-          if (have == 0 || have == count) return name;
-          return _uiDigits(context, '$name • $have/$count');
-        }
-
-        return Container(
-          key: const Key('mushaf_download_card'),
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: cardColor,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: border),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Container(
-                    width: 38,
-                    height: 38,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color:
-                          (full ? ThalabPalette.sageDeep : ThalabPalette.orange)
-                              .withValues(alpha: _isNight ? 0.28 : 0.14),
-                    ),
-                    child: Icon(
-                      full
-                          ? Icons.check_rounded
-                          : Icons.download_for_offline_rounded,
-                      size: 21,
-                      color: full ? ThalabPalette.sageDeep : _accent,
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
+                  Row(
+                    children: [
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color:
+                              (full
+                                      ? ThalabPalette.sageDeep
+                                      : ThalabPalette.orange)
+                                  .withValues(alpha: _isNight ? 0.28 : 0.14),
+                        ),
+                        child: Icon(
                           full
-                              ? l10n.mushafDownloadComplete
-                              : l10n.mushafDownloadByPart,
-                          maxLines: 2,
-                          style: TextStyle(
-                            color: _readerInk,
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w900,
-                            height: 1.35,
+                              ? Icons.check_rounded
+                              : Icons.download_for_offline_rounded,
+                          size: 21,
+                          color: full ? ThalabPalette.sageDeep : _accent,
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              full
+                                  ? l10n.mushafDownloadComplete
+                                  : l10n.mushafDownloadByPart,
+                              maxLines: 2,
+                              style: TextStyle(
+                                color: _readerInk,
+                                fontSize: 13.5,
+                                fontWeight: FontWeight.w900,
+                                height: 1.35,
+                              ),
+                            ),
+                            Text(
+                              _uiDigits(context, '$downloadedCount / 604'),
+                              style: TextStyle(
+                                color: _readerMuted,
+                                fontSize: 11.5,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            if (!full)
+                              Text(
+                                key: const Key('mushaf_download_approx_size'),
+                                _uiDigits(
+                                  context,
+                                  l10n.mushafDownloadApproxSize(
+                                    mushafFormatSize(
+                                      l10n,
+                                      mushafApproxDownloadBytes(
+                                        604 - downloadedCount,
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  color: _readerMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ),
+                      if (downloadedCount > 0)
+                        IconButton(
+                          key: const Key('mushaf_download_delete'),
+                          tooltip: l10n.commonDelete,
+                          onPressed: effectiveBusy
+                              ? null
+                              : () async {
+                                  final pages = _localPages.toList()..sort();
+                                  if (await _confirmDeleteDownloaded(
+                                        pages: pages,
+                                        title: _uiDigits(
+                                          context,
+                                          '$downloadedCount / 604',
+                                        ),
+                                      ) &&
+                                      cardContext.mounted) {
+                                    setCardState(() {});
+                                  }
+                                },
+                          icon: Icon(
+                            Icons.delete_outline_rounded,
+                            color: _readerMuted,
                           ),
                         ),
-                        Text(
-                          _uiDigits(context, '$downloadedCount / 604'),
-                          style: TextStyle(
-                            color: _readerMuted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(99),
+                    child: LinearProgressIndicator(
+                      value: effectiveBusy && effectiveTotal > 0
+                          ? effectiveDone / effectiveTotal
+                          : downloadedCount / 604,
+                      minHeight: 6,
+                      color: full
+                          ? ThalabPalette.sageDeep
+                          : ThalabPalette.orange,
+                      backgroundColor: border.withValues(alpha: 0.55),
+                    ),
+                  ),
+                  if (effectiveBusy) ...[
+                    const SizedBox(height: 8),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Flexible(
+                          child: Text(
+                            _uiDigits(
+                              context,
+                              '${l10n.mushafDownloadStartedOffline} • '
+                              '$effectiveDone / $effectiveTotal',
+                            ),
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _readerMuted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
                           ),
+                        ),
+                        TextButton(
+                          key: const Key('mushaf_download_cancel'),
+                          onPressed: MushafDownloadEngine.cancelDownloads,
+                          child: Text(l10n.commonCancel),
                         ),
                       ],
                     ),
-                  ),
-                  if (downloadedCount > 0)
-                    IconButton(
-                      key: const Key('mushaf_download_delete'),
-                      tooltip: l10n.commonDelete,
-                      onPressed: busy
-                          ? null
-                          : () async {
-                              final pages = _localPages.toList()..sort();
-                              if (await _confirmDeleteDownloaded(
-                                    pages: pages,
-                                    title: _uiDigits(
-                                      context,
-                                      '$downloadedCount / 604',
-                                    ),
-                                  ) &&
-                                  cardContext.mounted) {
-                                setCardState(() {});
-                              }
-                            },
-                      icon: Icon(
-                        Icons.delete_outline_rounded,
-                        color: _readerMuted,
+                  ],
+                  if (effectiveResult != null) ...[
+                    const SizedBox(height: 10),
+                    Container(
+                      key: const Key('mushaf_download_result'),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 9,
                       ),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(99),
-                child: LinearProgressIndicator(
-                  value: busy && total > 0
-                      ? done / total
-                      : downloadedCount / 604,
-                  minHeight: 6,
-                  color: full ? ThalabPalette.sageDeep : ThalabPalette.orange,
-                  backgroundColor: border.withValues(alpha: 0.55),
-                ),
-              ),
-              if (busy) ...[
-                const SizedBox(height: 8),
-                Text(
-                  _uiDigits(
-                    context,
-                    '${l10n.mushafDownloadStartedOffline} • $done / $total',
-                  ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _readerMuted,
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
-              if (lastResult != null) ...[
-                const SizedBox(height: 10),
-                Container(
-                  key: const Key('mushaf_download_result'),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 12,
-                    vertical: 9,
-                  ),
-                  decoration: BoxDecoration(
-                    color:
-                        (lastResult!.complete
+                      decoration: BoxDecoration(
+                        color:
+                            (effectiveResult.complete
+                                    ? ThalabPalette.sageDeep
+                                    : ThalabPalette.ember)
+                                .withValues(alpha: _isNight ? 0.24 : 0.12),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            effectiveResult.complete
+                                ? Icons.check_circle_rounded
+                                : Icons.error_outline_rounded,
+                            size: 19,
+                            color: effectiveResult.complete
                                 ? ThalabPalette.sageDeep
-                                : ThalabPalette.ember)
-                            .withValues(alpha: _isNight ? 0.24 : 0.12),
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: Row(
-                    children: [
-                      Icon(
-                        lastResult!.complete
-                            ? Icons.check_circle_rounded
-                            : Icons.error_outline_rounded,
-                        size: 19,
-                        color: lastResult!.complete
-                            ? ThalabPalette.sageDeep
-                            : ThalabPalette.ember,
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(
-                          _downloadResultMessage(lastResult!),
-                          style: TextStyle(
-                            color: _readerInk,
-                            fontSize: 12,
-                            fontWeight: FontWeight.w800,
-                            height: 1.45,
+                                : ThalabPalette.ember,
                           ),
-                        ),
-                      ),
-                      if (retryLast != null)
-                        TextButton(
-                          onPressed: busy ? null : retryLast,
-                          child: Text(l10n.commonRetry),
-                        ),
-                    ],
-                  ),
-                ),
-              ],
-              if (!full) ...[
-                const SizedBox(height: 12),
-                Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    choice(
-                      key: const Key('mushaf_download_full'),
-                      icon: Icons.auto_stories_rounded,
-                      title: l10n.mushafDownloadAllPages
-                          .split('(')
-                          .first
-                          .trim(),
-                      subtitle: _uiDigits(context, '${604 - downloadedCount}'),
-                      primary: true,
-                      onTap: () => unawaited(
-                        runDownload(
-                          (onProgress) => widget.onDownloadAllRequested(
-                            onProgress: onProgress,
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              _downloadResultMessage(effectiveResult),
+                              style: TextStyle(
+                                color: _readerInk,
+                                fontSize: 12,
+                                fontWeight: FontWeight.w800,
+                                height: 1.45,
+                              ),
+                            ),
                           ),
-                          604,
-                        ),
+                          if (retryLast != null)
+                            TextButton(
+                              onPressed: effectiveBusy ? null : retryLast,
+                              child: Text(l10n.commonRetry),
+                            ),
+                        ],
                       ),
-                    ),
-                    const SizedBox(width: 8),
-                    choice(
-                      key: const Key('mushaf_download_juz'),
-                      icon: Icons.menu_book_rounded,
-                      title: l10n.mushafJuzTab,
-                      subtitle: rangeSubtitle(
-                        juzRange,
-                        _uiDigits(context, l10n.mushafJuzTitle(juz)),
-                      ),
-                      downloaded: juzDownloaded,
-                      onTap: () => _openDownloadRangeSheet(bySurah: false),
-                    ),
-                    const SizedBox(width: 8),
-                    choice(
-                      key: const Key('mushaf_download_surah'),
-                      icon: Icons.bookmark_rounded,
-                      title: l10n.mushafSurahTab,
-                      subtitle: rangeSubtitle(
-                        surahRange,
-                        quran.getSurahNameArabic(firstSurah),
-                      ),
-                      downloaded: surahDownloaded,
-                      onTap: () => _openDownloadRangeSheet(bySurah: true),
                     ),
                   ],
-                ),
-              ],
-            ],
-          ),
+                  if (!full) ...[
+                    const SizedBox(height: 12),
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        choice(
+                          key: const Key('mushaf_download_full'),
+                          icon: Icons.auto_stories_rounded,
+                          title: l10n.mushafDownloadAllPages
+                              .split('(')
+                              .first
+                              .trim(),
+                          subtitle: _uiDigits(
+                            context,
+                            '${604 - downloadedCount}',
+                          ),
+                          primary: true,
+                          onTap: () => unawaited(
+                            runDownload(
+                              (onProgress) => widget.onDownloadAllRequested(
+                                onProgress: onProgress,
+                              ),
+                              604,
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        choice(
+                          key: const Key('mushaf_download_juz'),
+                          icon: Icons.menu_book_rounded,
+                          title: l10n.mushafJuzTab,
+                          subtitle: rangeSubtitle(
+                            juzRange,
+                            _uiDigits(context, l10n.mushafJuzTitle(juz)),
+                          ),
+                          downloaded: juzDownloaded,
+                          onTap: () => _openDownloadRangeSheet(bySurah: false),
+                        ),
+                        const SizedBox(width: 8),
+                        choice(
+                          key: const Key('mushaf_download_surah'),
+                          icon: Icons.bookmark_rounded,
+                          title: l10n.mushafSurahTab,
+                          subtitle: rangeSubtitle(
+                            surahRange,
+                            quran.getSurahNameArabic(firstSurah),
+                          ),
+                          downloaded: surahDownloaded,
+                          onTap: () => _openDownloadRangeSheet(bySurah: true),
+                        ),
+                      ],
+                    ),
+                  ],
+                ],
+              ),
+            );
+          },
         );
       },
     );
@@ -847,7 +906,10 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
     var busyRange = '';
     var done = 0;
     var total = 0;
-    MushafDownloadResult? lastResult;
+    // نتيجة آخر جولة من المحرك: إغلاق القائمة وإعادة فتحها
+    // لا يمحوها.
+    MushafDownloadResult? lastResult =
+        MushafDownloadEngine.status.value?.result;
     VoidCallback? retryLast;
     showModalBottomSheet<void>(
       context: context,
@@ -1013,13 +1075,26 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                               ),
                             ),
                             const SizedBox(height: 6),
-                            Text(
-                              _uiDigits(context, '$done / $total'),
-                              style: TextStyle(
-                                color: _readerMuted,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                              ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  _uiDigits(context, '$done / $total'),
+                                  style: TextStyle(
+                                    color: _readerMuted,
+                                    fontSize: 11.5,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                TextButton(
+                                  key: const Key(
+                                    'mushaf_download_range_cancel',
+                                  ),
+                                  onPressed:
+                                      MushafDownloadEngine.cancelDownloads,
+                                  child: Text(l10n.commonCancel),
+                                ),
+                              ],
                             ),
                           ],
                         ),

@@ -63,7 +63,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
               ),
               const SizedBox(height: 10),
               TextButton(
-                onPressed: _cancelRequested ? null : _cancelExport,
+                onPressed: (_cancelRequested || _saving) ? null : _cancelExport,
                 child: Text(
                   l10n.commonCancel,
                   style: TextStyle(
