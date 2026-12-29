@@ -160,6 +160,7 @@ void main() {
       ],
       'lib/features/rafiq/quran_khatma.dart': ['khatma:delete-existing'],
       'lib/features/rafiq/adhan_screen.dart': ['adhan:screen-load'],
+      'lib/core/storage_space.dart': ['platform:storage-space'],
       'lib/features/music/audio_trimmer_screen.dart': [
         'music:trim-temp-delete',
         'media:audio-trim-load',
