@@ -155,17 +155,25 @@ extension _GalleryScreenLoad on _GalleryScreenState {
       });
 
       // الألبومات: عدد + غلاف مرة واحدة (بدل FutureBuilder يتكرر مع كل إعادة بناء)
-      final metas = <AlbumMeta>[];
-      for (final p in paths) {
-        try {
-          final c = await p.assetCountAsync;
-          if (c == 0) continue;
-          final first = await p.getAssetListRange(start: 0, end: 1);
-          metas.add(AlbumMeta(p, c, first.isEmpty ? null : first.first));
-        } catch (e) {
-          debugPrint('album meta: $e');
-        }
-      }
+      // بتوازٍ محدود (GAL-05): لا متتابعًا ألبومًا بعد ألبوم
+      // ولا الكل معًا بلا سقف. الترتيب محفوظ قبل الفرز، وفشل
+      // ألبوم أو فراغه يتخطاه وحده كما كان.
+      final loadedMetas = await galleryMapBounded<AssetPathEntity, AlbumMeta?>(
+        paths,
+        concurrency: galleryAlbumMetaConcurrency,
+        task: (p) async {
+          try {
+            final c = await p.assetCountAsync;
+            if (c == 0) return null;
+            final first = await p.getAssetListRange(start: 0, end: 1);
+            return AlbumMeta(p, c, first.isEmpty ? null : first.first);
+          } catch (e) {
+            debugPrint('album meta: $e');
+            return null;
+          }
+        },
+      );
+      final metas = loadedMetas.whereType<AlbumMeta>().toList();
       metas.sort((a, b) {
         if (a.path.isAll != b.path.isAll) return a.path.isAll ? -1 : 1;
         return b.count.compareTo(a.count);
