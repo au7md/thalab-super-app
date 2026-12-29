@@ -277,7 +277,11 @@ void main() {
       ],
       'lib/features/music/long_audio_shelf.dart': ['music:shelf-decode'],
       'lib/features/music/lyrics_logic.dart': ['music:lyrics-store-decode'],
-      'lib/features/music/m3u_playlist_sheet.dart': ['music:m3u-pick'],
+      'lib/features/music/m3u_playlist_sheet.dart': [
+        'music:m3u-pick',
+        'music:m3u-paste',
+        'music:m3u-import',
+      ],
       'lib/features/music/music_controller_playback.dart': [
         'music:player-stop',
       ],
