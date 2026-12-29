@@ -12,9 +12,8 @@ import 'package:flutter_test/flutter_test.dart';
 /// تعرضهما في بطاقة حالة مركز الإشعارات جنب exact والبطارية —
 /// وإلا فلا طريق للمستخدم للمنح من داخل التطبيق أصلًا.
 void main() {
-  final status = File(
-    'lib/features/rafiq/notifications_hub_status.dart',
-  ).readAsStringSync();
+  final status = File('lib/features/rafiq/notifications_hub_status.dart')
+      .readAsStringSync();
 
   test('بطاقة الحالة تعرض حالة الشاشة الكاملة من diagnostics', () {
     expect(status, contains("diag['canUseFullScreenIntent']"));
