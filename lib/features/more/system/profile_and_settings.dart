@@ -238,7 +238,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _birthdate ?? now,
+      // بلا محفوظ يفتح على اليوم، والمحفوظ يُقترح كما هو
+      // محصورًا في النطاق (مستقبلي/قبل 1920 من استعادة لا
+      // يُسقط المنتقي بتأكيد).
+      initialDate: switch (_birthdate) {
+        null => now,
+        final saved when saved.isAfter(now) => now,
+        final saved when saved.isBefore(DateTime(1920)) => DateTime(1920),
+        final saved => saved,
+      },
       firstDate: DateTime(1920),
       lastDate: now,
     );

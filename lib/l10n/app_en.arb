@@ -2717,7 +2717,7 @@
   "notifHijriArafahFull": "The blessed Day of Arafah (fasting it expiates two years)",
   "notifHijriWhiteDaysFull": "White days (13–15 of the Hijri month)",
   "notifTestAdhanTitle": "Scheduled adhan test",
-  "notifTestAdhanBody": "Hello {name}, the adhan works with Thalab's new system.",
+  "notifTestAdhanBody": "Hello{name}, the adhan works with Thalab's new system.",
   "@notifTestAdhanBody": {
     "placeholders": {
       "name": {

@@ -5715,7 +5715,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifTestAdhanBody(String name) {
-    return 'Hello $name, the adhan works with Thalab\'s new system.';
+    return 'Hello$name, the adhan works with Thalab\'s new system.';
   }
 
   @override
