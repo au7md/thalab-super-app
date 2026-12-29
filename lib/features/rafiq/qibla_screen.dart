@@ -167,6 +167,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   void _onCompassEvent(CompassEvent event) {
     final raw = event.heading;
     if (!mounted || raw == null) return;
+    // ورقة فوق القبلة (معايرة/مدن/تفاصيل): القرص غير ظاهر، فلا
+    // بناء ولا اهتزاز محاذاة خلفها — أول حدث بعد إغلاقها يحدّث.
+    if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
     // قراءة الحساس مغناطيسية؛ التصحيح للشمال الحقيقي قبل التنعيم
     // فالقرص والمحاذاة واهتزاز الوصول كلها على مرجع القبلة نفسه.
     final trueRaw = QiblaMath.trueHeading(raw, _declinationDeg);
@@ -201,6 +204,11 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
     // للخلفية/غير نشط: أطفئ العلم حتى لا يبقى عالقًا خارج القبلة؛
     // وعند العودة للواجهة والشاشة ما زالت هي الحالية: أعد تشغيله.
     if (state == AppLifecycleState.resumed) {
+      // استئناف الحساس مع العودة دائمًا (حارس الحدث يمنع البناء
+      // خلف ورقة مفتوحة، وبلا استئناف يعلّق الحساس بعد إغلاقها):
+      // pause على EventChannel يلغي تسجيل الحساس أصلًا، فلا
+      // قراءات ولا بطارية في الخلفية.
+      _compassSub?.resume();
       if (_keepAwake && (ModalRoute.of(context)?.isCurrent ?? true)) {
         ScreenAwake.apply(true);
       }
@@ -208,6 +216,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
         state == AppLifecycleState.inactive ||
         state == AppLifecycleState.hidden ||
         state == AppLifecycleState.detached) {
+      _compassSub?.pause();
       ScreenAwake.apply(false);
     }
   }

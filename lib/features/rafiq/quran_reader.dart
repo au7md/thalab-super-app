@@ -129,7 +129,8 @@ class QuranPageReaderScreen extends StatefulWidget {
   State<QuranPageReaderScreen> createState() => _QuranPageReaderScreenState();
 }
 
-class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
+class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
+    with WidgetsBindingObserver {
   late final PageController _pageController;
 
   late int _currentPage;
@@ -247,6 +248,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _currentPage = widget.initialPage.clamp(1, 604);
     _pageController = PageController(initialPage: _currentPage - 1);
     if (widget.focusSurah != null && widget.focusVerse != null) {
@@ -294,7 +296,25 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // علم اليقظة للنافذة كلها: يطفأ في الخلفية حتى لا يبقى
+    // عالقًا، ويعود عند الرجوع إن كان مفعّلًا والقارئ ظاهرًا
+    // (كنمط القبلة نفسه).
+    if (state == AppLifecycleState.resumed) {
+      if (_keepAwake && (ModalRoute.of(context)?.isCurrent ?? true)) {
+        unawaited(ScreenAwake.apply(true));
+      }
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      unawaited(ScreenAwake.apply(false));
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _instantGeneration++;
     _instantAdhanTimer?.cancel();
     unawaited(_instantOwnerSub?.cancel());
