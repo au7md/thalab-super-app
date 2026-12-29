@@ -2855,6 +2855,24 @@ abstract class AppLocalizations {
   /// **'الاستثناء من توفير البطارية'**
   String get notifBatteryButton;
 
+  /// No description provided for @notifAutoStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل التلقائي (ColorOS)'**
+  String get notifAutoStartTitle;
+
+  /// No description provided for @notifAutoStartSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوبو وريلمي قد يوقفان التطبيق في الخلفية فيفوّت الأذان — فعّل السماح بالتشغيل التلقائي للثعلب ثم ارجع.'**
+  String get notifAutoStartSub;
+
+  /// No description provided for @notifAutoStartButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات التشغيل التلقائي'**
+  String get notifAutoStartButton;
+
   /// No description provided for @notifFullScreenTitle.
   ///
   /// In ar, this message translates to:
