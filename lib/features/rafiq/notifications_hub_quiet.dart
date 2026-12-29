@@ -335,7 +335,18 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
           _reminderTile(
             l10n: l10n,
             title: l10n.notifQuietHours,
-            subtitle: '',
+            // بدء بعد الفجر يجعل النافذة معظم اليوم (ADH-10):
+            // تحذير في السطر نفسه بدل كتم صامت، بلا قيد يغيّر
+            // اختيار المستخدم. بلا مواقيت بعدُ لا تحذير يُخمَّن.
+            subtitle:
+                _pt != null &&
+                    quietWindowCoversMostOfDay(
+                      startHour: _quietH,
+                      startMin: _quietM,
+                      fajrMinutes: _pt!.fajr.hour * 60 + _pt!.fajr.minute,
+                    )
+                ? l10n.notifQuietLongWindowWarning
+                : '',
             icon: Icons.nightlight_round,
             value: _quietHours,
             timeLabel: _timeLabel(l10n, _quietH, _quietM),
