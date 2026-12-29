@@ -155,6 +155,9 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     int nativeId = RafiqNotificationsService._nativeIdBase;
     final followRinger = prefs.getBool('adhan_follow_ringer') ?? true;
     final fajrPre = FajrPreAlarmSettings.load(prefs);
+    // فجر كل يوم من أفق التذكيرات اليومية (ADH-09): يُجمع من
+    // حلقة المواقيت نفسها فلا حساب إضافي، وكل يوم يُحسم بفجره.
+    final fajrMinutesByDay = <int>[];
     for (
       int dayOffset = 0;
       dayOffset < RafiqNotificationsService._nativeDaysAhead;
@@ -162,6 +165,9 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     ) {
       final date = DateTime(today.year, today.month, today.day + dayOffset);
       final pt = PrayerTimes(coords, DateComponents.from(date), params);
+      if (dayOffset < RafiqNotificationsService._daysAhead) {
+        fajrMinutesByDay.add(pt.fajr.hour * 60 + pt.fajr.minute);
+      }
 
       final prayers = <(String, String, DateTime)>[
         ('fajr', _l10n.prayerFajr, pt.fajr),
@@ -399,102 +405,79 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     // الأذان يُجدوَل عبر النظام الأصلي (يحترم وضع الصامت)
     await _nativeSchedule(nativeEntries);
 
-    // ---- التذكيرات اليومية (تتكرر كل يوم عبر matchDateTimeComponents) ----
-    // موعد يومي داخل ساعات الهدوء لا يُجدوَل أصلًا.
-    bool dailyQuiet(int h, int m) =>
-        inQuiet(DateTime(today.year, today.month, today.day, h, m));
-    // أذكار الاستيقاظ: تذكير يومي بوقته الخاص (افتراضي ٥:٣٠
-    // قبل الصباح)، وضغطته تفتح قسم «istiqaz» مباشرة.
-    if ((prefs.getBool('notif_azkar_waking') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_waking_hour') ?? 5,
-          prefs.getInt('notif_waking_min') ?? 30,
-        )) {
-      await scheduleDailyAzkar(
-        id: RafiqNotificationsService.wakingAdhkarNotificationId,
-        title: _l10n.adhkarCatIstiqazTitle,
-        body: _l10n.adhkarCatIstiqazSubtitle,
-        hour: prefs.getInt('notif_waking_hour') ?? 5,
-        minute: prefs.getInt('notif_waking_min') ?? 30,
-      );
-    }
-    if ((prefs.getBool('notif_azkar_morning') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_morning_hour') ?? 6,
-          prefs.getInt('notif_morning_min') ?? 0,
-        )) {
-      await scheduleDailyAzkar(
-        id: 501,
-        title: _l10n.notifMorningTitle(userName),
-        body: _l10n.notifMorningBody,
-        hour: prefs.getInt('notif_morning_hour') ?? 6,
-        minute: prefs.getInt('notif_morning_min') ?? 0,
-      );
-    }
-    if ((prefs.getBool('notif_azkar_evening') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_evening_hour') ?? 16,
-          prefs.getInt('notif_evening_min') ?? 30,
-        )) {
-      await scheduleDailyAzkar(
-        id: 502,
-        title: _l10n.notifEveningTitle(userName),
-        body: _l10n.notifEveningBody,
-        hour: prefs.getInt('notif_evening_hour') ?? 16,
-        minute: prefs.getInt('notif_evening_min') ?? 30,
-      );
-    }
-    if ((prefs.getBool('notif_azkar_sleep') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_sleep_hour') ?? 22,
-          prefs.getInt('notif_sleep_min') ?? 30,
-        )) {
-      await scheduleDailyAzkar(
-        id: 503,
-        title: _l10n.notifSleepTitle(userName),
-        body: _l10n.notifSleepBody,
-        hour: prefs.getInt('notif_sleep_hour') ?? 22,
-        minute: prefs.getInt('notif_sleep_min') ?? 30,
-      );
-    }
-    if ((prefs.getBool('notif_quran_wird') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_wird_hour') ?? 20,
-          prefs.getInt('notif_wird_min') ?? 0,
-        )) {
-      await scheduleDailyAzkar(
-        id: 504,
-        title: _l10n.notifWirdTitle(userName),
-        body: _l10n.notifWirdBody,
-        hour: prefs.getInt('notif_wird_hour') ?? 20,
-        minute: prefs.getInt('notif_wird_min') ?? 0,
-      );
-    }
-
-    if ((prefs.getBool('notif_daily_dhikr') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_daily_dhikr_hour') ?? 9,
-          prefs.getInt('notif_daily_dhikr_min') ?? 0,
-        )) {
-      await scheduleDailyAzkar(
-        id: 505,
-        title: _l10n.notifDailyDhikrTitle(userName),
-        body: _l10n.notifDailyDhikrBody,
-        hour: prefs.getInt('notif_daily_dhikr_hour') ?? 9,
-        minute: prefs.getInt('notif_daily_dhikr_min') ?? 0,
-      );
-    }
-    if ((prefs.getBool('notif_rafiqi_daily') ?? true) &&
-        !dailyQuiet(
-          prefs.getInt('notif_rafiqi_hour') ?? 7,
-          prefs.getInt('notif_rafiqi_min') ?? 30,
-        )) {
-      await scheduleDailyAzkar(
-        id: 506,
-        title: _l10n.notifRafiqiTitle(userName),
-        body: _l10n.notifRafiqiBody,
-        hour: prefs.getInt('notif_rafiqi_hour') ?? 7,
-        minute: prefs.getInt('notif_rafiqi_min') ?? 30,
+    // ---- التذكيرات اليومية: أفق 14 يومًا بفجر كل يوم (ADH-09) ----
+    // لا تكرار بلا حد: كل موعد يُحسم بساعات هدوء يومه وفجره،
+    // ويُجدوَل لمرة واحدة. الخانات بترتيب dailyReminderId:
+    // استيقاظ/صباح/مساء/نوم/ورد/ذكر يومي/رفيقي، بنفس المفاتيح
+    // والافتراضيات والنصوص والوجهات كما كانت.
+    final dailyReminders =
+        <({bool enabled, String title, String body, int hour, int minute})>[
+          (
+            enabled: prefs.getBool('notif_azkar_waking') ?? true,
+            title: _l10n.adhkarCatIstiqazTitle,
+            body: _l10n.adhkarCatIstiqazSubtitle,
+            hour: prefs.getInt('notif_waking_hour') ?? 5,
+            minute: prefs.getInt('notif_waking_min') ?? 30,
+          ),
+          (
+            enabled: prefs.getBool('notif_azkar_morning') ?? true,
+            title: _l10n.notifMorningTitle(userName),
+            body: _l10n.notifMorningBody,
+            hour: prefs.getInt('notif_morning_hour') ?? 6,
+            minute: prefs.getInt('notif_morning_min') ?? 0,
+          ),
+          (
+            enabled: prefs.getBool('notif_azkar_evening') ?? true,
+            title: _l10n.notifEveningTitle(userName),
+            body: _l10n.notifEveningBody,
+            hour: prefs.getInt('notif_evening_hour') ?? 16,
+            minute: prefs.getInt('notif_evening_min') ?? 30,
+          ),
+          (
+            enabled: prefs.getBool('notif_azkar_sleep') ?? true,
+            title: _l10n.notifSleepTitle(userName),
+            body: _l10n.notifSleepBody,
+            hour: prefs.getInt('notif_sleep_hour') ?? 22,
+            minute: prefs.getInt('notif_sleep_min') ?? 30,
+          ),
+          (
+            enabled: prefs.getBool('notif_quran_wird') ?? true,
+            title: _l10n.notifWirdTitle(userName),
+            body: _l10n.notifWirdBody,
+            hour: prefs.getInt('notif_wird_hour') ?? 20,
+            minute: prefs.getInt('notif_wird_min') ?? 0,
+          ),
+          (
+            enabled: prefs.getBool('notif_daily_dhikr') ?? true,
+            title: _l10n.notifDailyDhikrTitle(userName),
+            body: _l10n.notifDailyDhikrBody,
+            hour: prefs.getInt('notif_daily_dhikr_hour') ?? 9,
+            minute: prefs.getInt('notif_daily_dhikr_min') ?? 0,
+          ),
+          (
+            enabled: prefs.getBool('notif_rafiqi_daily') ?? true,
+            title: _l10n.notifRafiqiTitle(userName),
+            body: _l10n.notifRafiqiBody,
+            hour: prefs.getInt('notif_rafiqi_hour') ?? 7,
+            minute: prefs.getInt('notif_rafiqi_min') ?? 30,
+          ),
+        ];
+    for (var slot = 0; slot < dailyReminders.length; slot++) {
+      final reminder = dailyReminders[slot];
+      if (!reminder.enabled) continue;
+      await scheduleDailyReminder(
+        slot: slot,
+        title: reminder.title,
+        body: reminder.body,
+        occurrences: dailyReminderPlan(
+          now: now,
+          hour: reminder.hour,
+          minute: reminder.minute,
+          quietEnabled: quietEnabled,
+          quietStartHour: quietH,
+          quietStartMin: quietM,
+          fajrMinutesByDay: fajrMinutesByDay,
+        ),
       );
     }
 
@@ -570,8 +553,4 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
 
     await _clearStaleError(prefs);
   }
-
-  // ---------------------------------------------------------------------------
-  // تذكير يومي متكرر — الإصلاح الأهم: matchDateTimeComponents يجعله يتكرر
-  // ---------------------------------------------------------------------------
 }
