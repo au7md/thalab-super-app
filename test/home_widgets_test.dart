@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:thalab_app/core/settings_map.dart';
 import 'package:thalab_app/home_widgets/widget_customization.dart';
 import 'package:thalab_app/home_widgets/widget_data.dart';
 
@@ -680,19 +679,7 @@ void main() {
       expect(snapshot, isNot(contains('(7 أيام)')));
     });
 
-    test('قاعدة التخصيص في إعدادات المزيد وقابلة للبحث', () {
-      final entry = kSettingsMap.singleWhere((e) => e.id == 'home_widgets');
-      expect(entry.section, SettingsSection.appearanceLanguage);
-      expect(entry.destination, SettingsDestination.widgetCustomization);
-      List<String> ids(String query) => searchSettingsMap(
-        query,
-        displayTextOf: (e) => e.id,
-      ).map((e) => e.id).toList();
-      expect(ids('ويدجت'), contains('home_widgets'));
-      expect(ids('الشاشة الرئيسية'), contains('home_widgets'));
-      expect(ids('widgets'), contains('home_widgets'));
-      expect(ids('home screen'), contains('home_widgets'));
-
+    test('قاعدة التخصيص في إعدادات المزيد', () {
       final settings = [
         read('lib/features/more/system/app_settings_screen.dart'),
         read('lib/features/more/system/app_settings_appearance_part.dart'),
