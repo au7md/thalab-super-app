@@ -162,9 +162,21 @@ class _Vault2ScreenState extends State<Vault2Screen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // عدّاد الحظر بالموعد النهائي لا بالنبضات: إيقافه في
+      // الخلفية لا يمدّ الحظر، والاستئناف يعرض المتبقي الصحيح
+      // فورًا (حظر انتهى في الخلفية يزول بلا انتظار نبضة).
+      if (_lockUntil != null && DateTime.now().isAfter(_lockUntil!)) {
+        _lockUntil = null;
+        if (mounted) setState(() {});
+      }
+      _startTicker();
+      return;
+    }
     if (state == AppLifecycleState.paused ||
         state == AppLifecycleState.inactive) {
       if (_authBusy || _pauseLock) return;
+      _ticker?.cancel();
       _lockNow();
     }
   }
