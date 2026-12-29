@@ -17,7 +17,6 @@ import '../features/rafiq/prayer_times_ui.dart'
 import '../l10n/app_localizations.dart';
 import 'widget_customization.dart';
 import '../core/error_log.dart';
-import '../core/khatma_ward_progress.dart';
 
 /// دفع لقطة بيانات حقيقية للويدجت المعتمدة فقط (الصلاة،
 /// الاختصارات، والمفردة) عبر
