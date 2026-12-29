@@ -214,7 +214,10 @@ class _PrayerTimesScreenState extends State<PrayerTimesScreen>
       appBar: AppBar(
         // العنوان منزاح يمينًا قليلًا كما طلب أحمد، وبلا لوجو ثعلب.
         title: Transform.translate(
-          offset: const Offset(10, 0),
+          offset: Offset(
+            Directionality.of(context) == TextDirection.rtl ? 10 : -10,
+            0,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [

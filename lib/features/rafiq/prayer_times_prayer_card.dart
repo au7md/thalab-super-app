@@ -273,8 +273,8 @@ extension _PrayerTimesPrayerCard on _PrayerTimesScreenState {
         decoration: BoxDecoration(
           gradient: LinearGradient(
             colors: pal.bg,
-            begin: Alignment.topRight,
-            end: Alignment.bottomLeft,
+            begin: AlignmentDirectional.topStart,
+            end: AlignmentDirectional.bottomEnd,
           ),
           borderRadius: BorderRadius.circular(isFajr ? 28 : 24),
           border: Border.all(

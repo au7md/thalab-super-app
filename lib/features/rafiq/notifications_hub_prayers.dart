@@ -60,7 +60,7 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
               _openPrayerSheet(l10n, p);
             },
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(14, 10, 10, 14),
+              padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 14, 14),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [

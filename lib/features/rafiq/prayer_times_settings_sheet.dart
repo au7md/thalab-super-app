@@ -46,7 +46,7 @@ extension _PrayerTimesSettingsSheet on _PrayerTimesScreenState {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 0, 8, 4),
+                    padding: const EdgeInsetsDirectional.fromSTEB(8, 0, 18, 4),
                     child: Row(
                       children: [
                         Expanded(
@@ -461,7 +461,7 @@ extension _PrayerTimesSettingsSheet on _PrayerTimesScreenState {
                                             ),
                                           ),
                                           Icon(
-                                            Icons.chevron_left_rounded,
+                                            thalabForwardChevron(context),
                                             color: thalabMuted(context),
                                           ),
                                         ],
