@@ -9723,6 +9723,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get recitationsNotificationAyahProgress =>
+      'آية بآية — التقدّم للآية الحالية';
+
+  @override
   String get recitationsPlayingBackground => 'يعمل في الخلفية';
 
   @override

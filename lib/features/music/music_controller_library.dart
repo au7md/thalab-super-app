@@ -10,21 +10,6 @@ extension MusicControllerLibrary on MusicController {
       try {
         _hub.init();
         _hub.mediaActions.listen(_onMediaAction);
-        // تنسيق التشغيل المركزي (R-06): تلاوة أو آية تملك
-        // التشغيل أو تعلن بدءها فتقف الصوتيات ويلغى
-        // استئنافها المعلّق ونية تحميلها، فلا صوتان معًا ولا
-        // استئناف وحده فوق غيرها بعد أذان أو مكالمة.
-        _hub.mediaOwnerChanges.listen((owner) {
-          if (owner == 'recitations' || owner == 'verse') {
-            unawaited(_pauseForOtherPlayback());
-          }
-        });
-        _hub.playbackIntents.listen((owner) {
-          if (owner == 'recitations' || owner == 'verse') {
-            unawaited(_pauseForOtherPlayback());
-          }
-        });
-        unawaited(_hookAudioSession());
         _bindPlayer();
         await _loadPrefs();
         await loadLibrary(restoreLast: true);
@@ -143,7 +128,7 @@ extension MusicControllerLibrary on MusicController {
       }
       try {
         final rawSpeed = prefs.getDouble('audio_speed') ?? 1.0;
-        speed = rawSpeed.isFinite ? rawSpeed.clamp(0.5, 2.5).toDouble() : 1.0;
+        speed = clampAudioSpeed(rawSpeed);
       } catch (e) {
         ErrorLog.instance.record(
           'music: prefs speed read failed',
@@ -414,7 +399,7 @@ extension MusicControllerLibrary on MusicController {
       await _loadTrackSource(_queue[idx], initialPosition: resumeAt, gen: gen);
       if (gen != _playGen) return;
       _sourceLoaded = true;
-      final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
+      final targetSpeed = clampAudioSpeed(speed);
       if (player.speed != targetSpeed) await player.setSpeed(targetSpeed);
       if (gen != _playGen) return;
       // ضغطة تشغيل أثناء تحميل الاستعادة وضعت نيتها في
