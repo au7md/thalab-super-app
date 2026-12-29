@@ -30,6 +30,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   DateTime _lastTrimSeek = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _trimSeekTimer;
   bool _cancelRequested = false;
+  // مرحلة الحفظ الفعلي بعد المعالجة: الإلغاء فيها لا يمنع شيئًا،
+  // فيُعطّل زرّه بدل وهم المستخدم أنه ألغى ثم يُحفظ الفيديو.
+  bool _saving = false;
   bool _loopSeeking = false;
   double _progress = 0;
   String _exportLabel = '';
@@ -336,6 +339,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     setState(() {
       _exporting = true;
       _cancelRequested = false;
+      _saving = false;
       _progress = 0;
       _exportLabel = label;
     });
@@ -389,6 +393,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         _showSnack(l10n.videoStudioExportCancelled);
         return;
       }
+      // فحص أخير فوق، ومن هنا الحفظ جارٍ فعلًا: تعطيل الإلغاء
+      // حتى لا يُضغط بلا أثر ثم يظهر «تم الحفظ» رغم الضغطة.
+      if (mounted) setState(() => _saving = true);
       final saved = await PhotoManager.editor.saveVideo(
         tmpFile!,
         title: name,
@@ -404,7 +411,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       _showSnack(l10n.videoStudioSaveFailed);
     } finally {
       await _deleteQuietly(tmpFile);
-      if (mounted) setState(() => _exporting = false);
+      if (mounted) {
+        setState(() {
+          _exporting = false;
+          _saving = false;
+        });
+      }
     }
   }
 
@@ -466,7 +478,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   }
 
   Future<void> _cancelExport() async {
-    if (_cancelRequested) return;
+    if (_cancelRequested || _saving) return;
     setState(() => _cancelRequested = true);
     try {
       await _videoEditChannel.invokeMethod('cancel');
