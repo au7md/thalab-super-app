@@ -48,6 +48,15 @@
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="29" />
 
+    <!-- عتاد اختياري (GEN-25): أذونات التسجيل والموقع الدقيق تفرض
+         ضمنيًا على المتجر أن الميكروفون وGPS مطلوبان فيُحجب
+         التطبيق عن أجهزة بدونهما، وهما ركنان اختياريان (الموقع
+         اليدوي بديل قائم وبقية التطبيق يعمل بلا ميكروفون).
+         البصمة كذلك: الخزنة تفتح بالرمز وحده. -->
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+    <uses-feature android:name="android.hardware.location.gps" android:required="false" />
+    <uses-feature android:name="android.hardware.fingerprint" android:required="false" />
+
     <!-- البصمة / القفل -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -60,6 +69,7 @@
         android:fullBackupContent="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:name="${applicationName}"
+        android:supportsRtl="true"
         android:icon="@mipmap/ic_launcher">
 
         <activity

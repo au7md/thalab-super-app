@@ -50,7 +50,7 @@ const Map<String, int> _silentKotlinCatches = <String, int>{
   'android/app/src/main/kotlin/com/au7md/thalab_app/AudioStudioTools.kt':
       7, // +تحرير retriever عند فحص مدة
   'android/app/src/main/kotlin/com/au7md/thalab_app/MainActivity.kt':
-      20, // AUD-04: حذف خام المسارات صار تنظيفًا مسجَّلًا لا صامتًا
+      22, // AUD-25: حذف صف/ملف جزئي عند فشل تصدير Music تنظيف صامت مقصود
   'android/app/src/main/kotlin/com/au7md/thalab_app/Vault2Picker.kt': 3,
 };
 

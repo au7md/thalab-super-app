@@ -651,11 +651,21 @@ extension _MediaViewerActions on _MediaViewerScreenState {
     });
     ScreenAwake.apply(true);
     _toast(AppLocalizations.of(context).galleryViewerSlideshowRunning);
+    _armSlideTimer();
+  }
+
+  /// تسليح مؤقت التقديم وحده، ليتوقف في الخلفية ويستأنف عند
+  /// العودة بلا إعادة بدء العرض ولا رسالة جديدة.
+  void _armSlideTimer() {
+    _slideTimer?.cancel();
     _slideTimer = Timer.periodic(const Duration(seconds: 3), (_) {
       if (!mounted || _items.isEmpty) {
         _stopSlideshow(announce: true);
         return;
       }
+      // ورقة/شاشة فوق العارض: لا تقديم خلفها، والعرض يستأنف
+      // من الصورة نفسها عند إغلاقها.
+      if (!(ModalRoute.of(context)?.isCurrent ?? true)) return;
       // الصورة التالية مع تخطي الفيديوهات، والدوران لبداية القائمة
       // بدل التوقف عند آخر عنصر.
       for (var step = 1; step <= _items.length; step++) {
@@ -679,6 +689,21 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       }
       _stopSlideshow(announce: true);
     });
+  }
+
+  /// الخلفية: المؤقت واليقظة يقفان والعرض يبقى «جارٍ» منطقيًا،
+  /// فلا تقديم صور ولا علم يقظة بلا مشاهدة.
+  void _suspendSlideshow() {
+    if (!_slideshow) return;
+    _slideTimer?.cancel();
+    _slideTimer = null;
+    ScreenAwake.apply(false);
+  }
+
+  void _resumeSlideshow() {
+    if (!_slideshow || !mounted) return;
+    ScreenAwake.apply(true);
+    _armSlideTimer();
   }
 
   void _stopSlideshow({bool announce = false}) {

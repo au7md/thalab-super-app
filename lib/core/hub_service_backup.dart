@@ -16,7 +16,7 @@ extension ThalabHubBackup on ThalabHubService {
     final qPrefs = await SharedPreferences.getInstance();
     final payload = {
       'app': 'Thalab Super App',
-      'version': 3,
+      'version': ThalabHubService.backupFormatVersion,
       'exportedAt': DateTime.now().toIso8601String(),
       'profile': {
         'userName': userName,
