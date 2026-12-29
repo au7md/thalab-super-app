@@ -122,8 +122,16 @@ void main() {
     const pluginChannel = MethodChannel(
       'dexterous.com/flutter/local_notifications',
     );
+    // جهاز التشخيص ونداءات القناة الأصلية: صف التشغيل التلقائي
+    // (ADH-08) يظهر لأوبو/ريلمي فقط وزرّه يفتح شاشة ColorOS.
+    var device = 'test';
+    var autoStartOpens = true;
+    final nativeCalls = <String>[];
 
     setUp(() {
+      device = 'test';
+      autoStartOpens = true;
+      nativeCalls.clear();
       SharedPreferences.setMockInitialValues(<String, Object>{});
       AdhanSounds.testDirOverride = Directory.systemTemp.createTempSync(
         'thalab_adhan_test',
@@ -142,10 +150,12 @@ void main() {
             'nextAlarmMs': DateTime.now()
                 .add(const Duration(hours: 3))
                 .millisecondsSinceEpoch,
-            'device': 'test',
+            'device': device,
             'sdk': 35,
           };
         }
+        nativeCalls.add(call.method);
+        if (call.method == 'openAutoStart') return autoStartOpens;
         return true;
       });
       messenger.setMockMethodCallHandler(pluginChannel, (call) async {
@@ -205,6 +215,13 @@ void main() {
       }
     }
 
+    Future<void> openStatus(WidgetTester tester, String moreTab) async {
+      await tester.tap(find.text(moreTab));
+      await tester.pump(const Duration(milliseconds: 400));
+      await tester.scrollUntilVisible(find.textContaining('150'), 300);
+      await tester.pump(const Duration(milliseconds: 300));
+    }
+
     testWidgets(
       'أذونات مقفولة تظهر بأسبابها وأزرار إصلاحها والموقع الافتراضي',
       (tester) async {
@@ -255,6 +272,60 @@ void main() {
         await unmount(tester);
       },
     );
+
+    testWidgets('ADH-08: صف تشغيل تلقائي لأوبو يفتح شاشة ColorOS', (
+      tester,
+    ) async {
+      device = 'OPPO CPH2375';
+      await pumpHub(tester, const Locale('ar', 'EG'));
+      await openStatus(tester, 'المزيد');
+      expect(find.text('التشغيل التلقائي (ColorOS)'), findsOneWidget);
+      expect(find.textContaining('أوبو وريلمي'), findsOneWidget);
+      await tester.ensureVisible(find.text('فتح إعدادات التشغيل التلقائي'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('فتح إعدادات التشغيل التلقائي'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(nativeCalls, contains('openAutoStart'));
+      expect(nativeCalls, isNot(contains('openAppSettings')));
+      await unmount(tester);
+    });
+
+    testWidgets('ADH-08: صف تشغيل تلقائي لريلمي بالإنجليزية', (tester) async {
+      device = 'realme RMX3830';
+      await pumpHub(tester, const Locale('en'));
+      await openStatus(tester, 'More');
+      expect(find.text('Auto-start (ColorOS)'), findsOneWidget);
+      expect(find.text('Open auto-start settings'), findsOneWidget);
+      await unmount(tester);
+    });
+
+    testWidgets('ADH-08: لا صف تشغيل تلقائي لغير أوبو/ريلمي', (tester) async {
+      device = 'samsung SM-S918B';
+      await pumpHub(tester, const Locale('ar', 'EG'));
+      await openStatus(tester, 'المزيد');
+      expect(find.text('التشغيل التلقائي (ColorOS)'), findsNothing);
+      expect(find.text('فتح إعدادات التشغيل التلقائي'), findsNothing);
+      await unmount(tester);
+    });
+
+    testWidgets('ADH-08: فشل فتح ColorOS يوجّه لإعدادات التطبيق', (
+      tester,
+    ) async {
+      device = 'OPPO CPH2375';
+      autoStartOpens = false;
+      await pumpHub(tester, const Locale('ar', 'EG'));
+      await openStatus(tester, 'المزيد');
+      await tester.ensureVisible(find.text('فتح إعدادات التشغيل التلقائي'));
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('فتح إعدادات التشغيل التلقائي'));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(
+        nativeCalls,
+        containsAllInOrder(['openAutoStart', 'openAppSettings']),
+      );
+      expect(find.textContaining('السماح بالنشاط في الخلفية'), findsOneWidget);
+      await unmount(tester);
+    });
 
     testWidgets('صوت مستورد يظهر مع استيراد ومعاينة وحذف', (tester) async {
       final semantics = tester.ensureSemantics();
