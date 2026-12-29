@@ -86,6 +86,47 @@ bool isInQuietHours(
   return mins >= start && mins < fajrMinutes;
 }
 
+/// خطة تذكير يومي خاضع لساعات الهدوء على أفق محدود (ADH-09):
+/// موعد كل يوم يُحسم بفجر يومه نفسه من [fajrMinutesByDay]
+/// (العنصر الأول فجر اليوم)، لا بفجر يوم المزامنة وحده. قبلها
+/// كان القرار يُتخذ مرة بفجر اليوم ثم يتكرر التذكير بلا حد عبر
+/// matchDateTimeComponents، فيدخل الهدوء حين يتأخر الفجر ويظل
+/// يرنّ، أو لا يُجدوَل أصلًا ولا يعود حين يتقدّم الفجر. طول
+/// القائمة هو الأفق (14 يومًا كباقي التنبيهات غير الأذانية)،
+/// والماضي لا يُجدوَل. البناء بالمكوّنات يحفظ ساعة الحائط عبر
+/// انتقالات التوقيت الصيفي.
+@visibleForTesting
+List<DateTime> dailyReminderPlan({
+  required DateTime now,
+  required int hour,
+  required int minute,
+  required bool quietEnabled,
+  required int quietStartHour,
+  required int quietStartMin,
+  required List<int> fajrMinutesByDay,
+}) {
+  // وقت يومي مستعاد خارج النطاق (ساعة ٢٥ مثلًا) يُحصر بدل أن
+  // يتحول لموعد في يوم آخر بصمت.
+  final h = hour.clamp(0, 23);
+  final m = minute.clamp(0, 59);
+  final out = <DateTime>[];
+  for (var day = 0; day < fajrMinutesByDay.length; day++) {
+    final at = DateTime(now.year, now.month, now.day + day, h, m);
+    if (!at.isAfter(now)) continue;
+    if (isInQuietHours(
+      at,
+      enabled: quietEnabled,
+      startHour: quietStartHour,
+      startMin: quietStartMin,
+      fajrMinutes: fajrMinutesByDay[day],
+    )) {
+      continue;
+    }
+    out.add(at);
+  }
+  return out;
+}
+
 /// قناة تنبيهات الصلاة بحسب القوة/الاهتزاز: أندرويد يثبّت أهمية
 /// القناة واهتزازها عند أول إنشاء، فكل تركيبة لها قناتها.
 @visibleForTesting
@@ -364,8 +405,10 @@ class RafiqNotificationsService {
     await prefs.remove('notif_after_prayer_mins');
   }
 
-  /// تذكير أذكار الاستيقاظ اليومي: معرّف ثابت ووجهته قسم
-  /// «istiqaz» نفسه في مركز الأذكار.
+  /// معرّف أذكار الاستيقاظ الثابت القديم (قبل أفق ADH-09):
+  /// يبقى لوجهة أي إشعار مجدول سابقًا، والجدولة الجديدة على
+  /// نطاق dailyReminderIdBase، وcancelAll أول المزامنة يلغي
+  /// التكرار القديم بلا حد.
   static const int wakingAdhkarNotificationId = 510;
 
   /// تذكير النسخ الاحتياطي الشهري: معرّف ثابت ووجهته شاشة
@@ -521,25 +564,56 @@ class RafiqNotificationsService {
     }
   }
 
+  /// نطاق معرّفات أفق التذكيرات اليومية (ADH-09): 1100–1323،
+  /// سبع خانات (استيقاظ/صباح/مساء/نوم/ورد/ذكر يومي/رفيقي)
+  /// بخطوة 32 يومًا لكل خانة، والأفق الفعلي 14 يومًا. خارج كل
+  /// النطاقات القائمة (صلوات 100–499، ثابتة 501–511، مناسبات
+  /// 700–999، كبسولات 2700–2899).
+  static const int dailyReminderIdBase = 1100;
+  static const int dailyReminderSlotStride = 32;
+  static const int dailyReminderSlotCount = 7;
+
+  /// معرّف موعد [dayIndex] من أفق التذكير اليومي ذي الخانة
+  /// [slot] (ترتيب الخانات في مزامنة التذكيرات اليومية).
+  static int dailyReminderId(int slot, int dayIndex) =>
+      dailyReminderIdBase + slot * dailyReminderSlotStride + dayIndex;
+
   /// وجهة كل إشعار من نطاق معرّفه الثابت في الجدولة.
-  static String payloadForId(int id) => switch (id) {
-    501 => 'adhkar:sabah',
-    502 => 'adhkar:masaa',
-    503 => 'adhkar:nawm',
-    // الورد اليومي وجهته الختمة نفسها.
-    504 => 'khatma',
-    505 => 'rafiqi',
-    506 => 'rafiqi',
-    507 => 'tasbih',
-    508 => 'sadaqah',
-    509 => 'age',
-    510 => 'adhkar:istiqaz',
-    >= 700 && < 800 => 'calendar',
-    >= 800 && < 900 => 'ramadan',
-    >= 900 && < 1000 => 'adhkar:salah',
-    >= 100 && < 500 => 'prayer',
-    _ => 'rafiqi',
-  };
+  static String payloadForId(int id) {
+    // أفق التذكيرات اليومية: الوجهة بحسب الخانة، كالمعرّفات
+    // الثابتة القديمة 501–506 و510 تمامًا.
+    if (id >= dailyReminderIdBase &&
+        id <
+            dailyReminderIdBase +
+                dailyReminderSlotCount * dailyReminderSlotStride) {
+      return switch ((id - dailyReminderIdBase) ~/ dailyReminderSlotStride) {
+        0 => 'adhkar:istiqaz',
+        1 => 'adhkar:sabah',
+        2 => 'adhkar:masaa',
+        3 => 'adhkar:nawm',
+        // الورد اليومي وجهته الختمة نفسها.
+        4 => 'khatma',
+        _ => 'rafiqi',
+      };
+    }
+    return switch (id) {
+      501 => 'adhkar:sabah',
+      502 => 'adhkar:masaa',
+      503 => 'adhkar:nawm',
+      504 => 'khatma',
+      505 => 'rafiqi',
+      506 => 'rafiqi',
+      507 => 'tasbih',
+      508 => 'sadaqah',
+      509 => 'age',
+      510 => 'adhkar:istiqaz',
+      >= 700 && < 800 => 'calendar',
+      >= 800 && < 900 => 'ramadan',
+      >= 900 && < 1000 => 'adhkar:salah',
+      >= 100 && < 500 => 'prayer',
+      _ => 'rafiqi',
+    };
+  }
 
   /// حالة تجميع المزامنة: مزامنة واحدة جارية كحد أقصى، وأي طلبات
   /// أثناءها تتحول لعلم «متّسخ» واحد يعيد التشغيل مرة واحدة
