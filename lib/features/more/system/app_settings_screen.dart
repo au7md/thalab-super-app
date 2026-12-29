@@ -139,9 +139,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   /// نفسه بدرجات مختلفة، يوحّد أيقونتها وصفوفها وحالاتها في
   /// الفاتح والداكن؛ اختيار الأخضر يلوّن الإعدادات كلها
   /// أخضر فور التأكيد لا مجموعة المظهر وحدها.
-  /// لون أيقونة كل مجموعة كما في التصميم المعتمد.
-  Color get _sectionAccent => const Color(0xFF5B3F8F);
-
   Widget _valuePill(String label, Color accent) {
     accent = ThalabPalette.identity(context, accent);
     final dark = ThalabPalette.isDark(context);
