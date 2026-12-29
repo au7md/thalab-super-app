@@ -158,6 +158,52 @@ jobs:
           } > "$OUT"
           cat "$OUT"
 
+      # بوابة حجم GEN-20: ملف الأحجام كان يُكتب ولا يفشل شيء
+      # مهما كبر الـAPK. السقوف من الحجم الحالي المقاس: arm64
+      # المنشور 1.2.0 ‏54,763,164 بايت (52.2 MiB) وآخر تجريبي
+      # 54,207,778، فالسقف 58 MiB بهامش ‎~11%‎. نسبتا v7a وx86
+      # من آخر ملف أحجام كامل (1.1.1: ‏0.96 و1.04 من arm64).
+      # الشاملة تقدير من مكتبات arm64 الحالية (28.9MB من أصل
+      # 54.2MB، والباقي مشترك) فتُقدَّر ‎~108MB‎ وسقفها 120 MiB
+      # بهامش أوسع حتى أول تشغيل يقيسها فعليًا. رفع أي سقف
+      # قرار واعٍ: عدّل الرقم هنا وفي ci.yml (arm64) واختبار
+      # test/apk_size_gate_contract_test.dart معًا.
+      # بلا if: always() قصدًا: فشلها يفشل وظيفة البناء فيقف
+      # الـdraft (needs: build)، والرفع always() للفحص فقط.
+      - name: APK size gate
+        run: |
+          set +e
+          MAX_ARM64_BYTES=60817408
+          MAX_ARMEABI_V7A_BYTES=58720256
+          MAX_X86_64_BYTES=62914560
+          MAX_UNIVERSAL_BYTES=125829120
+          FAIL=0
+          OUT="release-notes/$VERSION_NAME-apk-sizes.txt"
+          check() {
+            f="dist/Thalab-$VERSION_NAME-$1.apk"
+            max="$2"
+            if [ ! -f "$f" ]; then
+              echo "::error::ملف $1 مفقود ($f) — بوابة الحجم لا تتخطى نسخة غائبة"
+              FAIL=1
+              return
+            fi
+            size=$(stat -c%s "$f")
+            line=$(awk -v a="$1" -v s="$size" -v m="$max" 'BEGIN{printf "%-12s %12d bytes  %6.1f MiB  / سقف %6.1f MiB", a, s, s/1048576, m/1048576}')
+            echo "$line" | tee -a "$OUT"
+            if [ "$size" -gt "$max" ]; then
+              echo "::error::حجم $1 تجاوز السقف: $size بايت > $max بايت — قلّص قبل الإصدار أو ارفع السقف بقرار واعٍ موثّق"
+              FAIL=1
+            fi
+          }
+          check arm64-v8a    "$MAX_ARM64_BYTES"
+          check armeabi-v7a  "$MAX_ARMEABI_V7A_BYTES"
+          check x86_64       "$MAX_X86_64_BYTES"
+          check universal    "$MAX_UNIVERSAL_BYTES"
+          if [ "$FAIL" -eq 0 ]; then
+            echo "بوابة الحجم: كل النسخ تحت سقوفها." | tee -a "$OUT"
+          fi
+          exit $FAIL
+
       # كل معمارية artifact لوحدها: المستخدم بينزّل النسخة اللي تخصّه بس،
       # مش zip واحد فيه الأربعة (كان 89.8 ميجا).
       - name: Upload arm64-v8a
