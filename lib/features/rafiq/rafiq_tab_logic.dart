@@ -170,6 +170,7 @@ extension _RafiqTabLogic on _RafiqTabState {
     String badge,
     IconData icon,
     String categoryKey,
+    String? prayerKey,
     List<Color> gradient,
   })
   _getTimelyDhikrVisual() {
@@ -196,6 +197,9 @@ extension _RafiqTabLogic on _RafiqTabState {
             badge: l10n.rafiqHomeTimelyAfterPrayerBadge,
             icon: Icons.verified_rounded,
             categoryKey: 'salah',
+            // فرض البانر نفسه سياق عدد بعد الصلاة إن فُتح قسمه
+            // من المركز (المعوذات ثلاثًا بعد الفجر والمغرب).
+            prayerKey: fard.$1.name,
             gradient: const [Color(0xFF3E4636), Color(0xFF5F6B52)],
           );
         }
@@ -212,6 +216,7 @@ extension _RafiqTabLogic on _RafiqTabState {
         badge: l10n.rafiqHomeTimelyWakingBadge,
         icon: Icons.wb_twilight_rounded,
         categoryKey: 'istiqaz',
+        prayerKey: null,
         gradient: const [Color(0xFF8A2E14), Color(0xFFC65B3C)],
       );
     } else if (hour >= 7 && hour < 12) {
@@ -221,6 +226,7 @@ extension _RafiqTabLogic on _RafiqTabState {
         badge: l10n.rafiqHomeTimelyMorningBadge,
         icon: Icons.wb_sunny_rounded,
         categoryKey: 'sabah',
+        prayerKey: null,
         gradient: const [Color(0xFFD97706), Color(0xFFD59A2A)],
       );
     } else if (hour >= 15 && hour < 20) {
@@ -230,6 +236,7 @@ extension _RafiqTabLogic on _RafiqTabState {
         badge: l10n.rafiqHomeTimelyEveningBadge,
         icon: Icons.nights_stay_rounded,
         categoryKey: 'masaa',
+        prayerKey: null,
         gradient: const [Color(0xFF7C2D12), Color(0xFFC2410C)],
       );
     } else if (hour >= 20 || hour < 4) {
@@ -239,6 +246,7 @@ extension _RafiqTabLogic on _RafiqTabState {
         badge: l10n.rafiqHomeTimelySleepBadge,
         icon: Icons.bedtime_rounded,
         categoryKey: 'nawm',
+        prayerKey: null,
         gradient: const [Color(0xFF171310), Color(0xFF33261B)],
       );
     } else {
@@ -248,6 +256,7 @@ extension _RafiqTabLogic on _RafiqTabState {
         badge: l10n.rafiqHomeTimelyMiddayBadge,
         icon: Icons.self_improvement_rounded,
         categoryKey: 'sabah',
+        prayerKey: null,
         gradient: [Color(0xFFB45309), ThalabTheme.foxOrange],
       );
     }
