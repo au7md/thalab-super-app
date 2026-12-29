@@ -296,6 +296,21 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
 
+        // المساحة الحرة على تخزين التطبيق (R-05): بوابة ما
+        // قبل تنزيل المصحف، من مجلد التطبيق نفسه بلا إذن.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/storage")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "freeBytes") {
+                    try {
+                        result.success(StatFs(filesDir.path).availableBytes)
+                    } catch (e: Exception) {
+                        result.error("statfs_failed", e.message, null)
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         // إبقاء الشاشة مستيقظة لشاشة القبلة فقط (FLAG_KEEP_SCREEN_ON):
         // علم نافذة بلا إذن WAKE_LOCK، ويُطفأ من Dart عند مغادرة
         // الشاشة/الخلفية، وهنا أيضًا عند تدمير النشاط احتياطًا.
