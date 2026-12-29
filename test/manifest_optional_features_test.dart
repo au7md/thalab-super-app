@@ -3,9 +3,8 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  final manifest = File(
-    'android/app/src/main/AndroidManifest.xml',
-  ).readAsStringSync();
+  final manifest = File('android/app/src/main/AndroidManifest.xml')
+      .readAsStringSync();
 
   test('العتاد الاختياري معلن uses-feature غير مطلوب', () {
     // أذونات RECORD_AUDIO وACCESS_FINE_LOCATION تفرض ضمنيًا على
