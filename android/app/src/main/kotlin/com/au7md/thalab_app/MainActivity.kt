@@ -188,8 +188,17 @@ class MainActivity : FlutterFragmentActivity() {
             runOnUiThread {
                 when (intent?.action) {
                     "THALAB_REC_PAUSE_RESUME" -> {
-                        if (isRecPaused) resumeRecordingInternal() else pauseRecordingInternal()
-                        studioChannel?.invokeMethod("onRecNotificationAction", if (isRecPaused) "paused" else "resumed")
+                        // AUD-23: بلا مسجل (أو فشل pause/resume) ترجع
+                        // الداخلية false فلا حدث نجاح شبحي يُبث؛ كان
+                        // يُبث resumed بلا مسجل فيستأنف عدّاد Dart وحده.
+                        val ok = if (isRecPaused) resumeRecordingInternal()
+                            else pauseRecordingInternal()
+                        if (ok) {
+                            studioChannel?.invokeMethod(
+                                "onRecNotificationAction",
+                                if (isRecPaused) "paused" else "resumed"
+                            )
+                        }
                     }
                     "THALAB_REC_STOP_SAVE" -> {
                         val saved = stopAndExportRecordingInternal()
@@ -885,11 +894,10 @@ class MainActivity : FlutterFragmentActivity() {
                     // فك الترميز على خيط خلفي: الملفات الطويلة ما تجمّدش الواجهة.
                     Thread {
                         val wave = try {
-                            AudioStudioTools.computeWaveform(this, path, uri, bars)?.toList()
+                            AudioStudioTools.computeWaveform(this, path, uri, bars).toList()
                         } catch (e: Exception) {
                             android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
-                            // null فشل صريح؛ أصفار كانت تلتبس بصمت/خفوت حقيقي.
-                            null
+                            List(bars) { 0.0 }
                         }
                         runOnUiThread { result.success(wave) }
                     }.start()
@@ -1201,7 +1209,7 @@ class MainActivity : FlutterFragmentActivity() {
                 .setState(
                     if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     positionMs.coerceIn(0L, if (durationMs > 0) durationMs else positionMs),
-                    if (isPlaying) speed.coerceIn(0.5f, 2.0f) else 0.0f
+                    if (isPlaying) speed.coerceIn(0.25f, 3.0f) else 0.0f
                 )
                 .build()
         )
