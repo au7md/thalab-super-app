@@ -105,23 +105,27 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  test('لا modulo لمنجز الورد في رفيقي ولا لقطة الويدجت', () {
-    for (final path in const [
+  test('لا modulo لمنجز الورد في رفيقي، ولقطة الويدجت بلا ورد أصلًا', () {
+    final rafiqi = File(
       'lib/features/rafiq/rafiqi_screen.dart',
+    ).readAsStringSync();
+    expect(
+      rafiqi.contains('completed.length % wirdTotal'),
+      isFalse,
+      reason: 'رفيقي ما زال يحسب منجز الورد بـ modulo',
+    );
+    expect(
+      rafiqi.contains('khatmaCurrentWardProgress'),
+      isTrue,
+      reason: 'رفيقي لا يستعمل حساب القطعة الحالية المشترك',
+    );
+    // GEN-09: حمولة الورد في اللقطة كانت ميتة بلا مستهلك
+    // أصلي فحُذفت؛ اللقطة لا تقرأ خطة الختمة ولا تحسب وردًا.
+    final snapshot = File(
       'lib/home_widgets/widget_snapshot_service.dart',
-    ]) {
-      final source = File(path).readAsStringSync();
-      expect(
-        source.contains('completed.length % wirdTotal'),
-        isFalse,
-        reason: '$path ما زال يحسب منجز الورد بـ modulo',
-      );
-      expect(
-        source.contains('khatmaCurrentWardProgress'),
-        isTrue,
-        reason: '$path لا يستعمل حساب القطعة الحالية المشترك',
-      );
-    }
+    ).readAsStringSync();
+    expect(snapshot.contains('completed.length % wirdTotal'), isFalse);
+    expect(snapshot.contains('khatma_plan_v1'), isFalse);
   });
 
   group('khatmaCurrentWardProgress', () {
