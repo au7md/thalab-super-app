@@ -127,6 +127,22 @@ List<DateTime> dailyReminderPlan({
   return out;
 }
 
+/// هل نافذة الهدوء (من البدء حتى الفجر) أطول من نصف اليوم؟
+/// بدء بعد الفجر صباحًا (٦:٠٠ والفجر ٥:٠٠) يجعلها ٢٣ ساعة —
+/// اليوم كله تقريبًا — فتُكتم التنبيهات غير الأذانية كلها. لا قيد
+/// صامت يغيّر اختيار المستخدم؛ مركز الإشعارات يحذّره في سطر
+/// الهدوء نفسه متى تجاوزت النافذة ١٢ ساعة، والبدء الليلي المعتاد
+/// (٢٣:٠٠ مثلًا) لا تحذير عليه. البدء عند الفجر نفسه نافذة فارغة.
+bool quietWindowCoversMostOfDay({
+  required int startHour,
+  required int startMin,
+  required int fajrMinutes,
+}) {
+  final start = startHour * 60 + startMin;
+  final window = (fajrMinutes - start) % (24 * 60);
+  return window > 12 * 60;
+}
+
 /// قناة تنبيهات الصلاة بحسب القوة/الاهتزاز: أندرويد يثبّت أهمية
 /// القناة واهتزازها عند أول إنشاء، فكل تركيبة لها قناتها.
 @visibleForTesting

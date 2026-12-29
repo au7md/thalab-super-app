@@ -12149,6 +12149,12 @@ abstract class AppLocalizations {
   /// **'الأذان مستثنى دائمًا'**
   String get notifQuietSub;
 
+  /// No description provided for @notifQuietLongWindowWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا'**
+  String get notifQuietLongWindowWarning;
+
   /// No description provided for @notifFajrSpecial.
   ///
   /// In ar, this message translates to:

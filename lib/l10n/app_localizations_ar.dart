@@ -7091,6 +7091,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifQuietSub => 'الأذان مستثنى دائمًا';
 
   @override
+  String get notifQuietLongWindowWarning =>
+      'بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا';
+
+  @override
   String get notifFajrSpecial => 'تنبيه فجر خاص';
 
   @override

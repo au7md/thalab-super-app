@@ -4623,6 +4623,7 @@
   "notifRafiqiDailySub": "رسالة صباحية هادئة",
   "notifQuietHours": "ساعات الهدوء",
   "notifQuietSub": "الأذان مستثنى دائمًا",
+  "notifQuietLongWindowWarning": "بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا",
   "notifFajrSpecial": "تنبيه فجر خاص",
   "notifFajrSpecialSub": "تكرار التنبيه بعد ٥ دقائق مع اهتزاز",
   "notifFajrPreTitle": "منبه قبل الفجر",
