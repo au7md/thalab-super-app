@@ -243,47 +243,87 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     required bool audioOnly,
   }) async {
     final l10n = AppLocalizations.of(context);
+    final range = VideoStudioLogic.normalizeTrim(
+      start: _startSec,
+      end: _endSec,
+      total: _totalSec,
+    );
+    final crop = (!audioOnly && !_cropIsFull)
+        ? [
+            _videoCropRect.left,
+            _videoCropRect.top,
+            _videoCropRect.right,
+            _videoCropRect.bottom,
+          ]
+        : null;
+    final clipSeconds = range.end - range.start;
+    // GAL-14: تقدير حجم الناتج يذهب للـ native ليفحصه ضد المساحة
+    // الحرة قبل البدء؛ حجم مصدر غير مقروء يُقدَّر من المدة.
+    var sourceBytes = 0;
     try {
-      final range = VideoStudioLogic.normalizeTrim(
-        start: _startSec,
-        end: _endSec,
-        total: _totalSec,
-      );
-      final crop = (!audioOnly && !_cropIsFull)
-          ? [
-              _videoCropRect.left,
-              _videoCropRect.top,
-              _videoCropRect.right,
-              _videoCropRect.bottom,
-            ]
-          : null;
-      final path = await _videoEditChannel.invokeMethod<String>('trim', {
-        'input': widget.videoFile.path,
-        'output': outputPath,
-        'startMs': (range.start * 1000).round(),
-        'endMs': (range.end * 1000).round(),
-        'audioOnly': audioOnly,
-        'quarter': audioOnly ? 0 : _quarter,
-        'flip': audioOnly ? false : _flipVideoH,
-        'crop': crop,
-      });
-      return (path: path, cancelled: false);
-    } on PlatformException catch (e) {
-      if (e.code == 'cancelled') return (path: null, cancelled: true);
-      debugPrint('studio native trim: ${e.code} ${e.message}');
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.videoStudioExportFailed)));
-      }
-      return (path: null, cancelled: false);
+      sourceBytes = await widget.videoFile.length();
     } catch (e) {
-      debugPrint('studio native trim: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.videoStudioExportFailed)));
+      debugPrint('studio source size: $e');
+    }
+    final requiredBytes = VideoStudioLogic.requiredExportBytes(
+      sourceBytes: sourceBytes,
+      clipSeconds: clipSeconds,
+      totalSeconds: _totalSec,
+      audioOnly: audioOnly,
+    );
+    Future<({String? path, bool cancelled})> invoke() async {
+      try {
+        final path = await _videoEditChannel.invokeMethod<String>('trim', {
+          'input': widget.videoFile.path,
+          'output': outputPath,
+          'startMs': (range.start * 1000).round(),
+          'endMs': (range.end * 1000).round(),
+          'audioOnly': audioOnly,
+          'quarter': audioOnly ? 0 : _quarter,
+          'flip': audioOnly ? false : _flipVideoH,
+          'crop': crop,
+          'requiredBytes': requiredBytes,
+        });
+        return (path: path, cancelled: false);
+      } on PlatformException catch (e) {
+        if (e.code == 'cancelled') return (path: null, cancelled: true);
+        debugPrint('studio native trim: ${e.code} ${e.message}');
+        _showSnack(
+          e.code == 'no_space'
+              ? l10n.videoStudioNoSpace
+              : l10n.videoStudioExportFailed,
+        );
+        return (path: null, cancelled: false);
+      } catch (e) {
+        debugPrint('studio native trim: $e');
+        _showSnack(l10n.videoStudioExportFailed);
+        return (path: null, cancelled: false);
       }
+    }
+
+    try {
+      // GAL-14: مهلة متناسبة مع المقطع؛ Transformer معلّق لا يترك
+      // طبقة المعالجة للأبد. الاستدعاء الداخلي يبتلع نتيجته المتأخرة
+      // (إلغاء ما بعد المهلة) فلا خطأ غير مُعالج.
+      return await invoke().timeout(
+        VideoStudioLogic.exportTimeout(
+          clipSeconds: clipSeconds,
+          audioOnly: audioOnly,
+        ),
+      );
+    } on TimeoutException {
+      try {
+        await _videoEditChannel.invokeMethod('cancel');
+      } catch (e) {
+        ErrorLog.instance.record(
+          'media: video timeout cancel failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'media:video-export-timeout-cancel',
+          errorType: '${e.runtimeType}',
+        );
+      }
+      _showSnack(l10n.videoStudioExportTimeout);
       return (path: null, cancelled: false);
     }
   }

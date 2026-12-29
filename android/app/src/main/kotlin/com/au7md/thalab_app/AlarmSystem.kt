@@ -560,6 +560,38 @@ class AlarmService : Service() {
     private val handler = Handler(Looper.getMainLooper())
     private var volumeStep = 0
     private var maxVolume = 1f
+    // مكالمة جارية: يُكتم صوت المنبّه وحده (على سابقة الأذان)
+    // ويبقى الاهتزاز والإشعار وسقف العشر دقائق كما هي، فلا
+    // يطغى الرنين على المكالمة ولا يضيع المنبّه؛ انتهاء
+    // المكالمة يرجّع الصوت عند مستواه المتدرّج الحالي.
+    private var callMuted = false
+    private val callWatcher = object : Runnable {
+        override fun run() {
+            if (entry == null) return
+            val inCall = isInCall()
+            if (inCall != callMuted) {
+                callMuted = inCall
+                applyVolume()
+            }
+            handler.postDelayed(this, 1000L)
+        }
+    }
+
+    private fun isInCall(): Boolean {
+        val audio = getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        return audio.mode == AudioManager.MODE_IN_CALL ||
+            audio.mode == AudioManager.MODE_IN_COMMUNICATION
+    }
+
+    private fun applyVolume() {
+        val mp = player ?: return
+        val v = if (callMuted) 0f else volumeStep / 10f * maxVolume
+        try {
+            mp.setVolume(v, v)
+        } catch (e: Exception) {
+            Log.w(ALARM_TAG, "volume apply failed", e)
+        }
+    }
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -651,6 +683,7 @@ class AlarmService : Service() {
         // قبلها. انتهاؤه يمرّ بمسار الإيقاف نفسه فيُسجَّل حدثًا
         // ويُطفأ «مرة واحدة» عند أول تحميل.
         handler.postDelayed({ stopRinging(confirmed = false) }, 10 * 60 * 1000L)
+        handler.post(callWatcher)
     }
 
     private fun play(kind: String, value: String, gradual: Boolean, volumePct: Int = 100) {
@@ -684,7 +717,9 @@ class AlarmService : Service() {
             }
             volumeStep = if (gradual) 2 else 10
             maxVolume = volumePct.coerceIn(10, 100) / 100f
-            val initial = volumeStep / 10f * maxVolume
+            // بدء أثناء مكالمة يبدأ صامتًا من أول لحظة.
+            callMuted = isInCall()
+            val initial = if (callMuted) 0f else volumeStep / 10f * maxVolume
             mp.setVolume(initial, initial)
             mp.prepare()
             mp.start()
@@ -697,15 +732,12 @@ class AlarmService : Service() {
 
     private fun rampVolume() {
         handler.postDelayed({
-            val mp = player ?: return@postDelayed
+            if (player == null) return@postDelayed
             if (volumeStep < 10) {
                 volumeStep++
-                val v = volumeStep / 10f * maxVolume
-                try {
-                    mp.setVolume(v, v)
-                } catch (e: Exception) {
-                    Log.w(ALARM_TAG, "volume ramp failed", e)
-                }
+                // التدرّج يتقدّم حتى أثناء كتم المكالمة، فيرجع
+                // الصوت عند مستواه الحالي لا من أوله.
+                applyVolume()
                 rampVolume()
             }
         }, 4000L)
@@ -886,6 +918,7 @@ class AlarmService : Service() {
 
     private fun cleanup(clearRinging: Boolean = true) {
         handler.removeCallbacksAndMessages(null)
+        callMuted = false
         stopPlayer()
         stopPreviewPlayer()
         entry = null

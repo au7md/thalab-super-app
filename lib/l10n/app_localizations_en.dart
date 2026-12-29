@@ -1586,6 +1586,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBatteryButton => 'Exempt from battery saving';
 
   @override
+  String get notifAutoStartTitle => 'Auto-start (ColorOS)';
+
+  @override
+  String get notifAutoStartSub =>
+      'Oppo and Realme may stop the app in the background and miss the adhan — allow auto-start for Thalab, then come back.';
+
+  @override
+  String get notifAutoStartButton => 'Open auto-start settings';
+
+  @override
   String get notifFullScreenTitle => 'Full-screen adhan';
 
   @override
@@ -2425,6 +2435,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoStudioExportCancelled => 'Export cancelled';
+
+  @override
+  String get videoStudioNoSpace =>
+      'Not enough storage to export the video. Free up some space and try again';
+
+  @override
+  String get videoStudioExportTimeout =>
+      'The export took too long and was stopped. Try again with a shorter clip';
 
   @override
   String get videoStudioDiscardTitle => 'Discard edits?';
@@ -7108,6 +7126,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifQuietSub => 'The adhan is always exempt';
+
+  @override
+  String get notifQuietLongWindowWarning =>
+      'Starting then, quiet hours run until Fajr and cover most of the day, silencing almost all non-adhan reminders';
 
   @override
   String get notifFajrSpecial => 'Special Fajr reminder';
