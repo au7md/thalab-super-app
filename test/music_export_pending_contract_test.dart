@@ -24,9 +24,9 @@ void main() {
   }
 
   String body() => bodyOf(
-        'private fun saveAudioToPublicMusic',
-        'private fun createNotificationChannels',
-      );
+    'private fun saveAudioToPublicMusic',
+    'private fun createNotificationChannels',
+  );
 
   test('الإدراج معلّق IS_PENDING=1 قبل أي كتابة', () {
     final pending = body().indexOf('MediaStore.Audio.Media.IS_PENDING, 1');
