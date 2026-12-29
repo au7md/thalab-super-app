@@ -1306,10 +1306,15 @@ class RecitationsController extends ChangeNotifier {
         : quran.getSurahName(item.surah);
     final reciter = ar ? item.reciter.nameAr : item.reciter.nameEn;
     final total = quran.getVerseCount(item.surah);
+    // AUD-26: بوضع آية بآية مدة/موضع الإشعار لملف الآية الواحدة،
+    // فبلا إفصاح يُقرأ شريط التقدّم تقدّمًا للسورة كلها وهو ليس كذلك.
+    final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
     _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
       'title': surah,
-      'subtitle':
-          '$reciter · ${l10n.recitationsVerseOf('$currentVerse', '$total')}',
+      'subtitle': ayahMode
+          ? '$reciter · ${l10n.recitationsNotificationAyahProgress} · '
+                '${l10n.recitationsVerseOf('$currentVerse', '$total')}'
+          : '$reciter · ${l10n.recitationsVerseOf('$currentVerse', '$total')}',
       'artist': reciter,
       'album': '${l10n.recitationsBrand} · ${l10n.recitationsTitle}',
       'path': '',

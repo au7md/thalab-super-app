@@ -15,8 +15,6 @@ import androidx.media3.transformer.Transformer
 import java.io.File
 import java.nio.ByteOrder
 import kotlin.math.abs
-import kotlin.math.max
-import kotlin.math.pow
 
 /** أدوات الاستوديو الصوتي: الموجة الحقيقية + التحويل إلى AAC لأي صيغة. */
 object AudioStudioTools {
@@ -86,12 +84,17 @@ object AudioStudioTools {
     /**
      * يرسم موجة حقيقية: يقفز لعدد bars من المواضع داخل الملف ويفك ترميز مقطع صغير عند كل موضع
      * ويأخذ أعلى سعة، فيكون سريعاً حتى مع الملفات الطويلة.
-     * القيم المرجعة بين 0 و 1 (مُطبَّعة).
+     * القيم المرجعة سعة خام بين 0 و 1 من السعة الكاملة (dBFS) بلا
+     * تطبيع لذروة الملف: التطبيع كان يرفع ملفًا خافتًا لكامل الارتفاع
+     * فيخفي خفوته (AUD-27)، والتحويل لارتفاع بمقياس ديسيبل ثابت عند
+     * المستهلك. null فشل صريح (لا مسار/لا مدة/تعذّر فك) لا يلتبس
+     * بصمت أو خفوت حقيقيين أصفارهما صادقة.
      */
-    fun computeWaveform(context: Context, path: String, uri: String, bars: Int): DoubleArray {
+    fun computeWaveform(context: Context, path: String, uri: String, bars: Int): DoubleArray? {
         val out = DoubleArray(bars)
         val extractor = MediaExtractor()
         var codec: MediaCodec? = null
+        var decodedAny = false
         try {
             setExtractorSource(context, extractor, path, uri)
             var trackIdx = -1
@@ -105,10 +108,10 @@ object AudioStudioTools {
                     break
                 }
             }
-            if (trackIdx < 0 || fmt == null) return out
-            val mime = fmt.getString(MediaFormat.KEY_MIME) ?: return out
+            if (trackIdx < 0 || fmt == null) return null
+            val mime = fmt.getString(MediaFormat.KEY_MIME) ?: return null
             val durUs = if (fmt.containsKey(MediaFormat.KEY_DURATION)) fmt.getLong(MediaFormat.KEY_DURATION) else 0L
-            if (durUs <= 0L) return out
+            if (durUs <= 0L) return null
 
             extractor.selectTrack(trackIdx)
             val c = MediaCodec.createDecoderByType(mime)
@@ -162,22 +165,19 @@ object AudioStudioTools {
                     }
                 }
                 out[b] = peak / 32768.0
+                if (outputsSeen > 0) decodedAny = true
             }
         } catch (_: Exception) {
-            // نرجع ما تم حسابه؛ الواجهة تعوّض الباقي.
+            // فشل قبل أي فكّ ترميز فشل صريح؛ وبعده نرجع ما تم حسابه.
+            if (!decodedAny) return null
         } finally {
             try { codec?.stop() } catch (_: Exception) {}
             try { codec?.release() } catch (_: Exception) {}
             try { extractor.release() } catch (_: Exception) {}
         }
 
-        var maxV = 0.0
-        for (v in out) maxV = max(maxV, v)
-        if (maxV <= 0.0) return out
-        for (i in out.indices) {
-            out[i] = (out[i] / maxV).pow(0.75).coerceIn(0.04, 1.0)
-        }
-        return out
+        // بلا أي عمود مفكوك لا موجة صادقة عندنا، ولو لم يرمِ استثناء.
+        return if (decodedAny) out else null
     }
 
     private var active: Transformer? = null

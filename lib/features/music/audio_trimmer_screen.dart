@@ -267,9 +267,12 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       if (!_waveCache.containsKey(path)) {
         unawaited(
           _fetchWave(path).then((wave) {
-            // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
-            // عند إعادة تحميل الملف بدل تجميد الفشل.
-            if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
+            // null فشل حساب: يبقى الخط المستوي المؤقت ولا يُخزَّن
+            // حتى تُعاد المحاولة عند إعادة تحميل الملف بدل تجميد
+            // الفشل. موجة خافتة أو صامتة ناجحة تُخزَّن وتُعرض كما
+            // هي بمقياسها الثابت (AUD-27).
+            if (wave == null) return;
+            _waveCache[path] = wave;
             if (mounted && gen == _loadGen && _working == path) {
               setState(() => _wave = wave);
             }
@@ -330,7 +333,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     }
   }
 
-  Future<List<double>> _fetchWave(String path) async {
+  /// موجة بارتفاعات مقياس ديسيبل ثابت، أو null عند فشل الحساب.
+  Future<List<double>?> _fetchWave(String path) async {
     try {
       final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>(
         'getWaveform',
@@ -341,15 +345,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         },
       );
       if (raw != null && raw.length == _bars) {
-        final list = raw.map((e) => (e as num).toDouble()).toList();
-        if (list.any((v) => v > 0.05)) return list;
+        // سعة خام من السعة الكاملة إلى ارتفاع بمقياس ثابت، بلا
+        // عتبة رفض: الخافت والصامت بيانات صادقة لا فشل (AUD-27).
+        return raw.map((e) => trimWaveHeight((e as num).toDouble())).toList();
       }
     } catch (e) {
       debugPrint('audio_trimmer_screen.dart: read waveform peaks failed: $e');
     }
-    // بديل صادق: خط مستوٍ بدل موجة عشوائية مزيفة توهم المستخدم
-    // إنها شكل الصوت الحقيقي.
-    return List<double>.filled(_bars, 0.12);
+    // فشل صريح: المستدعي يُبقي الخط المستوي المؤقت بدل موجة
+    // عشوائية مزيفة توهم المستخدم إنها شكل الصوت الحقيقي.
+    return null;
   }
 
   // ------------------------------------------------------------------
