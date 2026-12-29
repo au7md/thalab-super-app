@@ -238,7 +238,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     final now = DateTime.now();
     final picked = await showDatePicker(
       context: context,
-      initialDate: _birthdate ?? DateTime(now.year - 20, now.month, now.day),
+      initialDate: _birthdate ?? now,
       firstDate: DateTime(1920),
       lastDate: now,
     );

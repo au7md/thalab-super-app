@@ -180,7 +180,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
         _alarm.anchorDate,
         first: first,
         last: last,
-        fallback: DateTime(now.year, now.month, now.day + 1),
+        fallback: first,
       ),
       firstDate: first,
       lastDate: last,

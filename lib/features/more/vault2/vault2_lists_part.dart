@@ -234,7 +234,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     final title = TextEditingController();
     final body = TextEditingController();
-    var openAt = DateTime.now().add(const Duration(days: 30));
+    var openAt = DateTime.now();
     _vaultSheet<void>(
       context,
       title: l10n.vaultKindCapsule,

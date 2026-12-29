@@ -45,5 +45,9 @@ void appearanceAndAlarmContracts() {
     expect(appearance, contains('currentScale == larger ? 1.0 : larger'));
     expect(screen, contains('ThemeController.instance.accent.value.primary'));
     expect(alarm, contains('value == null || value!.trim().isEmpty'));
+    final profile = File('lib/features/more/system/profile_and_settings.dart')
+        .readAsStringSync();
+    expect(profile, contains('initialDate: _birthdate ?? now'));
+    expect(profile, isNot(contains('now.year - 20')));
   });
 }
