@@ -12,7 +12,6 @@ import '../../../core/locale_controller.dart';
 import '../../../core/motion.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
-import '../../../core/settings_map.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
 import '../../../core/update_checker.dart';
@@ -33,10 +32,7 @@ part 'app_settings_appearance_part.dart';
 /// الخزنة، النسخ في بطاقته، وفحص التحديث داخل حول التطبيق.
 /// كل اختيار يتطبق فورًا بلا أي تأكيد أو إلغاء.
 class AppSettingsScreen extends StatefulWidget {
-  const AppSettingsScreen({super.key, this.section});
-
-  /// توافق مع مداخل قديمة: الشاشة دائمًا المظهر واللغة.
-  final SettingsSection? section;
+  const AppSettingsScreen({super.key});
 
   @override
   State<AppSettingsScreen> createState() => _AppSettingsScreenState();
@@ -144,7 +140,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   /// الفاتح والداكن؛ اختيار الأخضر يلوّن الإعدادات كلها
   /// أخضر فور التأكيد لا مجموعة المظهر وحدها.
   /// لون أيقونة كل مجموعة كما في التصميم المعتمد.
-  Color _sectionAccent(SettingsSection section) => const Color(0xFF5B3F8F);
+  Color get _sectionAccent => const Color(0xFF5B3F8F);
 
   Widget _valuePill(String label, Color accent) {
     accent = ThalabPalette.identity(context, accent);
@@ -343,7 +339,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   List<Widget> _appearanceContent(AppLocalizations l10n) {
-    final accent = _sectionAccent(SettingsSection.appearanceLanguage);
+    final accent = _sectionAccent;
     return [
       _languageDrawer(l10n, accent),
       _modeDrawer(l10n, accent),
