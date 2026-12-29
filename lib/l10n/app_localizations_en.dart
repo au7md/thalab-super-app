@@ -9804,6 +9804,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get recitationsNotificationAyahProgress =>
+      'Verse by verse — progress is for the current verse';
+
+  @override
   String get recitationsPlayingBackground => 'Playing in background';
 
   @override

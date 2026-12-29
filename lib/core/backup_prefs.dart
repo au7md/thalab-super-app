@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'fajr_pre_alarm.dart';
+import 'playback_speed.dart';
 import 'error_log.dart';
 
 /// النسخ الاحتياطي لإعدادات التطبيق — قائمة سماح صريحة.
@@ -404,7 +405,10 @@ int _clampRestoredInt(String key, int value) {
 
 double _clampRestoredDouble(String key, double value) {
   if (key == 'adhkar_font_size') return value.clamp(19, 31);
-  if (key == 'audio_speed' || key == 'video_player_speed') {
+  // سرعة الصوتيات بالسقف الموحّد (AUD-26): نسخة تحمل 2.5 لا
+  // تزرع قيمة بلا خيار معروض. سرعة الفيديو مداها كما هو.
+  if (key == 'audio_speed') return clampAudioSpeed(value);
+  if (key == 'video_player_speed') {
     return value.clamp(0.25, 3.0);
   }
   return value;

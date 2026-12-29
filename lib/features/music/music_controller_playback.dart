@@ -128,7 +128,7 @@ extension MusicControllerPlayback on MusicController {
     // فيتداخل تفعيل جلسة الصوت مع التحضير بدل انتظاره، بشرط
     // ألا تختلف السرعة/الحجم عن المطلوب حتى لا يُسمَع لحظة
     // بسرعة غير مطلوبة؛ عند اختلافهما يبقى المسار بعد الجاهزية.
-    final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
+    final targetSpeed = clampAudioSpeed(speed);
     final canEarlyPlay =
         wantPlay && player.speed == targetSpeed && player.volume == _fadeVol;
     try {
@@ -422,7 +422,7 @@ extension MusicControllerPlayback on MusicController {
   }
 
   Future<void> setSpeed(double s) async {
-    speed = s.isFinite ? s.clamp(0.5, 2.5).toDouble() : 1.0;
+    speed = clampAudioSpeed(s);
     await player.setSpeed(speed);
     _pushNotification();
     _savePlayModePrefs();
