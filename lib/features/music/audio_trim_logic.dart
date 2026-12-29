@@ -15,6 +15,32 @@ const double trimMinRemainderSec = 0.3;
 /// بين مدة المشغّل ومواضع المقابض.
 const double trimWholeFileEpsilonSec = 0.05;
 
+/// سقف لقطات التراجع: كل تحرير ينتج نسخة كاملة مؤقتة، فبلا سقف
+/// جلسة تحرير طويلة تملأ التخزين المؤقت بنسخ لا يحتاجها أحد.
+const int trimUndoMaxSnapshots = 10;
+
+/// يدفع لقطة تراجع فوق [stack] ويطرد الأقدم فوق [max]، معيدًا
+/// المكدس الجديد والمطرود لتنظيف ملفاته المؤقتة. سقف غير صالح
+/// يُعامل كواحد حتى لا يفرغ التراجع كله بصمت.
+({List<T> stack, List<T> evicted}) pushTrimUndo<T>(
+  List<T> stack,
+  T item, {
+  int max = trimUndoMaxSnapshots,
+}) {
+  final cap = max < 1 ? 1 : max;
+  final next = <T>[...stack, item];
+  final overflow = next.length - cap;
+  if (overflow <= 0) return (stack: next, evicted: <T>[]);
+  return (stack: next.sublist(overflow), evicted: next.sublist(0, overflow));
+}
+
+/// المؤقتات التي لم تعد مرجعية (لا هي العاملة ولا في لقطة تراجع
+/// ولا الأصل) فتُحذف فورًا بدل انتظار إغلاق الشاشة.
+List<String> trimTempFilesToDelete({
+  required Iterable<String> tempFiles,
+  required Set<String> keepPaths,
+}) => tempFiles.where((f) => !keepPaths.contains(f)).toList();
+
 enum TrimMode { keep, cut }
 
 enum TrimProblem {

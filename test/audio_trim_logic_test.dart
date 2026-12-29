@@ -124,4 +124,43 @@ void main() {
     expect(trimWaveSeconds(0, total: 60, width: 320), 0);
     expect(trimWaveSeconds(320, total: 60, width: 320), 60);
   });
+
+  group('سقف التراجع وتنظيف المؤقتات AUD-21', () {
+    test('دفع لقطات فوق السقف يطرد الأقدم فقط ويبقي الأحدث', () {
+      var stack = <String>[];
+      final evicted = <String>[];
+      for (var i = 0; i < trimUndoMaxSnapshots + 3; i++) {
+        final r = pushTrimUndo(stack, 'f$i');
+        stack = r.stack;
+        evicted.addAll(r.evicted);
+      }
+      expect(stack.length, trimUndoMaxSnapshots);
+      expect(stack.first, 'f3');
+      expect(stack.last, 'f${trimUndoMaxSnapshots + 2}');
+      expect(evicted, ['f0', 'f1', 'f2']);
+    });
+
+    test('سقف غير صالح لا يفرغ التراجع', () {
+      final r = pushTrimUndo(<String>['a'], 'b', max: 0);
+      expect(r.stack, ['b']);
+      expect(r.evicted, ['a']);
+    });
+
+    test('المؤقت يُحذف فقط إن لم يعد مرجعيًا', () {
+      expect(
+        trimTempFilesToDelete(
+          tempFiles: ['/tmp/a.m4a', '/tmp/b.m4a', '/tmp/c.m4a'],
+          keepPaths: {'/tmp/b.m4a', '/orig.m4a'},
+        ),
+        ['/tmp/a.m4a', '/tmp/c.m4a'],
+      );
+      expect(
+        trimTempFilesToDelete(
+          tempFiles: ['/tmp/a.m4a'],
+          keepPaths: {'/tmp/a.m4a'},
+        ),
+        isEmpty,
+      );
+    });
+  });
 }

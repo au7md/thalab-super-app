@@ -80,7 +80,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   StreamSubscription<PlayerState>? _stateSub;
 
   late String _working;
-  final List<_EditSnapshot> _undo = <_EditSnapshot>[];
+  List<_EditSnapshot> _undo = <_EditSnapshot>[];
   final List<String> _tempFiles = <String>[];
 
   bool _ready = false;
@@ -462,6 +462,34 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     _seekTo(0.0);
   }
 
+  /// يحذف المؤقتات التي لم تعد مرجعية (مطرودة من سقف التراجع أو
+  /// يتيمة بعد تراجع بلا إعادة) فورًا بدل تراكمها حتى الإغلاق.
+  void _cleanupUnreferencedTemps() {
+    final keep = <String>{
+      _working,
+      widget.filePath,
+      for (final snap in _undo) snap.path,
+    };
+    for (final f in trimTempFilesToDelete(
+      tempFiles: List<String>.from(_tempFiles),
+      keepPaths: keep,
+    )) {
+      _tempFiles.remove(f);
+      _waveCache.remove(f);
+      try {
+        File(f).deleteSync();
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: trim temp cleanup failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:trim-temp-cleanup',
+          errorType: '${e.runtimeType}',
+        );
+      }
+    }
+  }
+
   // ------------------------------------------------------------------
   // التعديلات
   // ------------------------------------------------------------------
@@ -596,14 +624,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           );
         });
       }
-      _undo.add(
+      _undo = pushTrimUndo(
+        _undo,
         _EditSnapshot(
           path: workingBeforeEdit,
           start: startBeforeEdit,
           end: endBeforeEdit,
           bookmarks: bookmarksBeforeEdit,
         ),
-      );
+      ).stack;
+      _cleanupUnreferencedTemps();
       Haptics.mediumImpact();
       _toast(mode == 'keep' ? l10n.trimmerKeepDone : l10n.trimmerCutDone);
     } on PlatformException catch (e) {
@@ -647,6 +677,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         _undo.removeLast();
         _bookmarks = List<int>.from(snap.bookmarks);
       });
+      // الملف العامل قبل التراجع صار يتيمًا (لا إعادة) فيُنظَّف.
+      _cleanupUnreferencedTemps();
       Haptics.selectionClick();
     }
     if (mounted) setState(() => _busy = false);
