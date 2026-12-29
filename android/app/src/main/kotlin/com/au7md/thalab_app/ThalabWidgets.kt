@@ -248,7 +248,13 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
             )
             else -> return
         }
-        ThalabWidgetUpdater.updateAll(context)
+        // GEN-07: فتح التطبيق أعلاه خفيف وبقي متزامنًا كما كان،
+        // والمؤجل تحت goAsync المحدود هو الرسم الثقيل وحده
+        // وبسياق التطبيق. المجهول رجع قبل أي pending معلّق.
+        val appContext = context.applicationContext
+        ThalabWidgetAsync.run(this) {
+            ThalabWidgetUpdater.updateAll(appContext)
+        }
     }
 
     /**
