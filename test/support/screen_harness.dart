@@ -40,9 +40,17 @@ Future<void> loadFonts() async {
     'ReadexPro_500',
     'ReadexPro_600',
     'ReadexPro_700',
+    // GEN-27: العائلة المحزومة نفسها اللي الثيم مثبّت عليها.
+    'Readex Pro',
   ]) {
     await one(fam, readex);
   }
+  await one('Cairo', const [
+    'assets/fonts/Cairo-Regular.ttf',
+    'assets/fonts/Cairo-Medium.ttf',
+    'assets/fonts/Cairo-SemiBold.ttf',
+    'assets/fonts/Cairo-Bold.ttf',
+  ]);
   await one('Amiri', const [
     'assets/google_fonts/Amiri-Regular.ttf',
     'assets/google_fonts/Amiri-Bold.ttf',

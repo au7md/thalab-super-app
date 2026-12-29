@@ -9,6 +9,8 @@ import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/rafiq/rafiqi_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
+import 'support/screen_harness.dart';
+
 Widget _app(Locale locale, {ThemeData? theme}) {
   return MaterialApp(
     theme: theme,
@@ -28,6 +30,7 @@ Widget _app(Locale locale, {ThemeData? theme}) {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+  setUpAll(loadFonts);
 
   testWidgets('رفيقي بالمحاكاة: فترة ومسار وذكر وبطاقات حية على 360x800', (
     tester,
