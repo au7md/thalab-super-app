@@ -123,10 +123,12 @@ void main() {
 
   test('الإقلاع: تحميلات ما قبل أول إطار متوازية ولكلٍّ سقفها', () {
     final code = src('lib/main.dart');
-    expect(code, contains('await Future.wait(['));
-    expect(code, contains('guarded(PrayerSettings.load()'));
-    expect(code, contains('guarded(ThemeController.instance.load()'));
-    expect(code, contains('guarded(LocaleController.instance.load()'));
+    // GEN-17: التحميلات وحمولة الفتح معًا عبر runPreFirstFrame
+    // (Future.wait داخلها في boot_services) لا بالتتابع.
+    expect(code, contains('runPreFirstFrame('));
+    expect(code, contains("'Prayer settings': PrayerSettings.load,"));
+    expect(code, contains("'Theme': ThemeController.instance.load,"));
+    expect(code, contains("'Locale': LocaleController.instance.load,"));
     expect(code, isNot(contains('await PrayerSettings.load();')));
   });
 
