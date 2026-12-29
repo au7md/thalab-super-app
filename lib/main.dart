@@ -74,26 +74,32 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   // قبل أول إطار: إعدادات المواقيت والثيم واللغة فقط (قراءات
   // تفضيلات سريعة مستقلة) حتى لا يظهر وميض ألوان ولا حساب
-  // مواقيت بإعدادات افتراضية. تُحمَّل بالتوازي لا بالتتابع،
-  // ولكلٍّ سقف ثانيتين وحده: فشل/تعليق واحد لا يحجب الباقين
-  // ولا يؤخر أول إطار أكثر من ثانيتين في أسوأ حال (كان التتابع
-  // يجمع السقوف، وإعدادات المواقيت بلا سقف أصلًا).
+  // مواقيت بإعدادات افتراضية، ومعها حمولة الفتح البارد
+  // بالتوازي لا بعدها (GEN-17: كان سقفا التحميلات والحمولة
+  // يُجمعان بالتتابع حتى 2.7ث؛ الآن أسوأ انتظار سقف واحد،
+  // ثانية، والمسار السليم أبطأ مهمة فعلية فقط). فشل/تعليق
+  // مهمة لا يحجب الباقين، والتحميل المتأخر يكمل ويطبّق
+  // قيمه أثناء الافتتاحية.
   // باقي التهيئة (الإشعارات والمناطق الزمنية) تعمل في الخلفية أثناء الافتتاحية،
   // فيفتح التطبيق فوراً بدل الانتظار حتى 8 ثوانٍ.
-  Future<void> guarded(Future<void> load, String label) async {
-    try {
-      await load.timeout(const Duration(seconds: 2));
-    } catch (e) {
-      debugPrint('$label load failed: $e');
-    }
-  }
-
-  await Future.wait([
-    guarded(PrayerSettings.load(), 'Prayer settings'),
-    guarded(ThemeController.instance.load(), 'Theme'),
-    guarded(LocaleController.instance.load(), 'Locale'),
-    guarded(VaultVisibility.load(), 'Vault visibility'),
-  ]);
+  final payload = await runPreFirstFrame(
+    loads: {
+      'Prayer settings': PrayerSettings.load,
+      'Theme': ThemeController.instance.load,
+      'Locale': LocaleController.instance.load,
+      'Vault visibility': VaultVisibility.load,
+    },
+    fetchPayload: () =>
+        const MethodChannel('com.au7md.thalab_app/open_payload')
+            .invokeMethod<String>('getInitialPayload'),
+    onError: (label, e, s) {
+      if (label == 'initial-payload') {
+        ErrorLog.recordSwallowed(e, where: 'app:initial-payload-root');
+      } else {
+        debugPrint('$label load failed: $e');
+      }
+    },
+  );
   // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
   // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
   // الافتتاحية الأولى فيهتزّ الفتح. تبدأ بعد أول إطار ولحظة
@@ -105,22 +111,14 @@ Future<void> main() async {
   // التطبيق كما كان حتى لا يتغير فتح الويدجت/الإشعارات.
   String? initialAdhanPayload;
   String? initialAlarmPayload;
-  try {
-    final payload =
-        await const MethodChannel('com.au7md.thalab_app/open_payload')
-            .invokeMethod<String>('getInitialPayload')
-            .timeout(const Duration(milliseconds: 700));
-    if (payload != null && payload.isNotEmpty) {
-      if (parseAdhanPayload(payload) != null) {
-        initialAdhanPayload = payload;
-      } else if (parseAlarmPayload(payload) != null) {
-        initialAlarmPayload = payload;
-      } else {
-        RafiqNotificationsService.pendingPayload = payload;
-      }
+  if (payload != null && payload.isNotEmpty) {
+    if (parseAdhanPayload(payload) != null) {
+      initialAdhanPayload = payload;
+    } else if (parseAlarmPayload(payload) != null) {
+      initialAlarmPayload = payload;
+    } else {
+      RafiqNotificationsService.pendingPayload = payload;
     }
-  } catch (e) {
-    ErrorLog.recordSwallowed(e, where: 'app:initial-payload-root');
   }
   runApp(
     ThalabApp(
@@ -189,11 +187,9 @@ double effectiveTextScale(double systemScale, double userScale) =>
 /// غلاف جذر التطبيق: خلفية الثعلب + سقف تكبير خط النظام.
 ///
 /// بعض الشاشات مبنية على مقاسات ثابتة، وتكبير أندرويد XXL كان
-/// بيفيض فيها. السقف 1.6 (قرار أحمد 2026-12-28 في GEN-10: الوقوف
-/// عنده لا رفعه تدريجيًا) يسري على حاصل تكبير النظام × اختيار
-/// «أصغر/أكبر» معًا، فلا يتجاوزه أيٌّ منهما وحده أو مجتمعًا،
-/// و«أصغر» يظل يصغّر فعلًا حتى تحت السقف (نظام 2.0 × 0.85 = 1.36)
-/// بأرضية 0.8 تمنع تصغيرًا يخلّ بمقاسات الشاشات.
+/// بيفيض فيها. السقف 1.6 هو نفسه سقف شاشة الأذان والقارئ، بيحفظ
+/// التكبير المفيد ويمنع الفيض. الحد الأدنى 1.0 يمنع تصغيرًا يخلّ
+/// بمقاسات الشاشات.
 Widget buildAppShell(BuildContext context, Widget? child) =>
     ValueListenableBuilder<double>(
       valueListenable: ThemeController.instance.textScale,
