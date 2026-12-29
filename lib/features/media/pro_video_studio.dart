@@ -121,7 +121,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         _loopSeeking = true;
         _controller.seekTo(Duration(milliseconds: (_startSec * 1000).round()));
       }
-      setState(() {});
+      // لا setState هنا: نبضة الموضع كل 100ms كانت تعيد بناء
+      // الشاشة كلها، والمعروض منها (ساعة/أيقونة/رأس تشغيل/دوّارة
+      // تخزين) معزول بـValueListenableBuilder على المتحكم (GEN-18).
     });
     setState(() {
       _totalSec = secs;
@@ -592,12 +594,6 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final currentPosSec = _ready
-        ? (_controller.value.position.inMilliseconds / 1000.0).clamp(
-            0.0,
-            _totalSec,
-          )
-        : 0.0;
 
     return PopScope(
       // أثناء التصدير الرجوع ممنوع: الإلغاء من طبقة التصدير فقط،
@@ -676,25 +672,30 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
                       color: ThalabPalette.accent(context),
                     ),
                   )
-                : _buildEditor(currentPosSec),
-            if (_ready && _controllerCreated && _controller.value.isBuffering)
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.62),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: ThalabPalette.accent(context),
-                    ),
-                  ),
-                ),
+                : _buildEditor(),
+            if (_ready && _controllerCreated)
+              ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _controller,
+                builder: (context, value, _) => value.isBuffering
+                    ? Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.62),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white12),
+                          ),
+                          child: SizedBox(
+                            width: 26,
+                            height: 26,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: ThalabPalette.accent(context),
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
             if (_exporting) _exportOverlay(),
           ],
