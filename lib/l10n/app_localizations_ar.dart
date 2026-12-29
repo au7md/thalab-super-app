@@ -3420,6 +3420,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicM3uClipboardEmpty => 'الحافظة فارغة — انسخ محتوى M3U أولًا.';
 
   @override
+  String get musicM3uPasteTooLarge =>
+      'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.';
+
+  @override
   String get musicM3uResultTitle => 'نتيجة الاستيراد';
 
   @override
@@ -9738,6 +9742,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String recitationsVerseOf(String verse, String total) {
     return 'الآية $verse من $total';
   }
+
+  @override
+  String get recitationsNotificationAyahProgress =>
+      'آية بآية — التقدّم للآية الحالية';
 
   @override
   String get recitationsPlayingBackground => 'يعمل في الخلفية';

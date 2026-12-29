@@ -5944,6 +5944,12 @@ abstract class AppLocalizations {
   /// **'الحافظة فارغة — انسخ محتوى M3U أولًا.'**
   String get musicM3uClipboardEmpty;
 
+  /// No description provided for @musicM3uPasteTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.'**
+  String get musicM3uPasteTooLarge;
+
   /// No description provided for @musicM3uResultTitle.
   ///
   /// In ar, this message translates to:
@@ -16828,6 +16834,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الآية {verse} من {total}'**
   String recitationsVerseOf(String verse, String total);
+
+  /// No description provided for @recitationsNotificationAyahProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية بآية — التقدّم للآية الحالية'**
+  String get recitationsNotificationAyahProgress;
 
   /// No description provided for @recitationsPlayingBackground.
   ///
