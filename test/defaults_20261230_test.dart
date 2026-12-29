@@ -29,4 +29,21 @@ void main() {
       expect(source, contains("getBool('notif_rafiqi_daily') ?? false"));
     }
   });
+  appearanceAndAlarmContracts();
+}
+
+void appearanceAndAlarmContracts() {
+  test('حجم الخط يلغى للافتراضي والمظهر بلون الثيم ونقط المنبه للفارغ', () {
+    final appearance = File(
+      'lib/features/more/system/app_settings_appearance_part.dart',
+    ).readAsStringSync();
+    final screen = File('lib/features/more/system/app_settings_screen.dart')
+        .readAsStringSync();
+    final alarm = File('lib/features/more/alarm/alarm_design.dart')
+        .readAsStringSync();
+    expect(appearance, contains('currentScale == smaller ? 1.0 : smaller'));
+    expect(appearance, contains('currentScale == larger ? 1.0 : larger'));
+    expect(screen, contains('ThemeController.instance.accent.value.primary'));
+    expect(alarm, contains('value == null || value!.trim().isEmpty'));
+  });
 }

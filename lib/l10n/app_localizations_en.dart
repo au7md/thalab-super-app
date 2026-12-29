@@ -5685,9 +5685,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifDefaultName => 'friend';
-
-  @override
   String get notifMuezzinDefaultName => 'Default system alert';
 
   @override
@@ -5723,7 +5720,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifBeforePrayerTitle(String prayer, String name) {
-    return '$prayer prayer is near, $name';
+    return '$prayer prayer is near$name';
   }
 
   @override
@@ -5741,7 +5738,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifAdhanBody(String name, String muezzin) {
-    return 'Establish your prayer, $name ($muezzin)';
+    return 'Establish your prayer$name ($muezzin)';
   }
 
   @override
@@ -5751,7 +5748,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifIqamaBody(String name) {
-    return 'Establish your prayer, $name — straighten the rows, and may Allah accept your worship.';
+    return 'Establish your prayer$name — straighten the rows, and may Allah accept your worship.';
   }
 
   @override
@@ -5759,7 +5756,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifMorningTitle(String name) {
-    return 'Morning adhkar, $name';
+    return 'Morning adhkar$name';
   }
 
   @override
@@ -5768,7 +5765,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifEveningTitle(String name) {
-    return 'Evening adhkar, $name';
+    return 'Evening adhkar$name';
   }
 
   @override
@@ -5777,7 +5774,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifSleepTitle(String name) {
-    return 'Sleep adhkar, $name';
+    return 'Sleep adhkar$name';
   }
 
   @override
@@ -5786,7 +5783,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifWirdTitle(String name) {
-    return 'Your daily Quran wird, $name';
+    return 'Your daily Quran wird$name';
   }
 
   @override
@@ -5806,7 +5803,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifHijriBody(String name, String timing) {
-    return 'A reminder from Thalab\'s Hijri calendar, $name — $timing.';
+    return 'A reminder from Thalab\'s Hijri calendar$name — $timing.';
   }
 
   @override
@@ -6460,7 +6457,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifBirthdayTitle(String name) {
-    return '🎂 Happy birthday, $name!';
+    return '🎂 Happy birthday$name!';
   }
 
   @override
@@ -7751,18 +7748,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarSectionsTitle => 'Adhkar sections';
 
   @override
+  String notifFajrPreAlarmBodyNoName(String minutes) {
+    return 'The Fajr adhan is near (in $minutes min)';
+  }
+
+  @override
   String notifAfterPrayerTitle(String prayer) {
     return 'Adhkar after $prayer';
   }
 
   @override
   String notifAfterPrayerBody(String name) {
-    return 'You prayed, $name — time for the post-prayer adhkar in Rafiq.';
+    return 'You prayed$name — time for the post-prayer adhkar in Rafiq.';
   }
 
   @override
   String notifDailyDhikrTitle(String name) {
-    return 'Your daily dhikr, $name';
+    return 'Your daily dhikr$name';
   }
 
   @override
@@ -7771,7 +7773,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRafiqiTitle(String name) {
-    return 'Your daily companion, $name';
+    return 'Your daily companion$name';
   }
 
   @override
@@ -7780,7 +7782,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRamadanSuhoorTitle(String name) {
-    return 'Suhoor time, $name';
+    return 'Suhoor time$name';
   }
 
   @override
@@ -7789,7 +7791,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRamadanIftarTitle(String name) {
-    return 'Iftar time, $name';
+    return 'Iftar time$name';
   }
 
   @override
@@ -7798,7 +7800,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRamadanTaraweehTitle(String name) {
-    return 'Taraweeh prayer, $name';
+    return 'Taraweeh prayer$name';
   }
 
   @override
@@ -7807,7 +7809,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifTasbihGoalTitle(String name) {
-    return 'Tasbih goal complete, $name';
+    return 'Tasbih goal complete$name';
   }
 
   @override

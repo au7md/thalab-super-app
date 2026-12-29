@@ -9695,12 +9695,6 @@ abstract class AppLocalizations {
   /// **'{artist} ({count})'**
   String musicRadioArtistCount(String artist, int count);
 
-  /// No description provided for @notifDefaultName.
-  ///
-  /// In ar, this message translates to:
-  /// **'صديقي'**
-  String get notifDefaultName;
-
   /// No description provided for @notifMuezzinDefaultName.
   ///
   /// In ar, this message translates to:
@@ -9758,13 +9752,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifTestAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'أهلاً يا {name}، الأذان يعمل بنظام الثعلب الجديد.'**
+  /// **'أهلاً{name}، الأذان يعمل بنظام الثعلب الجديد.'**
   String notifTestAdhanBody(String name);
 
   /// No description provided for @notifBeforePrayerTitle.
   ///
   /// In ar, this message translates to:
-  /// **'اقتربت صلاة {prayer} يا {name}'**
+  /// **'اقتربت صلاة {prayer}{name}'**
   String notifBeforePrayerTitle(String prayer, String name);
 
   /// No description provided for @notifBeforePrayerBody.
@@ -9788,7 +9782,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifAdhanBody.
   ///
   /// In ar, this message translates to:
-  /// **'أقم صلاتك يا {name} ({muezzin})'**
+  /// **'أقم صلاتك{name} ({muezzin})'**
   String notifAdhanBody(String name, String muezzin);
 
   /// No description provided for @notifIqamaTitle.
@@ -9800,7 +9794,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifIqamaBody.
   ///
   /// In ar, this message translates to:
-  /// **'أقم صلاتك يا {name} — سوِّ الصفوف وتقبّل الله طاعتك.'**
+  /// **'أقم صلاتك{name} — سوِّ الصفوف وتقبّل الله طاعتك.'**
   String notifIqamaBody(String name);
 
   /// No description provided for @notifChannelPrayersName.
@@ -9812,7 +9806,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifMorningTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أذكار الصباح يا {name}'**
+  /// **'أذكار الصباح{name}'**
   String notifMorningTitle(String name);
 
   /// No description provided for @notifMorningBody.
@@ -9824,7 +9818,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifEveningTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أذكار المساء يا {name}'**
+  /// **'أذكار المساء{name}'**
   String notifEveningTitle(String name);
 
   /// No description provided for @notifEveningBody.
@@ -9836,7 +9830,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifSleepTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أذكار النوم يا {name}'**
+  /// **'أذكار النوم{name}'**
   String notifSleepTitle(String name);
 
   /// No description provided for @notifSleepBody.
@@ -9848,7 +9842,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifWirdTitle.
   ///
   /// In ar, this message translates to:
-  /// **'وِردك القرآني اليومي يا {name}'**
+  /// **'وِردك القرآني اليومي{name}'**
   String notifWirdTitle(String name);
 
   /// No description provided for @notifWirdBody.
@@ -9878,7 +9872,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifHijriBody.
   ///
   /// In ar, this message translates to:
-  /// **'تذكير من تقويم الثعلب الهجري يا {name} — {timing}.'**
+  /// **'تذكير من تقويم الثعلب الهجري{name} — {timing}.'**
   String notifHijriBody(String name, String timing);
 
   /// No description provided for @notifChannelEventsName.
@@ -11000,7 +10994,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifBirthdayTitle.
   ///
   /// In ar, this message translates to:
-  /// **'🎂 كل سنة وانت طيب يا {name}!'**
+  /// **'🎂 كل سنة وانت طيب{name}!'**
   String notifBirthdayTitle(String name);
 
   /// No description provided for @notifBirthdayBody.
@@ -13253,6 +13247,12 @@ abstract class AppLocalizations {
   /// **'أقسام الأذكار'**
   String get adhkarSectionsTitle;
 
+  /// No description provided for @notifFajrPreAlarmBodyNoName.
+  ///
+  /// In ar, this message translates to:
+  /// **'اقترب أذان الفجر (بعد {minutes} دقيقة)'**
+  String notifFajrPreAlarmBodyNoName(String minutes);
+
   /// No description provided for @notifAfterPrayerTitle.
   ///
   /// In ar, this message translates to:
@@ -13262,13 +13262,13 @@ abstract class AppLocalizations {
   /// No description provided for @notifAfterPrayerBody.
   ///
   /// In ar, this message translates to:
-  /// **'أتممت الصلاة يا {name} — وقت أذكار ما بعد الصلاة في رفيق.'**
+  /// **'أتممت الصلاة{name} — وقت أذكار ما بعد الصلاة في رفيق.'**
   String notifAfterPrayerBody(String name);
 
   /// No description provided for @notifDailyDhikrTitle.
   ///
   /// In ar, this message translates to:
-  /// **'ذكرك اليومي يا {name}'**
+  /// **'ذكرك اليومي{name}'**
   String notifDailyDhikrTitle(String name);
 
   /// No description provided for @notifDailyDhikrBody.
@@ -13280,7 +13280,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifRafiqiTitle.
   ///
   /// In ar, this message translates to:
-  /// **'رفيقي اليومي يا {name}'**
+  /// **'رفيقي اليومي{name}'**
   String notifRafiqiTitle(String name);
 
   /// No description provided for @notifRafiqiBody.
@@ -13292,7 +13292,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifRamadanSuhoorTitle.
   ///
   /// In ar, this message translates to:
-  /// **'وقت السحور يا {name}'**
+  /// **'وقت السحور{name}'**
   String notifRamadanSuhoorTitle(String name);
 
   /// No description provided for @notifRamadanSuhoorBody.
@@ -13304,7 +13304,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifRamadanIftarTitle.
   ///
   /// In ar, this message translates to:
-  /// **'حان وقت الإفطار يا {name}'**
+  /// **'حان وقت الإفطار{name}'**
   String notifRamadanIftarTitle(String name);
 
   /// No description provided for @notifRamadanIftarBody.
@@ -13316,7 +13316,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifRamadanTaraweehTitle.
   ///
   /// In ar, this message translates to:
-  /// **'صلاة التراويح يا {name}'**
+  /// **'صلاة التراويح{name}'**
   String notifRamadanTaraweehTitle(String name);
 
   /// No description provided for @notifRamadanTaraweehBody.
@@ -13328,7 +13328,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifTasbihGoalTitle.
   ///
   /// In ar, this message translates to:
-  /// **'أكملت هدف السبحة يا {name}'**
+  /// **'أكملت هدف السبحة{name}'**
   String notifTasbihGoalTitle(String name);
 
   /// No description provided for @notifTasbihGoalBody.

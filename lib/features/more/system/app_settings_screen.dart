@@ -339,7 +339,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   }
 
   List<Widget> _appearanceContent(AppLocalizations l10n) {
-    final accent = _sectionAccent;
+    final accent = ThemeController.instance.accent.value.primary;
     return [
       _languageDrawer(l10n, accent),
       _modeDrawer(l10n, accent),

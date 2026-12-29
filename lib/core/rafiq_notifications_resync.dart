@@ -89,7 +89,8 @@ extension RafiqNotificationsResync on RafiqNotificationsService {
   Future<String> _getUserName() async {
     final prefs = await SharedPreferences.getInstance();
     final name = prefs.getString('user_name')?.trim() ?? '';
-    return name.isEmpty ? _l10n.notifDefaultName : name;
+    if (name.isEmpty) return '';
+    return _l10n.localeName.startsWith('ar') ? ' يا $name' : ', $name';
   }
 
   // ---------------------------------------------------------------------------

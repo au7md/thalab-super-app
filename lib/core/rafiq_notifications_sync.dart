@@ -345,10 +345,12 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
           'prayerKey': 'fajr_pre',
           'whenMs': at.millisecondsSinceEpoch,
           'title': _l10n.notifFajrPreAlarmTitle,
-          'body': _l10n.notifFajrPreAlarmBody(
-            userName,
-            '${fajrPre.minutesBefore}',
-          ),
+          'body': userName.isEmpty
+              ? _l10n.notifFajrPreAlarmBodyNoName('${fajrPre.minutesBefore}')
+              : _l10n.notifFajrPreAlarmBody(
+                  userName.replaceFirst(RegExp(r'^[ ,]+'), ''),
+                  '${fajrPre.minutesBefore}',
+                ),
           'muezzin': fajrPre.sound,
           'followRinger': fajrPre.respectSilent,
           'strength': 1,
