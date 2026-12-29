@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../core/adhkar_data.dart';
@@ -17,8 +16,6 @@ import '../features/rafiq/prayer_times_ui.dart'
     show offlineCityPresets, resolveLocationLabel;
 import '../l10n/app_localizations.dart';
 import 'widget_customization.dart';
-import 'widget_data.dart';
-import '../core/corrupt_json_quarantine.dart';
 import '../core/error_log.dart';
 import '../core/khatma_ward_progress.dart';
 
@@ -31,7 +28,7 @@ import '../core/khatma_ward_progress.dart';
 /// حدود بصدق: اللقطة تُدفع عند فتح التطبيق والعودة إليه وعند تغير
 /// الويدجت نفسها تتحدث كل دقيقة من اللقطة ومواقيت
 /// الصلاة المحفوظة (30 يومًا، وبعدها حالة بيات صريحة بلا
-/// مواقيت ماضية)، وآيات وتواريخ هجرية 14 يومًا قادمة
+/// مواقيت ماضية)، وتواريخ هجرية 14 يومًا قادمة
 /// داخل اللقطة، فلا يبلى المحتوى اليومي لو لم يُفتح التطبيق
 /// أيامًا، وبعدها يُحسب الهجري أصليًا لليوم الحالي فلا يجمد
 /// عند يوم اللقطة (GEN-02). لا صور معرض ولا محتوى جيب في أي لقطة؛ وصورة «ذكرى
@@ -194,100 +191,6 @@ abstract final class WidgetSnapshotService {
       prefs.getString('saved_loc_name') ?? offlineCityPresets.first.labelAr,
     );
 
-    // الورد والختمة من خطة المصحف نفسها.
-    var hasKhatma = false;
-    var wirdDone = 0;
-    var wirdTotal = 20;
-    var khatmaPercent = 0;
-    var wardDoneToday = false;
-    var currentPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
-    final raw = prefs.getString('khatma_plan_v1');
-    try {
-      if (raw != null && raw.isNotEmpty) {
-        final decoded = jsonDecode(raw);
-        final list = decoded is List
-            ? decoded
-            : decoded is Map && decoded['plans'] is List
-            ? decoded['plans'] as List
-            : const [];
-        final plans = list.whereType<Map>().toList()
-          ..sort(
-            (a, b) => ((a['number'] as num?)?.toInt() ?? 1).compareTo(
-              (b['number'] as num?)?.toInt() ?? 1,
-            ),
-          );
-        Map? active;
-        for (final plan in plans) {
-          final completed = plan['completedPages'];
-          if (completed is! List || completed.length < 604) {
-            active = plan;
-            break;
-          }
-        }
-        active ??= plans.isEmpty ? null : plans.last;
-        if (active != null) {
-          hasKhatma = true;
-          wirdTotal = ((active['pagesPerDay'] as num?)?.toInt() ?? 20).clamp(
-            1,
-            604,
-          );
-          final completedRaw = active['completedPages'];
-          final completed = <int>{
-            if (completedRaw is List)
-              for (final v in completedRaw)
-                if (v is num && v >= 1 && v <= 604) v.toInt(),
-          };
-          final wardDates = active['wardDates'];
-          wardDoneToday =
-              active['lastCompletedDate'] == _dayKey(now) ||
-              (wardDates is List && wardDates.contains(_dayKey(now)));
-          final startPage = ((active['startPage'] as num?)?.toInt() ?? 1).clamp(
-            1,
-            604,
-          );
-          if (wardDoneToday) {
-            wirdDone = wirdTotal;
-          } else {
-            // نفس حساب «رفيقي»: المنجز داخل قطعة الورد
-            // الحالية، لا modulo كل المنجز (R-14).
-            final progress = khatmaCurrentWardProgress(
-              startPage: startPage,
-              pagesPerDay: wirdTotal,
-              completedPages: completed,
-            );
-            wirdDone = progress.done;
-            wirdTotal = progress.total;
-          }
-          khatmaPercent = (completed.length / 604 * 100).round();
-          for (var i = 0; i < 604; i++) {
-            final page = ((startPage - 1 + i) % 604) + 1;
-            if (!completed.contains(page)) {
-              currentPage = page;
-              break;
-            }
-          }
-        }
-      }
-    } catch (e) {
-      // خطة تالفة: حالة البدء الصادقة، بلا اختراع تقدم، ونسخة
-      // محجورة من النص التالف قبل أي حفظ لاحق يكتب فوقه.
-      if (raw != null && raw.isNotEmpty) {
-        CorruptJsonQuarantine.preserve(where: 'widget:khatma-decode', raw: raw);
-      }
-      ErrorLog.instance.record(
-        'widget: khatma plan JSON unreadable',
-        StackTrace.current,
-        kind: 'widget',
-        where: 'widget:khatma-decode',
-        errorType: '${e.runtimeType}',
-      );
-    }
-    final pageFirst = quran.getPageData(currentPage).first;
-    final juz = quran.getJuzNumber(
-      pageFirst['surah'] as int,
-      pageFirst['start'] as int,
-    );
-
     final custom = await WidgetCustomization.load();
     final hijriDays = [
       for (var i = 0; i < 14; i++) _hijriEntry(now, i, hijriOffset),
@@ -303,15 +206,6 @@ abstract final class WidgetSnapshotService {
       // الأصلي لليوم الحالي بدل عرض تاريخ يوم اللقطة.
       'hijriDays': hijriDays,
       'custom': custom.toSnapshot(),
-      'wird': {
-        'hasKhatma': hasKhatma,
-        'done': wirdDone.clamp(0, wirdTotal),
-        'total': wirdTotal,
-        'percent': khatmaPercent,
-        'currentPage': currentPage,
-        'juz': juz,
-      },
-      'verses': [for (var i = 0; i < 14; i++) _verseEntry(now, i)],
     };
   }
 
@@ -336,22 +230,6 @@ abstract final class WidgetSnapshotService {
     return {
       'day': _dayKey(day),
       'label': _digits('${hijri.hDay} $month ${hijri.hYear} $suffix'),
-    };
-  }
-
-  static Map<String, Object?> _verseEntry(DateTime now, int offsetDays) {
-    final day = DateTime(now.year, now.month, now.day + offsetDays);
-    final (surah, verse) = widgetVerseRefFor(day);
-    final l10n = _l10n;
-    final surahName = l10n.localeName == 'en'
-        ? quran.getSurahName(surah)
-        : quran.getSurahNameArabic(surah);
-    return {
-      'day': _dayKey(day),
-      'text': quran.getVerse(surah, verse, verseEndSymbol: false),
-      'source': '$surahName · $verse',
-      'surah': surah,
-      'verse': verse,
     };
   }
 }
