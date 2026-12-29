@@ -68,7 +68,8 @@ class MediaViewerScreen extends StatefulWidget {
   State<MediaViewerScreen> createState() => _MediaViewerScreenState();
 }
 
-class _MediaViewerScreenState extends State<MediaViewerScreen> {
+class _MediaViewerScreenState extends State<MediaViewerScreen>
+    with WidgetsBindingObserver {
   /// غلاف حول setState عشان أجزاء الملف (extension) تقدر تنادي إعادة البناء.
   void _refresh(VoidCallback fn) => setState(fn);
   late PageController _pageController;
@@ -166,6 +167,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     _items = List<AssetEntity>.from(widget.assets);
     _currentIndex = _safeIndex(widget.initialIndex);
     _pageController = PageController(initialPage: _currentIndex);
@@ -173,7 +175,22 @@ class _MediaViewerScreenState extends State<MediaViewerScreen> {
   }
 
   @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // العرض الشرائحي وحده يحتاج إيقافًا: الفيديو له مراقبه في
+    // صفحته، وباقي العارض بلا مؤقتات دورية.
+    if (state == AppLifecycleState.resumed) {
+      _resumeSlideshow();
+    } else if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.inactive ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      _suspendSlideshow();
+    }
+  }
+
+  @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     SystemChrome.setPreferredOrientations([
       DeviceOrientation.portraitUp,
       DeviceOrientation.portraitDown,

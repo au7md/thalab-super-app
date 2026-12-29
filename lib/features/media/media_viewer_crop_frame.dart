@@ -21,6 +21,9 @@ class _InteractiveCropFrame extends StatefulWidget {
 class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
   static const double _minSpan = 0.14;
 
+  // منطقة لمس المقبض 48 (GEN-14) والنقطة البصرية 15 كما هي.
+  static const double _handleTouchSize = 48;
+
   void _updateEdge({
     double dLeft = 0,
     double dTop = 0,
@@ -185,11 +188,14 @@ class _InteractiveCropFrameState extends State<_InteractiveCropFrame> {
 
   Widget _buildHandle(double x, double y, ValueChanged<Offset> onDrag) {
     return Positioned(
-      left: x - 20,
-      top: y - 20,
-      width: 40,
-      height: 40,
+      left: x - _handleTouchSize / 2,
+      top: y - _handleTouchSize / 2,
+      width: _handleTouchSize,
+      height: _handleTouchSize,
       child: GestureDetector(
+        // opaque: المنطقة كلها تمسك المقبض، لا النقطة البصرية وحدها،
+        // ولا يتسرّب السحب لتحريك إطار القص تحتها.
+        behavior: HitTestBehavior.opaque,
         onPanUpdate: (details) => onDrag(details.delta),
         child: Center(
           child: Container(

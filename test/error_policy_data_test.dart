@@ -267,6 +267,7 @@ void main() {
         'media:video-source-check',
         'media:video-temp-delete',
         'media:video-cancel',
+        'media:video-export-timeout-cancel',
       ],
       'lib/features/music/audio_channel_hub.dart': [
         'music:channel-state-decode',

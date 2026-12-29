@@ -2,13 +2,13 @@
 
 تطبيق أندرويد واحد يجمع ما يحتاجه المسلم في يومه: مواقيت الصلاة والأذان، المصحف، الأذكار، القبلة، التقويم الهجري، ومعه مكتبة صور وفيديو ومشغّل صوتيات وأدوات يومية.
 
-مبني بـ Flutter/Dart ومعظم ميزاته تعمل بدون إنترنت: الخطوط (Amiri وAmiri Quran وReadex Pro) محزومة داخل التطبيق، ومواقيت الصلاة والأذان والأذكار والقبلة تُحسب على الجهاز. التطبيق يعلن إذن الإنترنت لأغراض محددة: (1) تنزيل صفحات المصحف المصوّر (604 صفحة، حوالي 85 ميجابايت) بطلبك، أو تحميل صفحة منفردة عند قراءتها قبل التنزيل الكامل، وتُحفظ الصفحات المنزّلة على الجهاز؛ (2) فحص هادئ لأحدث إصدار من مستودع التحميل العام (`au7md/thalab`) مرة كل 10 أيام عند فتح قسم «المزيد»، ويمكن إيقافه من الإعدادات. وروابط التواصل (واتساب، فيسبوك، إنستجرام، تليجرام) تُفتح في المتصفح عند الضغط عليها فقط. لا يوجد حساب ولا تسجيل دخول، وكل بياناتك تبقى على جهازك (التفاصيل في [سياسة الخصوصية](https://au7md.github.io/thalab-legal/)).
+مبني بـ Flutter/Dart ومعظم ميزاته تعمل بدون إنترنت: الخطوط (Cairo وReadex Pro وAmiri وAmiri Quran) محزومة داخل التطبيق، ومواقيت الصلاة والأذان والأذكار والقبلة تُحسب على الجهاز. التطبيق يعلن إذن الإنترنت لأغراض محددة: (1) تنزيل صفحات المصحف المصوّر (604 صفحة، حوالي 85 ميجابايت) بطلبك، أو تحميل صفحة منفردة عند قراءتها قبل التنزيل الكامل، وتُحفظ الصفحات المنزّلة على الجهاز؛ (2) فحص هادئ لأحدث إصدار من مستودع التحميل العام (`au7md/thalab`) مرة كل 30 يومًا عند فتح قسم «المزيد»، ويمكن إيقافه من الإعدادات. وروابط التواصل (واتساب، فيسبوك، إنستجرام، تليجرام) تُفتح في المتصفح عند الضغط عليها فقط. لا يوجد حساب ولا تسجيل دخول، وكل بياناتك تبقى على جهازك (التفاصيل في [سياسة الخصوصية](https://au7md.github.io/thalab-legal/)).
 
 | | |
 |---|---|
 | اسم الحزمة | `com.au7md.thalab_app` |
-| الإصدار في الكود | `1.2.0` (بناء `21600`) — لم يُنشر بعد — من `pubspec.yaml` |
-| آخر إصدار منشور | `1.1.0` |
+| الإصدار في الكود | `1.2.0` (بناء `21600`) — منشور رسميًا في 25 ديسمبر 2026 — من `pubspec.yaml` |
+| آخر إصدار منشور | `1.2.0` (25 ديسمبر 2026) |
 | أقل إصدار أندرويد | 7.0 (API 24) |
 | هدف الإصدار | Android 16 (API 36) |
 | Flutter | 3.50.2 (مثبّت في ملفات الـworkflow) |
@@ -17,14 +17,14 @@
 
 | القسم | ما بداخله |
 |---|---|
-| **رفيق** | مواقيت الصلاة والأذان، المصحف المصوّر، الأذكار، السبحة، اتجاه القبلة، التقويم الهجري، رمضان، وبطاقة «رفيقي» اليومية |
+| **رفيق** | مواقيت الصلاة والأذان، المصحف المصوّر مع التفسير الميسر، الأذكار، السبحة، اتجاه القبلة، التقويم الهجري، رمضان، «رفيقي»، صدقة جارية، وتلاوات بتسعة قرّاء |
 | **المعرض** | تصفّح الصور والفيديو، المفضلة، المشاركة، تصدير PDF |
 | **الصوتيات** | مشغّل موسيقى وقوائم تشغيل، تسجيل صوتي، قص المقاطع |
-| **المزيد** | ركن الطلاب، واحة التركيز، «جيب الثعلب السري»، ركن QR، أدوات صغيرة، ملاحظات سريعة، صدقة جارية، النسخ الاحتياطي، الملف الشخصي، الإعدادات |
+| **المزيد** | المنبّه، «جيب الثعلب السري» (الخزنة)، النسخ الاحتياطي، المظهر واللغة (وفيه تخصيص الويدجت)، الملف الشخصي، حول التطبيق |
 
-شاشة تعريفية عند أول تشغيل، وواجهة عربية/إنجليزية كاملة مع دعم RTL، و4 ويدجت للشاشة الرئيسية.
+شاشة تعريفية عند أول تشغيل، وواجهة عربية/إنجليزية كاملة مع دعم RTL، وويدجت صلاة 4×2 واختصارات 2×2 وبلاطات مفردة للشاشة الرئيسية.
 
-التحميل الرسمي من [مستودع التحميل au7md/thalab](https://github.com/au7md/thalab/releases/latest) (المنشور حاليًا 1.1.0؛ 1.2.0 قادم لم يصدر بعد).
+التحميل الرسمي من [مستودع التحميل au7md/thalab](https://github.com/au7md/thalab/releases/latest) (المنشور حاليًا 1.2.0 منذ 25 ديسمبر 2026).
 
 ## دور هذا المستودع وروابطه
 
@@ -36,7 +36,7 @@
 | `au7md/thalab` | موقع التطبيق وصفحة التحميل الرسمية وفحص أحدث إصدار | https://au7md.github.io/thalab/ |
 | `au7md/thalab-legal` | سياسة الخصوصية وصفحات المصحف المصوّر (604 صفحة) التي تُنزَّل عند الطلب | الخصوصية: https://au7md.github.io/thalab-legal/ — المصحف: https://au7md.github.io/thalab-legal/mushaf/v1.1.1 |
 
-نقل أو حذف أيٍّ من روابط `thalab-legal` قبل توفير بديل مجرّب يكسر تنزيل صفحات المصحف وصفحة الخصوصية، فتبقى كما هي. تقارير التدقيق الهندسي محفوظة في [`docs/audits/`](docs/audits/)، وملاحظات الإصدار القادم في [`release-notes/1.2.0.md`](release-notes/1.2.0.md) (1.2.0 لم يُنشر بعد؛ النشر قرار أحمد وحده).
+نقل أو حذف أيٍّ من روابط `thalab-legal` قبل توفير بديل مجرّب يكسر تنزيل صفحات المصحف وصفحة الخصوصية، فتبقى كما هي. تقارير التدقيق الهندسي محفوظة في [`docs/audits/`](docs/audits/)، وملاحظات إصدار 1.2.0 المنشور في [`release-notes/1.2.0.md`](release-notes/1.2.0.md).
 
 طريقة العمل والقرارات في [`docs/WORKFLOW.md`](docs/WORKFLOW.md)، وقواعد المساهمة في [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
@@ -62,6 +62,8 @@ docs/                    وثائق العمل، وتقارير التدقيق �
 release-notes/           ملاحظات الإصدارات وتقارير بنائها
 .github/workflows/       بناء الإصدارات
 ```
+
+حجم الكود وقت كتابة هذا التحديث (29 ديسمبر 2026): 310 ملفات Dart في `lib/` و190 ملف اختبار في `test/` و19 ملف Kotlin في `android/`.
 
 ملفات Gradle و`AndroidManifest.xml` موجودة في المستودع تحت `android/` — عدّلها هناك مباشرة، ومفيش حاجة لـ`flutter create`.
 
@@ -110,9 +112,9 @@ flutter run
 
 ## جيب الثعلب السري
 
-جيب واحد مقفل في «المزيد» برقم سري من **6 أرقام**، بأربعة أدراج فقط: حسابات، ملاحظات، ملفات (صور وملفات)، كبسولات زمنية بتنبيه عند الاستحقاق:
+جيب واحد مقفل في «المزيد» برقم سري من **4 أو 5 أو 6 أرقام** أو نمط رسم أو نص/عبارة، بأربعة أدراج فقط: حسابات، ملاحظات، ملفات (صور وملفات)، كبسولات زمنية بتنبيه عند الاستحقاق:
 
-- ملفات تختارها من الجهاز عبر نافذة النظام (بدون أي صلاحية تخزين)، تُشفَّر **قبل** حفظها على القرص بمفتاح مشتق من رقمك عبر PBKDF2-HMAC-SHA256 (100 ألف دورة) وAES-256-GCM، وتُقرأ نسخة مؤقتة عند المشاركة فقط ثم تُحذف.
+- ملفات تختارها من الجهاز عبر نافذة النظام (بدون أي صلاحية تخزين)، تُشفَّر **قبل** حفظها على القرص بمفتاح مشتق من رقمك عبر PBKDF2-HMAC-SHA256 (310 آلاف دورة افتراضيًا) وAES-256-GCM، وتُقرأ نسخة مؤقتة عند المشاركة فقط ثم تُحذف.
 - البحث داخل الجيب بعد الفتح فقط، والقفل التلقائي عند الخروج من التطبيق، ومنع لقطات الشاشة أثناء الفتح.
 - الفتح بالبصمة اختياري (المفتاح في Android Keystore). نسيان الرقم نهائي: لا استرجاع ولا باب خلفي.
 - حد أقصى 40 ميجا للملف الواحد، والملفات الأكبر تُرفض برسالة واضحة بدل محاولة تشفيرها.
@@ -127,7 +129,7 @@ flutter pub get
 flutter build apk --release
 ```
 
-- 18 ملف صوت مدمجًا يعمل أوفلاين: 14 أذان (12 لأي صلاة و2 للفجر فقط) + 3 منبّه قبل الفجر رفعها صاحب التطبيق، ومؤذن احتياطي واحد برخصة CC0 1.0 يشتغل لو الملف المطلوب غاب — بجانب تنبيه النظام القياسي واستيراد صوتك الخاص من جهازك (حقوقه مسؤوليتك — انظر [NOTICE.md](NOTICE.md) و[docs/ADHAN_SOURCES.md](docs/ADHAN_SOURCES.md)).
+- 19 ملف صوت مدمجًا في `res/raw` يعمل أوفلاين: 14 أذان + 3 منبّه قبل الفجر رفعها صاحب التطبيق، ومؤذن احتياطي واحد برخصة CC0 1.0 يشتغل لو الملف المطلوب غاب، وصوت منبّه (ماريمبا) — بجانب تنبيه النظام القياسي واستيراد صوتك الخاص من جهازك (حقوقه مسؤوليتك — انظر [NOTICE.md](NOTICE.md) و[docs/ADHAN_SOURCES.md](docs/ADHAN_SOURCES.md)).
 - التوقيع بيقرأ `android/key.properties` لو موجود، وإلا بيرجع لمفتاح debug.
 - `flutter analyze` لازم يفضل نضيف و`flutter test` أخضر — نفس اللي الـCI بيعمله.
 
@@ -137,4 +139,4 @@ flutter build apk --release
 
 ---
 
-**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. Most features work offline: fonts are bundled and prayer times, adhan, adhkar and qibla are computed on the device. The app declares the INTERNET permission for specific purposes: downloading the 604 illustrated Quran page images at your request (or loading a single page while reading before the full download), and a quiet check for the latest release from the public download repository (`au7md/thalab`) once every 10 days when opening the More section, which can be turned off in Settings. Social links open in the browser only when tapped. No accounts, no ads, no analytics; all user data stays on the device.
+**About (English):** Thalab is an Islamic Android app built with Flutter: prayer times and adhan, Quran, adhkar, qibla, Hijri calendar, plus a media gallery, audio player/recorder and everyday tools. Most features work offline: fonts are bundled and prayer times, adhan, adhkar and qibla are computed on the device. The app declares the INTERNET permission for specific purposes: downloading the 604 illustrated Quran page images at your request (or loading a single page while reading before the full download), and a quiet check for the latest release from the public download repository (`au7md/thalab`) once every 30 days when opening the More section, which can be turned off in Settings. Social links open in the browser only when tapped. No accounts, no ads, no analytics; all user data stays on the device.

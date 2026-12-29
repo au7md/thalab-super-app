@@ -183,6 +183,15 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
+      // التسجيل نفسه يستمر أصليًا، لكن نبضتي الواجهة (عدّاد
+      // 50ms وسعة 90ms عبر القناة) غير مشاهدتين في الخلفية.
+      // الاستئناف أدناه يعيدهما ويلحق العدّاد من ساعة الإيقاف.
+      _stopLiveTickers();
+      return;
+    }
     if (state != AppLifecycleState.resumed || !mounted) return;
     // AUD-06: المزامنة من الأصلي أولًا، ثم العدّاد يلحق فورًا
     // أو تنعكس نتيجة الحفظ/الإلغاء أثناء غيابنا في القائمة.
