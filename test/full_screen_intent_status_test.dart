@@ -15,7 +15,8 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 /// تُحسب في التشخيص الأصلي (`canUseFullScreenIntent`) ولا
 /// تصل لأي صف حالة أو زر إعدادات، فمن مُنع عنه الإذن على
 /// أندرويد 14+ لا يعرف لماذا لا تفتح شاشة الأذان فوق القفل
-/// ولا يجد طريقًا لمنحه. الصف والزر يظهران عند المنع فقط.
+/// ولا يجد طريقًا لمنحه. GEN-23: الصف دائم — أخضر بلا زر
+/// عند المنح، وشرح وزر إعدادات عند المنع.
 void main() {
   const adhanChannel = MethodChannel('com.au7md.thalab_app/adhan');
   const pluginChannel = MethodChannel(
@@ -119,13 +120,10 @@ void main() {
   ) async {
     await pumpHub(tester, const Locale('ar', 'EG'));
     await openStatus(tester, 'المزيد');
-    await tester.scrollUntilVisible(find.text('شاشة الأذان الكاملة'), 300);
+    await tester.scrollUntilVisible(find.text('شاشة الأذان والمنبّه'), 300);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      find.textContaining('من غير ما الشاشة تفتح فوق القفل'),
-      findsOneWidget,
-    );
-    final button = find.text('السماح بشاشة الأذان الكاملة');
+    expect(find.textContaining('مش هتفتح الشاشة لوحدها'), findsOneWidget);
+    final button = find.text('السماح بالشاشة الكاملة');
     expect(button, findsOneWidget);
     await tester.ensureVisible(button);
     await tester.pump(const Duration(milliseconds: 300));
@@ -140,24 +138,21 @@ void main() {
   testWidgets('منع الشاشة الكاملة يظهر صفًا وزرًا بالإنجليزية', (tester) async {
     await pumpHub(tester, const Locale('en'));
     await openStatus(tester, 'More');
-    await tester.scrollUntilVisible(find.text('Full-screen adhan'), 300);
+    await tester.scrollUntilVisible(find.text('Adhan and alarm screen'), 300);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(
-      find.textContaining('without opening over the lock screen'),
-      findsOneWidget,
-    );
-    expect(find.text('Allow full-screen adhan'), findsOneWidget);
+    expect(find.textContaining('will not open by itself'), findsOneWidget);
+    expect(find.text('Allow full-screen'), findsOneWidget);
     await unmount(tester);
   });
 
-  testWidgets('منح الشاشة الكاملة لا يعرض صفًا ولا زرًا', (tester) async {
+  testWidgets('منح الشاشة الكاملة يعرض صفًا أخضر بلا زر', (tester) async {
     canUseFullScreen = true;
     await pumpHub(tester, const Locale('ar', 'EG'));
     await openStatus(tester, 'المزيد');
-    await tester.scrollUntilVisible(find.text('حالة الأذان والأذونات'), 300);
+    await tester.scrollUntilVisible(find.text('شاشة الأذان والمنبّه'), 300);
     await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('شاشة الأذان الكاملة'), findsNothing);
-    expect(find.text('السماح بشاشة الأذان الكاملة'), findsNothing);
+    expect(find.text('تظهر كاملة وقت الأذان والمنبّه'), findsOneWidget);
+    expect(find.text('السماح بالشاشة الكاملة'), findsNothing);
     await unmount(tester);
   });
 }

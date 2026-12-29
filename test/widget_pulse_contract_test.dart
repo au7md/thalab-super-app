@@ -109,9 +109,10 @@ void main() {
       receiver,
       contains('intent.action == ThalabWidgetUpdater.ACTION_REFRESH'),
     );
-    expect(receiver, contains('updateAll(context, force = !pulse)'));
+    // GEN-07: العمل المؤجل بسياق التطبيق لا سياق البث.
+    expect(receiver, contains('updateAll(appContext, force = !pulse)'));
     // إعادة تفسير المنطقة قبل الرسم باقية (ADH-02).
-    expect(receiver, contains('reinterpretSlotsForTimezone(context)'));
+    expect(receiver, contains('reinterpretSlotsForTimezone(appContext)'));
   });
 
   test('درجة الشريط تُبنى مرة واحدة لمقاسيها', () {

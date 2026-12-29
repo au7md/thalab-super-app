@@ -977,10 +977,10 @@
   "notifAutoStartTitle": "التشغيل التلقائي (ColorOS)",
   "notifAutoStartSub": "أوبو وريلمي قد يوقفان التطبيق في الخلفية فيفوّت الأذان — فعّل السماح بالتشغيل التلقائي للثعلب ثم ارجع.",
   "notifAutoStartButton": "فتح إعدادات التشغيل التلقائي",
-  "notifFullScreenTitle": "شاشة الأذان الكاملة",
-  "notifFullScreenOff": "مقفولة — الأذان هيوصل بتنبيه عالٍ بس، من غير ما الشاشة تفتح فوق القفل في وقته",
-  "notifFullScreenButton": "السماح بشاشة الأذان الكاملة",
-  "notifDndOn": "وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.",
+  "notifFullScreenTitle": "شاشة الأذان والمنبّه",
+  "notifFullScreenOn": "تظهر كاملة وقت الأذان والمنبّه",
+  "notifFullScreenOff": "غير مسموح — هيظهر تنبيه عالٍ بس ومش هتفتح الشاشة لوحدها وقت الأذان أو المنبّه",
+  "notifFullScreenButton": "السماح بالشاشة الكاملة",  "notifDndOn": "وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.",
   "notifRingerSilent": "الموبايل صامت الآن.",
   "notifRingerVibrate": "الموبايل على الاهتزاز الآن.",
   "notifScheduledCount": "أذانات مجدولة: {count}",
@@ -4227,7 +4227,7 @@
       }
     }
   },
-  "notifBirthdayBody": "اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉",
+  "notifBirthdayBody": "اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.",
   "@notifBirthdayBody": {
     "placeholders": {
       "age": {
@@ -6322,7 +6322,7 @@
   "onboardingTourBubbleMic": "جاهز! لما تسجّل هسمعك بوضوح 🎙️",
   "onboardingTourBubbleAutoStart": "تمام! كده التطبيق هيشتغل في الخلفية براحته 🚀",
   "onboardingTourBubbleLater": "تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾",
-  "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ 🎉",
+  "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ",
   "moreDailyTools": "أدواتك اليومية",
   "moreProtection": "حمايتك",
   "moreYourApp": "تطبيقك",

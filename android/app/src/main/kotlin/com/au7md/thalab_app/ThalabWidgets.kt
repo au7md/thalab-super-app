@@ -6,7 +6,6 @@ import android.content.Context
 import android.content.Intent
 import android.view.View
 import android.widget.RemoteViews
-import org.json.JSONObject
 import java.util.Calendar
 
 // =============================================================================
@@ -23,15 +22,6 @@ import java.util.Calendar
 // =============================================================================
 
 private object W {
-    fun digits(context: Context, value: Any): String =
-        ThalabWidgetStore.digits(context, value)
-
-    fun snapshot(context: Context): JSONObject? =
-        ThalabWidgetStore.snapshot(context)
-
-    fun section(context: Context, name: String): JSONObject? =
-        snapshot(context)?.optJSONObject(name)
-
     fun layout(
         variant: ThalabWidgetTheme.Variant,
         wide: Int,
@@ -248,7 +238,13 @@ class ThalabWidgetActionReceiver : BroadcastReceiver() {
             )
             else -> return
         }
-        ThalabWidgetUpdater.updateAll(context)
+        // GEN-07: فتح التطبيق أعلاه خفيف وبقي متزامنًا كما كان،
+        // والمؤجل تحت goAsync المحدود هو الرسم الثقيل وحده
+        // وبسياق التطبيق. المجهول رجع قبل أي pending معلّق.
+        val appContext = context.applicationContext
+        ThalabWidgetAsync.run(this) {
+            ThalabWidgetUpdater.updateAll(appContext)
+        }
     }
 
     /**

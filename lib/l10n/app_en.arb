@@ -600,10 +600,10 @@
   "notifAutoStartTitle": "Auto-start (ColorOS)",
   "notifAutoStartSub": "Oppo and Realme may stop the app in the background and miss the adhan — allow auto-start for Thalab, then come back.",
   "notifAutoStartButton": "Open auto-start settings",
-  "notifFullScreenTitle": "Full-screen adhan",
-  "notifFullScreenOff": "Off — the adhan will arrive as a heads-up alert only, without opening over the lock screen at its time",
-  "notifFullScreenButton": "Allow full-screen adhan",
-  "notifDndOn": "Do Not Disturb is on — it may mute the adhan depending on system settings.",
+  "notifFullScreenTitle": "Adhan and alarm screen",
+  "notifFullScreenOn": "Opens full-screen at adhan and alarm time",
+  "notifFullScreenOff": "Not allowed — only a heads-up notification will show; the screen will not open by itself at adhan or alarm time",
+  "notifFullScreenButton": "Allow full-screen",  "notifDndOn": "Do Not Disturb is on — it may mute the adhan depending on system settings.",
   "notifRingerSilent": "The phone is silent right now.",
   "notifRingerVibrate": "The phone is on vibrate right now.",
   "notifScheduledCount": "Scheduled adhans: {count}",
@@ -3259,7 +3259,7 @@
       }
     }
   },
-  "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year 🎉",
+  "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year.",
   "@notifBirthdayBody": {
     "placeholders": {
       "age": {
@@ -5275,7 +5275,7 @@
   "onboardingTourBubbleMic": "Ready! When you record, I'll hear you clearly 🎙️",
   "onboardingTourBubbleAutoStart": "Done! The app can work in the background freely 🚀",
   "onboardingTourBubbleLater": "Okay, left as is — you can come back anytime 🐾",
-  "onboardingTourBubbleAllReady": "All ready! Let's go in and start 🎉",
+  "onboardingTourBubbleAllReady": "All ready! Let's go in and start",
   "moreDailyTools": "Your daily tools",
   "moreProtection": "Your protection",
   "moreYourApp": "Your app",

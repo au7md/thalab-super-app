@@ -187,6 +187,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         )
 
     private fun bindCountdown(
+        context: Context,
         views: RemoteViews,
         state: State,
         hasData: Boolean,
@@ -217,9 +218,15 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
             val remainMs =
                 (state.nextAtMs - System.currentTimeMillis()).coerceAtLeast(0L)
             val totalMinutes = ((remainMs + 59999L) / 60000L).toInt()
+            // GEN-08: العدّاد النصي بأرقام لغة التطبيق عبر
+            // digits: مشرقية بالعربية وغربية بالإنجليزية،
+            // كالمواقيت حوله لا تنسيق خام غربي دائمًا.
             views.setTextViewText(
                 R.id.w_countdown_text,
-                "%d:%02d".format(totalMinutes / 60, totalMinutes % 60)
+                ThalabWidgetStore.digits(
+                    context,
+                    "%d:%02d".format(totalMinutes / 60, totalMinutes % 60)
+                )
             )
         }
     }
@@ -294,7 +301,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         ThalabWidgetTheme.text(
             views, R.id.w_next_label, custom.ink, 16f, custom
         )
-        bindCountdown(views, state, hasData, 42f)
+        bindCountdown(context, views, state, hasData, 42f)
         bindMeta(views, state, 14f, 13f, true)
         for (i in colIds.indices) {
             val slot = state.today.getOrNull(i)
@@ -346,7 +353,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         ThalabWidgetTheme.text(
             views, R.id.w_next_label, custom.ink, 15f, custom
         )
-        bindCountdown(views, state, hasData, 38f)
+        bindCountdown(context, views, state, hasData, 38f)
         bindMeta(views, state, 13.5f, 12.5f, true)
         ThalabWidgetTheme.applyProgress(
             views, R.id.w_progress, custom
@@ -417,7 +424,7 @@ class ThalabPrayerNightWidgetReceiver : ThalabWidgetBase() {
         ThalabWidgetTheme.text(
             views, R.id.w_location, custom.muted, 12f, custom
         )
-        bindCountdown(views, state, hasData, 30f)
+        bindCountdown(context, views, state, hasData, 30f)
     }
 
     /** «بعد ساعة و٢٤ دقيقة» بصياغة عربية سليمة للمربع. */

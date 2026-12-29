@@ -16,22 +16,6 @@ void main() {
   String read(String path) => File(path).readAsStringSync();
 
   group('منطق الويدجت النقي', () {
-    test('آية اليوم ثابتة لليوم وتدور بين الأيام بمرجع موثّق', () {
-      final a = widgetVerseRefFor(DateTime(2026, 12, 17));
-      final b = widgetVerseRefFor(DateTime(2026, 12, 17, 23, 59));
-      expect(a, b);
-      expect(widgetVerseRefs, contains(a));
-      final seen = {
-        for (var i = 0; i < widgetVerseRefs.length; i++)
-          widgetVerseRefFor(DateTime(2026, 1, 1 + i)),
-      };
-      expect(seen.length, widgetVerseRefs.length);
-      for (final (surah, verse) in widgetVerseRefs) {
-        expect(surah, inInclusiveRange(1, 114));
-        expect(verse, greaterThan(0));
-      }
-    });
-
     test('ذكر الوقت وأقرب مناسبة', () {
       expect(widgetAdhkarKeyForHour(5), 'istiqaz');
       expect(widgetAdhkarKeyForHour(9), 'sabah');
@@ -677,6 +661,66 @@ void main() {
       final snapshot = read('lib/home_widgets/widget_snapshot_service.dart');
       expect(snapshot, contains('30 يومًا'));
       expect(snapshot, isNot(contains('(7 أيام)')));
+    });
+
+    test('GEN-09: لا حمولة verses/wird ميتة في لقطة الويدجت', () {
+      // لا مستهلك أصلي للمفتاحين: الصلاة تقرأ الموقع والهجري،
+      // والثيم يقرأ التخصيص، والاختصارات تقرأ التخصيص وحده.
+      final snapshot = read('lib/home_widgets/widget_snapshot_service.dart');
+      expect(snapshot, isNot(contains("'verses':")));
+      expect(snapshot, isNot(contains("'wird':")));
+      expect(snapshot, isNot(contains('_verseEntry')));
+      // بلا حمولة ورد لا تقرأ اللقطة خطة الختمة أصلًا.
+      expect(snapshot, isNot(contains('khatma_plan_v1')));
+      // ما ترسمه الويدجت فعلًا يبقى في اللقطة.
+      expect(snapshot, contains("'hijriDays': hijriDays"));
+      expect(snapshot, contains("'custom': custom.toSnapshot()"));
+      expect(snapshot, contains("'locationLabel': locationLabel"));
+
+      // آية اليوم لم يكن لها مستهلك إلا الحمولة المحذوفة.
+      final data = read('lib/home_widgets/widget_data.dart');
+      expect(data, isNot(contains('widgetVerseRefs')));
+      expect(data, isNot(contains('widgetVerseRefFor')));
+
+      // ولا قارئ أصلي عام يوحي بمستهلك: W.section كانت بلا مستدعٍ.
+      final widgets = read('$kt/ThalabWidgets.kt');
+      expect(widgets, isNot(contains('fun section')));
+      final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
+      expect(prayer, isNot(contains('"verses"')));
+      expect(prayer, isNot(contains('optJSONObject("wird")')));
+
+      // وجهتا اللمس ليستا الحمولة: تبقيان مقبولتين كما هما.
+      expect(isWidgetPayload('wird'), isTrue);
+      expect(isWidgetPayload('verse:94:6'), isTrue);
+    });
+
+    test('GEN-08: عدّاد الويدجت النصي بأرقام لغة التطبيق', () {
+      // إخفاء الثواني يعرض ساعة:دقيقة نصيًا؛ كان التنسيق خامًا
+      // فيظهر بأرقام غربية حتى بالعربية، بينما المواقيت حوله
+      // مشرقية. يمر العدّاد عبر digits نفسها: مشرقية بالعربية
+      // وغربية بالإنجليزية، في الدرجات الثلاث كلها.
+      final prayer = read('$kt/ThalabPrayerCombinedWidget.kt');
+      expect(
+        prayer,
+        contains('context: Context,\n        views: RemoteViews,'),
+      );
+      expect(
+        prayer,
+        contains(
+          'ThalabWidgetStore.digits(\n'
+          '                    context,\n'
+          '                    "%d:%02d".format('
+          'totalMinutes / 60, totalMinutes % 60)\n'
+          '                )',
+        ),
+      );
+      for (final sp in ['42f', '38f', '30f']) {
+        expect(
+          prayer,
+          contains('bindCountdown(context, views, state, hasData, $sp)'),
+        );
+      }
+      expect(prayer, isNot(contains('bindCountdown(views, state')));
     });
 
     test('قاعدة التخصيص في إعدادات المزيد', () {

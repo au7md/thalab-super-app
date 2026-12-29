@@ -2876,19 +2876,25 @@ abstract class AppLocalizations {
   /// No description provided for @notifFullScreenTitle.
   ///
   /// In ar, this message translates to:
-  /// **'شاشة الأذان الكاملة'**
+  /// **'شاشة الأذان والمنبّه'**
   String get notifFullScreenTitle;
+
+  /// No description provided for @notifFullScreenOn.
+  ///
+  /// In ar, this message translates to:
+  /// **'تظهر كاملة وقت الأذان والمنبّه'**
+  String get notifFullScreenOn;
 
   /// No description provided for @notifFullScreenOff.
   ///
   /// In ar, this message translates to:
-  /// **'مقفولة — الأذان هيوصل بتنبيه عالٍ بس، من غير ما الشاشة تفتح فوق القفل في وقته'**
+  /// **'غير مسموح — هيظهر تنبيه عالٍ بس ومش هتفتح الشاشة لوحدها وقت الأذان أو المنبّه'**
   String get notifFullScreenOff;
 
   /// No description provided for @notifFullScreenButton.
   ///
   /// In ar, this message translates to:
-  /// **'السماح بشاشة الأذان الكاملة'**
+  /// **'السماح بالشاشة الكاملة'**
   String get notifFullScreenButton;
 
   /// No description provided for @notifDndOn.
@@ -11000,7 +11006,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifBirthdayBody.
   ///
   /// In ar, this message translates to:
-  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉'**
+  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.'**
   String notifBirthdayBody(int age);
 
   /// No description provided for @notifChannelBirthdayName.
@@ -17084,7 +17090,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTourBubbleAllReady.
   ///
   /// In ar, this message translates to:
-  /// **'كله جاهز! يلا ندخل ونبدأ 🎉'**
+  /// **'كله جاهز! يلا ندخل ونبدأ'**
   String get onboardingTourBubbleAllReady;
 
   /// No description provided for @moreDailyTools.
