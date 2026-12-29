@@ -2421,6 +2421,14 @@ class AppLocalizationsAr extends AppLocalizations {
   String get videoStudioExportCancelled => 'تم إلغاء التصدير';
 
   @override
+  String get videoStudioNoSpace =>
+      'لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا';
+
+  @override
+  String get videoStudioExportTimeout =>
+      'استغرق التصدير وقتًا طويلًا فتم إيقافه، حاول مجددًا بمقطع أقصر';
+
+  @override
   String get videoStudioDiscardTitle => 'تجاهل التعديلات؟';
 
   @override
@@ -7081,6 +7089,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifQuietSub => 'الأذان مستثنى دائمًا';
+
+  @override
+  String get notifQuietLongWindowWarning =>
+      'بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا';
 
   @override
   String get notifFajrSpecial => 'تنبيه فجر خاص';
