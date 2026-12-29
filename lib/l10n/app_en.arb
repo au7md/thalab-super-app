@@ -5206,6 +5206,7 @@
       }
     }
   },
+  "recitationsNotificationAyahProgress": "Verse by verse — progress is for the current verse",
   "recitationsPlayingBackground": "Playing in background",
   "recitationsCardSub": "Continue {surah} · {reciter}",
   "@recitationsCardSub": {

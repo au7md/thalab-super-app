@@ -6253,6 +6253,7 @@
       }
     }
   },
+  "recitationsNotificationAyahProgress": "آية بآية — التقدّم للآية الحالية",
   "recitationsPlayingBackground": "يعمل في الخلفية",
   "recitationsCardSub": "استكمل {surah} · {reciter}",
   "@recitationsCardSub": {
