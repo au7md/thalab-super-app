@@ -16805,6 +16805,12 @@ abstract class AppLocalizations {
   /// **'الآية {verse} من {total}'**
   String recitationsVerseOf(String verse, String total);
 
+  /// No description provided for @recitationsNotificationAyahProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'آية بآية — التقدّم للآية الحالية'**
+  String get recitationsNotificationAyahProgress;
+
   /// No description provided for @recitationsPlayingBackground.
   ///
   /// In ar, this message translates to:
