@@ -2013,6 +2013,23 @@
       }
     }
   },
+  "mushafDownloadApproxSize": "Approximate size still needed: {size}",
+  "@mushafDownloadApproxSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafDownloadCancelled": "Download cancelled. What finished stays saved, and you can resume anytime.",
+  "mushafDownloadNoSpace": "Not enough free space: what's missing needs about {size}. Free up space and try again.",
+  "@mushafDownloadNoSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafFilterFavorites": "Favorites",
   "mushafJuzTitle": "Juz {juz}",
   "@mushafJuzTitle": {
