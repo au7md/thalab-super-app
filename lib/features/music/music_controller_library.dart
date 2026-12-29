@@ -68,6 +68,13 @@ extension MusicControllerLibrary on MusicController {
         _lastPersistSec = p.inSeconds;
         _persistPosition();
       }
+      // تصحيح موضع إشعار الجهاز دوريًا؛ بينهما يستكمل النظام
+      // الموضع بسرعة التشغيل المعلنة في PlaybackState (AUD-11).
+      final now = DateTime.now();
+      if (player.playing &&
+          now.difference(_lastMediaPush) >= const Duration(seconds: 15)) {
+        _pushNotification();
+      }
     });
     player.durationStream.listen((d) {
       if (d != null) {
