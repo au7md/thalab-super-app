@@ -1586,14 +1586,17 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBatteryButton => 'Exempt from battery saving';
 
   @override
-  String get notifFullScreenTitle => 'Full-screen adhan';
+  String get notifFullScreenTitle => 'Adhan and alarm screen';
+
+  @override
+  String get notifFullScreenOn => 'Opens full-screen at adhan and alarm time';
 
   @override
   String get notifFullScreenOff =>
-      'Off — the adhan will arrive as a heads-up alert only, without opening over the lock screen at its time';
+      'Not allowed — only a heads-up notification will show; the screen will not open by itself at adhan or alarm time';
 
   @override
-  String get notifFullScreenButton => 'Allow full-screen adhan';
+  String get notifFullScreenButton => 'Allow full-screen';
 
   @override
   String get notifDndOn =>

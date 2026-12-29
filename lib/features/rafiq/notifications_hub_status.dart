@@ -275,23 +275,28 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                       'openBatterySettings',
                     ),
             ),
-            // ADH-06: إذن الشاشة الكاملة محسوب في التشخيص
-            // الأصلي من زمان بلا صف ولا زر، فالمنع على
-            // أندرويد 14+ كان صامتًا: تنبيه عالٍ بدل شاشة
-            // الأذان فوق القفل بلا سبب معروض ولا طريق منح.
-            // الصف عند المنع الصريح فقط؛ المنح (أو غياب
-            // القيمة خارج أندرويد) لا يعرض شيئًا.
-            if (diag['canUseFullScreenIntent'] == false)
-              _statusRow(
-                icon: Icons.fullscreen_rounded,
-                title: l10n.notifFullScreenTitle,
-                subtitle: l10n.notifFullScreenOff,
-                ok: false,
-                actionLabel: l10n.notifFullScreenButton,
-                onAction: () => RafiqNotificationsService.instance.nativeAction(
-                  'openFullScreenSettings',
-                ),
-              ),
+            // GEN-23: أندرويد 14+ لا يمنح الشاشة الكاملة تلقائيًا
+            // إلا لتطبيقات المكالمات/المنبهات؛ بلا منح المستخدم من
+            // الإعدادات لا تظهر شاشة الأذان/المنبّه تلقائيًا ويبقى
+            // تنبيه عالٍ فقط. الصف دائم: أخضر بلا زر عند المنح
+            // (وقبل 14 الحالة true دائمًا)، وعند الرفض شرح وزر
+            // يفتح إعدادات النظام. كان ADH-06 يعرضه عند الرفض فقط.
+            _statusRow(
+              icon: Icons.fullscreen_rounded,
+              title: l10n.notifFullScreenTitle,
+              subtitle: diag['canUseFullScreenIntent'] == true
+                  ? l10n.notifFullScreenOn
+                  : l10n.notifFullScreenOff,
+              ok: diag['canUseFullScreenIntent'] == true,
+              actionLabel: diag['canUseFullScreenIntent'] == true
+                  ? null
+                  : l10n.notifFullScreenButton,
+              onAction: diag['canUseFullScreenIntent'] == true
+                  ? null
+                  : () => RafiqNotificationsService.instance.nativeAction(
+                      'openFullScreenSettings',
+                    ),
+            ),
             if (diag['dnd'] == true)
               _statusRow(
                 icon: Icons.do_not_disturb_on_rounded,
