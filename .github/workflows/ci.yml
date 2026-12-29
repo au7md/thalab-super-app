@@ -42,18 +42,10 @@ jobs:
         run: flutter analyze
 
       # بدون --coverage: معه ينهار shell بـsegfault بعد اكتمال اختبارات ملف ما
-      # ويعلّق الوظيفة (ملف مختلف كل مرة). كل الاختبارات تعمل؛ فقط التغطية متوقفة.
+      # ويعلّق الوظيفة (ملف مختلف كل مرة). كل الاختبارات تعمل؛ فقط التغطية متوقفة،
+      # فلا خطوة رفع تقرير تغطية هنا — كانت ميتة لا ترفع شيئًا أبدًا (GEN-29).
       - name: Tests
         run: flutter test --concurrency=1
-
-      - name: Upload coverage report
-        if: always()
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
-        with:
-          name: coverage
-          path: coverage/lcov.info
-          if-no-files-found: ignore
-          retention-days: 14
 
   format-check:
     # بوابة إجبارية: الشكل موحّد بـ dart format (Flutter 3.50.2).
@@ -146,3 +138,19 @@ jobs:
         env:
           THALAB_ALLOW_DEBUG_SIGNED_RELEASE: '1'
         run: flutter build apk --release --target-platform android-arm64
+      # بوابة حجم GEN-20: نفس سقف arm64 في release workflow
+      # (58 MiB فوق المنشور 1.2.0 ‏54,763,164 بايت بهامش ‎~11%‎)
+      # ليفشل الـPR عند تضخم الحجم، لا عند بناء الإصدار فقط.
+      # الرقمان لازم يفضلوا واحدًا — اختبار
+      # test/apk_size_gate_contract_test.dart يحرس ذلك.
+      - name: APK size gate
+        run: |
+          set -euo pipefail
+          MAX_ARM64_BYTES=60817408
+          APK=build/app/outputs/flutter-apk/app-release.apk
+          size=$(stat -c%s "$APK")
+          awk -v s="$size" -v m="$MAX_ARM64_BYTES" 'BEGIN{printf "arm64 release: %d bytes (%.1f MiB) / سقف %d bytes (58 MiB)\n", s, s/1048576, m}' 
+          if [ "$size" -gt "$MAX_ARM64_BYTES" ]; then
+            echo "::error::حجم arm64 تجاوز السقف: $size بايت > $MAX_ARM64_BYTES بايت — قلّص قبل الدمج أو ارفع السقف بقرار واعٍ في الملفين والاختبار معًا"
+            exit 1
+          fi

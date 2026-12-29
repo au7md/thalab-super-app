@@ -5,9 +5,10 @@ import 'package:thalab_app/features/more/backup/backup_screen.dart';
 
 import 'support/lib_source.dart';
 
-/// عقود F-13 (نسخ احتياطي) وCI (تغطية فعلية + قفل إصدار):
+/// عقود F-13 (نسخ احتياطي) وCI (بلا رفع تغطية ميت + قفل إصدار):
 /// التسجيل بعد نجاح فعلي فقط، حذف المؤقت دائمًا، رسالة فشل
-/// بلا استثناء خام، وتقرير تغطية من التشغيل نفسه لا أثر قديم.
+/// بلا استثناء خام، واختبارات CI بلا `--coverage` ولا رفع تقرير
+/// لا يوجد أبدًا (GEN-29).
 void main() {
   final backup = libSource('lib/features/more/backup/backup_screen.dart');
   final export = backup.substring(backup.indexOf('Future<void> _export'));
@@ -73,11 +74,13 @@ void main() {
     });
   });
 
-  group('CI تغطية فعلية وقفل إصدار', () {
-    test('الاختبارات تولّد التغطية والتقرير غير متتبَّع', () {
+  group('CI بلا رفع تغطية ميت وقفل إصدار', () {
+    test('الاختبارات بلا --coverage ولا خطوة رفع تقرير', () {
       final ci = File('.github/workflows/ci.yml').readAsStringSync();
       expect(ci, contains('flutter test --concurrency=1'));
-      expect(ci, contains('path: coverage/lcov.info'));
+      // GEN-29: بلا --coverage لا يوجد lcov أبدًا، فالرفع كان ميتًا.
+      expect(ci, isNot(contains('coverage/lcov.info')));
+      expect(ci, isNot(contains('Upload coverage')));
       final gitignore = File('.gitignore').readAsStringSync();
       expect(gitignore, contains('\ncoverage/\n'));
     });

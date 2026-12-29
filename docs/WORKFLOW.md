@@ -75,9 +75,10 @@ ci(release): رقم الإصدار يتقرأ من pubspec
 
 `ci.yml` بيشتغل على كل PR وكل دفع على `main`:
 
-1. `analyze-test` — `flutter pub get` + `flutter analyze` + `flutter test --coverage`. ده الفحص المطلوب للحماية.
-2. `format-check` — استشاري (مش بوابة) لحد ما نعمل تمريرة تنسيق واحدة لكل المشروع.
+1. `analyze-test` — `flutter pub get` + `flutter analyze` + `flutter test --concurrency=1` (بلا `--coverage`: معه ينهار الـshell بـsegfault ويعلّق الوظيفة، فلا تقرير تغطية يُرفع). ده الفحص المطلوب للحماية.
+2. `format-check` — بوابة إجبارية: `dart format --output=none --set-exit-if-changed lib test`، وأي انحراف تنسيق بيفشل الوظيفة والـPR.
 3. `repo-guard` — يمنع دخول أي ملف توقيع (`*.jks`, `key.properties`)، أي `patch-*.zip`، وأي ملف جديد أكبر من 10 ميجا في PR.
+4. `android-build` — بناء debug ثم release arm64 كبوابة تجميع Kotlin وR8 وتقليص الموارد؛ ناتجه لا يُرفع ولا يُنشر.
 
 `release-signed-apk.yml` مش بيشتغل لوحده: بيتبني بإيد من تبويب Actions، وبينتج **draft** release بس.
 
