@@ -10,6 +10,21 @@ extension MusicControllerLibrary on MusicController {
       try {
         _hub.init();
         _hub.mediaActions.listen(_onMediaAction);
+        // تنسيق التشغيل المركزي (R-06): تلاوة أو آية تملك
+        // التشغيل أو تعلن بدءها فتقف الصوتيات ويلغى
+        // استئنافها المعلّق ونية تحميلها، فلا صوتان معًا ولا
+        // استئناف وحده فوق غيرها بعد أذان أو مكالمة.
+        _hub.mediaOwnerChanges.listen((owner) {
+          if (owner == 'recitations' || owner == 'verse') {
+            unawaited(_pauseForOtherPlayback());
+          }
+        });
+        _hub.playbackIntents.listen((owner) {
+          if (owner == 'recitations' || owner == 'verse') {
+            unawaited(_pauseForOtherPlayback());
+          }
+        });
+        unawaited(_hookAudioSession());
         _bindPlayer();
         await _loadPrefs();
         await loadLibrary(restoreLast: true);

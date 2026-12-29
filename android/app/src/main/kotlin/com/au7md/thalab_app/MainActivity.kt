@@ -204,6 +204,10 @@ class MainActivity : FlutterFragmentActivity() {
                     "THALAB_MEDIA_NEXT" -> studioChannel?.invokeMethod("onMediaAction", "next")
                     "THALAB_MEDIA_REWIND" -> studioChannel?.invokeMethod("onMediaAction", "rewind")
                     "THALAB_MEDIA_FAST_FORWARD" -> studioChannel?.invokeMethod("onMediaAction", "fastForward")
+                    // مسح المستخدم إشعار الوسائط (deleteIntent): فعل
+                    // stop الموجود يصل مالك الجلسة وحده فينهيها
+                    // ويحرر الملكية بدل جلسة نشطة بلا إشعار (AUD-09).
+                    "THALAB_MEDIA_DISMISSED" -> studioChannel?.invokeMethod("onMediaAction", "stop")
                 }
             }
         }
@@ -352,6 +356,7 @@ class MainActivity : FlutterFragmentActivity() {
             addAction("THALAB_MEDIA_NEXT")
             addAction("THALAB_MEDIA_REWIND")
             addAction("THALAB_MEDIA_FAST_FORWARD")
+            addAction("THALAB_MEDIA_DISMISSED")
         }
         // NOT_EXPORTED على كل الإصدارات (ContextCompat يغطي ما قبل API 33):
         // بدونها أي تطبيق يقدر يبعت THALAB_REC_CANCEL ويلغي التسجيل.
@@ -835,7 +840,7 @@ class MainActivity : FlutterFragmentActivity() {
                                         // بديل حقيقي بدل ملف تالف.
                                         runOnUiThread {
                                             AudioStudioTools.transcodeToM4a(
-                                                this, srcPath, dstPath, startMs, endMs
+                                                this, srcPath, srcUri, dstPath, startMs, endMs
                                             ) { ok, err ->
                                                 if (ok) {
                                                     result.success(true)
@@ -856,7 +861,7 @@ class MainActivity : FlutterFragmentActivity() {
                         mode == "keep" -> {
                             // غير AAC (MP3/WAV/FLAC...): تحويل Media3 إلى M4A.
                             AudioStudioTools.transcodeToM4a(
-                                this, srcPath, dstPath, startMs, endMs
+                                this, srcPath, srcUri, dstPath, startMs, endMs
                             ) { ok, err ->
                                 if (ok) {
                                     result.success(true)
@@ -1224,6 +1229,10 @@ class MainActivity : FlutterFragmentActivity() {
             this, 25, Intent("THALAB_MEDIA_FAST_FORWARD").setPackage(packageName),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
+        val dismissedPending = PendingIntent.getBroadcast(
+            this, 26, Intent("THALAB_MEDIA_DISMISSED").setPackage(packageName),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
 
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             Notification.Builder(this, "thalab_media_channel")
@@ -1242,7 +1251,13 @@ class MainActivity : FlutterFragmentActivity() {
             .setContentText(subtitle)
             .setContentIntent(openPending)
             .setOngoing(isPlaying)
-            .setVisibility(Notification.VISIBILITY_PUBLIC)
+            // مسح الإشعار الموقوف ينهي الجلسة عند مالكها بدل
+            // تركها نشطة معلّقة (AUD-09)؛ الإلغاء البرمجي من
+            // hideMediaNotification لا يطلق deleteIntent.
+            .setDeleteIntent(dismissedPending)
+            // PRIVATE تحترم إعداد قفل الشاشة عند المستخدم؛
+            // PUBLIC كانت تفرض العنوان والغلاف دائمًا (AUD-09).
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
             .addAction(Notification.Action.Builder(android.R.drawable.ic_media_rew, ThalabLocale.pick(this, "رجوع 10 ثوانٍ", "Back 10 seconds"), rewindPending).build())
             .addAction(Notification.Action.Builder(android.R.drawable.ic_media_previous, ThalabLocale.pick(this, "السابق", "Previous"), prevPending).build())
             .addAction(Notification.Action.Builder(
@@ -1871,6 +1886,22 @@ class MainActivity : FlutterFragmentActivity() {
         mediaRecorder = null
         try { tasbihSoundPool?.release() } catch (_: Exception) {}
         tasbihSoundPool = null
+        // AUD-24: إغلاق حقيقي لا إعادة تهيئة — المشغل والمسجل
+        // يموتان مع النشاط، فلا تبقى حماية أمامية ولا إشعار
+        // وسائط/تسجيل شبحي بأزرار ميتة إن عاشت العملية بعده.
+        if (!isChangingConfigurations) {
+            try {
+                val nm = getSystemService(Context.NOTIFICATION_SERVICE)
+                    as NotificationManager
+                nm.cancel(9092)
+                nm.cancel(9091)
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "MainActivity: swallowed failure", e)
+            }
+            AudioForegroundService.stop(this, AudioForegroundService.MODE_PLAY)
+            AudioForegroundService.stop(this, AudioForegroundService.MODE_REC)
+            mediaSession?.isActive = false
+        }
         mediaSession?.release()
         // مستمع إملاء/نتيجة كاميرا معلّقة لا يعيشان بعد النشاط.
         super.onDestroy()
