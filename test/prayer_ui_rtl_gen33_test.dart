@@ -1,8 +1,6 @@
-// GEN-33 (P3): فرز RTL فيزيائي وعربي صلب في settings_map وواجهة الصلاة.
+// GEN-33 (P3): فرز RTL فيزيائي وعربي صلب في واجهة الصلاة.
 //
-// الفرز:
-// - settings_map: العربي كلمات بحث ثنائية اللغة مقصودة (لا نص واجهة)،
-//   وكل إدخال له كلمات عربية وإنجليزية معًا.
+// الفرز (خريطة الإعدادات حُذفت في M-02 فوق main الحي، فحارسها سقط معها):
 // - مدن prayer_times_ui: بيانات ثنائية اللغة تُعرض بلغة الواجهة.
 // - باقي ملفات واجهة الصلاة: لا عربي صلب في الكود (النصوص من ARB).
 // - المثبت فيزيائيًا ويُصلح: حشوتان غير متماثلتين، شيفرون أمامي خام
@@ -16,7 +14,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:thalab_app/core/settings_map.dart';
 import 'package:thalab_app/core/ui_kit.dart';
 import 'package:thalab_app/features/rafiq/prayer_times_ui.dart';
 
@@ -31,24 +28,6 @@ List<String> _codeLines(String path) =>
 
 void main() {
   group('GEN-33 عربي صلب: فرز سليم لا يُمس', () {
-    test('كل إدخال settings_map له كلمات بحث عربية وإنجليزية معًا', () {
-      final arabic = RegExp(r'[\u0600-\u06FF]');
-      final latin = RegExp(r'[A-Za-z]');
-      expect(kSettingsMap, isNotEmpty);
-      for (final e in kSettingsMap) {
-        expect(
-          e.keywords.any(arabic.hasMatch),
-          isTrue,
-          reason: '${e.id} بلا كلمة بحث عربية',
-        );
-        expect(
-          e.keywords.any(latin.hasMatch),
-          isTrue,
-          reason: '${e.id} بلا كلمة بحث إنجليزية',
-        );
-      }
-    });
-
     test('كل مدينة أوفلاين لها اسم وبلد بالعربية والإنجليزية معًا', () {
       final arabic = RegExp(r'[\u0600-\u06FF]');
       expect(offlineCityPresets, isNotEmpty);
