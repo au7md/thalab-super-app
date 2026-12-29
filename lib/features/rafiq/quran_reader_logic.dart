@@ -181,6 +181,27 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                     height: 1.7,
                   ),
                 ),
+                const SizedBox(height: 8),
+                Text(
+                  key: const Key('mushaf_download_dialog_size'),
+                  _uiDigits(
+                    context,
+                    l10n.mushafDownloadApproxSize(
+                      mushafFormatSize(
+                        l10n,
+                        mushafApproxDownloadBytes(
+                          604 - _localPages.length.clamp(0, 604),
+                        ),
+                      ),
+                    ),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _readerMuted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
                 const SizedBox(height: 18),
                 FilledButton.icon(
                   style: FilledButton.styleFrom(
