@@ -152,7 +152,7 @@ void main() {
       expect(r.skippedCount, 0);
       expect(
         r.content,
-        '#EXTM3U\n'
+        '\uFEFF#EXTM3U\n'
         '#PLAYLIST:سفر\n'
         '#EXTINF:-1,تسجيل\n'
         '/data/files/rec.m4a\n'
@@ -191,7 +191,42 @@ void main() {
         ids: ['3'],
         library: [track('3', '/a/y.mp3')],
       );
-      expect(r.content, '#EXTM3U\n#EXTINF:-1,y.mp3\n/a/y.mp3\n');
+      expect(r.content, '\uFEFF#EXTM3U\n#EXTINF:-1,y.mp3\n/a/y.mp3\n');
+    });
+
+    test('التصدير M3U8: BOM في أول بايتات UTF-8 والعربي ينجو ذهابًا وعودة', () {
+      final r = buildM3uExport(
+        playlistName: 'سفر',
+        ids: ['1'],
+        library: library,
+      );
+      expect(utf8.encode(r.content).take(3), [0xEF, 0xBB, 0xBF]);
+      final parsed = parseM3u(decodeM3uBytes(utf8.encode(r.content)));
+      expect(parsed.playlistName, 'سفر');
+      expect(parsed.entries.single.title, 'فنان - أولى');
+      expect(
+        parsed.entries.single.location,
+        '/storage/emulated/0/Music/one.mp3',
+      );
+    });
+
+    test('نسبة مئوية حرفية في مسار مطلق تنجو: ‎%20‎ ليست مسافة', () {
+      final pctLibrary = [
+        track('pct', '/storage/emulated/0/Music/100%20song.mp3'),
+        track('space', '/storage/emulated/0/Music/100 song.mp3'),
+      ];
+      final exported = buildM3uExport(
+        playlistName: 'ق',
+        ids: ['pct', 'space'],
+        library: pctLibrary,
+      );
+      final match = matchM3uEntries(
+        parseM3u(exported.content).entries,
+        pctLibrary,
+      );
+      expect(match.matchedIds, ['pct', 'space']);
+      expect(match.ambiguousLocations, isEmpty);
+      expect(match.unmatchedLocations, isEmpty);
     });
 
     test('ذهاب وعودة: تصدير ثم استيراد على نفس المكتبة يطابق الكل', () {
@@ -292,6 +327,28 @@ void main() {
       },
     );
 
+    test('مسار مطلق لا يُفكّ ترميزه النسبي، والنسبي المرمّز يُفكّ', () {
+      final pctLibrary = [
+        track('pct', '/storage/emulated/0/Music/100%20song.mp3'),
+        track('space', '/storage/emulated/0/Music/100 song.mp3'),
+      ];
+      M3uMatchResult m(String c) =>
+          matchM3uEntries(parseM3u(c).entries, pctLibrary);
+      // مطلق حرفي: ‎%20‎ جزء من اسم الملف لا ترميز لمسافة.
+      expect(m('/storage/emulated/0/Music/100%20song.mp3\n').matchedIds, [
+        'pct',
+      ]);
+      expect(
+        m(
+          r'C:\Music\100%20song.mp3'
+          '\n',
+        ).matchedIds,
+        ['pct'],
+      );
+      // نسبي مرمّز من مصدِّر آخر: يُفكّ فيقابل ملف المسافة.
+      expect(m('Music/100%20song.mp3\n').matchedIds, ['space']);
+    });
+
     test('مكتبة فارغة: الكل غير مطابَق بلا انهيار', () {
       final r = matchM3uEntries(parseM3u('/a/one.mp3\n').entries, const []);
       expect(r.unmatchedLocations, ['/a/one.mp3']);
@@ -342,13 +399,13 @@ void main() {
       expect(uniquePlaylistName({'مستوردة': []}, '', 'مستوردة'), 'مستوردة (2)');
     });
 
-    test('اسم ملف التصدير آمن وبسقف طول وبلاحقة m3u', () {
-      expect(m3uFileNameFor('سفر/صيف: 2026'), 'سفر صيف 2026.m3u');
-      expect(m3uFileNameFor('...'), 'playlist.m3u');
-      expect(m3uFileNameFor(''), 'playlist.m3u');
+    test('اسم ملف التصدير آمن وبسقف طول وبلاحقة m3u8', () {
+      expect(m3uFileNameFor('سفر/صيف: 2026'), 'سفر صيف 2026.m3u8');
+      expect(m3uFileNameFor('...'), 'playlist.m3u8');
+      expect(m3uFileNameFor(''), 'playlist.m3u8');
       final long = m3uFileNameFor('أ' * 200);
-      expect(long.runes.length, 84); // 80 + ‎.m3u‎
-      expect(long.endsWith('.m3u'), isTrue);
+      expect(long.runes.length, 85); // 80 + ‎.m3u8‎
+      expect(long.endsWith('.m3u8'), isTrue);
     });
   });
 }

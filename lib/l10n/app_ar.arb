@@ -974,6 +974,9 @@
   "notifBatteryOn": "مستثنى — النظام مش هيوقف الأذان لتوفير البطارية",
   "notifBatteryOff": "غير مستثنى — بعض الهواتف توقف التطبيق في الخلفية وتفوّت الأذان",
   "notifBatteryButton": "الاستثناء من توفير البطارية",
+  "notifAutoStartTitle": "التشغيل التلقائي (ColorOS)",
+  "notifAutoStartSub": "أوبو وريلمي قد يوقفان التطبيق في الخلفية فيفوّت الأذان — فعّل السماح بالتشغيل التلقائي للثعلب ثم ارجع.",
+  "notifAutoStartButton": "فتح إعدادات التشغيل التلقائي",
   "notifFullScreenTitle": "شاشة الأذان الكاملة",
   "notifFullScreenOff": "مقفولة — الأذان هيوصل بتنبيه عالٍ بس، من غير ما الشاشة تفتح فوق القفل في وقته",
   "notifFullScreenButton": "السماح بشاشة الأذان الكاملة",
@@ -1487,6 +1490,8 @@
   "videoStudioAudioFailed": "تعذّر استخراج الصوت",
   "videoStudioExportFailed": "تعذّر إتمام العملية",
   "videoStudioExportCancelled": "تم إلغاء التصدير",
+  "videoStudioNoSpace": "لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا",
+  "videoStudioExportTimeout": "استغرق التصدير وقتًا طويلًا فتم إيقافه، حاول مجددًا بمقطع أقصر",
   "videoStudioDiscardTitle": "تجاهل التعديلات؟",
   "videoStudioDiscardBody": "لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.",
   "videoStudioKeepEditing": "متابعة التعديل",
@@ -2965,6 +2970,23 @@
     "placeholders": {
       "count": {
         "type": "int"
+      }
+    }
+  },
+  "mushafDownloadApproxSize": "الحجم التقريبي للناقص: {size}",
+  "@mushafDownloadApproxSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafDownloadCancelled": "أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.",
+  "mushafDownloadNoSpace": "المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا {size}. حرّر مساحة ثم أعد المحاولة.",
+  "@mushafDownloadNoSpace": {
+    "placeholders": {
+      "size": {
+        "type": "String"
       }
     }
   },
@@ -4601,6 +4623,7 @@
   "notifRafiqiDailySub": "رسالة صباحية هادئة",
   "notifQuietHours": "ساعات الهدوء",
   "notifQuietSub": "الأذان مستثنى دائمًا",
+  "notifQuietLongWindowWarning": "بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا",
   "notifFajrSpecial": "تنبيه فجر خاص",
   "notifFajrSpecialSub": "تكرار التنبيه بعد ٥ دقائق مع اهتزاز",
   "notifFajrPreTitle": "منبه قبل الفجر",

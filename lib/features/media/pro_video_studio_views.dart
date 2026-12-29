@@ -63,7 +63,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
               ),
               const SizedBox(height: 10),
               TextButton(
-                onPressed: _cancelRequested ? null : _cancelExport,
+                onPressed: (_cancelRequested || _saving) ? null : _cancelExport,
                 child: Text(
                   l10n.commonCancel,
                   style: TextStyle(
@@ -78,7 +78,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
     );
   }
 
-  Widget _buildEditor(double currentPosSec) {
+  Widget _buildEditor() {
     final l10n = AppLocalizations.of(context);
     return Column(
       children: [
@@ -125,50 +125,55 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
         ),
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 4),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-            children: [
-              Text(
-                '\u200E${_fmtSec(currentPosSec)} \u200E/ \u200E${_fmtSec(_totalSec)}',
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              IconButton(
-                tooltip: _controller.value.isPlaying
-                    ? l10n.videoStudioPause
-                    : l10n.videoStudioPlay,
-                icon: Icon(
-                  _controller.value.isPlaying
-                      ? Icons.pause_circle_filled_rounded
-                      : Icons.play_circle_filled_rounded,
-                  color: Colors.white,
-                  size: 36,
+          // الساعة وأيقونة التشغيل وحدهما يتبعان نبضة الموضع؛
+          // عزلهما يمنع إعادة بناء الشاشة كل 100ms (GEN-18).
+          child: ValueListenableBuilder<VideoPlayerValue>(
+            valueListenable: _controller,
+            builder: (context, value, _) => Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  '\u200E${_fmtSec((value.position.inMilliseconds / 1000.0).clamp(0.0, _totalSec))} \u200E/ \u200E${_fmtSec(_totalSec)}',
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
                 ),
-                onPressed: () {
-                  if (_controller.value.isPlaying) {
-                    _userPaused = true;
-                    _controller.pause();
-                  } else {
+                IconButton(
+                  tooltip: value.isPlaying
+                      ? l10n.videoStudioPause
+                      : l10n.videoStudioPlay,
+                  icon: Icon(
+                    value.isPlaying
+                        ? Icons.pause_circle_filled_rounded
+                        : Icons.play_circle_filled_rounded,
+                    color: Colors.white,
+                    size: 36,
+                  ),
+                  onPressed: () {
+                    if (_controller.value.isPlaying) {
+                      _userPaused = true;
+                      _controller.pause();
+                    } else {
+                      _userPaused = false;
+                      _controller.play();
+                    }
+                  },
+                ),
+                IconButton(
+                  tooltip: l10n.videoStudioRestartSelection,
+                  icon: const Icon(
+                    Icons.replay_rounded,
+                    color: Colors.white70,
+                    size: 22,
+                  ),
+                  onPressed: () {
                     _userPaused = false;
+                    _controller.seekTo(
+                      Duration(milliseconds: (_startSec * 1000).toInt()),
+                    );
                     _controller.play();
-                  }
-                },
-              ),
-              IconButton(
-                tooltip: l10n.videoStudioRestartSelection,
-                icon: const Icon(
-                  Icons.replay_rounded,
-                  color: Colors.white70,
-                  size: 22,
+                  },
                 ),
-                onPressed: () {
-                  _userPaused = false;
-                  _controller.seekTo(
-                    Duration(milliseconds: (_startSec * 1000).toInt()),
-                  );
-                  _controller.play();
-                },
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         Container(
@@ -213,8 +218,6 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
 
   List<Widget> _trimTools() {
     final l10n = AppLocalizations.of(context);
-    final currentPosSec = (_controller.value.position.inMilliseconds / 1000.0)
-        .clamp(0.0, _totalSec);
     return [
       Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -239,45 +242,53 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
         ],
       ),
       const SizedBox(height: 12),
-      _FilmstripTimelineTrimmer(
-        startHandleLabel: l10n.videoStudioTrimStartHandle,
-        endHandleLabel: l10n.videoStudioTrimEndHandle,
-        totalSeconds: _totalSec,
-        startSeconds: _startSec,
-        endSeconds: _endSec,
-        currentSeconds: currentPosSec,
-        onChanged: (newStart, newEnd, {bool endHandle = false}) {
-          setState(() {
-            _startSec = newStart;
-            _endSec = newEnd;
-          });
-          // مقبض النهاية يعاين إطار النهاية (مع إيقاف حتى لا يقفز
-          // التكرار للبداية)، ومقبض البداية يعاين البداية. البحث
-          // مخنوق 120ms مع بحث أخير مضمون عند توقف السحب.
-          if (endHandle && _controller.value.isPlaying) {
-            _userPaused = true;
-            _controller.pause();
-          }
-          final target = endHandle
-              ? (newEnd - 0.05).clamp(newStart, _totalSec)
-              : newStart;
-          void seek() {
-            _lastTrimSeek = DateTime.now();
-            if (mounted && _controllerCreated) {
-              _controller.seekTo(
-                Duration(milliseconds: (target * 1000).round()),
-              );
+      // رأس التشغيل وحده يتبع نبضة الموضع؛ المقبضان من حالة
+      // الشاشة ويصلان عبر إعادة بناء _trimTools عند السحب.
+      ValueListenableBuilder<VideoPlayerValue>(
+        valueListenable: _controller,
+        builder: (context, value, _) => _FilmstripTimelineTrimmer(
+          startHandleLabel: l10n.videoStudioTrimStartHandle,
+          endHandleLabel: l10n.videoStudioTrimEndHandle,
+          totalSeconds: _totalSec,
+          startSeconds: _startSec,
+          endSeconds: _endSec,
+          currentSeconds: (value.position.inMilliseconds / 1000.0).clamp(
+            0.0,
+            _totalSec,
+          ),
+          onChanged: (newStart, newEnd, {bool endHandle = false}) {
+            setState(() {
+              _startSec = newStart;
+              _endSec = newEnd;
+            });
+            // مقبض النهاية يعاين إطار النهاية (مع إيقاف حتى لا يقفز
+            // التكرار للبداية)، ومقبض البداية يعاين البداية. البحث
+            // مخنوق 120ms مع بحث أخير مضمون عند توقف السحب.
+            if (endHandle && _controller.value.isPlaying) {
+              _userPaused = true;
+              _controller.pause();
             }
-          }
+            final target = endHandle
+                ? (newEnd - 0.05).clamp(newStart, _totalSec)
+                : newStart;
+            void seek() {
+              _lastTrimSeek = DateTime.now();
+              if (mounted && _controllerCreated) {
+                _controller.seekTo(
+                  Duration(milliseconds: (target * 1000).round()),
+                );
+              }
+            }
 
-          _trimSeekTimer?.cancel();
-          if (DateTime.now().difference(_lastTrimSeek) >=
-              const Duration(milliseconds: 120)) {
-            seek();
-          } else {
-            _trimSeekTimer = Timer(const Duration(milliseconds: 130), seek);
-          }
-        },
+            _trimSeekTimer?.cancel();
+            if (DateTime.now().difference(_lastTrimSeek) >=
+                const Duration(milliseconds: 120)) {
+              seek();
+            } else {
+              _trimSeekTimer = Timer(const Duration(milliseconds: 130), seek);
+            }
+          },
+        ),
       ),
       const SizedBox(height: 14),
       SizedBox(

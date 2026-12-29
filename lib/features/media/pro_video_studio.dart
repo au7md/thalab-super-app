@@ -30,6 +30,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   DateTime _lastTrimSeek = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _trimSeekTimer;
   bool _cancelRequested = false;
+  // مرحلة الحفظ الفعلي بعد المعالجة: الإلغاء فيها لا يمنع شيئًا،
+  // فيُعطّل زرّه بدل وهم المستخدم أنه ألغى ثم يُحفظ الفيديو.
+  bool _saving = false;
   bool _loopSeeking = false;
   double _progress = 0;
   String _exportLabel = '';
@@ -118,7 +121,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         _loopSeeking = true;
         _controller.seekTo(Duration(milliseconds: (_startSec * 1000).round()));
       }
-      setState(() {});
+      // لا setState هنا: نبضة الموضع كل 100ms كانت تعيد بناء
+      // الشاشة كلها، والمعروض منها (ساعة/أيقونة/رأس تشغيل/دوّارة
+      // تخزين) معزول بـValueListenableBuilder على المتحكم (GEN-18).
     });
     setState(() {
       _totalSec = secs;
@@ -238,47 +243,87 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     required bool audioOnly,
   }) async {
     final l10n = AppLocalizations.of(context);
+    final range = VideoStudioLogic.normalizeTrim(
+      start: _startSec,
+      end: _endSec,
+      total: _totalSec,
+    );
+    final crop = (!audioOnly && !_cropIsFull)
+        ? [
+            _videoCropRect.left,
+            _videoCropRect.top,
+            _videoCropRect.right,
+            _videoCropRect.bottom,
+          ]
+        : null;
+    final clipSeconds = range.end - range.start;
+    // GAL-14: تقدير حجم الناتج يذهب للـ native ليفحصه ضد المساحة
+    // الحرة قبل البدء؛ حجم مصدر غير مقروء يُقدَّر من المدة.
+    var sourceBytes = 0;
     try {
-      final range = VideoStudioLogic.normalizeTrim(
-        start: _startSec,
-        end: _endSec,
-        total: _totalSec,
-      );
-      final crop = (!audioOnly && !_cropIsFull)
-          ? [
-              _videoCropRect.left,
-              _videoCropRect.top,
-              _videoCropRect.right,
-              _videoCropRect.bottom,
-            ]
-          : null;
-      final path = await _videoEditChannel.invokeMethod<String>('trim', {
-        'input': widget.videoFile.path,
-        'output': outputPath,
-        'startMs': (range.start * 1000).round(),
-        'endMs': (range.end * 1000).round(),
-        'audioOnly': audioOnly,
-        'quarter': audioOnly ? 0 : _quarter,
-        'flip': audioOnly ? false : _flipVideoH,
-        'crop': crop,
-      });
-      return (path: path, cancelled: false);
-    } on PlatformException catch (e) {
-      if (e.code == 'cancelled') return (path: null, cancelled: true);
-      debugPrint('studio native trim: ${e.code} ${e.message}');
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.videoStudioExportFailed)));
-      }
-      return (path: null, cancelled: false);
+      sourceBytes = await widget.videoFile.length();
     } catch (e) {
-      debugPrint('studio native trim: $e');
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text(l10n.videoStudioExportFailed)));
+      debugPrint('studio source size: $e');
+    }
+    final requiredBytes = VideoStudioLogic.requiredExportBytes(
+      sourceBytes: sourceBytes,
+      clipSeconds: clipSeconds,
+      totalSeconds: _totalSec,
+      audioOnly: audioOnly,
+    );
+    Future<({String? path, bool cancelled})> invoke() async {
+      try {
+        final path = await _videoEditChannel.invokeMethod<String>('trim', {
+          'input': widget.videoFile.path,
+          'output': outputPath,
+          'startMs': (range.start * 1000).round(),
+          'endMs': (range.end * 1000).round(),
+          'audioOnly': audioOnly,
+          'quarter': audioOnly ? 0 : _quarter,
+          'flip': audioOnly ? false : _flipVideoH,
+          'crop': crop,
+          'requiredBytes': requiredBytes,
+        });
+        return (path: path, cancelled: false);
+      } on PlatformException catch (e) {
+        if (e.code == 'cancelled') return (path: null, cancelled: true);
+        debugPrint('studio native trim: ${e.code} ${e.message}');
+        _showSnack(
+          e.code == 'no_space'
+              ? l10n.videoStudioNoSpace
+              : l10n.videoStudioExportFailed,
+        );
+        return (path: null, cancelled: false);
+      } catch (e) {
+        debugPrint('studio native trim: $e');
+        _showSnack(l10n.videoStudioExportFailed);
+        return (path: null, cancelled: false);
       }
+    }
+
+    try {
+      // GAL-14: مهلة متناسبة مع المقطع؛ Transformer معلّق لا يترك
+      // طبقة المعالجة للأبد. الاستدعاء الداخلي يبتلع نتيجته المتأخرة
+      // (إلغاء ما بعد المهلة) فلا خطأ غير مُعالج.
+      return await invoke().timeout(
+        VideoStudioLogic.exportTimeout(
+          clipSeconds: clipSeconds,
+          audioOnly: audioOnly,
+        ),
+      );
+    } on TimeoutException {
+      try {
+        await _videoEditChannel.invokeMethod('cancel');
+      } catch (e) {
+        ErrorLog.instance.record(
+          'media: video timeout cancel failed',
+          StackTrace.current,
+          kind: 'media',
+          where: 'media:video-export-timeout-cancel',
+          errorType: '${e.runtimeType}',
+        );
+      }
+      _showSnack(l10n.videoStudioExportTimeout);
       return (path: null, cancelled: false);
     }
   }
@@ -336,6 +381,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     setState(() {
       _exporting = true;
       _cancelRequested = false;
+      _saving = false;
       _progress = 0;
       _exportLabel = label;
     });
@@ -389,6 +435,9 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
         _showSnack(l10n.videoStudioExportCancelled);
         return;
       }
+      // فحص أخير فوق، ومن هنا الحفظ جارٍ فعلًا: تعطيل الإلغاء
+      // حتى لا يُضغط بلا أثر ثم يظهر «تم الحفظ» رغم الضغطة.
+      if (mounted) setState(() => _saving = true);
       final saved = await PhotoManager.editor.saveVideo(
         tmpFile!,
         title: name,
@@ -404,7 +453,12 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       _showSnack(l10n.videoStudioSaveFailed);
     } finally {
       await _deleteQuietly(tmpFile);
-      if (mounted) setState(() => _exporting = false);
+      if (mounted) {
+        setState(() {
+          _exporting = false;
+          _saving = false;
+        });
+      }
     }
   }
 
@@ -466,7 +520,7 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   }
 
   Future<void> _cancelExport() async {
-    if (_cancelRequested) return;
+    if (_cancelRequested || _saving) return;
     setState(() => _cancelRequested = true);
     try {
       await _videoEditChannel.invokeMethod('cancel');
@@ -540,12 +594,6 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final currentPosSec = _ready
-        ? (_controller.value.position.inMilliseconds / 1000.0).clamp(
-            0.0,
-            _totalSec,
-          )
-        : 0.0;
 
     return PopScope(
       // أثناء التصدير الرجوع ممنوع: الإلغاء من طبقة التصدير فقط،
@@ -624,25 +672,30 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
                       color: ThalabPalette.accent(context),
                     ),
                   )
-                : _buildEditor(currentPosSec),
-            if (_ready && _controllerCreated && _controller.value.isBuffering)
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.all(14),
-                  decoration: BoxDecoration(
-                    color: Colors.black.withValues(alpha: 0.62),
-                    shape: BoxShape.circle,
-                    border: Border.all(color: Colors.white12),
-                  ),
-                  child: SizedBox(
-                    width: 26,
-                    height: 26,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2.5,
-                      color: ThalabPalette.accent(context),
-                    ),
-                  ),
-                ),
+                : _buildEditor(),
+            if (_ready && _controllerCreated)
+              ValueListenableBuilder<VideoPlayerValue>(
+                valueListenable: _controller,
+                builder: (context, value, _) => value.isBuffering
+                    ? Center(
+                        child: Container(
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(
+                            color: Colors.black.withValues(alpha: 0.62),
+                            shape: BoxShape.circle,
+                            border: Border.all(color: Colors.white12),
+                          ),
+                          child: SizedBox(
+                            width: 26,
+                            height: 26,
+                            child: CircularProgressIndicator(
+                              strokeWidth: 2.5,
+                              color: ThalabPalette.accent(context),
+                            ),
+                          ),
+                        ),
+                      )
+                    : const SizedBox.shrink(),
               ),
             if (_exporting) _exportOverlay(),
           ],

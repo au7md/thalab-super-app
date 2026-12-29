@@ -296,6 +296,21 @@ class MainActivity : FlutterFragmentActivity() {
                 }
             }
 
+        // المساحة الحرة على تخزين التطبيق (R-05): بوابة ما
+        // قبل تنزيل المصحف، من مجلد التطبيق نفسه بلا إذن.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/storage")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "freeBytes") {
+                    try {
+                        result.success(StatFs(filesDir.path).availableBytes)
+                    } catch (e: Exception) {
+                        result.error("statfs_failed", e.message, null)
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
+
         // إبقاء الشاشة مستيقظة لشاشة القبلة فقط (FLAG_KEEP_SCREEN_ON):
         // علم نافذة بلا إذن WAKE_LOCK، ويُطفأ من Dart عند مغادرة
         // الشاشة/الخلفية، وهنا أيضًا عند تدمير النشاط احتياطًا.
@@ -1457,25 +1472,58 @@ class MainActivity : FlutterFragmentActivity() {
                     put(MediaStore.Audio.Media.MIME_TYPE, mime)
                     put(MediaStore.Audio.Media.RELATIVE_PATH, "${Environment.DIRECTORY_MUSIC}/$safeSubFolder")
                     put(MediaStore.Audio.Media.IS_MUSIC, 1)
+                    // معلّق حتى تكتمل الكتابة: بلا هذا يرى غيرنا
+                    // ملفًا جزئيًا أثناء النسخ، وموت العملية يتركه
+                    // منشورًا ناقصًا في مكتبة الجهاز.
+                    put(MediaStore.Audio.Media.IS_PENDING, 1)
                 }
                 val uri = contentResolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
                     ?: return ""
                 try {
                     val out = contentResolver.openOutputStream(uri) ?: throw IllegalStateException("no output stream")
-                    out.use { o -> FileInputStream(srcFile).use { input -> input.copyTo(o) } }
+                    val copied = out.use { o -> FileInputStream(srcFile).use { input -> input.copyTo(o) } }
+                    if (copied != srcFile.length()) {
+                        throw IllegalStateException("short copy: $copied/${srcFile.length()}")
+                    }
+                    // النشر بعد اكتمال الكتابة فقط، وفشله فشل
+                    // التصدير كله لا نجاح لملف لا يراه أحد.
+                    val publish = ContentValues().apply {
+                        put(MediaStore.Audio.Media.IS_PENDING, 0)
+                    }
+                    val updated = contentResolver.update(uri, publish, null, null)
+                    if (updated == 0) throw IllegalStateException("publish failed")
                 } catch (e: Exception) {
                     try { contentResolver.delete(uri, null, null) } catch (_: Exception) {}
                     throw e
                 }
-                // الاسم الفعلي قد يختلف عند التصادم (النظام يضيف (1))،
-                // فنقرأه من النظام بدل ادّعاء الاسم المطلوب.
-                var actualName = cleanName
-                contentResolver.query(uri, arrayOf(MediaStore.Audio.Media.DISPLAY_NAME), null, null, null)?.use { c ->
+                // الاسم والمسار الفعليان قد يختلفان عند التصادم
+                // (النظام يضيف (1))، فنقرأهما من النظام بدل ادّعاء
+                // المطلوبين: السقوط للمطلوب قد يشير لملف قديم.
+                var actualName: String? = null
+                var actualRelPath: String? = null
+                contentResolver.query(
+                    uri,
+                    arrayOf(
+                        MediaStore.Audio.Media.DISPLAY_NAME,
+                        MediaStore.Audio.Media.RELATIVE_PATH
+                    ),
+                    null, null, null
+                )?.use { c ->
                     if (c.moveToFirst()) {
-                        c.getString(0)?.takeIf { it.isNotEmpty() }?.let { actualName = it }
+                        actualName = c.getString(0)
+                        actualRelPath = c.getString(1)
                     }
                 }
-                "${Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)}/$safeSubFolder/$actualName"
+                if (actualName.isNullOrEmpty()) {
+                    try { contentResolver.delete(uri, null, null) } catch (_: Exception) {}
+                    return ""
+                }
+                val rel = actualRelPath?.trim('/')?.takeIf { it.isNotEmpty() }
+                    ?: "${Environment.DIRECTORY_MUSIC}/$safeSubFolder"
+                val storageRoot = Environment
+                    .getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC)
+                    .parent
+                "$storageRoot/$rel/$actualName"
             } else {
                 val dir = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), safeSubFolder)
                 if (!dir.exists()) dir.mkdirs()
@@ -1486,7 +1534,17 @@ class MainActivity : FlutterFragmentActivity() {
                     dst = File(dir, "${cleanName.substringBeforeLast('.')} ($n).${cleanName.substringAfterLast('.')}")
                     n++
                 }
-                srcFile.copyTo(dst, overwrite = false)
+                // فشل النسخ أو قصره لا يترك ملفًا جزئيًا في Music
+                // يظهر ناقصًا ويصدم التصدير التالي باسم (1).
+                try {
+                    srcFile.copyTo(dst, overwrite = false)
+                    if (dst.length() != srcFile.length()) {
+                        throw IllegalStateException("short copy")
+                    }
+                } catch (e: Exception) {
+                    try { dst.delete() } catch (_: Exception) {}
+                    throw e
+                }
                 dst.absolutePath
             }
         } catch (e: Exception) {

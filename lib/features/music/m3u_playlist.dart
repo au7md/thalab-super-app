@@ -458,7 +458,9 @@ String _basename(String path) {
   return idx < 0 ? normalized : normalized.substring(idx + 1);
 }
 
-/// بناء محتوى M3U لقائمة: ‎#EXTM3U‎ ثم ‎#PLAYLIST‎ ثم لكل مقطع
+/// بناء محتوى M3U8 لقائمة: BOM ثم ‎#EXTM3U‎ ثم ‎#PLAYLIST‎ ثم لكل مقطع
+/// — الـBOM مع لاحقة ‎.m3u8‎ يعلنان UTF-8 صراحةً فلا تتشوّه العناوين
+/// العربية عند مشغّلات تقرأ ‎.m3u‎ بترميز محلي قديم.
 /// ‎#EXTINF:<مدة أو -1>,<فنان - عنوان>‎ ومساره المطلق كما هو على
 /// هذا الجهاز. [ids] ترتيب القائمة، و[library] مقاطع المكتبة
 /// الحالية؛ معرّف غير موجود فيها يُعدّ متخطّى ولا يُخترع له مسار.
@@ -468,7 +470,7 @@ M3uExportResult buildM3uExport({
   required List<M3uTrackRef> library,
 }) {
   final byId = <String, M3uTrackRef>{for (final t in library) t.id: t};
-  final buf = StringBuffer('#EXTM3U\n');
+  final buf = StringBuffer('\uFEFF#EXTM3U\n');
   final name = _oneLine(playlistName);
   if (name.isNotEmpty) buf.writeln('#PLAYLIST:$name');
   var exported = 0;
@@ -502,8 +504,12 @@ M3uExportResult buildM3uExport({
 /// أو حرف محرك ويندوز — المسار النسبي من جهاز آخر يُطابَق بلاحقته.
 List<String> _pathSegments(String path) {
   var p = path.trim().replaceAll('\\', '/');
-  // مسار مرمّز بالنسبة المئوية بلا مخطط: جرّب فكّه، وإن فشل أبقِه.
-  if (p.contains('%')) {
+  // المسار المطلق حرفي كما كتبه مصدِّره (وتصديرنا مطلق دائمًا):
+  // لا فكّ ترميز نسبي له، وإلا صدم ملفٌ اسمه الحرفي «100%20song»
+  // ملفَ «100 song» وضاع في الالتباس. الفكّ للنسبي فقط، حيث
+  // مصدِّرات أخرى ترمّز فعلًا؛ وإن فشل الفكّ أبقِ المسار كما هو.
+  final isAbsolute = p.startsWith('/') || RegExp(r'^[A-Za-z]:').hasMatch(p);
+  if (!isAbsolute && p.contains('%')) {
     try {
       p = Uri.decodeComponent(p);
     } catch (e) {
@@ -809,7 +815,7 @@ String? applyM3uImport(
 }
 
 /// اسم ملف آمن للتصدير من اسم القائمة: بلا رموز مسارات/نظام،
-/// بسقف طول، وبلاحقة ‎.m3u‎ دائمًا.
+/// بسقف طول، وبلاحقة ‎.m3u8‎ دائمًا (المحتوى UTF-8 بـBOM).
 String m3uFileNameFor(String playlistName) {
   var base = playlistName
       .replaceAll(RegExp(r'[\\/:*?"<>|\u0000-\u001F]'), ' ')
@@ -822,5 +828,5 @@ String m3uFileNameFor(String playlistName) {
     base = String.fromCharCodes(runes.take(80)).trim();
   }
   if (base.isEmpty) base = 'playlist';
-  return '$base.m3u';
+  return '$base.m3u8';
 }

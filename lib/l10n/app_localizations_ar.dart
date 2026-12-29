@@ -1576,6 +1576,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifBatteryButton => 'الاستثناء من توفير البطارية';
 
   @override
+  String get notifAutoStartTitle => 'التشغيل التلقائي (ColorOS)';
+
+  @override
+  String get notifAutoStartSub =>
+      'أوبو وريلمي قد يوقفان التطبيق في الخلفية فيفوّت الأذان — فعّل السماح بالتشغيل التلقائي للثعلب ثم ارجع.';
+
+  @override
+  String get notifAutoStartButton => 'فتح إعدادات التشغيل التلقائي';
+
+  @override
   String get notifFullScreenTitle => 'شاشة الأذان الكاملة';
 
   @override
@@ -2409,6 +2419,14 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get videoStudioExportCancelled => 'تم إلغاء التصدير';
+
+  @override
+  String get videoStudioNoSpace =>
+      'لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا';
+
+  @override
+  String get videoStudioExportTimeout =>
+      'استغرق التصدير وقتًا طويلًا فتم إيقافه، حاول مجددًا بمقطع أقصر';
 
   @override
   String get videoStudioDiscardTitle => 'تجاهل التعديلات؟';
@@ -4610,6 +4628,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mushafDownloadPartial(int count) {
     return 'تعذّر تنزيل $count صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.';
+  }
+
+  @override
+  String mushafDownloadApproxSize(String size) {
+    return 'الحجم التقريبي للناقص: $size';
+  }
+
+  @override
+  String get mushafDownloadCancelled =>
+      'أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.';
+
+  @override
+  String mushafDownloadNoSpace(String size) {
+    return 'المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا $size. حرّر مساحة ثم أعد المحاولة.';
   }
 
   @override
@@ -7057,6 +7089,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get notifQuietSub => 'الأذان مستثنى دائمًا';
+
+  @override
+  String get notifQuietLongWindowWarning =>
+      'بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا';
 
   @override
   String get notifFajrSpecial => 'تنبيه فجر خاص';

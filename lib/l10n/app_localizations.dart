@@ -2855,6 +2855,24 @@ abstract class AppLocalizations {
   /// **'الاستثناء من توفير البطارية'**
   String get notifBatteryButton;
 
+  /// No description provided for @notifAutoStartTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'التشغيل التلقائي (ColorOS)'**
+  String get notifAutoStartTitle;
+
+  /// No description provided for @notifAutoStartSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'أوبو وريلمي قد يوقفان التطبيق في الخلفية فيفوّت الأذان — فعّل السماح بالتشغيل التلقائي للثعلب ثم ارجع.'**
+  String get notifAutoStartSub;
+
+  /// No description provided for @notifAutoStartButton.
+  ///
+  /// In ar, this message translates to:
+  /// **'فتح إعدادات التشغيل التلقائي'**
+  String get notifAutoStartButton;
+
   /// No description provided for @notifFullScreenTitle.
   ///
   /// In ar, this message translates to:
@@ -4269,6 +4287,18 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم إلغاء التصدير'**
   String get videoStudioExportCancelled;
+
+  /// No description provided for @videoStudioNoSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا'**
+  String get videoStudioNoSpace;
+
+  /// No description provided for @videoStudioExportTimeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'استغرق التصدير وقتًا طويلًا فتم إيقافه، حاول مجددًا بمقطع أقصر'**
+  String get videoStudioExportTimeout;
 
   /// No description provided for @videoStudioDiscardTitle.
   ///
@@ -8038,6 +8068,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'**
   String mushafDownloadPartial(int count);
+
+  /// No description provided for @mushafDownloadApproxSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم التقريبي للناقص: {size}'**
+  String mushafDownloadApproxSize(String size);
+
+  /// No description provided for @mushafDownloadCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.'**
+  String get mushafDownloadCancelled;
+
+  /// No description provided for @mushafDownloadNoSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا {size}. حرّر مساحة ثم أعد المحاولة.'**
+  String mushafDownloadNoSpace(String size);
 
   /// No description provided for @mushafFilterFavorites.
   ///
@@ -12100,6 +12148,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الأذان مستثنى دائمًا'**
   String get notifQuietSub;
+
+  /// No description provided for @notifQuietLongWindowWarning.
+  ///
+  /// In ar, this message translates to:
+  /// **'بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا'**
+  String get notifQuietLongWindowWarning;
 
   /// No description provided for @notifFajrSpecial.
   ///

@@ -1586,6 +1586,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBatteryButton => 'Exempt from battery saving';
 
   @override
+  String get notifAutoStartTitle => 'Auto-start (ColorOS)';
+
+  @override
+  String get notifAutoStartSub =>
+      'Oppo and Realme may stop the app in the background and miss the adhan — allow auto-start for Thalab, then come back.';
+
+  @override
+  String get notifAutoStartButton => 'Open auto-start settings';
+
+  @override
   String get notifFullScreenTitle => 'Full-screen adhan';
 
   @override
@@ -2425,6 +2435,14 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get videoStudioExportCancelled => 'Export cancelled';
+
+  @override
+  String get videoStudioNoSpace =>
+      'Not enough storage to export the video. Free up some space and try again';
+
+  @override
+  String get videoStudioExportTimeout =>
+      'The export took too long and was stopped. Try again with a shorter clip';
 
   @override
   String get videoStudioDiscardTitle => 'Discard edits?';
@@ -4662,6 +4680,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mushafDownloadPartial(int count) {
     return '$count pages couldn\'t be downloaded. Check your internet connection and try again; what has downloaded stays saved.';
+  }
+
+  @override
+  String mushafDownloadApproxSize(String size) {
+    return 'Approximate size still needed: $size';
+  }
+
+  @override
+  String get mushafDownloadCancelled =>
+      'Download cancelled. What finished stays saved, and you can resume anytime.';
+
+  @override
+  String mushafDownloadNoSpace(String size) {
+    return 'Not enough free space: what\'s missing needs about $size. Free up space and try again.';
   }
 
   @override
@@ -7094,6 +7126,10 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get notifQuietSub => 'The adhan is always exempt';
+
+  @override
+  String get notifQuietLongWindowWarning =>
+      'Starting then, quiet hours run until Fajr and cover most of the day, silencing almost all non-adhan reminders';
 
   @override
   String get notifFajrSpecial => 'Special Fajr reminder';

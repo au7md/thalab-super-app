@@ -89,6 +89,46 @@ class MushafVersePolygon {
   }
 }
 
+/// سقف كاش مضلعات المصحف في الذاكرة (R-04): يكفي للتقليب
+/// ذهابًا وإيابًا حول الصفحة المعروضة وجاراتها في PageView،
+/// والمطرود يُعاد من ملفه المحلي أو مضلعات الافتتاح
+/// المحزومة، فلا حاجة للاحتفاظ بصفحات المصحف كلها.
+const int kMushafPolygonCacheCapacity = 24;
+
+/// كاش مضلعات صفحات بسقف LRU: كان `Map` ثابتًا بلا حد،
+/// فتصفح المصحف كله يُبقي مضلعات ٦٠٤ صفحات في الذاكرة
+/// طوال عمر العملية. القراءة والكتابة ترقّيان الصفحة،
+/// وتجاوز السقف يطرد الأقل استعمالًا أخيرًا — والصفحة
+/// المعروضة تحتفظ بنسختها في حالتها فلا يتأثر عرضها.
+class MushafPolygonCache {
+  MushafPolygonCache([this.capacity = kMushafPolygonCacheCapacity])
+    : assert(capacity > 0);
+
+  final int capacity;
+
+  /// ترتيب الإدخال هو ترتيب الاستعمال: الأول الأقدم.
+  final Map<int, List<MushafVersePolygon>> _entries = {};
+
+  int get length => _entries.length;
+
+  List<MushafVersePolygon>? operator [](int page) {
+    final polygons = _entries.remove(page);
+    if (polygons == null) return null;
+    _entries[page] = polygons;
+    return polygons;
+  }
+
+  void operator []=(int page, List<MushafVersePolygon> polygons) {
+    // الفارغ ليس مضلعات حقيقية: لا يُخزَّن ولا يطرد غيره.
+    if (polygons.isEmpty) return;
+    _entries.remove(page);
+    _entries[page] = polygons;
+    while (_entries.length > capacity) {
+      _entries.remove(_entries.keys.first);
+    }
+  }
+}
+
 /// يفك مضلعات صفحة بصيغتي المصدر:
 /// - صفحات عادية: `M x y L x y ... Z M ... Z` حلقة لكل سطر.
 /// - صفحتا الافتتاح: نقاط `x,y x,y ...` بلا M/Z، حلقة واحدة
@@ -412,16 +452,86 @@ class MushafDownloadResult {
   final int downloaded;
   final int missing;
 
+  /// أوقفها المستخدم بزر الإلغاء: ليست فشل شبكة، وما اكتمل
+  /// قبل الإلغاء يبقى محفوظًا والاستكمال يتخطاه.
+  final bool cancelled;
+
+  /// لم تبدأ أصلًا: المساحة الحرة أقل من الحجم التقريبي
+  /// للنطاق الناقص، فلا تنزيل جزئي يمتلئ به الجهاز ثم يفشل.
+  final bool insufficientSpace;
+
   const MushafDownloadResult({
     required this.fromPage,
     required this.toPage,
     required this.downloaded,
     required this.missing,
+    this.cancelled = false,
+    this.insufficientSpace = false,
   });
 
   int get total => toPage - fromPage + 1;
   bool get complete => missing == 0;
   bool get isFullMushaf => fromPage == 1 && toPage == 604;
+}
+
+/// حجم تقريبي لصفحة واحدة بصورتها ومضلعاتها: الصفحة الحقيقية
+/// مئات الكيلوبايت (انظر [kMushafPageMaxBytes])، فهذا تقدير
+/// معلن «تقريبًا» قبل البدء وبوابة مساحة، لا وعد بايتات دقيق.
+const int kMushafPageApproxBytes = 300 * 1024;
+
+int mushafApproxDownloadBytes(int pages) =>
+    pages <= 0 ? 0 : pages * kMushafPageApproxBytes;
+
+/// هل تكفي المساحة الحرة للحجم التقريبي؟ مساحة مجهولة
+/// (منصة بلا قناة) لا تمنع التنزيل: المنع عند اليقين بالنقص
+/// فقط، والفشل الحقيقي يبقى نقصًا صريحًا كما كان.
+bool mushafDownloadFits(int? freeBytes, int approxBytes) =>
+    freeBytes == null || freeBytes >= approxBytes;
+
+/// تنسيق حجم بوحدات التطبيق القائمة (م.ب/ك.ب).
+String mushafFormatSize(AppLocalizations l10n, int bytes) {
+  if (bytes >= 1024 * 1024) {
+    return l10n.notifSizeMb((bytes / (1024 * 1024)).toStringAsFixed(0));
+  }
+  return l10n.notifSizeKb((bytes / 1024).toStringAsFixed(0));
+}
+
+/// رسالة نتيجة صادقة بنطاقها وسببها: إلغاء ومساحة وشبكة
+/// واكتمال كلٌّ بنصه، والكامل وحده يُقال عنه «المصحف كاملًا».
+String mushafDownloadResultMessage(
+  AppLocalizations l10n,
+  MushafDownloadResult result, {
+  int localPages = 0,
+}) {
+  if (result.insufficientSpace) {
+    return l10n.mushafDownloadNoSpace(
+      mushafFormatSize(l10n, mushafApproxDownloadBytes(result.missing)),
+    );
+  }
+  if (result.cancelled) return l10n.mushafDownloadCancelled;
+  if (!result.complete) return l10n.mushafDownloadPartial(result.missing);
+  if (result.isFullMushaf || localPages >= 604) {
+    return l10n.mushafDownloadComplete;
+  }
+  return '${l10n.mushafDownloadByPart} ✓ • '
+      '${l10n.mushafPagesRange(result.fromPage, result.toPage)}';
+}
+
+/// حالة التنزيل كما يحتفظ بها المحرك نفسه، لا لوحة عابرة:
+/// إغلاق «المزيد» أو مغادرة القارئ لا يمحو تقدمًا جاريًا ولا
+/// نتيجة أخيرة، وأي سطح يُفتح بعدها يقرأ الحالة نفسها.
+class MushafDownloadStatus {
+  final int done;
+  final int total;
+  final bool running;
+  final MushafDownloadResult? result;
+
+  const MushafDownloadStatus({
+    required this.done,
+    required this.total,
+    required this.running,
+    this.result,
+  });
 }
 
 /// صفحات الورد التي مرّ بها القارئ حتى [page] بترتيب تسلسل
@@ -453,7 +563,23 @@ abstract final class MushafDownloadEngine {
   static Future<void> _tail = Future<void>.value();
   static int _activeCount = 0;
 
+  /// جيل الإلغاء: كل طلب يلتقط الجيل عند طلبه، والإلغاء
+  /// يرفعه فيتوقف الجاري عند حد الصفحة التالية ويُرفض
+  /// المُنتظِر في الطابور قبل أن يبدأ. طلب جديد بعد الإلغاء
+  /// يلتقط الجيل الجديد فيعمل طبيعيًا.
+  static int _generation = 0;
+
   static bool get isDownloading => _activeCount > 0;
+
+  /// آخر حالة معروفة (جارية أو منتهية بنتيجتها) لأي سطح.
+  static final ValueNotifier<MushafDownloadStatus?> status =
+      ValueNotifier<MushafDownloadStatus?>(null);
+
+  static void cancelDownloads() {
+    _generation++;
+  }
+
+  static bool _isCancelled(int generation) => generation != _generation;
 
   static File polygonFile(String docsPath, int page) =>
       File('$docsPath/$kMushafPolygonsDirName/page_$page.json');
@@ -558,9 +684,20 @@ abstract final class MushafDownloadEngine {
   }) {
     final from = fromPage.clamp(1, 604);
     final to = toPage.clamp(from, 604);
+    final generation = _generation;
     _activeCount++;
+    status.value = MushafDownloadStatus(
+      done: 0,
+      total: to - from + 1,
+      running: true,
+    );
     final run = _tail.then(
-      (_) => _downloadRange(from, to, onProgress: onProgress),
+      (_) => _downloadRange(
+        from,
+        to,
+        generation: generation,
+        onProgress: onProgress,
+      ),
     );
     _tail = run.then<void>(
       (_) => _activeCount--,
@@ -572,6 +709,7 @@ abstract final class MushafDownloadEngine {
   static Future<MushafDownloadResult> _downloadRange(
     int fromPage,
     int toPage, {
+    required int generation,
     void Function(int done, int total)? onProgress,
   }) async {
     final total = toPage - fromPage + 1;
@@ -582,20 +720,40 @@ abstract final class MushafDownloadEngine {
       if (!force && done != total && done % 10 != 0) return;
       if (done == lastReported) return;
       lastReported = done;
+      status.value = MushafDownloadStatus(
+        done: done,
+        total: total,
+        running: true,
+      );
       onProgress?.call(done, total);
+    }
+
+    MushafDownloadResult finish(MushafDownloadResult result) {
+      status.value = MushafDownloadStatus(
+        done: result.downloaded,
+        total: total,
+        running: false,
+        result: result,
+      );
+      return result;
     }
 
     report(force: true);
     final client = HttpClient()
       ..connectionTimeout = const Duration(seconds: 10);
     try {
-      final manifest = await fetchMushafManifest(client);
+      // مُلغى وهو مُنتظِر: لا شبكة أصلًا، والتحقق المحلي
+      // وحده يعدّ ما هو موجود فعلًا بصدق.
+      final manifest = _isCancelled(generation)
+          ? null
+          : await fetchMushafManifest(client);
       final dir = await getApplicationDocumentsDirectory();
       final docsPath = dir.path;
       final quranDir = Directory('$docsPath/$kMushafPagesDirName');
       await quranDir.create(recursive: true);
       var consecutiveFailures = 0;
       for (var page = fromPage; page <= toPage; page++) {
+        if (_isCancelled(generation)) break;
         final file = pageFile(docsPath, page);
         final imageOk = await isValidMushafPageFile(
           file,
@@ -606,7 +764,14 @@ abstract final class MushafDownloadEngine {
         // دون اتصال، وفشل أيٍّ منهما نقص صريح لا اكتمال مدّعى.
         final polygonsFuture = ensurePolygons(client, docsPath, page);
         final imageDownloaded =
-            imageOk || await _downloadPageImage(client, file, page, manifest);
+            imageOk ||
+            await _downloadPageImage(
+              client,
+              file,
+              page,
+              manifest,
+              generation: generation,
+            );
         final polygonsOk = await polygonsFuture;
         if (imageDownloaded && polygonsOk) {
           verified.add(page);
@@ -634,19 +799,25 @@ abstract final class MushafDownloadEngine {
         }
       }
       report(force: true);
-      return MushafDownloadResult(
-        fromPage: fromPage,
-        toPage: toPage,
-        downloaded: total - missing,
-        missing: missing,
+      return finish(
+        MushafDownloadResult(
+          fromPage: fromPage,
+          toPage: toPage,
+          downloaded: total - missing,
+          missing: missing,
+          cancelled: _isCancelled(generation) && missing > 0,
+        ),
       );
     } catch (e) {
       if (kDebugMode) debugPrint('mushaf download range: $e');
-      return MushafDownloadResult(
-        fromPage: fromPage,
-        toPage: toPage,
-        downloaded: verified.length,
-        missing: total - verified.length,
+      return finish(
+        MushafDownloadResult(
+          fromPage: fromPage,
+          toPage: toPage,
+          downloaded: verified.length,
+          missing: total - verified.length,
+          cancelled: _isCancelled(generation),
+        ),
       );
     } finally {
       client.close(force: true);
@@ -657,9 +828,11 @@ abstract final class MushafDownloadEngine {
     HttpClient client,
     File file,
     int page,
-    Map<int, String>? manifest,
-  ) async {
+    Map<int, String>? manifest, {
+    required int generation,
+  }) async {
     for (var attempt = 0; attempt < 3; attempt++) {
+      if (_isCancelled(generation)) return false;
       try {
         final request = await client
             .getUrl(Uri.parse(_mushafPageUrl(page)))
@@ -678,6 +851,10 @@ abstract final class MushafDownloadEngine {
             await for (final chunk in response.timeout(
               const Duration(seconds: 30),
             )) {
+              if (_isCancelled(generation)) {
+                tooBig = true;
+                break;
+              }
               received += chunk.length;
               if (received > kMushafPageMaxBytes) {
                 tooBig = true;
