@@ -797,7 +797,7 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                       ),
                       decoration: BoxDecoration(
                         color:
-                            (effectiveResult!.complete
+                            (effectiveResult.complete
                                     ? ThalabPalette.sageDeep
                                     : ThalabPalette.ember)
                                 .withValues(alpha: _isNight ? 0.24 : 0.12),
@@ -806,11 +806,11 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                       child: Row(
                         children: [
                           Icon(
-                            effectiveResult!.complete
+                            effectiveResult.complete
                                 ? Icons.check_circle_rounded
                                 : Icons.error_outline_rounded,
                             size: 19,
-                            color: effectiveResult!.complete
+                            color: effectiveResult.complete
                                 ? ThalabPalette.sageDeep
                                 : ThalabPalette.ember,
                           ),
