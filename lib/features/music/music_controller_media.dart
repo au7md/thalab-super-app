@@ -13,6 +13,7 @@ extension MusicControllerMedia on MusicController {
     } else if (_hub.mediaOwner == 'recitations' || _hub.mediaOwner == 'verse') {
       return;
     }
+    _lastMediaPush = DateTime.now();
     _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
       'title': titleOf(t),
       'subtitle': t.subtitle.trim().isEmpty ? _l10n.appTitle : t.subtitle,
