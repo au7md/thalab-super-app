@@ -3420,6 +3420,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicM3uClipboardEmpty => 'الحافظة فارغة — انسخ محتوى M3U أولًا.';
 
   @override
+  String get musicM3uPasteTooLarge =>
+      'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.';
+
+  @override
   String get musicM3uResultTitle => 'نتيجة الاستيراد';
 
   @override

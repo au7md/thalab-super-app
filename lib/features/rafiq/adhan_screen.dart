@@ -511,10 +511,15 @@ class _AdhanScreenState extends State<AdhanScreen>
 
   void _onAdhkar() {
     // أذكار بعد الصلاة هي قسم «salah» نفسه الذي تفتحه إشعارات
-    // ما بعد الصلاة (adhkar:salah) — وجهة واحدة لا نسخة ثانية.
+    // ما بعد الصلاة (adhkar:salah) — وجهة واحدة لا نسخة ثانية،
+    // وبفرض هذا الأذان نفسه حتى يأخذ العدد سياقه (المعوذات
+    // ثلاثًا بعد الفجر والمغرب).
     Navigator.of(context).pushReplacement(
       ThalabPageRoute(
-        builder: (_) => const AdhkarHubScreen(initialCategoryKey: 'salah'),
+        builder: (_) => AdhkarHubScreen(
+          initialCategoryKey: 'salah',
+          prayerKey: widget.prayerKey,
+        ),
       ),
     );
   }

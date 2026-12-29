@@ -3448,6 +3448,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clipboard is empty — copy M3U content first.';
 
   @override
+  String get musicM3uPasteTooLarge =>
+      'The pasted text is larger than the M3U playlist limit (2 MB), so it was not taken — paste a smaller playlist.';
+
+  @override
   String get musicM3uResultTitle => 'Import result';
 
   @override
