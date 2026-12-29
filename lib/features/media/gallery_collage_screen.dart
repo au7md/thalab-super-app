@@ -26,6 +26,16 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
   int _background = 0xFFF7ED;
   bool _saving = false;
 
+  /// مستقبل مصغّرة كل خلية يُنشأ مرة واحدة: إنشاؤه داخل build
+  /// كان يعيد نداء قناة النظام لكل خلية مع كل إطار سحب سلايدر
+  /// المسافة/الزوايا (GEN-18).
+  late List<Future<Uint8List?>> _thumbFutures;
+
+  List<Future<Uint8List?>> _makeThumbFutures() => [
+    for (final asset in widget.assets)
+      asset.thumbnailDataWithSize(const ThumbnailSize.square(400)),
+  ];
+
   // خلفيات اللوحة من عائلة الهوية المشمسة (نفس العدد، بلا حذف خيار).
   static const _backgrounds = <int>[
     0xFFF7ED,
@@ -40,6 +50,15 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
   void initState() {
     super.initState();
     _layout = collageLayoutsFor(widget.assets.length).first;
+    _thumbFutures = _makeThumbFutures();
+  }
+
+  @override
+  void didUpdateWidget(covariant GalleryCollageScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.assets, widget.assets)) {
+      _thumbFutures = _makeThumbFutures();
+    }
   }
 
   Future<void> _save() async {
@@ -145,9 +164,7 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
                           child: ClipRRect(
                             borderRadius: BorderRadius.circular(size * _radius),
                             child: FutureBuilder<Uint8List?>(
-                              future: widget.assets[i].thumbnailDataWithSize(
-                                const ThumbnailSize.square(400),
-                              ),
+                              future: _thumbFutures[i],
                               builder: (context, snap) => snap.data == null
                                   ? ColoredBox(
                                       color: ThalabPalette.border(context),

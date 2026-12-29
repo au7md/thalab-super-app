@@ -43,7 +43,7 @@ void _snack(BuildContext context, String message) {
 }
 
 /// حوار تصدير قائمة: يُفصح عن العددين وعن أن المسارات مسارات هذا
-/// الجهاز، ثم مشاركة كملف ‎.m3u‎ أو نسخ النص.
+/// الجهاز، ثم مشاركة كملف ‎.m3u8‎ أو نسخ النص.
 Future<void> showM3uExportDialog(
   BuildContext context,
   String playlistName,

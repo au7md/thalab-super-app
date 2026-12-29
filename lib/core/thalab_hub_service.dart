@@ -40,6 +40,11 @@ enum BackupImportResult {
 }
 
 class ThalabHubService extends ChangeNotifier {
+  /// إصدار صيغة النسخة الاحتياطية الحالي: التصدير يكتبه
+  /// والاستيراد يرفض ما فوقه (نسخة من إصدار مستقبلي قد تحمل
+  /// حقولًا لا يعرفها هذا الإصدار، فلا قبول جزئي صامت).
+  static const int backupFormatVersion = 3;
+
   /// غلاف حول notifyListeners عشان أجزاء الملف (extension) تقدر تبلّغ التغيير.
   void _notify() => notifyListeners();
   ThalabHubService._();
@@ -117,6 +122,12 @@ class ThalabHubService extends ChangeNotifier {
   static bool _isValidBackupPayload(Map<String, dynamic> d) {
     if (d['app'] != 'Thalab Super App') return false;
     if (d['version'] != null && d['version'] is! num) return false;
+    // نسخة من إصدار مستقبلي (فوق الحالي) تُرفض كاملة قبل أي
+    // كتابة بدل تطبيق المعروف وتجاهل المجهول وإعلان نجاح كامل.
+    // الغائب والأقدم يبقيان مقبولين كما كانا.
+    if (d['version'] is num && (d['version'] as num) > backupFormatVersion) {
+      return false;
+    }
     // حقول المحذوفات في نسخ عتيقة (stats/subjects/schedule)
     // تُتجاهل كليًا عند الاستيراد فلا تُفحص ولا تُزرع.
     for (final k in const ['profile', 'quran', 'prefs']) {
