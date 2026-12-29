@@ -106,9 +106,8 @@ void main() {
   });
 
   test('لا modulo لمنجز الورد في رفيقي، ولقطة الويدجت بلا ورد أصلًا', () {
-    final rafiqi = File(
-      'lib/features/rafiq/rafiqi_screen.dart',
-    ).readAsStringSync();
+    final rafiqi = File('lib/features/rafiq/rafiqi_screen.dart')
+        .readAsStringSync();
     expect(
       rafiqi.contains('completed.length % wirdTotal'),
       isFalse,
@@ -121,9 +120,8 @@ void main() {
     );
     // GEN-09: حمولة الورد في اللقطة كانت ميتة بلا مستهلك
     // أصلي فحُذفت؛ اللقطة لا تقرأ خطة الختمة ولا تحسب وردًا.
-    final snapshot = File(
-      'lib/home_widgets/widget_snapshot_service.dart',
-    ).readAsStringSync();
+    final snapshot = File('lib/home_widgets/widget_snapshot_service.dart')
+        .readAsStringSync();
     expect(snapshot.contains('completed.length % wirdTotal'), isFalse);
     expect(snapshot.contains('khatma_plan_v1'), isFalse);
   });
