@@ -4,7 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// المستخدم، من ملفات في `res/raw` بأسماء تبدأ بـ`fajr_pre_`.
 /// المقاطع الثلاثة الحالية رفعها أحمد بنفسه (فرع
 /// chore/fajr-pre-sounds، مجلد fajr_pre_sounds) ودُمجت هنا
-/// ببادئة fajr_pre_؛ الافتراضي للمستخدم «أجيبوا داعي الله».
+/// ببادئة fajr_pre_؛ الافتراضي للمستخدم «الله يناديك سحيرًا».
 /// القائمة تُقرأ ديناميكيًا من موارد الجهاز الأصلية وقت فتح
 /// التخصيص، فملف جديد في الريبو يظهر وحده في البناء التالي
 /// (باسم مشتق من اسم المورد حتى يُضاف للكتالوج)، وغياب أي
@@ -30,7 +30,7 @@ class FajrPreAlarmSettings {
 
   const FajrPreAlarmSettings({
     this.enabled = true,
-    // الافتراضي للمستخدم «أجيبوا داعي الله» مختارًا مسبقًا؛
+    // الافتراضي للمستخدم «الله يناديك سحيرًا» مختارًا مسبقًا؛
     // مفعّل افتراضيًا قبل الفجر بـ15 دقيقة (قرار أحمد)؛
     // أي اختيار محفوظ سابق يُحترم كما هو.
     this.sound = defaultSound,
@@ -49,8 +49,8 @@ class FajrPreAlarmSettings {
   static const String vibrateKey = 'fajr_pre_vibrate';
   static const String respectSilentKey = 'fajr_pre_respect_silent';
 
-  /// الصوت الافتراضي: «أجيبوا داعي الله».
-  static const String defaultSound = 'fajr_pre_ajybwa_daei_allah';
+  /// الصوت الافتراضي: «الله يناديك سحيرًا».
+  static const String defaultSound = 'fajr_pre_allah_yunadik_suhiran';
 
   /// كتالوج المقاطع المعروفة بأسمائها العربية/الإنجليزية،
   /// الافتراضي أولًا. القائمة المعروضة تأتي من موارد الجهاز
@@ -58,14 +58,14 @@ class FajrPreAlarmSettings {
   /// معروف يظهر بعده باسم مشتق من اسم مورده.
   static const List<FajrPreSound> catalog = [
     FajrPreSound(
-      'fajr_pre_ajybwa_daei_allah',
-      'أجيبوا داعي الله',
-      "Ajibu Da'i Allah",
-    ),
-    FajrPreSound(
       'fajr_pre_allah_yunadik_suhiran',
       'الله يناديك سحيرًا',
       'Allah Yunadik Suhiran',
+    ),
+    FajrPreSound(
+      'fajr_pre_ajybwa_daei_allah',
+      'أجيبوا داعي الله',
+      "Ajibu Da'i Allah",
     ),
     FajrPreSound(
       'fajr_pre_alsalat_khayr_min_alnawm',
@@ -131,7 +131,7 @@ class FajrPreAlarmSettings {
         sound: () {
           final s = prefs.getString(soundKey) ?? '';
           // غياب اختيار (أو قيمة تالفة من نسخة معدّلة) يرجع
-          // للافتراضي «أجيبوا داعي الله» لا لفراغ.
+          // للافتراضي «الله يناديك سحيرًا» لا لفراغ.
           return isValidSoundName(s) ? s : defaultSound;
         }(),
         minutesBefore: (prefs.getInt(minutesKey) ?? 15).clamp(

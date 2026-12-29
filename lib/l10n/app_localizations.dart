@@ -17045,18 +17045,6 @@ abstract class AppLocalizations {
   /// **'يلا ندخل 🐾'**
   String get onboardingTourEnter;
 
-  /// No description provided for @onboardingTourMicTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'الميكروفون'**
-  String get onboardingTourMicTitle;
-
-  /// No description provided for @onboardingTourMicWhy.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقت التسجيل بس، لو حابب'**
-  String get onboardingTourMicWhy;
-
   /// No description provided for @onboardingTourBubbleNotif.
   ///
   /// In ar, this message translates to:
@@ -17068,12 +17056,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تمام! الأذان والمنبّه هيصحوا معاك على طول ⏰'**
   String get onboardingTourBubbleBattery;
-
-  /// No description provided for @onboardingTourBubbleMic.
-  ///
-  /// In ar, this message translates to:
-  /// **'جاهز! لما تسجّل هسمعك بوضوح 🎙️'**
-  String get onboardingTourBubbleMic;
 
   /// No description provided for @onboardingTourBubbleAutoStart.
   ///

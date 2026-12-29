@@ -9945,22 +9945,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTourEnter => 'Let\'s go in 🐾';
 
   @override
-  String get onboardingTourMicTitle => 'Microphone';
-
-  @override
-  String get onboardingTourMicWhy => 'Only when recording, if you like';
-
-  @override
   String get onboardingTourBubbleNotif =>
       'Bravo! The adhan will reach you right on time 🔔';
 
   @override
   String get onboardingTourBubbleBattery =>
       'Done! Adhan and alarms will wake with you ⏰';
-
-  @override
-  String get onboardingTourBubbleMic =>
-      'Ready! When you record, I\'ll hear you clearly 🎙️';
 
   @override
   String get onboardingTourBubbleAutoStart =>

@@ -9866,21 +9866,12 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingTourEnter => 'يلا ندخل 🐾';
 
   @override
-  String get onboardingTourMicTitle => 'الميكروفون';
-
-  @override
-  String get onboardingTourMicWhy => 'وقت التسجيل بس، لو حابب';
-
-  @override
   String get onboardingTourBubbleNotif =>
       'برافو! كده صوت الأذان هيوصلك في وقته 🔔';
 
   @override
   String get onboardingTourBubbleBattery =>
       'تمام! الأذان والمنبّه هيصحوا معاك على طول ⏰';
-
-  @override
-  String get onboardingTourBubbleMic => 'جاهز! لما تسجّل هسمعك بوضوح 🎙️';
 
   @override
   String get onboardingTourBubbleAutoStart =>

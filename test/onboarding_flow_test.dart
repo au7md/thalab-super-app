@@ -212,7 +212,7 @@ void main() {
     expect(find.textContaining('اتفتح'), findsNothing);
     expect(find.text('لسه'), findsNothing);
     expect(find.bySemanticsLabel('الإشعارات'), findsOneWidget);
-    expect(find.text('الميكروفون'), findsOneWidget);
+    expect(find.text('الميكروفون'), findsNothing);
     expect(find.text('تخطي'), findsNothing);
     await _next(t, 'يلا ندخل 🐾');
     expect(find.bySemanticsLabel('الخطوة 4 من 4'), findsOneWidget);

@@ -51,7 +51,7 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
         final k = p.key;
         _adhan[k] = prefs.getBool('prayer_notif_${k}_adhan') ?? true;
         // الافتراضي مؤذن الفرض لمن لم يختر أبدًا (فجر إسلام
-        // صبحي، ظهر/عصر/عشاء العفاسي، مغرب القطامي)؛ اختيار
+        // صبحي، باقي الصلوات ناصر القطامي)؛ اختيار
         // المستخدم المحفوظ محترم ولو كان تنبيه النظام صراحة،
         // ما دام جائزًا لفرضه. الهجرة في أول _load حوّلت أي
         // اختيار من مجموعة الفرض الآخر لافتراضيه أصلًا، وهذا
@@ -71,7 +71,7 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
                       RafiqNotificationsService.beforePrayerDefaultMins)
                   .clamp(0, 120);
         _after[k] =
-            (prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 20 : 15))
+            (prefs.getInt('prayer_notif_${k}_after') ?? (k == 'fajr' ? 15 : 0))
                 .clamp(0, 120);
         _prayerAdhkar[k] = RafiqNotificationsService.afterPrayerEnabledFor(
           prefs,
@@ -101,12 +101,12 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       _wM = (prefs.getInt('notif_wird_min') ?? 0).clamp(0, 59);
       _fajrSpecial = prefs.getBool('notif_fajr_special') ?? false;
       _fajrPre = FajrPreAlarmSettings.load(prefs);
-      _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? true;
+      _dailyDhikr = prefs.getBool('notif_daily_dhikr') ?? false;
       _dhikrH = (prefs.getInt('notif_daily_dhikr_hour') ?? 9).clamp(0, 23);
       _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);
       _ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
       _tasbihGoalNotif = prefs.getBool('notif_tasbih_goal') ?? true;
-      _rafiqiDaily = prefs.getBool('notif_rafiqi_daily') ?? true;
+      _rafiqiDaily = prefs.getBool('notif_rafiqi_daily') ?? false;
       _rafiqiH = (prefs.getInt('notif_rafiqi_hour') ?? 7).clamp(0, 23);
       _rafiqiM = (prefs.getInt('notif_rafiqi_min') ?? 30).clamp(0, 59);
       _quietHours = prefs.getBool('notif_quiet_hours') ?? false;

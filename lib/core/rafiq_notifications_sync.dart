@@ -197,11 +197,11 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
                   .clamp(0, 120);
         final afterMins =
             (prefs.getInt('prayer_notif_${key}_after') ??
-                    (key == 'fajr' ? 20 : 15))
+                    (key == 'fajr' ? 15 : 0))
                 .clamp(0, 120);
 
         // الافتراضي مؤذن الفرض نفسه لمن لم يختر (فجر إسلام
-        // صبحي، ظهر/عصر/عشاء العفاسي، مغرب القطامي)؛ اختيار
+        // صبحي، باقي الصلوات ناصر القطامي)؛ اختيار
         // المستخدم المحفوظ — ولو تنبيه النظام صراحة — محترم
         // ما دام جائزًا لفرضه.
         final defaultMuezzin = AdhanSounds.defaultMuezzinFor(key);
@@ -448,14 +448,14 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
             minute: prefs.getInt('notif_wird_min') ?? 0,
           ),
           (
-            enabled: prefs.getBool('notif_daily_dhikr') ?? true,
+            enabled: prefs.getBool('notif_daily_dhikr') ?? false,
             title: _l10n.notifDailyDhikrTitle(userName),
             body: _l10n.notifDailyDhikrBody,
             hour: prefs.getInt('notif_daily_dhikr_hour') ?? 9,
             minute: prefs.getInt('notif_daily_dhikr_min') ?? 0,
           ),
           (
-            enabled: prefs.getBool('notif_rafiqi_daily') ?? true,
+            enabled: prefs.getBool('notif_rafiqi_daily') ?? false,
             title: _l10n.notifRafiqiTitle(userName),
             body: _l10n.notifRafiqiBody,
             hour: prefs.getInt('notif_rafiqi_hour') ?? 7,
