@@ -216,7 +216,7 @@ extension _GalleryScreenSections on _GalleryScreenState {
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
                                 color: thalabMuted(context),
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w600,
                               ),
                             ),

@@ -603,7 +603,7 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                                               : ThalabTheme.onAccent)
                                           .withValues(alpha: 0.88)
                                     : _readerMuted,
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),

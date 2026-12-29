@@ -155,7 +155,7 @@ extension _PhotoEditorCropTools on _ProPhotoEditorScreenState {
                 l10n.editorSaveNoteShort,
                 style: const TextStyle(
                   color: ThalabPalette.mutedDark,
-                  fontSize: 10.5,
+                  fontSize: 11,
                 ),
               ),
             ),

@@ -246,7 +246,7 @@ class _ActionButton extends StatelessWidget {
               hint,
               style: TextStyle(
                 color: ThalabPalette.muted(context),
-                fontSize: 10,
+                fontSize: 11,
               ),
             ),
           ],

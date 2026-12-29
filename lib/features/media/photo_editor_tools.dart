@@ -133,7 +133,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
                 hint,
                 style: const TextStyle(
                   color: ThalabPalette.mutedDark,
-                  fontSize: 10.5,
+                  fontSize: 11,
                 ),
               ),
             ),
@@ -409,10 +409,7 @@ extension _PhotoEditorTools on _ProPhotoEditorScreenState {
         const SizedBox(height: 6),
         Text(
           l10n.editorTextLiveHint,
-          style: const TextStyle(
-            color: ThalabPalette.mutedDark,
-            fontSize: 10.5,
-          ),
+          style: const TextStyle(color: ThalabPalette.mutedDark, fontSize: 11),
         ),
       ],
     );

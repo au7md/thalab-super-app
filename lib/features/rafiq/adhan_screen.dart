@@ -1283,7 +1283,7 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
                 softWrap: false,
                 style: TextStyle(
                   color: active ? p.accentLight : p.muted,
-                  fontSize: 10,
+                  fontSize: 11,
                   fontWeight: FontWeight.w700,
                 ),
               ),

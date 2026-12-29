@@ -115,6 +115,7 @@
         <!-- تشغيل الأذان كاملاً (خدمة أمامية) وجدولته -->
         <service
             android:name="com.au7md.thalab_app.AdhanService"
+            android:directBootAware="true"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
         <!-- إبقاء التشغيل/التسجيل حيّاً عند الخروج من التطبيق أو إطفاء الشاشة -->
@@ -124,6 +125,7 @@
             android:foregroundServiceType="mediaPlayback|microphone" />
         <receiver
             android:name="com.au7md.thalab_app.AdhanReceiver"
+            android:directBootAware="true"
             android:exported="false" />
         <!-- منبّه الثعلب: خدمة رنين أمامية ومستقبلات إعادة تسليح -->
         <service
@@ -145,8 +147,10 @@
         </receiver>
         <receiver
             android:name="com.au7md.thalab_app.AdhanBootReceiver"
+            android:directBootAware="true"
             android:exported="false">
             <intent-filter>
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
                 <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
                 <action android:name="android.intent.action.TIME_SET" />

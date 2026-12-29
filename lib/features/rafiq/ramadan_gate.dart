@@ -340,7 +340,7 @@ extension _RamadanGate on _RamadanModeScreenState {
             label,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(color: Color(0xFFE8D9BD), fontSize: 10.5),
+            style: const TextStyle(color: Color(0xFFE8D9BD), fontSize: 11),
           ),
         ],
       ),

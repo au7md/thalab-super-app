@@ -544,7 +544,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                   softWrap: false,
                   style: TextStyle(
                     color: accent.withValues(alpha: 0.9),
-                    fontSize: 9.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),
                 ),
