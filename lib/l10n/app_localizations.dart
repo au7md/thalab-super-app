@@ -4288,6 +4288,18 @@ abstract class AppLocalizations {
   /// **'تم إلغاء التصدير'**
   String get videoStudioExportCancelled;
 
+  /// No description provided for @videoStudioNoSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا'**
+  String get videoStudioNoSpace;
+
+  /// No description provided for @videoStudioExportTimeout.
+  ///
+  /// In ar, this message translates to:
+  /// **'استغرق التصدير وقتًا طويلًا فتم إيقافه، حاول مجددًا بمقطع أقصر'**
+  String get videoStudioExportTimeout;
+
   /// No description provided for @videoStudioDiscardTitle.
   ///
   /// In ar, this message translates to:
