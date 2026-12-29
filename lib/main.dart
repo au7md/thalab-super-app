@@ -189,11 +189,9 @@ double effectiveTextScale(double systemScale, double userScale) =>
 /// غلاف جذر التطبيق: خلفية الثعلب + سقف تكبير خط النظام.
 ///
 /// بعض الشاشات مبنية على مقاسات ثابتة، وتكبير أندرويد XXL كان
-/// بيفيض فيها. السقف 1.6 (قرار أحمد 2026-12-28 في GEN-10: الوقوف
-/// عنده لا رفعه تدريجيًا) يسري على حاصل تكبير النظام × اختيار
-/// «أصغر/أكبر» معًا، فلا يتجاوزه أيٌّ منهما وحده أو مجتمعًا،
-/// و«أصغر» يظل يصغّر فعلًا حتى تحت السقف (نظام 2.0 × 0.85 = 1.36)
-/// بأرضية 0.8 تمنع تصغيرًا يخلّ بمقاسات الشاشات.
+/// بيفيض فيها. السقف 1.6 هو نفسه سقف شاشة الأذان والقارئ، بيحفظ
+/// التكبير المفيد ويمنع الفيض. الحد الأدنى 1.0 يمنع تصغيرًا يخلّ
+/// بمقاسات الشاشات.
 Widget buildAppShell(BuildContext context, Widget? child) =>
     ValueListenableBuilder<double>(
       valueListenable: ThemeController.instance.textScale,
@@ -593,7 +591,13 @@ class _MainShellScreenState extends State<MainShellScreen>
       'adhkar:salah',
       'backup',
     };
-    if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
+    // إشعار أذكار بعد الصلاة يحمل فرضه: adhkar:salah:<فرض>،
+    // والحمولة القديمة بلا فرض تبقى مقبولة كما هي.
+    final isAfterPrayerPayload =
+        payload == 'adhkar:salah' || payload.startsWith('adhkar:salah:');
+    if (!notificationOnly.contains(payload) &&
+        !isAfterPrayerPayload &&
+        !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -641,14 +645,23 @@ class _MainShellScreenState extends State<MainShellScreen>
       // حاسبة العمر داخل الملف الشخصي (2026-12-26): حمولة
       // تذكير عيد الميلاد القديمة تفتح الملف حيث عمره.
       'age' => const UserProfileScreen(),
-      _ when payload.startsWith('adhkar:') => AdhkarHubScreen(
-        initialCategoryKey: payload.substring(7),
-      ),
+      _ when payload.startsWith('adhkar:') => _adhkarScreen(payload),
       _ when payload.startsWith('verse:') => _verseScreen(payload),
       _ => const RafiqiScreen(),
     };
     Navigator.of(context).popUntil((route) => route.isFirst);
     _openScreen(screen, fromPayload: true);
+  }
+
+  Widget _adhkarScreen(String payload) {
+    // adhkar:<قسم> أو adhkar:salah:<فرض>؛ فرض مشوّه يفتح القسم
+    // بلا سياق عدد، وحمولة ناقصة تهبط في المركز نفسه.
+    final parsed = parseAdhkarPayload(payload);
+    if (parsed == null) return const AdhkarHubScreen();
+    return AdhkarHubScreen(
+      initialCategoryKey: parsed.categoryKey,
+      prayerKey: parsed.prayerKey,
+    );
   }
 
   Widget _verseScreen(String payload) {
