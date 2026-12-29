@@ -166,6 +166,7 @@ void main() {
         'music:trim-output-delete',
         'media:audio-trim-edit',
         'media:audio-trim-export',
+        'music:trim-temp-cleanup',
       ],
       'lib/features/music/music_controller_library.dart': [
         'music:init',
