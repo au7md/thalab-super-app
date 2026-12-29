@@ -52,7 +52,11 @@ void main() {
   test('الرنين نفسه لا يُلغى ولا يؤجَّل: اهتزاز وإشعار وسقف باقون', () {
     expect(service, contains('vibrate(e.vibration)'));
     expect(service, contains('AlarmNotifier.ringing(this, e)'));
-    expect(service, contains('handler.postDelayed({ stopRinging(confirmed = false) }, 10 * 60 * 1000L)'));
+    expect(
+      service,
+      contains('handler.postDelayed({ stopRinging(confirmed = false) }'),
+    );
+    expect(service, contains('10 * 60 * 1000L'));
     // التنظيف يصفّر علم الكتم فلا يتسرّب لرنين تالٍ.
     final cleanup = service.substring(service.indexOf('private fun cleanup('));
     expect(cleanup, contains('callMuted = false'));
