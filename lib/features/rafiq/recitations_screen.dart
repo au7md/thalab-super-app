@@ -1012,6 +1012,13 @@ Widget _miniPlayer(
 Future<void> _chooseReciterForSurah(BuildContext context, int surah) async {
   final l10n = AppLocalizations.of(context);
   final c = RecitationsController.instance;
+  // فحص تنزيل كل قارئ يُنشأ مرة قبل الورقة: إنشاؤه داخل build
+  // كان يعيد فحص القرص (وقناة نظام بلا كاش في dir()) لكل قارئ
+  // مع أي إعادة بناء للورقة (GEN-18).
+  final downloadedFutures = <String, Future<bool>>{
+    for (final r in kQuranReciters)
+      r.edition: c.isDownloaded(RecitationItem(r.edition, surah)),
+  };
   final chosen = await showModalBottomSheet<QuranReciter>(
     context: context,
     showDragHandle: true,
@@ -1044,7 +1051,7 @@ Future<void> _chooseReciterForSurah(BuildContext context, int surah) async {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     FutureBuilder<bool>(
-                      future: c.isDownloaded(RecitationItem(r.edition, surah)),
+                      future: downloadedFutures[r.edition],
                       builder: (context, snap) => snap.data == true
                           ? const Icon(
                               Icons.download_done_rounded,

@@ -9,46 +9,20 @@ part of 'audio_trimmer_screen.dart';
 /// بلا أي تغيير سلوك.
 extension _AudioTrimmerViewsPart on _AudioTrimmerStudioScreenState {
   Widget _buildLoadError(AppLocalizations l10n) {
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(28),
-        child: FadeSlideIn(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(
-                Icons.audio_file_rounded,
-                size: 44,
-                color: ThalabPalette.muted(context),
-              ),
-              const SizedBox(height: 14),
-              Text(
-                l10n.trimmerLoadError,
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: ThalabPalette.muted(context),
-                  height: 1.5,
-                ),
-              ),
-              const SizedBox(height: 16),
-              FilledButton.icon(
-                onPressed: () {
-                  setState(() => _loadError = null);
-                  // قبل أول تحميل ناجح _total ما زالت القيمة
-                  // الافتراضية: تحديد كامل لا 0..1 ثانية ملتصقة.
-                  if (_total > 1) {
-                    _loadWorking(_working, start: _start, end: _end);
-                  } else {
-                    _loadWorking(_working);
-                  }
-                },
-                icon: const Icon(Icons.refresh_rounded),
-                label: Text(l10n.trimmerRetry),
-              ),
-            ],
-          ),
-        ),
-      ),
+    // GEN-21: حالة الخطأ الموحّدة بدل بناء يدوي (أيقونة + نص + زر)؛
+    // نفس رسالة الفشل ونفس منطق إعادة المحاولة حرفيًا.
+    return FoxErrorState(
+      subtitle: l10n.trimmerLoadError,
+      onRetry: () {
+        setState(() => _loadError = null);
+        // قبل أول تحميل ناجح _total ما زالت القيمة
+        // الافتراضية: تحديد كامل لا 0..1 ثانية ملتصقة.
+        if (_total > 1) {
+          _loadWorking(_working, start: _start, end: _end);
+        } else {
+          _loadWorking(_working);
+        }
+      },
     );
   }
 
