@@ -1576,6 +1576,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifBatteryButton => 'الاستثناء من توفير البطارية';
 
   @override
+  String get notifAutoStartTitle => 'التشغيل التلقائي (ColorOS)';
+
+  @override
+  String get notifAutoStartSub =>
+      'أوبو وريلمي قد يوقفان التطبيق في الخلفية فيفوّت الأذان — فعّل السماح بالتشغيل التلقائي للثعلب ثم ارجع.';
+
+  @override
+  String get notifAutoStartButton => 'فتح إعدادات التشغيل التلقائي';
+
+  @override
   String get notifFullScreenTitle => 'شاشة الأذان الكاملة';
 
   @override
