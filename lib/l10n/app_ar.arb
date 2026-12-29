@@ -1487,6 +1487,8 @@
   "videoStudioAudioFailed": "تعذّر استخراج الصوت",
   "videoStudioExportFailed": "تعذّر إتمام العملية",
   "videoStudioExportCancelled": "تم إلغاء التصدير",
+  "videoStudioNoSpace": "لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا",
+  "videoStudioExportTimeout": "استغرق التصدير وقتًا طويلًا فتم إيقافه، حاول مجددًا بمقطع أقصر",
   "videoStudioDiscardTitle": "تجاهل التعديلات؟",
   "videoStudioDiscardBody": "لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.",
   "videoStudioKeepEditing": "متابعة التعديل",
