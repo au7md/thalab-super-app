@@ -7120,6 +7120,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifQuietSub => 'The adhan is always exempt';
 
   @override
+  String get notifQuietLongWindowWarning =>
+      'Starting then, quiet hours run until Fajr and cover most of the day, silencing almost all non-adhan reminders';
+
+  @override
   String get notifFajrSpecial => 'Special Fajr reminder';
 
   @override
