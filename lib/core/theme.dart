@@ -211,7 +211,11 @@ enum ThalabAccentPreset {
         card: const Color(0xFFFFFDF7),
         border: blend(primary, fox ? 0.14 : 0.26, const Color(0xFFE8DCC8)),
         text: const Color(0xFF3A2C1B),
-        muted: blend(primary, fox ? 0.16 : 0.22, const Color(0xFF7A6A55)),
+        // GEN-12: قاعدة الخافت غُمّقت خطوة (7A6A55 ← 70604B)؛
+        // القديمة هبطت بالبرتقالي (4.28:1) والزمردي (4.26:1)
+        // تحت AA فوق الخلفية، والجديدة ≥ 4.7:1 للخمسة فوق
+        // الخلفية والبطاقة (muted_light_contrast_test).
+        muted: blend(primary, fox ? 0.16 : 0.22, const Color(0xFF70604B)),
         // بطاقة بارزة هادئة على طريقة رفيق: لمسة لون خفيفة فوق
         // سطح كريمي بدل تدرج مشبع يوجع العين، ونص داكن مقروء.
         heroGradient: LinearGradient(
