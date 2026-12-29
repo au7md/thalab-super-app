@@ -74,26 +74,32 @@ Future<void> main() async {
   GoogleFonts.config.allowRuntimeFetching = false;
   // قبل أول إطار: إعدادات المواقيت والثيم واللغة فقط (قراءات
   // تفضيلات سريعة مستقلة) حتى لا يظهر وميض ألوان ولا حساب
-  // مواقيت بإعدادات افتراضية. تُحمَّل بالتوازي لا بالتتابع،
-  // ولكلٍّ سقف ثانيتين وحده: فشل/تعليق واحد لا يحجب الباقين
-  // ولا يؤخر أول إطار أكثر من ثانيتين في أسوأ حال (كان التتابع
-  // يجمع السقوف، وإعدادات المواقيت بلا سقف أصلًا).
+  // مواقيت بإعدادات افتراضية، ومعها حمولة الفتح البارد
+  // بالتوازي لا بعدها (GEN-17: كان سقفا التحميلات والحمولة
+  // يُجمعان بالتتابع حتى 2.7ث؛ الآن أسوأ انتظار سقف واحد،
+  // ثانية، والمسار السليم أبطأ مهمة فعلية فقط). فشل/تعليق
+  // مهمة لا يحجب الباقين، والتحميل المتأخر يكمل ويطبّق
+  // قيمه أثناء الافتتاحية.
   // باقي التهيئة (الإشعارات والمناطق الزمنية) تعمل في الخلفية أثناء الافتتاحية،
   // فيفتح التطبيق فوراً بدل الانتظار حتى 8 ثوانٍ.
-  Future<void> guarded(Future<void> load, String label) async {
-    try {
-      await load.timeout(const Duration(seconds: 2));
-    } catch (e) {
-      debugPrint('$label load failed: $e');
-    }
-  }
-
-  await Future.wait([
-    guarded(PrayerSettings.load(), 'Prayer settings'),
-    guarded(ThemeController.instance.load(), 'Theme'),
-    guarded(LocaleController.instance.load(), 'Locale'),
-    guarded(VaultVisibility.load(), 'Vault visibility'),
-  ]);
+  final payload = await runPreFirstFrame(
+    loads: {
+      'Prayer settings': PrayerSettings.load,
+      'Theme': ThemeController.instance.load,
+      'Locale': LocaleController.instance.load,
+      'Vault visibility': VaultVisibility.load,
+    },
+    fetchPayload: () =>
+        const MethodChannel('com.au7md.thalab_app/open_payload')
+            .invokeMethod<String>('getInitialPayload'),
+    onError: (label, e, s) {
+      if (label == 'initial-payload') {
+        ErrorLog.recordSwallowed(e, where: 'app:initial-payload-root');
+      } else {
+        debugPrint('$label load failed: $e');
+      }
+    },
+  );
   // تهيئة الخدمات لا تبدأ قبل أول إطار: فكّ قاعدة المناطق
   // الزمنية وتهيئة الإشعارات عمل متزامن ثقيل كان يزاحم حركة
   // الافتتاحية الأولى فيهتزّ الفتح. تبدأ بعد أول إطار ولحظة
@@ -105,22 +111,14 @@ Future<void> main() async {
   // التطبيق كما كان حتى لا يتغير فتح الويدجت/الإشعارات.
   String? initialAdhanPayload;
   String? initialAlarmPayload;
-  try {
-    final payload =
-        await const MethodChannel('com.au7md.thalab_app/open_payload')
-            .invokeMethod<String>('getInitialPayload')
-            .timeout(const Duration(milliseconds: 700));
-    if (payload != null && payload.isNotEmpty) {
-      if (parseAdhanPayload(payload) != null) {
-        initialAdhanPayload = payload;
-      } else if (parseAlarmPayload(payload) != null) {
-        initialAlarmPayload = payload;
-      } else {
-        RafiqNotificationsService.pendingPayload = payload;
-      }
+  if (payload != null && payload.isNotEmpty) {
+    if (parseAdhanPayload(payload) != null) {
+      initialAdhanPayload = payload;
+    } else if (parseAlarmPayload(payload) != null) {
+      initialAlarmPayload = payload;
+    } else {
+      RafiqNotificationsService.pendingPayload = payload;
     }
-  } catch (e) {
-    ErrorLog.recordSwallowed(e, where: 'app:initial-payload-root');
   }
   runApp(
     ThalabApp(
@@ -593,7 +591,13 @@ class _MainShellScreenState extends State<MainShellScreen>
       'adhkar:salah',
       'backup',
     };
-    if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
+    // إشعار أذكار بعد الصلاة يحمل فرضه: adhkar:salah:<فرض>،
+    // والحمولة القديمة بلا فرض تبقى مقبولة كما هي.
+    final isAfterPrayerPayload =
+        payload == 'adhkar:salah' || payload.startsWith('adhkar:salah:');
+    if (!notificationOnly.contains(payload) &&
+        !isAfterPrayerPayload &&
+        !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -641,14 +645,23 @@ class _MainShellScreenState extends State<MainShellScreen>
       // حاسبة العمر داخل الملف الشخصي (2026-12-26): حمولة
       // تذكير عيد الميلاد القديمة تفتح الملف حيث عمره.
       'age' => const UserProfileScreen(),
-      _ when payload.startsWith('adhkar:') => AdhkarHubScreen(
-        initialCategoryKey: payload.substring(7),
-      ),
+      _ when payload.startsWith('adhkar:') => _adhkarScreen(payload),
       _ when payload.startsWith('verse:') => _verseScreen(payload),
       _ => const RafiqiScreen(),
     };
     Navigator.of(context).popUntil((route) => route.isFirst);
     _openScreen(screen, fromPayload: true);
+  }
+
+  Widget _adhkarScreen(String payload) {
+    // adhkar:<قسم> أو adhkar:salah:<فرض>؛ فرض مشوّه يفتح القسم
+    // بلا سياق عدد، وحمولة ناقصة تهبط في المركز نفسه.
+    final parsed = parseAdhkarPayload(payload);
+    if (parsed == null) return const AdhkarHubScreen();
+    return AdhkarHubScreen(
+      initialCategoryKey: parsed.categoryKey,
+      prayerKey: parsed.prayerKey,
+    );
   }
 
   Widget _verseScreen(String payload) {

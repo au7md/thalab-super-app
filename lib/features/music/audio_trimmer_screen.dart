@@ -80,7 +80,7 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
   StreamSubscription<PlayerState>? _stateSub;
 
   late String _working;
-  final List<_EditSnapshot> _undo = <_EditSnapshot>[];
+  List<_EditSnapshot> _undo = <_EditSnapshot>[];
   final List<String> _tempFiles = <String>[];
 
   bool _ready = false;
@@ -267,9 +267,12 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       if (!_waveCache.containsKey(path)) {
         unawaited(
           _fetchWave(path).then((wave) {
-            // موجة مستوية = فشل حساب: لا تُخزَّن حتى تُعاد المحاولة
-            // عند إعادة تحميل الملف بدل تجميد الفشل.
-            if (wave.any((v) => v > 0.13)) _waveCache[path] = wave;
+            // null فشل حساب: يبقى الخط المستوي المؤقت ولا يُخزَّن
+            // حتى تُعاد المحاولة عند إعادة تحميل الملف بدل تجميد
+            // الفشل. موجة خافتة أو صامتة ناجحة تُخزَّن وتُعرض كما
+            // هي بمقياسها الثابت (AUD-27).
+            if (wave == null) return;
+            _waveCache[path] = wave;
             if (mounted && gen == _loadGen && _working == path) {
               setState(() => _wave = wave);
             }
@@ -330,7 +333,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
     }
   }
 
-  Future<List<double>> _fetchWave(String path) async {
+  /// موجة بارتفاعات مقياس ديسيبل ثابت، أو null عند فشل الحساب.
+  Future<List<double>?> _fetchWave(String path) async {
     try {
       final raw = await AudioChannelHub.channel.invokeMethod<List<dynamic>>(
         'getWaveform',
@@ -341,15 +345,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         },
       );
       if (raw != null && raw.length == _bars) {
-        final list = raw.map((e) => (e as num).toDouble()).toList();
-        if (list.any((v) => v > 0.05)) return list;
+        // سعة خام من السعة الكاملة إلى ارتفاع بمقياس ثابت، بلا
+        // عتبة رفض: الخافت والصامت بيانات صادقة لا فشل (AUD-27).
+        return raw.map((e) => trimWaveHeight((e as num).toDouble())).toList();
       }
     } catch (e) {
       debugPrint('audio_trimmer_screen.dart: read waveform peaks failed: $e');
     }
-    // بديل صادق: خط مستوٍ بدل موجة عشوائية مزيفة توهم المستخدم
-    // إنها شكل الصوت الحقيقي.
-    return List<double>.filled(_bars, 0.12);
+    // فشل صريح: المستدعي يُبقي الخط المستوي المؤقت بدل موجة
+    // عشوائية مزيفة توهم المستخدم إنها شكل الصوت الحقيقي.
+    return null;
   }
 
   // ------------------------------------------------------------------
@@ -460,6 +465,34 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
       _end = _total;
     });
     _seekTo(0.0);
+  }
+
+  /// يحذف المؤقتات التي لم تعد مرجعية (مطرودة من سقف التراجع أو
+  /// يتيمة بعد تراجع بلا إعادة) فورًا بدل تراكمها حتى الإغلاق.
+  void _cleanupUnreferencedTemps() {
+    final keep = <String>{
+      _working,
+      widget.filePath,
+      for (final snap in _undo) snap.path,
+    };
+    for (final f in trimTempFilesToDelete(
+      tempFiles: List<String>.from(_tempFiles),
+      keepPaths: keep,
+    )) {
+      _tempFiles.remove(f);
+      _waveCache.remove(f);
+      try {
+        File(f).deleteSync();
+      } catch (e) {
+        ErrorLog.instance.record(
+          'music: trim temp cleanup failed',
+          StackTrace.current,
+          kind: 'music',
+          where: 'music:trim-temp-cleanup',
+          errorType: '${e.runtimeType}',
+        );
+      }
+    }
   }
 
   // ------------------------------------------------------------------
@@ -596,14 +629,16 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
           );
         });
       }
-      _undo.add(
+      _undo = pushTrimUndo(
+        _undo,
         _EditSnapshot(
           path: workingBeforeEdit,
           start: startBeforeEdit,
           end: endBeforeEdit,
           bookmarks: bookmarksBeforeEdit,
         ),
-      );
+      ).stack;
+      _cleanupUnreferencedTemps();
       Haptics.mediumImpact();
       _toast(mode == 'keep' ? l10n.trimmerKeepDone : l10n.trimmerCutDone);
     } on PlatformException catch (e) {
@@ -647,6 +682,8 @@ class _AudioTrimmerStudioScreenState extends State<AudioTrimmerStudioScreen> {
         _undo.removeLast();
         _bookmarks = List<int>.from(snap.bookmarks);
       });
+      // الملف العامل قبل التراجع صار يتيمًا (لا إعادة) فيُنظَّف.
+      _cleanupUnreferencedTemps();
       Haptics.selectionClick();
     }
     if (mounted) setState(() => _busy = false);

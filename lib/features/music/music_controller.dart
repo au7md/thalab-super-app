@@ -11,6 +11,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/audio_playback_coordinator.dart';
 import '../../core/locale_controller.dart';
+import '../../core/playback_speed.dart';
 import '../../l10n/app_localizations.dart';
 import 'audio_channel_hub.dart';
 import 'eq_logic.dart';

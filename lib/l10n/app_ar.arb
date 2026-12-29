@@ -2254,6 +2254,7 @@
   "musicM3uFileTooLarge": "الملف أكبر من 2 ميجابايت، وهو أكبر بكثير من أي قائمة M3U معتادة، فلم نقرأه.",
   "musicM3uPickFailed": "تعذّر اختيار الملف أو قراءته.",
   "musicM3uClipboardEmpty": "الحافظة فارغة — انسخ محتوى M3U أولًا.",
+  "musicM3uPasteTooLarge": "النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.",
   "musicM3uResultTitle": "نتيجة الاستيراد",
   "musicM3uResultCreated": "أُنشئت قائمة «{name}» وفيها {matched} من {total} مدخل.",
   "@musicM3uResultCreated": {
@@ -6252,6 +6253,7 @@
       }
     }
   },
+  "recitationsNotificationAyahProgress": "آية بآية — التقدّم للآية الحالية",
   "recitationsPlayingBackground": "يعمل في الخلفية",
   "recitationsCardSub": "استكمل {surah} · {reciter}",
   "@recitationsCardSub": {

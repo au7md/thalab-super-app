@@ -32,6 +32,18 @@ class DhikrItem {
 
   bool get hasVerifiedSource =>
       sourceStatus == DhikrSourceStatus.verified && source.isNotEmpty;
+
+  /// نفس الذكر بعدد تكرار آخر لسياق بعينه (كعدد المعوذات بعد
+  /// الفجر والمغرب): النص والمرجع والمصدر لا يتغيرون.
+  DhikrItem withCount(int count) => DhikrItem(
+    text: text,
+    reference: reference,
+    count: count,
+    category: category,
+    subChapter: subChapter,
+    source: source,
+    sourceStatus: sourceStatus,
+  );
 }
 
 class AllahNameItem {
@@ -347,6 +359,13 @@ class AdhkarRepository {
     ),
   ];
 
+  /// مرجع المعوذات بعد الصلاة كما هو موثّق داخل المشروع: مرة
+  /// دبر كل صلاة، وثلاثًا بعد الفجر والمغرب (رواه أبو داود)،
+  /// ومصدرها الموثّق سور الإخلاص والفلق والناس — بلا رقم حديث
+  /// يُختلق. [afterPrayerAdhkarFor] يبني العدد على هذا المرجع.
+  static const String afterPrayerMuawwidhatReference =
+      'تُقرأ دبر كل صلاة مرة واحدة، وبعد الفجر والمغرب ثلاث مرات — رواه أبو داود';
+
   // 3. أذكار بعد السلام من الصلاة المفروضة كاملة
   static const List<DhikrItem> afterPrayerAdhkar = [
     DhikrItem(
@@ -416,7 +435,7 @@ class AdhkarRepository {
     ),
     DhikrItem(
       text: 'بِسْمِ اللَّهِ الرَّحْمَٰنِ الرَّحِيمِ: قُلْ هُوَ اللَّهُ أَحَدٌ ۝ اللَّهُ الصَّمَدُ ۝ لَمْ يَلِدْ وَلَمْ يُولَدْ ۝ وَلَمْ يَكُن لَّهُ كُفُوًا أَحَدٌ.\nقُلْ أَعُوذُ بِرَبِّ الْفَلَقِ...\nقُلْ أَعُوذُ بِرَبِّ النَّاسِ...',
-      reference: 'تُقرأ دبر كل صلاة مرة واحدة، وبعد الفجر والمغرب ثلاث مرات — رواه أبو داود',
+      reference: afterPrayerMuawwidhatReference,
       count: 1,
       category: 'بعد الصلاة',
       source:
@@ -448,6 +467,25 @@ class AdhkarRepository {
       sourceStatus: DhikrSourceStatus.verified,
     ),
   ];
+
+  /// أذكار بعد الصلاة بعدد سياق الفرض: المعوذات ثلاثًا بعد
+  /// الفجر والمغرب ومرة فيما عداهما، كما يقول مرجعها
+  /// [afterPrayerMuawwidhatReference]. بلا سياق معروف (`null`
+  /// أو مفتاح غير معروف) ترجع القائمة الأساسية بعددها مرة
+  /// واحدة — لا يُخمَّن فرض من الساعة. بقية الأذكار بأعدادها
+  /// كما هي في كل سياق.
+  static List<DhikrItem> afterPrayerAdhkarFor(String? prayerKey) {
+    if (prayerKey != 'fajr' && prayerKey != 'maghrib') {
+      return afterPrayerAdhkar;
+    }
+    return [
+      for (final d in afterPrayerAdhkar)
+        if (d.reference == afterPrayerMuawwidhatReference)
+          d.withCount(3)
+        else
+          d,
+    ];
+  }
 
   // 4. أذكار النوم كاملة ومحققة
   static const List<DhikrItem> sleepAdhkar = [
