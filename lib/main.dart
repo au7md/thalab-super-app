@@ -593,7 +593,13 @@ class _MainShellScreenState extends State<MainShellScreen>
       'adhkar:salah',
       'backup',
     };
-    if (!notificationOnly.contains(payload) && !isWidgetPayload(payload)) {
+    // إشعار أذكار بعد الصلاة يحمل فرضه: adhkar:salah:<فرض>،
+    // والحمولة القديمة بلا فرض تبقى مقبولة كما هي.
+    final isAfterPrayerPayload =
+        payload == 'adhkar:salah' || payload.startsWith('adhkar:salah:');
+    if (!notificationOnly.contains(payload) &&
+        !isAfterPrayerPayload &&
+        !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
@@ -641,14 +647,23 @@ class _MainShellScreenState extends State<MainShellScreen>
       // حاسبة العمر داخل الملف الشخصي (2026-12-26): حمولة
       // تذكير عيد الميلاد القديمة تفتح الملف حيث عمره.
       'age' => const UserProfileScreen(),
-      _ when payload.startsWith('adhkar:') => AdhkarHubScreen(
-        initialCategoryKey: payload.substring(7),
-      ),
+      _ when payload.startsWith('adhkar:') => _adhkarScreen(payload),
       _ when payload.startsWith('verse:') => _verseScreen(payload),
       _ => const RafiqiScreen(),
     };
     Navigator.of(context).popUntil((route) => route.isFirst);
     _openScreen(screen, fromPayload: true);
+  }
+
+  Widget _adhkarScreen(String payload) {
+    // adhkar:<قسم> أو adhkar:salah:<فرض>؛ فرض مشوّه يفتح القسم
+    // بلا سياق عدد، وحمولة ناقصة تهبط في المركز نفسه.
+    final parsed = parseAdhkarPayload(payload);
+    if (parsed == null) return const AdhkarHubScreen();
+    return AdhkarHubScreen(
+      initialCategoryKey: parsed.categoryKey,
+      prayerKey: parsed.prayerKey,
+    );
   }
 
   Widget _verseScreen(String payload) {

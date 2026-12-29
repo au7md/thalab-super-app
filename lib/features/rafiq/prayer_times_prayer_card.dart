@@ -558,6 +558,9 @@ extension _PrayerTimesPrayerCard on _PrayerTimesScreenState {
                         initialCategoryKey: d.key == 'maghrib'
                             ? 'masaa'
                             : 'salah',
+                        // فرض البطاقة نفسه سياق عدد بعد الصلاة
+                        // (المعوذات ثلاثًا بعد الفجر).
+                        prayerKey: d.key,
                       ),
                     ),
                   );

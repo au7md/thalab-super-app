@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'music_models.dart';
 import '../../core/corrupt_json_quarantine.dart';
 import '../../core/error_log.dart';
+import '../../core/playback_speed.dart';
 
 /// «رفّ الصوتيات الطويلة» (Mu2): رفّ للدروس والكتب الصوتية
 /// والبودكاست المحلي — استئناف من حيث وقفت لكل ملف، علامات
@@ -33,8 +34,8 @@ const int longShelfBookmarksCap = 200;
 const List<double> longShelfSpeeds = <double>[0.75, 1.0, 1.25, 1.5, 1.75, 2.0];
 
 double _clampSpeed(double speed) {
-  if (!speed.isFinite || speed <= 0) return 1.0;
-  return speed.clamp(0.5, 2.5);
+  if (speed <= 0) return 1.0;
+  return clampAudioSpeed(speed);
 }
 
 /// مفتاح عنصر الرف: عنوان منظّف مطبّع + مدة بالثواني. بلا مسار
