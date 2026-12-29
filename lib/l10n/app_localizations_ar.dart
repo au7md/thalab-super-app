@@ -3417,10 +3417,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicM3uClipboardEmpty => 'الحافظة فارغة — انسخ محتوى M3U أولًا.';
 
   @override
-  String get musicM3uPasteTooLarge =>
-      'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.';
-
-  @override
   String get musicM3uResultTitle => 'نتيجة الاستيراد';
 
   @override
@@ -6400,7 +6396,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifBirthdayBody(int age) {
-    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉';
+    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.';
   }
 
   @override
@@ -9727,10 +9723,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get recitationsNotificationAyahProgress =>
-      'آية بآية — التقدّم للآية الحالية';
-
-  @override
   String get recitationsPlayingBackground => 'يعمل في الخلفية';
 
   @override
@@ -9852,7 +9844,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾';
 
   @override
-  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ 🎉';
+  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ';
 
   @override
   String get moreDailyTools => 'أدواتك اليومية';

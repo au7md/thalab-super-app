@@ -3445,10 +3445,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clipboard is empty — copy M3U content first.';
 
   @override
-  String get musicM3uPasteTooLarge =>
-      'The pasted text is larger than the M3U playlist limit (2 MB), so it was not taken — paste a smaller playlist.';
-
-  @override
   String get musicM3uResultTitle => 'Import result';
 
   @override
@@ -6430,7 +6426,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifBirthdayBody(int age) {
-    return 'Today is your birthday, you turned $age. Thalab celebrates with you, have a wonderful year 🎉';
+    return 'Today is your birthday, you turned $age. Thalab celebrates with you, have a wonderful year.';
   }
 
   @override
@@ -9805,10 +9801,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get recitationsNotificationAyahProgress =>
-      'Verse by verse — progress is for the current verse';
-
-  @override
   String get recitationsPlayingBackground => 'Playing in background';
 
   @override
@@ -9933,7 +9925,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTourBubbleAllReady =>
-      'All ready! Let\'s go in and start 🎉';
+      'All ready! Let\'s go in and start';
 
   @override
   String get moreDailyTools => 'Your daily tools';

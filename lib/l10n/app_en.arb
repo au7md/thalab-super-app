@@ -1354,7 +1354,6 @@
   "musicM3uFileTooLarge": "The file is larger than 2 MB, far bigger than any usual M3U playlist, so we did not read it.",
   "musicM3uPickFailed": "Could not pick or read the file.",
   "musicM3uClipboardEmpty": "Clipboard is empty — copy M3U content first.",
-  "musicM3uPasteTooLarge": "The pasted text is larger than the M3U playlist limit (2 MB), so it was not taken — paste a smaller playlist.",
   "musicM3uResultTitle": "Import result",
   "musicM3uResultCreated": "Created playlist “{name}” with {matched} of {total} entries.",
   "musicM3uResultNone": "None of the {total} entries matched tracks in your library, so no playlist was created. Make sure the files themselves are on this device.",
@@ -3237,7 +3236,7 @@
       }
     }
   },
-  "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year 🎉",
+  "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year.",
   "@notifBirthdayBody": {
     "placeholders": {
       "age": {
@@ -5206,7 +5205,6 @@
       }
     }
   },
-  "recitationsNotificationAyahProgress": "Verse by verse — progress is for the current verse",
   "recitationsPlayingBackground": "Playing in background",
   "recitationsCardSub": "Continue {surah} · {reciter}",
   "@recitationsCardSub": {
@@ -5252,7 +5250,7 @@
   "onboardingTourBubbleMic": "Ready! When you record, I'll hear you clearly 🎙️",
   "onboardingTourBubbleAutoStart": "Done! The app can work in the background freely 🚀",
   "onboardingTourBubbleLater": "Okay, left as is — you can come back anytime 🐾",
-  "onboardingTourBubbleAllReady": "All ready! Let's go in and start 🎉",
+  "onboardingTourBubbleAllReady": "All ready! Let's go in and start",
   "moreDailyTools": "Your daily tools",
   "moreProtection": "Your protection",
   "moreYourApp": "Your app",

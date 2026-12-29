@@ -5938,12 +5938,6 @@ abstract class AppLocalizations {
   /// **'الحافظة فارغة — انسخ محتوى M3U أولًا.'**
   String get musicM3uClipboardEmpty;
 
-  /// No description provided for @musicM3uPasteTooLarge.
-  ///
-  /// In ar, this message translates to:
-  /// **'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.'**
-  String get musicM3uPasteTooLarge;
-
   /// No description provided for @musicM3uResultTitle.
   ///
   /// In ar, this message translates to:
@@ -10952,7 +10946,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifBirthdayBody.
   ///
   /// In ar, this message translates to:
-  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉'**
+  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.'**
   String notifBirthdayBody(int age);
 
   /// No description provided for @notifChannelBirthdayName.
@@ -16811,12 +16805,6 @@ abstract class AppLocalizations {
   /// **'الآية {verse} من {total}'**
   String recitationsVerseOf(String verse, String total);
 
-  /// No description provided for @recitationsNotificationAyahProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'آية بآية — التقدّم للآية الحالية'**
-  String get recitationsNotificationAyahProgress;
-
   /// No description provided for @recitationsPlayingBackground.
   ///
   /// In ar, this message translates to:
@@ -17030,7 +17018,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTourBubbleAllReady.
   ///
   /// In ar, this message translates to:
-  /// **'كله جاهز! يلا ندخل ونبدأ 🎉'**
+  /// **'كله جاهز! يلا ندخل ونبدأ'**
   String get onboardingTourBubbleAllReady;
 
   /// No description provided for @moreDailyTools.
