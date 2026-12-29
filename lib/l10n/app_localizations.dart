@@ -5938,6 +5938,12 @@ abstract class AppLocalizations {
   /// **'الحافظة فارغة — انسخ محتوى M3U أولًا.'**
   String get musicM3uClipboardEmpty;
 
+  /// No description provided for @musicM3uPasteTooLarge.
+  ///
+  /// In ar, this message translates to:
+  /// **'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.'**
+  String get musicM3uPasteTooLarge;
+
   /// No description provided for @musicM3uResultTitle.
   ///
   /// In ar, this message translates to:
@@ -8032,6 +8038,24 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر تنزيل {count} صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.'**
   String mushafDownloadPartial(int count);
+
+  /// No description provided for @mushafDownloadApproxSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'الحجم التقريبي للناقص: {size}'**
+  String mushafDownloadApproxSize(String size);
+
+  /// No description provided for @mushafDownloadCancelled.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.'**
+  String get mushafDownloadCancelled;
+
+  /// No description provided for @mushafDownloadNoSpace.
+  ///
+  /// In ar, this message translates to:
+  /// **'المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا {size}. حرّر مساحة ثم أعد المحاولة.'**
+  String mushafDownloadNoSpace(String size);
 
   /// No description provided for @mushafFilterFavorites.
   ///

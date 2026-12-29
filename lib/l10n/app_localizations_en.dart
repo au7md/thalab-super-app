@@ -3445,6 +3445,10 @@ class AppLocalizationsEn extends AppLocalizations {
       'Clipboard is empty — copy M3U content first.';
 
   @override
+  String get musicM3uPasteTooLarge =>
+      'The pasted text is larger than the M3U playlist limit (2 MB), so it was not taken — paste a smaller playlist.';
+
+  @override
   String get musicM3uResultTitle => 'Import result';
 
   @override
@@ -4658,6 +4662,20 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mushafDownloadPartial(int count) {
     return '$count pages couldn\'t be downloaded. Check your internet connection and try again; what has downloaded stays saved.';
+  }
+
+  @override
+  String mushafDownloadApproxSize(String size) {
+    return 'Approximate size still needed: $size';
+  }
+
+  @override
+  String get mushafDownloadCancelled =>
+      'Download cancelled. What finished stays saved, and you can resume anytime.';
+
+  @override
+  String mushafDownloadNoSpace(String size) {
+    return 'Not enough free space: what\'s missing needs about $size. Free up space and try again.';
   }
 
   @override

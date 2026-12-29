@@ -239,13 +239,35 @@ List<AdhkarCategory> adhkarCategories({
   ];
 }
 
+/// حمولة فتح الأذكار من إشعار/وجهة: `adhkar:<قسم>` أو
+/// `adhkar:salah:<فرض>` حين يُعرف الفرض (إشعار أذكار بعد
+/// الصلاة مجدول لكل فرض على حدة). فرض مشوّه أو زائد لا يُخترع
+/// منه سياق: القسم يفتح بلا فرض. غير حمولة أذكار أصلًا `null`.
+({String categoryKey, String? prayerKey})? parseAdhkarPayload(String payload) {
+  final parts = payload.split(':');
+  if (parts.length < 2 || parts.length > 3 || parts[0] != 'adhkar') {
+    return null;
+  }
+  if (parts[1].isEmpty) return null;
+  const prayerKeys = {'fajr', 'dhuhr', 'asr', 'maghrib', 'isha'};
+  final prayerKey = parts.length == 3 && prayerKeys.contains(parts[2])
+      ? parts[2]
+      : null;
+  return (categoryKey: parts[1], prayerKey: prayerKey);
+}
+
 /// مركز الأذكار الموحّد: المدخل الوحيد لكل الأذكار (رفيق، المزيد،
 /// العادات، الاختصارات).
 /// [initialCategoryKey] يفتح قسمًا بعينه داخل المركز فورًا (الرجوع
 /// يعود للمركز) بدل شاشات قديمة منفصلة لكل مدخل.
+/// [prayerKey] فرض معروف من المدخل (شاشة الأذان، إشعار بعد
+/// الصلاة، بطاقة الفرض): قسم «salah» يأخذ أعداده بسياقه —
+/// المعوذات ثلاثًا بعد الفجر والمغرب. بلا فرض يبقى العدد
+/// الأساسي مرة واحدة كما في مرجعها.
 class AdhkarHubScreen extends StatefulWidget {
   final String? initialCategoryKey;
-  const AdhkarHubScreen({super.key, this.initialCategoryKey});
+  final String? prayerKey;
+  const AdhkarHubScreen({super.key, this.initialCategoryKey, this.prayerKey});
 
   @override
   State<AdhkarHubScreen> createState() => _AdhkarHubScreenState();
@@ -334,7 +356,10 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         builder: (_) => AdhkarReaderScreen(
           title: c.titleFor(AppLocalizations.of(context)),
           categoryKey: c.key,
-          items: c.items,
+          // قسم بعد الصلاة وحده له عدد بسياق الفرض المعروف.
+          items: c.key == 'salah'
+              ? AdhkarRepository.afterPrayerAdhkarFor(widget.prayerKey)
+              : c.items,
           accent: c.color,
           initialIndex: initialIndex,
         ),

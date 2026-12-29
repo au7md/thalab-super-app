@@ -249,7 +249,6 @@ const _extractedFiles = [
   'lib/core/release_notes.dart',
   'lib/core/arabic_text.dart',
   'lib/core/user_gender.dart',
-  'lib/core/settings_map.dart',
   'lib/features/more/more_registry.dart',
 ];
 

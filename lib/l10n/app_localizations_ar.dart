@@ -3417,6 +3417,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get musicM3uClipboardEmpty => 'الحافظة فارغة — انسخ محتوى M3U أولًا.';
 
   @override
+  String get musicM3uPasteTooLarge =>
+      'النص الملصق أكبر من الحد المسموح لقائمة M3U (2 ميجابايت)، فلم نأخذه — الصق قائمة أصغر.';
+
+  @override
   String get musicM3uResultTitle => 'نتيجة الاستيراد';
 
   @override
@@ -4606,6 +4610,20 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mushafDownloadPartial(int count) {
     return 'تعذّر تنزيل $count صفحة. تأكد من اتصالك بالإنترنت ثم أعد المحاولة، وما تم تنزيله يبقى محفوظًا.';
+  }
+
+  @override
+  String mushafDownloadApproxSize(String size) {
+    return 'الحجم التقريبي للناقص: $size';
+  }
+
+  @override
+  String get mushafDownloadCancelled =>
+      'أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.';
+
+  @override
+  String mushafDownloadNoSpace(String size) {
+    return 'المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا $size. حرّر مساحة ثم أعد المحاولة.';
   }
 
   @override
