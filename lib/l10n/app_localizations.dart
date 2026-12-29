@@ -10952,7 +10952,7 @@ abstract class AppLocalizations {
   /// No description provided for @notifBirthdayBody.
   ///
   /// In ar, this message translates to:
-  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉'**
+  /// **'اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.'**
   String notifBirthdayBody(int age);
 
   /// No description provided for @notifChannelBirthdayName.
@@ -17030,7 +17030,7 @@ abstract class AppLocalizations {
   /// No description provided for @onboardingTourBubbleAllReady.
   ///
   /// In ar, this message translates to:
-  /// **'كله جاهز! يلا ندخل ونبدأ 🎉'**
+  /// **'كله جاهز! يلا ندخل ونبدأ'**
   String get onboardingTourBubbleAllReady;
 
   /// No description provided for @moreDailyTools.

@@ -4205,7 +4205,7 @@
       }
     }
   },
-  "notifBirthdayBody": "اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉",
+  "notifBirthdayBody": "اليوم عيد ميلادك، بقيت {age} سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.",
   "@notifBirthdayBody": {
     "placeholders": {
       "age": {
@@ -6299,7 +6299,7 @@
   "onboardingTourBubbleMic": "جاهز! لما تسجّل هسمعك بوضوح 🎙️",
   "onboardingTourBubbleAutoStart": "تمام! كده التطبيق هيشتغل في الخلفية براحته 🚀",
   "onboardingTourBubbleLater": "تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾",
-  "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ 🎉",
+  "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ",
   "moreDailyTools": "أدواتك اليومية",
   "moreProtection": "حمايتك",
   "moreYourApp": "تطبيقك",

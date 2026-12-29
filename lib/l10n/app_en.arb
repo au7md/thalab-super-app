@@ -3237,7 +3237,7 @@
       }
     }
   },
-  "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year 🎉",
+  "notifBirthdayBody": "Today is your birthday, you turned {age}. Thalab celebrates with you, have a wonderful year.",
   "@notifBirthdayBody": {
     "placeholders": {
       "age": {
@@ -5252,7 +5252,7 @@
   "onboardingTourBubbleMic": "Ready! When you record, I'll hear you clearly 🎙️",
   "onboardingTourBubbleAutoStart": "Done! The app can work in the background freely 🚀",
   "onboardingTourBubbleLater": "Okay, left as is — you can come back anytime 🐾",
-  "onboardingTourBubbleAllReady": "All ready! Let's go in and start 🎉",
+  "onboardingTourBubbleAllReady": "All ready! Let's go in and start",
   "moreDailyTools": "Your daily tools",
   "moreProtection": "Your protection",
   "moreYourApp": "Your app",
