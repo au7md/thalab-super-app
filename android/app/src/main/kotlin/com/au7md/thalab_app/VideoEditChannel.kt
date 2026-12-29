@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
+import android.os.StatFs
 import androidx.media3.common.Effect
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaItem.ClippingConfiguration
@@ -27,7 +28,8 @@ import java.io.File
  *
  * القناة: com.au7md.thalab_app/video_edit
  *  - trim: input, output, startMs, endMs, audioOnly, quarter (0..3 باتجاه عقارب الساعة),
- *          flip (bool), crop (قائمة [left, top, right, bottom] مقيسة 0..1 على الإطار بعد التدوير)
+ *          flip (bool), crop (قائمة [left, top, right, bottom] مقيسة 0..1 على الإطار بعد التدوير),
+ *          requiredBytes (تقدير حجم الناتج بهامشه؛ يُفحص ضد المساحة الحرة قبل البدء)
  *  - cancel
  *  - (من Kotlin إلى Dart) progress: نسبة 0..100
  *
@@ -90,6 +92,35 @@ object VideoEditChannel {
         if (!File(input).exists()) {
             result.error("no_input", ThalabLocale.pick(context, "ملف الفيديو غير موجود", "Video file not found"), null)
             return
+        }
+
+        // GAL-14: فحص مساحة قبل أي إلغاء أو بدء: قرص ممتلئ يُرفض
+        // فورًا برسالة صريحة بدل معالجة طويلة تموت متأخرًا أو تترك
+        // ملفًا جزئيًا، وتصدير شغال لا يُقتل لصالح واحد لن يبدأ.
+        // فشل قراءة المساحة لا يمنع: ليس دليل امتلاء.
+        val requiredBytes = (call.argument<Number>("requiredBytes") ?: 0).toLong()
+        if (requiredBytes > 0) {
+            val parentDir = File(output).parentFile
+            val availableBytes = try {
+                if (parentDir != null) {
+                    StatFs(parentDir.absolutePath).availableBytes
+                } else Long.MAX_VALUE
+            } catch (e: Exception) {
+                android.util.Log.w("Thalab", "video export space check failed", e)
+                Long.MAX_VALUE
+            }
+            if (availableBytes < requiredBytes) {
+                result.error(
+                    "no_space",
+                    ThalabLocale.pick(
+                        context,
+                        "لا توجد مساحة كافية لتصدير الفيديو، حرّر بعض المساحة وحاول مجددًا",
+                        "Not enough storage to export the video. Free up some space and try again"
+                    ),
+                    null
+                )
+                return
+            }
         }
 
         // لو فيه تصدير شغال، نوقفه قبل البدء في الجديد.

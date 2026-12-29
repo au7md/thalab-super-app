@@ -85,7 +85,7 @@ void main() {
     // صفحة عثمانية مصوّرة لا نصية، وتحديد الآية بمضلعات
     // مخزّنة محليًا، ومسح الصفحات المحلية مرة عند الفتح.
     expect(code, contains('_buildScannedMushafPage'));
-    expect(code, contains('Map<int, List<MushafVersePolygon>> _cache'));
+    expect(code, contains('static final _cache = MushafPolygonCache();'));
     expect(code, isNot(contains('_buildTextMushafPage')));
     // لا existsSync في مسار البناء؛ فحص ٦٠٤ ملفات داخل عزلة compute.
     final buildCode = [
