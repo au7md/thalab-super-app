@@ -4613,6 +4613,20 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String mushafDownloadApproxSize(String size) {
+    return 'الحجم التقريبي للناقص: $size';
+  }
+
+  @override
+  String get mushafDownloadCancelled =>
+      'أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.';
+
+  @override
+  String mushafDownloadNoSpace(String size) {
+    return 'المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا $size. حرّر مساحة ثم أعد المحاولة.';
+  }
+
+  @override
   String get mushafFilterFavorites => 'المفضلة';
 
   @override
