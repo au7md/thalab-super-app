@@ -1,0 +1,88 @@
+# GEN-26 — فحص اعتماديات دوري يقرأه أحمد بلا ضجيج.
+# الشرح بالعربي وطريقة قراءة الـPRs: docs/DEPENDENCY_UPDATES.md
+#
+# القواعد المقصودة هنا:
+# - فحص أسبوعي واحد: الاثنين 9 صباحًا بتوقيت القاهرة.
+# - minor/patch لكل منظومة مجمّعة في PR واحد؛ major وحده في PR
+#   مستقل ظاهر (لا ignore يخفيه) لأنه قد يكسر التوافق.
+# - حد قليل للـPRs المفتوحة حتى لا تغرق القائمة.
+# - مهلة تهدئة (cooldown) قبل اقتراح إصدار جديد حتى يستقر؛
+#   لا تنطبق على إصلاحات الثغرات الأمنية.
+# - لا labels مخصصة: الافتراضية (dependencies + اسم المنظومة)
+#   ينشئها GitHub تلقائيًا. ولا دمج تلقائي في أي workflow؛
+#   الدمج بقرار أحمد بعد CI أخضر.
+# - تنبيهات الثغرات وإصلاحاتها الأمنية إعداد مستودع مرة واحدة
+#   (Settings ← Advanced Security)، لا تُفعَّل من هذا الملف.
+version: 2
+updates:
+  # حزم Dart/Flutter في pubspec.yaml (+ pubspec.lock).
+  - package-ecosystem: "pub"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+    groups:
+      pub-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # اعتماديات وإضافات Gradle/Android في android/ (AGP وKotlin
+  # وbiometric وMedia3 وغيرها من build.gradle.kts).
+  - package-ecosystem: "gradle"
+    directory: "/android"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 3
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+    groups:
+      gradle-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]
+
+  # إجراءات GitHub Actions المثبتة بالبصمة في .github/workflows.
+  # ملحوظة: رقم Flutter المثبت داخل الـworkflows نص عادي،
+  # لا يحدّثه Dependabot؛ ترقيته قرار ووحدة مستقلة.
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+      time: "09:00"
+      timezone: "Africa/Cairo"
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+    cooldown:
+      default-days: 7
+      semver-major-days: 30
+      semver-minor-days: 7
+      semver-patch-days: 3
+    groups:
+      actions-minor-patch:
+        applies-to: version-updates
+        patterns: ["*"]
+        update-types: ["minor", "patch"]

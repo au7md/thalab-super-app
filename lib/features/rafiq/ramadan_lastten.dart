@@ -101,7 +101,7 @@ extension _RamadanLastTen on _RamadanModeScreenState {
                                   ? l10n.ramadanNightOdd
                                   : l10n.ramadanNightEven,
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: night.isOdd
                                     ? const Color(0xFFE8D9BD)
                                     : thalabMuted(context),

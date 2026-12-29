@@ -351,7 +351,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                             overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
-                              fontSize: 10.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w800,
                             ),
                           ),

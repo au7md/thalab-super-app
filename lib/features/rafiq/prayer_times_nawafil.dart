@@ -117,7 +117,7 @@ extension _PrayerTimesNawafil on _PrayerTimesScreenState {
           Text(
             subtitle,
             style: TextStyle(
-              fontSize: 10.5,
+              fontSize: 11,
               height: 1.45,
               color: dark ? Colors.white70 : const Color(0xFF6B5540),
             ),

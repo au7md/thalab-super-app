@@ -297,7 +297,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: TextStyle(
-                              fontSize: 10.5,
+                              fontSize: 11,
                               fontWeight: FontWeight.w700,
                               color: thalabMuted(context),
                             ),
@@ -396,7 +396,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                             Text(
                               _gregorianMode ? '$hDay' : '${gDate.day}',
                               style: TextStyle(
-                                fontSize: 10.5,
+                                fontSize: 11,
                                 color: isToday
                                     ? ThalabPalette.onAccent(context)
                                           .withValues(alpha: 0.85)

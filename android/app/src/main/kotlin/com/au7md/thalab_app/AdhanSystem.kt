@@ -39,6 +39,7 @@ import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.os.PowerManager
+import android.os.UserManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -404,6 +405,52 @@ object AdhanScheduler {
 
     private fun prefs(ctx: Context) = ctx.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
+    // GEN-06 بقرار أحمد: نسخة حد أدنى في تخزين الجهاز DE حتى
+    // يرن الأذان بعد إعادة التشغيل قبل أول فك قفل. ما يدخل DE
+    // وقت ونوع حدث ومؤذن وإعدادات رنين فقط — لا موقع ولا أسماء
+    // مستخدم ولا نصوص حرة (العنوان/الجسم/أسماء الشاشة تُترك
+    // فارغة وتُشتق وقت الرنين). تُكتب وتُمسح مع كل حفظ/إلغاء.
+    private const val DE_PREFS = "thalab_adhan_de"
+
+    internal fun isUserUnlocked(ctx: Context): Boolean = try {
+        (ctx.getSystemService(Context.USER_SERVICE) as UserManager)
+            .isUserUnlocked
+    } catch (e: Exception) {
+        true
+    }
+
+    private fun dePrefs(ctx: Context) =
+        ctx.createDeviceProtectedStorageContext()
+            .getSharedPreferences(DE_PREFS, Context.MODE_PRIVATE)
+
+    private fun minimal(e: AdhanEntry) = e.copy(
+        title = "", body = "", stopLabel = "",
+        prayerName = "", muezzinName = ""
+    )
+
+    private fun saveDe(ctx: Context, list: List<AdhanEntry>) {
+        try {
+            val arr = JSONArray()
+            list.forEach { arr.put(minimal(it).toJson()) }
+            dePrefs(ctx).edit().putString(KEY_ENTRIES, arr.toString())
+                .commit()
+        } catch (e: Exception) {
+            Log.e(TAG, "DE save failed", e)
+        }
+    }
+
+    private fun loadDe(ctx: Context): List<AdhanEntry> = try {
+        val raw = dePrefs(ctx).getString(KEY_ENTRIES, null)
+            ?: return emptyList()
+        val arr = JSONArray(raw)
+        (0 until arr.length()).map {
+            AdhanEntry.fromJson(arr.getJSONObject(it))
+        }
+    } catch (e: Exception) {
+        Log.e(TAG, "DE load failed", e)
+        emptyList()
+    }
+
     fun load(ctx: Context): List<AdhanEntry> {
         val raw = prefs(ctx).getString(KEY_ENTRIES, null) ?: return emptyList()
         return try {
@@ -421,6 +468,7 @@ object AdhanScheduler {
         // commit لا apply: قائمة المنبهات يجب أن تنجو من إعادة
         // تشغيل/قتل فوري بعد الجدولة وإلا ضاع الأذان القادم.
         prefs(ctx).edit().putString(KEY_ENTRIES, arr.toString()).commit()
+        saveDe(ctx, list)
     }
 
     private fun pending(ctx: Context, e: AdhanEntry, create: Boolean): PendingIntent? {
@@ -602,6 +650,18 @@ object AdhanScheduler {
 
     fun rearm(ctx: Context, excludeId: Int? = null) {
         val now = System.currentTimeMillis()
+        if (!isUserUnlocked(ctx)) {
+            // قبل أول فك قفل CE غير متاح: التسليح من نسخة DE
+            // فقط، وبلا أي حفظ حتى لا تُمسح القائمة الحقيقية
+            // بقائمة فارغة. المستحق داخل المهلة يطلق فورًا.
+            loadDe(ctx)
+                .filter {
+                    it.id != excludeId &&
+                        it.whenMs > now - JUST_DUE_WINDOW_MS
+                }
+                .forEach { arm(ctx, it) }
+            return
+        }
         // إعادة تشغيل/تحديث بعد الصلاة بدقائق: المستحق داخل مهلة
         // المستقبِل يُسلَّح بموعد ماضٍ فيُطلق فورًا بدل حذفه.
         // المستقبِل نفسه يستثني من أطلق للتو حتى لا يدور.
@@ -709,10 +769,15 @@ class AdhanBootReceiver : BroadcastReceiver() {
         // التجديد يُعاد تسليحه من موعده المحفوظ، وإن فات موعده
         // والجهاز مطفأ يُجدَّد بعد الإقلاع بدقيقة فيُبنى الأفق
         // من جديد بدل انتظار أسبوع آخر بلا أذان (ADH-01).
-        try {
-            AdhanRenewal.armFromStored(context)
-        } catch (e: Exception) {
-            Log.e(TAG, "renewal rearm failed", e)
+        // التجديد يحتاج تخزين CE ومحرك Flutter: بعد فك القفل
+        // فقط. قبل الفك يكفي تسليح DE أعلاه، وBOOT_COMPLETED
+        // بعد الفك يعيد التجديد من موعده المحفوظ.
+        if (AdhanScheduler.isUserUnlocked(context)) {
+            try {
+                AdhanRenewal.armFromStored(context)
+            } catch (e: Exception) {
+                Log.e(TAG, "renewal rearm failed", e)
+            }
         }
     }
 }

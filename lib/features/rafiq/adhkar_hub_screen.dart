@@ -481,11 +481,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 child: PressableScale(
                   onTap: () => _open(favorites),
                   child: SizedBox(
-                    width: 48,
+                    // GEN-16 بقرار أحمد: الصندوق أوسع (62) حتى
+                    // تحمل «المفضلة»/Favorites خط 11 بلا قصّ.
+                    width: 64,
                     height: 48,
                     child: Center(
                       child: Container(
-                        width: 47,
+                        width: 62,
                         height: 47,
                         decoration: BoxDecoration(
                           color: theme.cardColor,
@@ -516,8 +518,9 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                             Text(
                               l10n.adhkarCatFavoritesTitle,
                               maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
                               style: TextStyle(
-                                fontSize: 8.5,
+                                fontSize: 11,
                                 fontWeight: FontWeight.w800,
                                 color: theme.colorScheme.onSurface.withValues(
                                   alpha: 0.62,
@@ -880,7 +883,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
-                        fontSize: 10.8,
+                        fontSize: 11,
                         color: theme.colorScheme.onSurface.withValues(
                           alpha: 0.58,
                         ),
@@ -1149,7 +1152,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                 c.subtitleFor(l10n),
                 maxLines: 2,
                 style: TextStyle(
-                  fontSize: 10.8,
+                  fontSize: 11,
                   height: 1.5,
                   color: theme.colorScheme.onSurface.withValues(alpha: 0.58),
                 ),

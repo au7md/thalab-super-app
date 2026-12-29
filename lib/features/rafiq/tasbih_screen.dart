@@ -826,7 +826,7 @@ class _TasbihScreenState extends State<TasbihScreen>
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    fontSize: 10.5,
+                    fontSize: 11,
                     fontWeight: FontWeight.w700,
                     color: thalabMuted(context),
                   ),

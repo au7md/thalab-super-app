@@ -80,7 +80,7 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
                         softWrap: false,
                         style: TextStyle(
                           color: _readerInk,
-                          fontSize: 10.5,
+                          fontSize: 11,
                           fontWeight: FontWeight.w800,
                         ),
                       ),
