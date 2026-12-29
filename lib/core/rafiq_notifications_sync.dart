@@ -300,7 +300,9 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
         }
 
         // أذكار بعد الصلاة: تفعيل ودقائق هذا الفرض وحده،
-        // والضغطة تفتح قسم «salah» (معرّفات 900–999).
+        // والضغطة تفتح قسم «salah» بفرضه نفسه في الحمولة
+        // (معرّفات 900–999) حتى يأخذ العدد سياقه — المعوذات
+        // ثلاثًا بعد الفجر والمغرب ومرة فيما عداهما.
         final adhkarAt = adhanAt.add(
           Duration(
             minutes: RafiqNotificationsService.afterPrayerMinsFor(prefs, key),
@@ -318,6 +320,7 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
             when: _toTz(adhkarAt),
             channelId: 'rafiq_azkar_${RafiqNotificationsService._cv}',
             channelName: _l10n.notifChannelAzkarName,
+            payloadOverride: 'adhkar:salah:$key',
           );
         }
       }
