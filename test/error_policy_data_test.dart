@@ -122,8 +122,6 @@ void main() {
       const documented = <String, String>{
         'lib/features/rafiq/rafiqi_screen.dart':
             'خطة تالفة لا تُمسح ولا تُخترع',
-        'lib/home_widgets/widget_snapshot_service.dart':
-            'خطة تالفة: حالة البدء الصادقة',
         'lib/features/media/gallery_screen_load.dart':
             'غياب مؤقت لا يمسح مفضلة',
         'lib/features/media/media_viewer_actions.dart': 'finally',
@@ -309,10 +307,7 @@ void main() {
         'quran:verse-marks-decode',
         'quran:khatma-plans-decode',
       ],
-      'lib/home_widgets/widget_snapshot_service.dart': [
-        'widget:take-actions',
-        'widget:khatma-decode',
-      ],
+      'lib/home_widgets/widget_snapshot_service.dart': ['widget:take-actions'],
       'lib/main.dart': ['app:last-page-decode', 'notifications:init-timeout'],
     };
 

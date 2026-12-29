@@ -4,16 +4,22 @@ import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
+import android.content.BroadcastReceiver
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
+import android.util.Log
 import android.widget.RemoteViews
 import java.security.MessageDigest
 import java.util.Calendar
 import java.util.TimeZone
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.RejectedExecutionException
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 // =============================================================================
 // معمارية واحدة للويدجت الأربع المعتمدة: قاعدة مشتركة + مُحدِّث مركزي.
@@ -26,9 +32,65 @@ import java.util.TimeZone
 // نفسه، ومنتصف الليل يدخل في بصمة اليوم ونبضة الدقيقة.
 // =============================================================================
 
+/**
+ * GEN-07: goAsync محدود لعمل الويدجت وحده. بناء RemoteViews
+ * لكل الموضوعة وقراءة prefs/JSON وجدولة المنبهات عمل ثقيل
+ * كان يجري متزامنًا على الخيط الرئيسي داخل onReceive، فيعرّض
+ * البث لمهلة النظام ويجمّد الواجهة إن كانت العملية حية.
+ * هنا خيط واحد مسلسل (لا سباق رسم/بصمات بين بثّين) وطابور
+ * محدود: امتلاؤه يعني عملًا عالقًا، فيُسقط الجديد ويُنهى
+ * بثه فورًا وتلحقه النبضة التالية، بدل تعليق pending حتى
+ * مهلة النظام. لا قفل يقظة ولا محرك: الرسم والجدولة وحدهما،
+ * وpending.finish() في finally مهما رمى العمل.
+ */
+object ThalabWidgetAsync {
+    private const val TAG = "ThalabWidgetAsync"
+    private const val QUEUE_CAPACITY = 16
+
+    private val executor = ThreadPoolExecutor(
+        1, 1, 0L, TimeUnit.MILLISECONDS,
+        ArrayBlockingQueue(QUEUE_CAPACITY)
+    ) { runnable ->
+        Thread(runnable, "thalab-widget-async").apply { isDaemon = true }
+    }
+
+    /** ينفّذ [work] خارج الخيط الرئيسي تحت goAsync للمستقبل. */
+    fun run(receiver: BroadcastReceiver, work: () -> Unit) {
+        val pending = receiver.goAsync()
+        try {
+            executor.execute {
+                try {
+                    work()
+                } catch (e: Exception) {
+                    Log.w(TAG, "widget async work failed", e)
+                } finally {
+                    pending.finish()
+                }
+            }
+        } catch (e: RejectedExecutionException) {
+            Log.w(TAG, "widget async queue full; dropping refresh", e)
+            pending.finish()
+        }
+    }
+}
+
 /** القاعدة: أي ويدجت ترسم RemoteViews وخلاص؛ التحديث والجدولة هنا. */
 abstract class ThalabWidgetBase : AppWidgetProvider() {
     abstract fun build(context: Context, appWidgetId: Int, manager: AppWidgetManager): RemoteViews
+
+    /**
+     * GEN-07: توزيع النظام (onUpdate/onEnabled/...) يرسم ويجدول،
+     * فلا يجري على الخيط الرئيسي داخل onReceive؛ يُفوَّض كما هو
+     * إلى goAsync المحدود بسياق التطبيق حتى لا يُمسك سياق بث.
+     */
+    override fun onReceive(context: Context, intent: Intent) {
+        val appContext = context.applicationContext
+        ThalabWidgetAsync.run(this) { dispatch(appContext, intent) }
+    }
+
+    private fun dispatch(context: Context, intent: Intent) {
+        super.onReceive(context, intent)
+    }
 
     /**
      * بناء محمي: أي استثناء أثناء الرسم لا يصل للنظام فيعرض

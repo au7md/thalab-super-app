@@ -57,7 +57,6 @@ void main() {
       'lib/features/media/gallery_organize.dart',
       'lib/core/adhkar_progress.dart',
       'lib/features/rafiq/rafiqi_screen.dart',
-      'lib/home_widgets/widget_snapshot_service.dart',
       'lib/main.dart',
     ];
     for (final path in wired) {

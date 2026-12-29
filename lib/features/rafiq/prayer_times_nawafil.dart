@@ -86,8 +86,8 @@ extension _PrayerTimesNawafil on _PrayerTimesScreenState {
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: gradient,
-          begin: Alignment.topRight,
-          end: Alignment.bottomLeft,
+          begin: AlignmentDirectional.topStart,
+          end: AlignmentDirectional.bottomEnd,
         ),
         borderRadius: BorderRadius.circular(20),
       ),

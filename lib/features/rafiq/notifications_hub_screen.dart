@@ -342,7 +342,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         ),
                         const SizedBox(width: 5),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 210),
+                          constraints: const BoxConstraints(maxWidth: 190),
                           child: Text(
                             permOk
                                 ? l10n.notifPermOkOffline

@@ -1586,14 +1586,17 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifAutoStartButton => 'فتح إعدادات التشغيل التلقائي';
 
   @override
-  String get notifFullScreenTitle => 'شاشة الأذان الكاملة';
+  String get notifFullScreenTitle => 'شاشة الأذان والمنبّه';
+
+  @override
+  String get notifFullScreenOn => 'تظهر كاملة وقت الأذان والمنبّه';
 
   @override
   String get notifFullScreenOff =>
-      'مقفولة — الأذان هيوصل بتنبيه عالٍ بس، من غير ما الشاشة تفتح فوق القفل في وقته';
+      'غير مسموح — هيظهر تنبيه عالٍ بس ومش هتفتح الشاشة لوحدها وقت الأذان أو المنبّه';
 
   @override
-  String get notifFullScreenButton => 'السماح بشاشة الأذان الكاملة';
+  String get notifFullScreenButton => 'السماح بالشاشة الكاملة';
 
   @override
   String get notifDndOn =>
@@ -6432,7 +6435,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String notifBirthdayBody(int age) {
-    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير 🎉';
+    return 'اليوم عيد ميلادك، بقيت $age سنة. الثعلب بيحتفل معاك، سنة سعيدة مليانة خير.';
   }
 
   @override
@@ -9888,7 +9891,7 @@ class AppLocalizationsAr extends AppLocalizations {
       'تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾';
 
   @override
-  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ 🎉';
+  String get onboardingTourBubbleAllReady => 'كله جاهز! يلا ندخل ونبدأ';
 
   @override
   String get moreDailyTools => 'أدواتك اليومية';

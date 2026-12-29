@@ -1,10 +1,9 @@
-// material_ui migration is blocked: google_fonts (readexProTextTheme) and
-// flutter_localizations still return package:flutter/material types, so the
-// two TextTheme/localizations classes collide. Revisit when they migrate.
+// material_ui migration is blocked: flutter_localizations still returns
+// package:flutter/material types, so the two TextTheme/localizations
+// classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../l10n/app_localizations.dart';
@@ -550,8 +549,30 @@ class ThalabTheme {
     );
   }
 
+  /// الاحتياط الآمن لأي عائلة واجهة: الخط المحزوم الآخر فقط،
+  /// فلا يسقط النص لخط منصة إن تعذّر تحميل المختار. لا خط جديد:
+  /// العائلتان محزومتان أصلًا في pubspec (Cairo وReadex Pro).
+  static List<String> _safeFallback(String family) => [
+    for (final font in ThalabFont.values)
+      if (font.family != family) font.family,
+  ];
+
+  /// الثيم النصي الأساسي مثبّت على Readex Pro المحزوم نفسه
+  /// (عائلة `Readex Pro` في pubspec) لا عبر google_fonts: الحزمة
+  /// تبحث عن `ReadexPro-*.ttf` في assets/google_fonts غير
+  /// الموجودة، والتنزيل وقت التشغيل معطّل، فكانت العائلة
+  /// `ReadexPro_regular` واحتياطها `ReadexPro` لا يُحمَّلان
+  /// أبدًا ويسقط النص لخط المنصة صامتًا أينما استُعمل الثيم
+  /// الأساسي بلا [applyFontFamily]، مع خطأ تحميل مطبوع كل
+  /// بناء. المقاسات والأوزان من TextTheme الافتراضي كما كانت
+  /// (هو نفسه ما كان readexProTextTheme يغلّفه).
+  static TextTheme _pinnedBaseTextTheme(TextTheme base) => base.apply(
+    fontFamily: ThalabFont.readexPro.family,
+    fontFamilyFallback: _safeFallback(ThalabFont.readexPro.family),
+  );
+
   static ThemeData buildLightTheme(ThalabAccentPreset preset) {
-    final baseTextTheme = GoogleFonts.readexProTextTheme();
+    final baseTextTheme = _pinnedBaseTextTheme(ThemeData.light().textTheme);
     final surfaces = preset.surfaces(false);
 
     return _withComponentThemes(
@@ -598,7 +619,9 @@ class ThalabTheme {
             systemNavigationBarColor: surfaces.card,
             systemNavigationBarIconBrightness: Brightness.dark,
           ),
-          titleTextStyle: GoogleFonts.readexPro(
+          titleTextStyle: TextStyle(
+            fontFamily: ThalabFont.readexPro.family,
+            fontFamilyFallback: _safeFallback(ThalabFont.readexPro.family),
             color: surfaces.text,
             fontSize: 19,
             fontWeight: FontWeight.bold,
@@ -611,9 +634,7 @@ class ThalabTheme {
   }
 
   static ThemeData buildDarkTheme(ThalabAccentPreset preset) {
-    final baseTextTheme = GoogleFonts.readexProTextTheme(
-      ThemeData.dark().textTheme,
-    );
+    final baseTextTheme = _pinnedBaseTextTheme(ThemeData.dark().textTheme);
     final surfaces = preset.surfaces(true);
 
     return _withComponentThemes(
@@ -663,7 +684,9 @@ class ThalabTheme {
             systemNavigationBarColor: surfaces.card,
             systemNavigationBarIconBrightness: Brightness.light,
           ),
-          titleTextStyle: GoogleFonts.readexPro(
+          titleTextStyle: TextStyle(
+            fontFamily: ThalabFont.readexPro.family,
+            fontFamilyFallback: _safeFallback(ThalabFont.readexPro.family),
             color: surfaces.text,
             fontSize: 19,
             fontWeight: FontWeight.bold,
@@ -683,10 +706,12 @@ class ThalabTheme {
   /// بدل خط التطبيق. هنا تُضاف العائلة فقط؛ لا يتغير لون أو حجم
   /// أو وزن أو تباعد، وتبقى حالات WidgetState كما هي.
   static ThemeData applyFontFamily(ThemeData theme, String family) {
+    // العائلة واحتياطها الآمن (الخط المحزوم الآخر) معًا دائمًا:
+    // الاحتياط القديم القادم مع النمط لا يبقى، فلا اسم عائلة
+    // غير محزوم يتسرّب لأي نص في الثيم.
+    final fallback = _safeFallback(family);
     TextStyle? withFamily(TextStyle? style) =>
-        style == null || style.fontFamily == family
-        ? style
-        : style.copyWith(fontFamily: family);
+        style?.copyWith(fontFamily: family, fontFamilyFallback: fallback);
 
     WidgetStateProperty<TextStyle?>? stateText(
       WidgetStateProperty<TextStyle?>? property,
@@ -706,8 +731,14 @@ class ThalabTheme {
     final timePicker = theme.timePickerTheme;
 
     return theme.copyWith(
-      textTheme: theme.textTheme.apply(fontFamily: family),
-      primaryTextTheme: theme.primaryTextTheme.apply(fontFamily: family),
+      textTheme: theme.textTheme.apply(
+        fontFamily: family,
+        fontFamilyFallback: fallback,
+      ),
+      primaryTextTheme: theme.primaryTextTheme.apply(
+        fontFamily: family,
+        fontFamilyFallback: fallback,
+      ),
       appBarTheme: theme.appBarTheme.copyWith(
         titleTextStyle: withFamily(theme.appBarTheme.titleTextStyle),
         toolbarTextStyle: withFamily(theme.appBarTheme.toolbarTextStyle),
