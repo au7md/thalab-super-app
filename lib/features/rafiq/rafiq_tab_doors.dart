@@ -233,7 +233,7 @@ extension _RafiqTabDoors on _RafiqTabState {
       colors: const [Color(0xFFFFE7D6), Color(0xFFFFFDF8)],
       label:
           '${l10n.rafiqHomeTileAdhkar}${l10n.commonSemanticSeparator}${timely.title}',
-      onTap: () => _open(const AdhkarHubScreen()),
+      onTap: () => _open(AdhkarHubScreen(prayerKey: timely.prayerKey)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
