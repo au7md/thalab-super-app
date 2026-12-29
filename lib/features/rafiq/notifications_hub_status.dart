@@ -275,6 +275,36 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                       'openBatterySettings',
                     ),
             ),
+            // ADH-08: التشغيل التلقائي في ColorOS كان يُفتح من
+            // البداية (onboarding) فقط، فمن أنهاها لا يجد طريقًا
+            // له من الحالة رغم أن أوبو/ريلمي قد يوقفان التطبيق
+            // في الخلفية فيفوّت الأذان. الصف لأوبو/ريلمي فقط
+            // (جهاز التشخيص)، وحالته لا تُقرأ من النظام فلا
+            // علامة صح/خطأ وهمية — زر فتح الشاشة نفسها دائمًا،
+            // وعند تعذر فتحها توجيه مكتوب + إعدادات التطبيق
+            // كما في البداية.
+            if (((diag['device'] as String? ?? '').toLowerCase()).contains(
+                  'oppo',
+                ) ||
+                ((diag['device'] as String? ?? '').toLowerCase()).contains(
+                  'realme',
+                ))
+              _statusRow(
+                icon: Icons.rocket_launch_rounded,
+                title: l10n.notifAutoStartTitle,
+                subtitle: l10n.notifAutoStartSub,
+                actionLabel: l10n.notifAutoStartButton,
+                onAction: () async {
+                  final svc = RafiqNotificationsService.instance;
+                  final opened = await svc.nativeAction('openAutoStart');
+                  if (!opened && mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(l10n.onboardingAutoStartFallback)),
+                    );
+                    await svc.nativeAction('openAppSettings');
+                  }
+                },
+              ),
             // ADH-06: إذن الشاشة الكاملة محسوب في التشخيص
             // الأصلي من زمان بلا صف ولا زر، فالمنع على
             // أندرويد 14+ كان صامتًا: تنبيه عالٍ بدل شاشة
