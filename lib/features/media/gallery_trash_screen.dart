@@ -211,7 +211,7 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
         ],
       ),
       body: _loading
-          ? const Center(child: CircularProgressIndicator())
+          ? const ThalabLoading()
           : _records.isEmpty
           ? FoxEmptyState(
               mood: FoxMood.sleepy,

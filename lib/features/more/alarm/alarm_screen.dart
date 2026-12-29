@@ -1,9 +1,9 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../../../core/design/thalab_design.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/transitions.dart';
+import '../../../core/ui_kit.dart';
 import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 import 'alarm_design.dart';
@@ -575,7 +575,7 @@ class _AlarmScreenState extends State<AlarmScreen> {
             ),
             Expanded(
               child: !_loaded
-                  ? const Center(child: CircularProgressIndicator())
+                  ? const ThalabLoading()
                   : _alarms.isEmpty
                   ? _empty(l10n)
                   : ListView(

@@ -13,6 +13,7 @@ import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import 'more_corner_design.dart';
 import '../../core/transitions.dart';
+import '../../core/ui_kit.dart';
 
 bool _registered = false;
 
@@ -175,7 +176,7 @@ class _ThalabLicensesScreenState extends State<ThalabLicensesScreen> {
             if (!snapshot.hasData) {
               return const Padding(
                 padding: EdgeInsets.only(top: 40),
-                child: Center(child: CircularProgressIndicator()),
+                child: ThalabLoading(),
               );
             }
             final entries = snapshot.data!;
