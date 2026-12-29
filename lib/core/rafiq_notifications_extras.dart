@@ -8,34 +8,27 @@ part of 'rafiq_notifications_service.dart';
 /// اتقصّ من rafiq_notifications_service.dart زي ما هو، بلا أي تغيير.
 
 extension RafiqNotificationsExtras on RafiqNotificationsService {
-  Future<void> scheduleDailyAzkar({
-    required int id,
+  /// جدولة أفق تذكير يومي (ADH-09): كل موعد في [occurrences]
+  /// إشعار لمرة واحدة بمعرّف خانته، بلا تكرار بلا حد؛ الخطة
+  /// (dailyReminderPlan) حسمت كل يوم بفجر يومه قبل الوصول هنا.
+  Future<void> scheduleDailyReminder({
+    required int slot,
     required String title,
     required String body,
-    required int hour,
-    required int minute,
+    required List<DateTime> occurrences,
   }) async {
     if (!_initialized) return;
-    final now = tz.TZDateTime.now(tz.local);
-    // وقت يومي مستعاد خارج النطاق (ساعة ٢٥ مثلًا) يُحصر بدل
-    // أن يتحول لموعد في يوم آخر بصمت.
-    final first = nextDailyOccurrence(
-      tz.local,
-      now,
-      hour.clamp(0, 23),
-      minute.clamp(0, 59),
-    );
-
-    await _schedule(
-      id: id,
-      title: title,
-      body: body,
-      when: first,
-      channelId: 'rafiq_azkar_${RafiqNotificationsService._cv}',
-      channelName: _l10n.notifChannelAzkarName,
-      channelDescription: _l10n.notifChannelAzkarDesc,
-      repeat: DateTimeComponents.time,
-    );
+    for (var i = 0; i < occurrences.length; i++) {
+      await _schedule(
+        id: RafiqNotificationsService.dailyReminderId(slot, i),
+        title: title,
+        body: body,
+        when: _toTz(occurrences[i]),
+        channelId: 'rafiq_azkar_${RafiqNotificationsService._cv}',
+        channelName: _l10n.notifChannelAzkarName,
+        channelDescription: _l10n.notifChannelAzkarDesc,
+      );
+    }
   }
 
   // ---------------------------------------------------------------------------
