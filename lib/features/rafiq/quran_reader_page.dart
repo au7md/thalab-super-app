@@ -195,7 +195,8 @@ class _ScannedMushafPage extends StatefulWidget {
 }
 
 class _ScannedMushafPageState extends State<_ScannedMushafPage> {
-  static final Map<int, List<MushafVersePolygon>> _cache = {};
+  // كاش مسقوف LRU (R-04): لا مضلعات ٦٠٤ صفحات في الذاكرة.
+  static final _cache = MushafPolygonCache();
   List<MushafVersePolygon> _polygons = const [];
 
   /// اختيار هذه الصفحة محليًا: ضغطة الآية تحدّث التظليل
