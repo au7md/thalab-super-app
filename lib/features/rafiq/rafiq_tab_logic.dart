@@ -61,13 +61,11 @@ extension _RafiqTabLogic on _RafiqTabState {
       );
       return;
     }
-    final prefs = await SharedPreferences.getInstance();
-    if (!(prefs.getBool('exact_alarm_asked_v1') ?? false)) {
-      await prefs.setBool('exact_alarm_asked_v1', true);
-      if (!await svc.canScheduleExactAlarms()) {
-        await svc.requestExactAlarmPermission();
-      }
-    }
+    // لا طلب إذن exact هنا (GEN-24): USE_EXACT_ALARM ممنوح
+    // تلقائيًا من أندرويد 13، وقبل أندرويد 12 الدقة حرة، وعلى
+    // 12 وحده لا شاشة منح تستطيع إصلاحه بلا إعلان
+    // SCHEDULE_EXACT_ALARM المحذوف قصدًا — صف الحالة في مركز
+    // الإشعارات يخبر المستخدم باحتمال التأخير بدل زر ميت.
   }
 
   /// تحديث عرض الرئيسية والودجات. المزامنة الكاملة للإشعارات
