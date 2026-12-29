@@ -46,3 +46,55 @@ Future<void> runBootServices({
 
   await Future.wait<void>([notifications(), guarded('alarm-sync', syncAlarm)]);
 }
+
+/// سقف تحميلات ما قبل أول إطار (مواقيت/ثيم/لغة/خزنة): كلها
+/// قراءة تفضيلات واحدة مشتركة ثم قراءات متزامنة، وقاسها
+/// محليًا بضع مئات مللي ثانية في أول مرة وأقل من مللي
+/// ثانية بعدها؛ ثانية واحدة هامش واسع، وإن تجاوزته قراءة
+/// بطيئة أكملت في الخلفية وطبّقت قيمها عبر منبّهاتها أثناء
+/// الافتتاحية بدل حجب أول إطار ثانيتين (GEN-17).
+const Duration preFirstFrameLoadTimeout = Duration(seconds: 1);
+
+/// سقف جلب حمولة الفتح البارد: ردّ أصلي متزامن من قيمة
+/// محفوظة، لكن الجلب يستهلكها أصليًا فلا يُقصَّر سقفه؛
+/// مكسبه أنه يعمل بالتوازي مع التحميلات لا بعدها، فأسوأ
+/// انتظار قبل أول إطار سقفٌ واحد (ثانية) لا مجموعهما (2.7ث).
+const Duration preFirstFramePayloadTimeout = Duration(milliseconds: 700);
+
+/// ما قبل أول إطار: تحميلات الإعدادات وحمولة الفتح معًا
+/// بالتوازي، لكلٍّ سقفه ووسمه، ولا رمي للخارج أبدًا.
+///
+/// الحمولة مستقلة تمامًا عن الإعدادات (تصنيفها أذان/منبّه/
+/// غيرهما لا يقرأ أي إعداد)، فانتظارها بعد التحميلات كان
+/// جمعًا للسقوف بلا سبب. فشل/تعليق أي مهمة يصل [onError]
+/// بوسمها (`initial-payload` للحمولة) ويكمل الباقون،
+/// ويرجع نص الحمولة أو null عند فشلها/غيابها.
+Future<String?> runPreFirstFrame({
+  required Map<String, Future<void> Function()> loads,
+  required Future<String?> Function() fetchPayload,
+  Duration loadTimeout = preFirstFrameLoadTimeout,
+  Duration payloadTimeout = preFirstFramePayloadTimeout,
+  void Function(String label, Object error, StackTrace stackTrace)? onError,
+}) async {
+  Future<void> guarded(
+    String label,
+    Future<void> Function() task,
+    Duration timeout,
+  ) async {
+    try {
+      await task().timeout(timeout);
+    } catch (e, s) {
+      onError?.call(label, e, s);
+    }
+  }
+
+  String? payload;
+  await Future.wait<void>([
+    for (final entry in loads.entries)
+      guarded(entry.key, entry.value, loadTimeout),
+    guarded('initial-payload', () async {
+      payload = await fetchPayload();
+    }, payloadTimeout),
+  ]);
+  return payload;
+}
