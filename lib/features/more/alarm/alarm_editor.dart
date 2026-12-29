@@ -875,37 +875,71 @@ class _AlarmTimeWheelState extends State<AlarmTimeWheel> {
   @override
   Widget build(BuildContext context) {
     final dark = ThalabPalette.isDark(context);
-    Widget periodPill(String label, bool pm) {
+    // الحبة بصريًا 52x34 كما هي، ومنطقة لمسها 52x48 (GEN-14):
+    // الخانتان 48+48 بلا فاصل، والبصري مزاح داخل خانته (ص: 10،
+    // م: 4) فيبقى موضعه والفجوة البصرية 8 بين الحبتين كما كانا،
+    // وحدّ اللمس بينهما منتصف الفجوة بالضبط.
+    Widget periodPill(String label, bool pm, {required double visualTop}) {
       final selected = _pm == pm;
-      return InkWell(
-        onTap: () {
-          setState(() => _pm = pm);
-          _emit();
-        },
-        borderRadius: BorderRadius.circular(999),
-        child: Container(
-          width: 52,
-          height: 34,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: selected
-                ? (dark ? const Color(0xFF8FB4E8) : alarmAccent)
-                : ThalabPalette.card(context),
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(
-              color: selected
-                  ? Colors.transparent
-                  : ThalabPalette.border(context),
-            ),
-          ),
-          child: Text(
-            label,
-            style: TextStyle(
-              fontSize: 13,
-              fontWeight: FontWeight.w900,
-              color: selected
-                  ? (dark ? const Color(0xFF14213D) : Colors.white)
-                  : ThalabPalette.muted(context),
+      void select() {
+        setState(() => _pm = pm);
+        _emit();
+      }
+
+      return Semantics(
+        button: true,
+        selected: selected,
+        label: label,
+        onTap: select,
+        child: ExcludeSemantics(
+          child: SizedBox(
+            width: 52,
+            height: 48,
+            child: Stack(
+              children: [
+                Positioned.fill(
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    onTap: select,
+                  ),
+                ),
+                Positioned(
+                  left: 0,
+                  right: 0,
+                  top: visualTop,
+                  height: 34,
+                  child: InkWell(
+                    onTap: select,
+                    borderRadius: BorderRadius.circular(999),
+                    child: Container(
+                      width: 52,
+                      height: 34,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: selected
+                            ? (dark ? const Color(0xFF8FB4E8) : alarmAccent)
+                            : ThalabPalette.card(context),
+                        borderRadius: BorderRadius.circular(999),
+                        border: Border.all(
+                          color: selected
+                              ? Colors.transparent
+                              : ThalabPalette.border(context),
+                        ),
+                      ),
+                      child: Text(
+                        label,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w900,
+                          color: selected
+                              ? (dark ? const Color(0xFF14213D) : Colors.white)
+                              : ThalabPalette.muted(context),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
@@ -964,9 +998,16 @@ class _AlarmTimeWheelState extends State<AlarmTimeWheel> {
               Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  periodPill(AppLocalizations.of(context).commonAm, false),
-                  const SizedBox(height: 8),
-                  periodPill(AppLocalizations.of(context).commonPm, true),
+                  periodPill(
+                    AppLocalizations.of(context).commonAm,
+                    false,
+                    visualTop: 10,
+                  ),
+                  periodPill(
+                    AppLocalizations.of(context).commonPm,
+                    true,
+                    visualTop: 4,
+                  ),
                 ],
               ),
             ],
