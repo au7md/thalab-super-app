@@ -143,7 +143,7 @@ extension MusicControllerLibrary on MusicController {
       }
       try {
         final rawSpeed = prefs.getDouble('audio_speed') ?? 1.0;
-        speed = rawSpeed.isFinite ? rawSpeed.clamp(0.5, 2.5).toDouble() : 1.0;
+        speed = clampAudioSpeed(rawSpeed);
       } catch (e) {
         ErrorLog.instance.record(
           'music: prefs speed read failed',
@@ -414,7 +414,7 @@ extension MusicControllerLibrary on MusicController {
       await _loadTrackSource(_queue[idx], initialPosition: resumeAt, gen: gen);
       if (gen != _playGen) return;
       _sourceLoaded = true;
-      final targetSpeed = speed.clamp(0.5, 2.5).toDouble();
+      final targetSpeed = clampAudioSpeed(speed);
       if (player.speed != targetSpeed) await player.setSpeed(targetSpeed);
       if (gen != _playGen) return;
       // ضغطة تشغيل أثناء تحميل الاستعادة وضعت نيتها في
