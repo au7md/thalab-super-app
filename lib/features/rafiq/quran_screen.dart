@@ -33,6 +33,7 @@ import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
+import '../../core/storage_space.dart';
 import '../../l10n/app_localizations.dart';
 import 'mushaf_page_fill.dart';
 import 'quran_search.dart';
@@ -258,6 +259,15 @@ class _QuranScreenState extends State<QuranScreen>
   int _downloadedOfflineCount = 0;
   int _downloadOfflineTotal = 604;
 
+  /// آخر نتيجة ناقصة/ملغاة تبقى في البانر بإعادة محاولتها
+  /// حتى يغلقها المستخدم، لا تختفي بانتهاء الجولة.
+  MushafDownloadResult? _lastDownloadResult;
+  (int, int)? _lastDownloadRange;
+
+  /// الصفحات المنزّلة فعلًا، لبوابة المساحة: الحجم التقريبي
+  /// للناقص من النطاق وحده لا للنطاق كله.
+  Set<int> _localDownloadedPages = const {};
+
   /// الصفحات المنزّلة فعلًا على الجهاز، لعلامة الصح بجانب
   /// السورة/الجزء المنزّل في القوائم وحالة التنزيل الحقيقية.
 
@@ -269,11 +279,30 @@ class _QuranScreenState extends State<QuranScreen>
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
+    MushafDownloadEngine.status.addListener(_onDownloadStatus);
     _loadProgress();
+  }
+
+  /// حالة المحرك هي المرجع: تنزيل بدأ من القارئ يظهر هنا
+  /// بتقدمه، ونتيجته الناقصة تبقى حتى تُغلق يدويًا.
+  void _onDownloadStatus() {
+    final status = MushafDownloadEngine.status.value;
+    if (!mounted || status == null) return;
+    setState(() {
+      _isDownloadingOffline = status.running;
+      _downloadedOfflineCount = status.done;
+      _downloadOfflineTotal = status.total;
+      final result = status.result;
+      if (!status.running && result != null && !result.complete) {
+        _lastDownloadResult = result;
+        _lastDownloadRange = (result.fromPage, result.toPage);
+      }
+    });
   }
 
   @override
   void dispose() {
+    MushafDownloadEngine.status.removeListener(_onDownloadStatus);
     _tabController.dispose();
     _recentController.dispose();
     super.dispose();
@@ -355,6 +384,7 @@ class _QuranScreenState extends State<QuranScreen>
     if (mounted) {
       setState(() {
         _offlineReady = ready;
+        _localDownloadedPages = pages;
       });
     }
   }
@@ -429,11 +459,35 @@ class _QuranScreenState extends State<QuranScreen>
     int toPage = 604,
     void Function(int done, int total)? onProgress,
   }) async {
+    // بوابة مساحة قبل أي شبكة: الحجم التقريبي للناقص وحده،
+    // والرفض نتيجة صريحة لا بدء ثم امتلاء وفشل غامض.
+    final missingPages =
+        (toPage - fromPage + 1) -
+        mushafDownloadedInRange(_localDownloadedPages, fromPage, toPage);
+    final approxBytes = mushafApproxDownloadBytes(missingPages);
+    if (!mushafDownloadFits(await StorageSpace.freeBytes(), approxBytes)) {
+      final result = MushafDownloadResult(
+        fromPage: fromPage,
+        toPage: toPage,
+        downloaded: (toPage - fromPage + 1) - missingPages,
+        missing: missingPages,
+        insufficientSpace: true,
+      );
+      MushafDownloadEngine.status.value = MushafDownloadStatus(
+        done: result.downloaded,
+        total: result.total,
+        running: false,
+        result: result,
+      );
+      return result;
+    }
     if (mounted) {
       setState(() {
         _isDownloadingOffline = true;
         _downloadedOfflineCount = 0;
         _downloadOfflineTotal = toPage - fromPage + 1;
+        _lastDownloadResult = null;
+        _lastDownloadRange = (fromPage, toPage);
       });
     }
     try {
@@ -609,7 +663,8 @@ class _QuranScreenState extends State<QuranScreen>
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          if (_isDownloadingOffline) _buildDownloadBanner(),
+          if (_isDownloadingOffline || _lastDownloadResult != null)
+            _buildDownloadBanner(),
           Padding(
             padding: const EdgeInsets.fromLTRB(18, 8, 18, 6),
             child: Text(
@@ -761,9 +816,14 @@ class _QuranScreenState extends State<QuranScreen>
     );
   }
 
+  /// بانر التنزيل: تقدم وإلغاء أثناء الجولة، وبعدها النتيجة
+  /// الناقصة/الملغاة باقية بإعادة محاولتها حتى يغلقها
+  /// المستخدم — لا حالة تختفي بانتهاء الجولة أو مغادرة القارئ.
   Widget _buildDownloadBanner() {
     final l10n = AppLocalizations.of(context);
+    final result = _isDownloadingOffline ? null : _lastDownloadResult;
     return Container(
+      key: const Key('mushaf_download_banner'),
       margin: const EdgeInsets.fromLTRB(18, 4, 18, 0),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
@@ -772,21 +832,34 @@ class _QuranScreenState extends State<QuranScreen>
       ),
       child: Row(
         children: [
-          const SizedBox(
-            width: 16,
-            height: 16,
-            child: CircularProgressIndicator(
-              strokeWidth: 2,
-              color: ThalabPalette.orange,
+          if (_isDownloadingOffline)
+            const SizedBox(
+              width: 16,
+              height: 16,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: ThalabPalette.orange,
+              ),
+            )
+          else
+            const Icon(
+              Icons.error_outline_rounded,
+              size: 18,
+              color: ThalabPalette.ember,
             ),
-          ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               _uiDigits(
                 context,
-                '${l10n.mushafDownloadStartedOffline} • '
-                '$_downloadedOfflineCount / $_downloadOfflineTotal',
+                result != null
+                    ? mushafDownloadResultMessage(
+                        l10n,
+                        result,
+                        localPages: _localDownloadedPages.length,
+                      )
+                    : '${l10n.mushafDownloadStartedOffline} • '
+                          '$_downloadedOfflineCount / $_downloadOfflineTotal',
               ),
               style: TextStyle(
                 fontSize: 11.5,
@@ -795,6 +868,32 @@ class _QuranScreenState extends State<QuranScreen>
               ),
             ),
           ),
+          if (_isDownloadingOffline)
+            TextButton(
+              key: const Key('mushaf_download_banner_cancel'),
+              onPressed: MushafDownloadEngine.cancelDownloads,
+              child: Text(l10n.commonCancel),
+            )
+          else ...[
+            if (_lastDownloadRange != null)
+              TextButton(
+                key: const Key('mushaf_download_banner_retry'),
+                onPressed: () {
+                  final range = _lastDownloadRange!;
+                  unawaited(
+                    _startOfflineDownload(fromPage: range.$1, toPage: range.$2),
+                  );
+                },
+                child: Text(l10n.commonRetry),
+              ),
+            IconButton(
+              key: const Key('mushaf_download_banner_close'),
+              tooltip: l10n.commonCancel,
+              visualDensity: VisualDensity.compact,
+              onPressed: () => setState(() => _lastDownloadResult = null),
+              icon: const Icon(Icons.close_rounded, size: 18),
+            ),
+          ],
         ],
       ),
     );
