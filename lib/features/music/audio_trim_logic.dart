@@ -3,6 +3,8 @@
 /// حتى يُختبَر مباشرة ويبقى سلوك الشاشة صادقًا في الحالات الحدّية.
 library;
 
+import 'dart:math' as math;
+
 /// أقصر تحديد مسموح به (ثوانٍ): أقصر من ذلك لا ينتج ملفًا مفيدًا،
 /// وبعض المرمّزات ترفض مقطعًا بلا عيّنات كاملة.
 const double trimMinSelectionSec = 0.2;
@@ -14,6 +16,32 @@ const double trimMinRemainderSec = 0.3;
 /// هامش اعتبار التحديد «الملف كله» (ثوانٍ) لامتصاص فروق التقريب
 /// بين مدة المشغّل ومواضع المقابض.
 const double trimWholeFileEpsilonSec = 0.05;
+
+/// سقف لقطات التراجع: كل تحرير ينتج نسخة كاملة مؤقتة، فبلا سقف
+/// جلسة تحرير طويلة تملأ التخزين المؤقت بنسخ لا يحتاجها أحد.
+const int trimUndoMaxSnapshots = 10;
+
+/// يدفع لقطة تراجع فوق [stack] ويطرد الأقدم فوق [max]، معيدًا
+/// المكدس الجديد والمطرود لتنظيف ملفاته المؤقتة. سقف غير صالح
+/// يُعامل كواحد حتى لا يفرغ التراجع كله بصمت.
+({List<T> stack, List<T> evicted}) pushTrimUndo<T>(
+  List<T> stack,
+  T item, {
+  int max = trimUndoMaxSnapshots,
+}) {
+  final cap = max < 1 ? 1 : max;
+  final next = <T>[...stack, item];
+  final overflow = next.length - cap;
+  if (overflow <= 0) return (stack: next, evicted: <T>[]);
+  return (stack: next.sublist(overflow), evicted: next.sublist(0, overflow));
+}
+
+/// المؤقتات التي لم تعد مرجعية (لا هي العاملة ولا في لقطة تراجع
+/// ولا الأصل) فتُحذف فورًا بدل انتظار إغلاق الشاشة.
+List<String> trimTempFilesToDelete({
+  required Iterable<String> tempFiles,
+  required Set<String> keepPaths,
+}) => tempFiles.where((f) => !keepPaths.contains(f)).toList();
 
 enum TrimMode { keep, cut }
 
@@ -240,4 +268,20 @@ double trimWaveSeconds(
       .clamp(0.0, 1.0)
       .toDouble();
   return f * total;
+}
+
+/// قاع مقياس الموجة بالديسيبل تحت السعة الكاملة (dBFS): ما دونه
+/// صمت عملي في عمود القاص، وأعلاه ‎0dBFS‎ قمة البطاقة.
+const double trimWaveFloorDb = -60;
+
+/// سعة خام (0..1 من السعة الكاملة) إلى ارتفاع عمود (0..1) بمقياس
+/// ديسيبل ثابت لا يعتمد على ذروة الملف: ملف خافت ذروته ‎-40dBFS‎
+/// يبقى ثلث الارتفاع ولا يُرفع لكامله كما كان التطبيع للذروة يفعل
+/// فيخفي خفوته (AUD-27). الصمت صفر حقيقي، والرسّام له حدّه الأدنى
+/// البصري فلا حاجة لأرضية وهمية في البيانات.
+double trimWaveHeight(double amplitude) {
+  if (amplitude.isNaN || amplitude <= 0) return 0;
+  if (amplitude >= 1) return 1;
+  final db = 20 * math.log(amplitude) / math.ln10;
+  return ((db - trimWaveFloorDb) / -trimWaveFloorDb).clamp(0.0, 1.0).toDouble();
 }

@@ -136,8 +136,14 @@ class _Vault2ScreenState extends State<Vault2Screen>
     WidgetsBinding.instance.addObserver(this);
     // منع لقطات الشاشة وإخفاء الجيب في التطبيقات الأخيرة ما دامت
     // الشاشة مفتوحة (إعداد في الإعدادات، والافتراضي مفعّل).
+    // M-07: التفعيل متزامن قبل قراءة prefs فلا نافذة غير محمية
+    // عند الفتح؛ إن كان الإعداد مطفأً يُلغى عند وصول prefs، وردّها
+    // بعد الخروج محروس حتى لا يعيد التفعيل بعد dispose ولا يلغي
+    // علم شاشة خزنة أحدث.
+    ScreenSecure.apply(true);
     ScreenSecure.enabled().then((on) {
-      if (on) ScreenSecure.apply(true);
+      if (!mounted) return;
+      if (!on) ScreenSecure.apply(false);
     });
     _init();
   }
@@ -151,7 +157,10 @@ class _Vault2ScreenState extends State<Vault2Screen>
     // الاحتياطي): السر المنسوخ لازم يتمسح بعد 30 ثانية حتى لو
     // المستخدم ساب الجيب قبلها، وإغلاق الشاشة لا يلغي الوعد.
     _searchController.dispose();
-    ScreenSecure.apply(false);
+    // M-07: الإلغاء مشروط بالعلم المطبّق فعلًا، لا بلا شرط —
+    // إطفاء المستخدم من داخل الخزنة لا يُلغى مرتين، وتفعيله
+    // من داخلها بعد إطفاء افتراضي يُلغى هنا فلا يلتصق بالتطبيق.
+    if (ScreenSecure.applied) ScreenSecure.apply(false);
     final store = _store;
     Future.microtask(() async {
       store.lock();

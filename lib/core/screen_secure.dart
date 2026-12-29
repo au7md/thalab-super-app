@@ -10,6 +10,13 @@ class ScreenSecure {
   static const prefKey = 'vault_screen_secure';
   static const _channel = MethodChannel('com.au7md.thalab_app/screen_secure');
 
+  /// حالة العلم المطبّقة فعلًا على النافذة (M-07): تنقلب متزامنًا
+  /// لحظة الأمر قبل نداء القناة، فلا يكرر الحارس نفس الأمر،
+  /// ويعرف dispose هل يوجد علم يلغيه أصلًا — بما فيه تفعيل
+  /// المستخدم من داخل الخزنة بعد إطفاء افتراضي.
+  static bool _applied = false;
+  static bool get applied => _applied;
+
   static Future<bool> enabled() async {
     final prefs = await SharedPreferences.getInstance();
     return prefs.getBool(prefKey) ?? true;
@@ -21,6 +28,8 @@ class ScreenSecure {
   }
 
   static Future<void> apply(bool on) async {
+    if (_applied == on) return;
+    _applied = on;
     try {
       await _channel.invokeMethod<void>('set', on);
     } catch (e) {

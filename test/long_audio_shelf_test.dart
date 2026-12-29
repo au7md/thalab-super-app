@@ -131,7 +131,7 @@ void main() {
       expect(items, hasLength(1));
       expect(items.single.key, isNot(contains('/')));
       expect(items.single.positionSeconds, 3600);
-      expect(items.single.speed, 2.5);
+      expect(items.single.speed, 2.0); // AUD-26: سقف موحّد = أعلى خيار
       expect(items.single.bookmarks.single.note, 'علامة');
       expect(decodeLongShelf('لا'), isEmpty);
     });

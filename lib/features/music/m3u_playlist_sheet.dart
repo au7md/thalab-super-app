@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 
 // material_ui migration is blocked: google_fonts (readexProTextTheme) and
@@ -24,6 +25,16 @@ import '../../core/error_log.dart';
 /// سقف حجم ملف الاستيراد: قوائم M3U نصية صغيرة بطبيعتها، وملف
 /// أكبر من ذلك ليس قائمة على الأرجح فلا نقرأه في الذاكرة.
 const int m3uMaxImportBytes = 2 * 1024 * 1024;
+
+/// سقف اللصق (حافظة أو يدوي) بنفس مقدار سقف الملف: بلا سقف كان
+/// نص ضخم يدخل الذاكرة وحقل النص كاملًا ويُحلَّل عند كل حرف.
+/// ملف ‎≤2MB‎ لا يتجاوز هذا السقف بعد الفكّ بأي ترميز مدعوم
+/// (UTF-16: نصف العدد، UTF-8 العربي: أقل، Latin-1: مساوٍ).
+const int m3uMaxPasteChars = m3uMaxImportBytes;
+
+/// مهلة تأجيل معاينة العدد بعد آخر تغيير في المحتوى: التحليل
+/// مرة واحدة بعد الهدوء، لا عند كل حرف.
+const Duration m3uPreviewDebounce = Duration(milliseconds: 300);
 
 void _snack(BuildContext context, String message) {
   ScaffoldMessenger.of(context)
@@ -129,19 +140,36 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
   String? _error;
   bool _busy = false;
 
+  /// عدد مداخل المعاينة المحسوب آخر مرة — `build` لا يحلّل أبدًا.
+  int _previewCount = 0;
+  Timer? _previewTimer;
+
   @override
   void dispose() {
+    _previewTimer?.cancel();
     _nameCtrl.dispose();
     _contentCtrl.dispose();
     super.dispose();
   }
 
-  int get _entryCount => parseM3u(_contentCtrl.text).entries.length;
+  /// تأجيل تحليل المعاينة حتى يهدأ التحرير؛ كل حرف يعيد ضبط
+  /// المؤقّت فلا يُحلَّل النص الكبير عند كل ضغطة.
+  void _schedulePreview() {
+    _previewTimer?.cancel();
+    _previewTimer = Timer(m3uPreviewDebounce, () {
+      if (!mounted) return;
+      setState(
+        () => _previewCount = parseM3u(_contentCtrl.text).entries.length,
+      );
+    });
+  }
 
   void _adoptContent(String content, {String? suggestedName}) {
+    _previewTimer?.cancel();
     final parsed = parseM3u(content);
     setState(() {
       _contentCtrl.text = content;
+      _previewCount = parsed.entries.length;
       _error = null;
       if (_nameCtrl.text.trim().isEmpty) {
         _nameCtrl.text = parsed.playlistName ?? suggestedName ?? '';
@@ -188,43 +216,85 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
       );
       if (mounted) setState(() => _error = l.musicM3uPickFailed);
     } finally {
-      // النسخة المؤقتة في الكاش تُحذف دائمًا بعد القراءة.
-      await Vault2Picker.cleanup(picked);
-      if (mounted) setState(() => _busy = false);
+      try {
+        // النسخة المؤقتة في الكاش تُحذف دائمًا بعد القراءة.
+        await Vault2Picker.cleanup(picked);
+      } finally {
+        // فشل التنظيف نفسه لا يحبس الحوار بأزرار معطّلة.
+        if (mounted) setState(() => _busy = false);
+      }
     }
   }
 
   Future<void> _pasteClipboard() async {
     final l = AppLocalizations.of(context);
-    final data = await Clipboard.getData(Clipboard.kTextPlain);
-    if (!mounted) return;
-    final text = data?.text ?? '';
-    if (text.trim().isEmpty) {
-      setState(() => _error = l.musicM3uClipboardEmpty);
-      return;
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final data = await Clipboard.getData(Clipboard.kTextPlain);
+      if (!mounted) return;
+      final text = data?.text ?? '';
+      if (text.trim().isEmpty) {
+        setState(() => _error = l.musicM3uClipboardEmpty);
+        return;
+      }
+      if (text.length > m3uMaxPasteChars) {
+        // رفض صريح: لا تبنٍّ ولا قصّ صامت لنص فوق السقف.
+        setState(() => _error = l.musicM3uPasteTooLarge);
+        return;
+      }
+      _adoptContent(text);
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: playlist clipboard paste failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:m3u-paste',
+        errorType: '${e.runtimeType}',
+      );
+      if (mounted) setState(() => _error = l.musicM3uPickFailed);
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
-    _adoptContent(text);
   }
 
   Future<void> _import() async {
     final l = AppLocalizations.of(context);
-    if (_entryCount == 0) {
+    _previewTimer?.cancel();
+    // حساب واحد عند الضغط: المعاينة قد تكون ما تزال مؤجّلة.
+    if (parseM3u(_contentCtrl.text).entries.isEmpty) {
       setState(() => _error = l.musicM3uNoEntries);
       return;
     }
     setState(() => _busy = true);
-    final outcome = await MusicController.instance.importM3uPlaylist(
-      desiredName: _nameCtrl.text,
-      fallbackName: l.musicM3uDefaultName,
-      content: _contentCtrl.text,
-    );
-    if (mounted) Navigator.pop(context, outcome);
+    try {
+      final outcome = await MusicController.instance.importM3uPlaylist(
+        desiredName: _nameCtrl.text,
+        fallbackName: l.musicM3uDefaultName,
+        content: _contentCtrl.text,
+      );
+      if (mounted) Navigator.pop(context, outcome);
+    } catch (e) {
+      ErrorLog.instance.record(
+        'music: playlist import failed',
+        StackTrace.current,
+        kind: 'music',
+        where: 'music:m3u-import',
+        errorType: '${e.runtimeType}',
+      );
+      if (mounted) setState(() => _error = l.commonErrorTitle);
+    } finally {
+      // أي فشل يعيد فتح الحوار: إلغاء واستيراد مفعّلان من جديد.
+      if (mounted) setState(() => _busy = false);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     final l = AppLocalizations.of(context);
-    final count = _entryCount;
+    final count = _previewCount;
     return AlertDialog(
       title: Text(l.musicM3uImportTitle),
       content: SingleChildScrollView(
@@ -254,7 +324,18 @@ class _M3uImportDialogState extends State<_M3uImportDialog> {
               controller: _contentCtrl,
               minLines: 4,
               maxLines: 8,
-              onChanged: (_) => setState(() => _error = null),
+              // سقف اللصق اليدوي؛ بلا عدّاد ظاهر فلا تغيير شكلي.
+              maxLength: m3uMaxPasteChars,
+              buildCounter: (
+                context, {
+                required currentLength,
+                required isFocused,
+                maxLength,
+              }) => null,
+              onChanged: (_) {
+                if (_error != null) setState(() => _error = null);
+                _schedulePreview();
+              },
               decoration: InputDecoration(
                 labelText: l.musicM3uImportPasteLabel,
                 hintText: l.musicM3uImportPasteHint,
