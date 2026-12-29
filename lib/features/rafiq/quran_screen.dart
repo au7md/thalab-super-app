@@ -889,7 +889,6 @@ class _QuranScreenState extends State<QuranScreen>
             IconButton(
               key: const Key('mushaf_download_banner_close'),
               tooltip: l10n.commonCancel,
-              visualDensity: VisualDensity.compact,
               onPressed: () => setState(() => _lastDownloadResult = null),
               icon: const Icon(Icons.close_rounded, size: 18),
             ),
