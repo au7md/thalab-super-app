@@ -3,6 +3,8 @@
 /// حتى يُختبَر مباشرة ويبقى سلوك الشاشة صادقًا في الحالات الحدّية.
 library;
 
+import 'dart:math' as math;
+
 /// أقصر تحديد مسموح به (ثوانٍ): أقصر من ذلك لا ينتج ملفًا مفيدًا،
 /// وبعض المرمّزات ترفض مقطعًا بلا عيّنات كاملة.
 const double trimMinSelectionSec = 0.2;
@@ -240,4 +242,20 @@ double trimWaveSeconds(
       .clamp(0.0, 1.0)
       .toDouble();
   return f * total;
+}
+
+/// قاع مقياس الموجة بالديسيبل تحت السعة الكاملة (dBFS): ما دونه
+/// صمت عملي في عمود القاص، وأعلاه ‎0dBFS‎ قمة البطاقة.
+const double trimWaveFloorDb = -60;
+
+/// سعة خام (0..1 من السعة الكاملة) إلى ارتفاع عمود (0..1) بمقياس
+/// ديسيبل ثابت لا يعتمد على ذروة الملف: ملف خافت ذروته ‎-40dBFS‎
+/// يبقى ثلث الارتفاع ولا يُرفع لكامله كما كان التطبيع للذروة يفعل
+/// فيخفي خفوته (AUD-27). الصمت صفر حقيقي، والرسّام له حدّه الأدنى
+/// البصري فلا حاجة لأرضية وهمية في البيانات.
+double trimWaveHeight(double amplitude) {
+  if (amplitude.isNaN || amplitude <= 0) return 0;
+  if (amplitude >= 1) return 1;
+  final db = 20 * math.log(amplitude) / math.ln10;
+  return ((db - trimWaveFloorDb) / -trimWaveFloorDb).clamp(0.0, 1.0).toDouble();
 }
