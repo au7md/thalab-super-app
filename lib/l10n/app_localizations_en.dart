@@ -2437,6 +2437,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoStudioExportCancelled => 'Export cancelled';
 
   @override
+  String get videoStudioNoSpace =>
+      'Not enough storage to export the video. Free up some space and try again';
+
+  @override
+  String get videoStudioExportTimeout =>
+      'The export took too long and was stopped. Try again with a shorter clip';
+
+  @override
   String get videoStudioDiscardTitle => 'Discard edits?';
 
   @override

@@ -122,6 +122,65 @@ abstract final class VideoStudioLogic {
     return math.max(prev, next);
   }
 
+  /// هامش أمان يبقى حرًا بعد التصدير حتى لا يمتلئ القرص تمامًا
+  /// أثناء الكتابة فيموت التصدير (وربما غيره) في آخر لحظة.
+  static const int exportSpaceReserveBytes = 16 * 1024 * 1024;
+
+  /// مهلة تصدير متناسبة مع مدة المقطع (GAL-14): Transformer معلّق
+  /// لا يترك طبقة «جاري المعالجة» للأبد. الفيديو إعادة ترميز قد تكون
+  /// أبطأ من الزمن الحقيقي على هاتف ضعيف، فالمهلة سخية (قاعدة +
+  /// 3× المدة) لكن بسقف نصف ساعة؛ الصوت وحده أسرع فمهلته أقصر.
+  /// مدة غير صالحة تعود للحد الأدنى لا لصفر أو لانهاية.
+  static Duration exportTimeout({
+    required double clipSeconds,
+    required bool audioOnly,
+  }) {
+    final clip = (clipSeconds.isFinite && clipSeconds > 0) ? clipSeconds : 0.0;
+    final seconds = audioOnly
+        ? (45 + clip).clamp(60.0, 900.0)
+        : (90 + 3 * clip).clamp(90.0, 1800.0);
+    return Duration(seconds: seconds.round());
+  }
+
+  /// تقدير بايتات ناتج التصدير شاملًا هامش الأمان (GAL-14)، ليُفحص
+  /// ضد المساحة الحرة قبل البدء بدل موت متأخر على قرص ممتلئ.
+  /// الفيديو: حصة المقطع من حجم المصدر × 1.5 (إعادة الترميز بمعدل
+  /// بت افتراضي قد تكبر عن الحصة النسبية)، وحجم مصدر مجهول يُقدَّر
+  /// من المدة بمعدل سخي لا بصفر يمرّر أي قرص. الصوت وحده: مدة ×
+  /// 256kbps × 1.5.
+  static int requiredExportBytes({
+    required int sourceBytes,
+    required double clipSeconds,
+    required double totalSeconds,
+    required bool audioOnly,
+  }) {
+    final clip = (clipSeconds.isFinite && clipSeconds > 0) ? clipSeconds : 0.0;
+    final double estimate;
+    if (audioOnly) {
+      estimate = clip * 32 * 1024 * 1.5;
+    } else if (sourceBytes > 0) {
+      final share = (totalSeconds.isFinite && totalSeconds > 0)
+          ? (clip / totalSeconds).clamp(0.0, 1.0)
+          : 1.0;
+      estimate = sourceBytes * share * 1.5;
+    } else {
+      // ~10Mbps تقديرًا سخيًا لفيديو مجهول الحجم.
+      estimate = clip * 1.25 * 1024 * 1024 * 1.5;
+    }
+    final floored = math.max(estimate, 1024 * 1024.0);
+    return floored.ceil() + exportSpaceReserveBytes;
+  }
+
+  /// هل المساحة الحرة تكفي للمطلوب؟ مساحة مجهولة (سالبة) لا تمنع
+  /// التصدير: فشل قراءة المساحة ليس دليل امتلاء.
+  static bool hasEnoughSpace({
+    required int availableBytes,
+    required int requiredBytes,
+  }) {
+    if (availableBytes < 0) return true;
+    return availableBytes >= requiredBytes;
+  }
+
   /// مستطيل قص مقيّس (0..1) متمركز بنسبة عرض/ارتفاع مقيّسة [normRatio].
   /// نسبة غير صالحة تعيد الإطار الكامل.
   static ({double left, double top, double right, double bottom})
