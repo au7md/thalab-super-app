@@ -1586,6 +1586,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifBatteryButton => 'Exempt from battery saving';
 
   @override
+  String get notifAutoStartTitle => 'Auto-start (ColorOS)';
+
+  @override
+  String get notifAutoStartSub =>
+      'Oppo and Realme may stop the app in the background and miss the adhan — allow auto-start for Thalab, then come back.';
+
+  @override
+  String get notifAutoStartButton => 'Open auto-start settings';
+
+  @override
   String get notifFullScreenTitle => 'Full-screen adhan';
 
   @override
