@@ -1200,7 +1200,7 @@ class MainActivity : FlutterFragmentActivity() {
                 .setState(
                     if (isPlaying) PlaybackState.STATE_PLAYING else PlaybackState.STATE_PAUSED,
                     positionMs.coerceIn(0L, if (durationMs > 0) durationMs else positionMs),
-                    if (isPlaying) speed.coerceIn(0.25f, 3.0f) else 0.0f
+                    if (isPlaying) speed.coerceIn(0.5f, 2.0f) else 0.0f
                 )
                 .build()
         )
