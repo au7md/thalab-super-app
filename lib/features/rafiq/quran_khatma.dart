@@ -1460,9 +1460,8 @@ class _KhatmaPlanDetailState extends State<_KhatmaPlanDetail> {
                 quran.getVerse(surah, verse, verseEndSymbol: true),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(
+                style: thalabVerseTextStyle(
                   color: ink,
-                  fontFamily: 'AmiriQuran',
                   fontSize: 21,
                   height: 1.75,
                 ),

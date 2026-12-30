@@ -180,7 +180,7 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
         _alarm.anchorDate,
         first: first,
         last: last,
-        fallback: DateTime(now.year, now.month, now.day + 1),
+        fallback: first,
       ),
       firstDate: first,
       lastDate: last,
@@ -1579,6 +1579,12 @@ class _AlarmWakeScreenState extends State<AlarmWakeScreen> {
               AlarmRow(
                 icon: Icons.extension_rounded,
                 title: l10n.alarmChallengeStop,
+                value: switch (_alarm.challenge) {
+                  AlarmChallenge.none => l10n.alarmChallengeNone,
+                  AlarmChallenge.math => l10n.alarmChallengeMath,
+                  AlarmChallenge.typing => l10n.alarmChallengeTyping,
+                  AlarmChallenge.memory => l10n.alarmChallengeMemory,
+                },
                 onTap: _challengeSheet,
               ),
               AlarmRow(

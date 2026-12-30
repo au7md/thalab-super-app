@@ -484,7 +484,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                   final text = includeTafsir
                       ? '${widget.verseText}\n\n$_tafsirText'
                       : widget.verseText;
-                  TextStyle styleFor(double fontSize) => GoogleFonts.amiriQuran(
+                  TextStyle styleFor(double fontSize) => thalabVerseTextStyle(
                     color: ink,
                     fontSize: fontSize,
                     height: includeTafsir ? 1.75 : _lineHeight,

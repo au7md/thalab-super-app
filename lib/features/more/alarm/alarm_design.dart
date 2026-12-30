@@ -42,7 +42,8 @@ class AlarmCard extends StatelessWidget {
 }
 
 /// صف تفاصيل: بلاطة أيقونة وعنوان وقيمته الحالية ظاهرة،
-/// وطرفه نقط ••• برتقالية تشتغل شغل السهم كما اعتمد أحمد،
+/// النقط ••• في الخانة الفارغة فقط، وتختفي عند وجود قيمة
+/// مختارة مع بقاء مكانها حتى تتناسق الصفوف،
 /// أو مفتاح تبديل.
 class AlarmRow extends StatelessWidget {
   const AlarmRow({
@@ -100,7 +101,10 @@ class AlarmRow extends StatelessWidget {
             ),
             const SizedBox(width: 8),
           ],
-          trailing ?? const AlarmDots(),
+          trailing ??
+              (value == null || value!.trim().isEmpty
+                  ? const AlarmDots()
+                  : const SizedBox(width: 36, height: 36)),
         ],
       ),
     );

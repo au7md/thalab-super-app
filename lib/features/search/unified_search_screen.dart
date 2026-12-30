@@ -20,6 +20,7 @@ import '../../core/app_routes.dart';
 import '../../core/search_history.dart';
 import '../../core/theme.dart';
 import '../../core/unified_search.dart';
+import '../../core/verse_text_style.dart';
 import '../../l10n/app_localizations.dart';
 import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
@@ -806,7 +807,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     // لون النص من أسطح الثيم (ليلي/نهاري) صريحًا: خطوط GoogleFonts
     // بلا لون كانت ترث الافتراضي وقد تختفي ليلًا فوق البطاقة.
     final base = switch (hit.doc.kind) {
-      UnifiedSearchKind.ayah => GoogleFonts.amiriQuran(
+      UnifiedSearchKind.ayah => thalabVerseTextStyle(
         fontSize: 17,
         height: 2.0,
         color: ThalabPalette.text(context),
