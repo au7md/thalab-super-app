@@ -13,7 +13,8 @@ String _strip(String value) => value
     .replaceAll(RegExp(r'[\u064B-\u065F\u0670]'), '')
     .replaceAll('إ', 'ا')
     .replaceAll('أ', 'ا')
-    .replaceAll('آ', 'ا').replaceAll('ين', 'ون');
+    .replaceAll('آ', 'ا')
+    .replaceAll('ين', 'ون');
 
 void main() {
   test('أسماء السور بالتشكيل حروفها هي أسماء الحزمة', () {
