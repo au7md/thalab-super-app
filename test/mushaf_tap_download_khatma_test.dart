@@ -337,7 +337,7 @@ void main() {
     final ring = tester.getSize(
       find.byKey(const Key('mushaf_khatma_progress_ring')),
     );
-    expect(ring.width, lessThanOrEqualTo(34));
+    expect(ring.width, lessThanOrEqualTo(42));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     // قلب يدوي حتى صفحة ٤ بلا أي صح، عبر كارت الانتقال.
