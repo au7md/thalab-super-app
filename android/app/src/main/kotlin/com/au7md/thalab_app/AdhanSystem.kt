@@ -778,7 +778,7 @@ class AdhanReceiver : BroadcastReceiver() {
         }
         // نسخة DE بلا عنوان (نص فارغ لا غائب): البديل عند الفراغ.
         val title = intent.getStringExtra("title")
-            ?.ifEmpty { null }
+            ?.takeIf { it.isNotEmpty() }
             ?: ThalabLocale.pick(context, "الأذان", "Adhan")
         val body = intent.getStringExtra("body") ?: ""
         val svc = Intent(context, AdhanService::class.java).apply {
@@ -1220,7 +1220,7 @@ class AdhanService : Service() {
             return START_NOT_STICKY
         }
         curTitle = intent?.getStringExtra("title")
-            ?.ifEmpty { null }
+            ?.takeIf { it.isNotEmpty() }
             ?: ThalabLocale.pick(this, "الأذان", "Adhan")
         curBody = intent?.getStringExtra("body") ?: ""
         val muezzin = intent?.getStringExtra("muezzin") ?: ""
