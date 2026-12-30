@@ -29,8 +29,8 @@ import 'package:photo_manager/photo_manager.dart';
 
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
-import '../../core/ui_kit.dart';
 import '../../core/verse_text_style.dart';
+import '../../core/ui_kit.dart';
 import '../../core/motion.dart';
 import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
@@ -628,7 +628,26 @@ class _QuranScreenState extends State<QuranScreen>
                   fontWeight: FontWeight.w900,
                 ),
               ),
+        // الترتيب بأمر أحمد: البحث مكان التلاوة والتلاوة مكان
+        // البحث، وبينهما الختمة (كتاب مفتوح) والمفضلة كما هما.
         actions: [
+          // بحث المصحف وحده هنا؛ البحث الشامل مكانه بانر رفيق.
+          _MushafCircleButton(
+            icon: Icons.search_rounded,
+            tooltip: l10n.mushafSearchTitle,
+            onPressed: _openSearch,
+          ),
+          _MushafCircleButton(
+            icon: Icons.menu_book_rounded,
+            tooltip: l10n.mushafKhatmaTitle,
+            showDot: hasActiveKhatma,
+            onPressed: _openKhatma,
+          ),
+          _MushafCircleButton(
+            icon: Icons.bookmark_border_rounded,
+            tooltip: l10n.mushafBookmarksFavoritesTitle,
+            onPressed: _openFavorites,
+          ),
           _MushafCircleButton(
             icon: Icons.headphones_rounded,
             tooltip: l10n.recitationsTitle,
@@ -640,23 +659,6 @@ class _QuranScreenState extends State<QuranScreen>
                 ),
               );
             },
-          ),
-          _MushafCircleButton(
-            icon: Icons.donut_large_rounded,
-            tooltip: l10n.mushafKhatmaTitle,
-            showDot: hasActiveKhatma,
-            onPressed: _openKhatma,
-          ),
-          _MushafCircleButton(
-            icon: Icons.bookmark_border_rounded,
-            tooltip: l10n.mushafBookmarksFavoritesTitle,
-            onPressed: _openFavorites,
-          ),
-          // بحث المصحف وحده هنا؛ البحث الشامل مكانه بانر رفيق.
-          _MushafCircleButton(
-            icon: Icons.search_rounded,
-            tooltip: l10n.mushafSearchTitle,
-            onPressed: _openSearch,
           ),
           const SizedBox(width: 4),
         ],

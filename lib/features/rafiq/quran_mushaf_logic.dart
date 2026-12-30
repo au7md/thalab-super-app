@@ -1124,6 +1124,13 @@ String mushafVocalizedSurahName(int surah) => surah >= 1 && surah <= 114
 /// التوبة)، فلا يركب الإطار فوق آية ولا فوق البسملة. إن
 /// ضاقت الفجوة عن حد آمن يرجع null ويبقى عنوان الصورة
 /// كما هو، بدل تغطية أي حرف.
+///
+/// الإطار أوسع قليلًا بأمر أحمد (٩٦٪ من عرض الصورة وارتفاع
+/// أكبر)، لكن حدّه السفلي مع البسملة لا يتجاوز منتصف الفجوة
+/// أبدًا — البسملة في نصفها السفلي — مهما صغرت الفجوة؛
+/// قبلًا كان حدّ الارتفاع الأدنى (٢٨) يفرض نفسه في الفجوات
+/// الصغيرة فيدخل الإطار نصف البسملة. وإن صار الارتفاع
+/// الآمن أصغر من أن يحمل الاسم داخل الإطار (٢٦) يرجع null.
 Rect? mushafSurahBannerRect({
   required Rect imageRect,
   required double previousVerseBottom,
@@ -1132,12 +1139,17 @@ Rect? mushafSurahBannerRect({
 }) {
   final gap = firstVerseTop - previousVerseBottom;
   if (gap < 30) return null;
-  final height = (gap * (hasBasmala ? 0.44 : 0.8)).clamp(28.0, 42.0);
-  if (height > gap - 4) return null;
-  final width = imageRect.width * 0.92;
+  final topOffset = (gap * 0.03).clamp(1.0, 4.0);
+  var height = (gap * (hasBasmala ? 0.48 : 0.86)).clamp(30.0, 44.0);
+  // سقف صلب: فوق منتصف الفجوة بهامش أمان مع البسملة،
+  // وداخل الفجوة بهامشها بلا بسملة (التوبة).
+  final maxHeight = hasBasmala ? gap * 0.5 - topOffset - 1 : gap - 4;
+  if (height > maxHeight) height = maxHeight;
+  if (height < 26) return null;
+  final width = imageRect.width * 0.96;
   return Rect.fromLTWH(
     imageRect.left + (imageRect.width - width) / 2,
-    previousVerseBottom + (gap * 0.03).clamp(1.0, 4.0),
+    previousVerseBottom + topOffset,
     width,
     height,
   );

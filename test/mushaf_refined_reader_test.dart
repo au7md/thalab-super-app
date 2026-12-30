@@ -39,7 +39,12 @@ void main() {
     expect(rect.top, greaterThanOrEqualTo(300));
     // البسملة في النصف السفلي من الفجوة، والإطار فوقها.
     expect(rect.bottom, lessThan(342));
-    expect(rect.width, closeTo(331.2, 0.01));
+    // أوسع قليلًا بأمر أحمد: ٩٦٪ عرضًا وارتفاع أكبر من
+    // القديم (٣٦٫٩٦ لهذه الفجوة) مع بقاء الحد فوق البسملة.
+    expect(rect.width, closeTo(345.6, 0.01));
+    expect(rect.height, greaterThan(36.96));
+    expect(rect.left, greaterThanOrEqualTo(image.left));
+    expect(rect.right, lessThanOrEqualTo(image.right));
     // فجوة ضيقة: لا إطار بدل تغطية حرف.
     expect(
       mushafSurahBannerRect(
@@ -50,6 +55,39 @@ void main() {
       ),
       isNull,
     );
+    // فجوة صغيرة فيها بسملة: الارتفاع الأدنى القديم (٢٨)
+    // كان يدخل نصف البسملة؛ الآن إما إطار فوق المنتصف
+    // تمامًا يحمل الاسم، أو لا إطار ويبقى عنوان الصورة.
+    for (var gap = 30.0; gap <= 160; gap += 2) {
+      final r = mushafSurahBannerRect(
+        imageRect: image,
+        previousVerseBottom: 300,
+        firstVerseTop: 300 + gap,
+        hasBasmala: true,
+      );
+      if (r == null) continue;
+      expect(r.bottom, lessThanOrEqualTo(300 + gap / 2), reason: 'gap $gap');
+      expect(r.height, greaterThanOrEqualTo(26), reason: 'gap $gap');
+      expect(r.top, greaterThanOrEqualTo(300), reason: 'gap $gap');
+    }
+    expect(
+      mushafSurahBannerRect(
+        imageRect: image,
+        previousVerseBottom: 300,
+        firstVerseTop: 340,
+        hasBasmala: true,
+      ),
+      isNull,
+    );
+    // التوبة بلا بسملة: إطار أطول داخل الفجوة نفسها.
+    final tawba = mushafSurahBannerRect(
+      imageRect: image,
+      previousVerseBottom: 300,
+      firstVerseTop: 384,
+      hasBasmala: false,
+    )!;
+    expect(tawba.height, greaterThan(rect.height));
+    expect(tawba.bottom, lessThan(384));
   });
 
   test('أزرار عائمة نفس الحجم وشريط صغير وخلفية مطابقة', () {
@@ -63,6 +101,10 @@ void main() {
     expect(reader, contains('textDirection: TextDirection.ltr'));
     expect(reader, isNot(contains('borderRadius: BorderRadius.circular(32)')));
     expect(page, contains('mushaf_surah_banner_'));
+    // الاسم مرفوع نقطة لمركز حبره داخل الإطار، ومصغّر
+    // كله داخله مهما كبر خط النظام.
+    expect(page, contains('offset: const Offset(0, -1)'));
+    expect(page, contains('fit: BoxFit.scaleDown'));
     expect(page, contains('_hasRealPolygons && widget.pageNum > 2'));
     expect(page, contains('0.972'));
     expect(reader, contains('Color(0xFF171512)'));
