@@ -63,7 +63,7 @@ part 'quran_reader_search.dart';
 /// حقوق الرسم لمجمع الملك فهد، ورخصة مساهمة quran.ws هي CC BY 4.0
 /// (راجع mushaf/NOTICE.md في ذلك المستودع).
 const String kMushafPagesBaseUrl =
-    'https://au7md.github.io/thalab-legal/mushaf/v1.1.1';
+    'https://au7md.github.io/thalab/mushaf/v1.1.1';
 const String kMushafPagesDirName = 'mushaf_pages_v2';
 
 /// لون ورق صفحة المصحف الواحد: الشريط العلوي وخلفية الشاشة

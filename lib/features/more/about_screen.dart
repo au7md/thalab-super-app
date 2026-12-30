@@ -33,7 +33,7 @@ const Color _aboutAccent = MoreCornerColors.developer;
 const String kThalabSiteUrl = 'https://au7md.github.io/thalab/';
 
 /// سياسة الخصوصية الرسمية المنشورة.
-const String kThalabPrivacyUrl = 'https://au7md.github.io/thalab-legal/';
+const String kThalabPrivacyUrl = 'https://au7md.github.io/thalab/privacy/';
 
 void showAboutApp(BuildContext context) {
   Navigator.of(context)

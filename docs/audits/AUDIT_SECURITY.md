@@ -58,7 +58,7 @@
 | # | الوجهة | متى | ما يكشفه المسار/الترويسة |
 |---|---|---|---|
 | 1 | `https://api.github.com/repos/au7md/thalab/releases/latest` (`lib/core/update_checker.dart:86-88`) | **تلقائي افتراضيًا** عند فتح «المزيد»، كل 10 أيام عند النجاح ويوم بعد الفشل، قابل للإيقاف | IP/وقت + User-Agent فيه إصدار التطبيق `Thalab/<version>`؛ يُقرأ `tag_name` فقط، سقف رد 256KB |
-| 2 | `https://au7md.github.io/thalab-legal/mushaf/v1.1.1/page_XXX.webp` و`SHA256SUMS` (`lib/features/rafiq/quran_screen.dart:59`) | صفحة مفردة قد تُجلب **تلقائيًا عند القراءة**، أو تنزيل كامل/جزئي بطلب المستخدم، أو عند مشاركة صفحة | رقم الصفحة المقروءة |
+| 2 | `https://au7md.github.io/thalab/mushaf/v1.1.1/page_XXX.webp` و`SHA256SUMS` (`lib/features/rafiq/quran_screen.dart:59`) | صفحة مفردة قد تُجلب **تلقائيًا عند القراءة**، أو تنزيل كامل/جزئي بطلب المستخدم، أو عند مشاركة صفحة | رقم الصفحة المقروءة |
 | 3 | `https://cdn.quran.ws/svg/pages/v1.1.1/hafs-kfqc/XXX.json` (`lib/features/rafiq/quran_mushaf_logic.dart:8`) | قد تُجلب **تلقائيًا** عند فتح صفحة بلا مضلعات محلية | رقم الصفحة |
 | 4 | `https://cdn.islamic.network/quran/audio-surah/<bitrate>/<edition>/<surah>.mp3` و`.../audio/<bitrate>/<edition>/<globalAyah>.mp3` (`lib/features/rafiq/quran_audio_data.dart:168-190`) | تشغيل/تنزيل تلاوة بطلب المستخدم (5 قرّاء)، ثم كاش محلي بسقف 200MB وLRU | القارئ والسورة/الآية |
 | 5 | `server11/server6/server7.mp3quran.net` و`https://api.mp3quran.net/v4/recitations/<code>/surahs/<surah>/clip?ayah=<verse>` (`lib/features/rafiq/quran_audio_data.dart:128-177`) | تلاوة بطلب المستخدم (4 قرّاء) | القارئ والسورة والآية |
