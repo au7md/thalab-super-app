@@ -28,9 +28,8 @@ class AdhanSounds {
   static const String defaultId = 'default';
 
   /// المؤذن الافتراضي لكل فرض لمن لم يختر أبدًا (لا مفتاح محفوظ
-  /// `prayer_muezzin_<فرض>`)، بقرار أحمد (2026-12-20): الفجر
-  /// إسلام صبحي — فجر، الظهر مشاري العفاسي، العصر مشاري
-  /// العفاسي، المغرب ناصر القطامي، العشاء مشاري العفاسي، بدل
+  /// `prayer_muezzin_<فرض>`)، بقرار أحمد (2026-12-30): الفجر
+  /// إسلام صبحي — فجر، وباقي الصلوات كلها ناصر القطامي، بدل
   /// «تنبيه النظام الافتراضي». اختيار المستخدم القائم محترم
   /// دائمًا ما دام جائزًا لفرضه: الافتراضي يُقرأ فقط عند غياب
   /// المفتاح ولا يُكتب فوقه أبدًا، فمن اختار تنبيه النظام
@@ -40,10 +39,10 @@ class AdhanSounds {
   /// مؤذني الفجر عن العامين (انظر [migrateRemovedSelections]).
   static const Map<String, String> defaultMuezzinByPrayer = {
     'fajr': 'catalog_fajr_islam_sobhi',
-    'dhuhr': 'catalog_afasy',
-    'asr': 'catalog_afasy',
+    'dhuhr': 'catalog_nasser_qatami',
+    'asr': 'catalog_nasser_qatami',
     'maghrib': 'catalog_nasser_qatami',
-    'isha': 'catalog_afasy',
+    'isha': 'catalog_nasser_qatami',
   };
 
   /// افتراضي فرض بعينه؛ مفتاح مجهول يرجع لتنبيه النظام.

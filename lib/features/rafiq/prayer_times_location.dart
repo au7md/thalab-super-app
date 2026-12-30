@@ -37,7 +37,7 @@ extension _PrayerTimesLocation on _PrayerTimesScreenState {
   void _loadNotifSummary(SharedPreferences prefs) {
     for (final key in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
       // نفس افتراضي مركز الإشعارات: مؤذن الفرض لمن لم يختر
-      // (فجر إسلام صبحي، ظهر/عصر/عشاء العفاسي، مغرب القطامي).
+      // (فجر إسلام صبحي، باقي الصلوات ناصر القطامي).
       // اختيار محفوظ من مجموعة الفرض الآخر (عام للفجر من
       // منتقي قديم كان يعرض الكل، أو مؤذن فجر لغيره) لا يُعرض
       // هنا أصلًا: الملخص يعرض افتراضي الفرض كما ستجدوله
@@ -59,7 +59,7 @@ extension _PrayerTimesLocation on _PrayerTimesScreenState {
                 .clamp(0, 120);
       _notifAfter[key] =
           (prefs.getInt('prayer_notif_${key}_after') ??
-                  (key == 'fajr' ? 20 : 15))
+                  (key == 'fajr' ? 15 : 0))
               .clamp(0, 120);
       _notifOn[key] = prefs.getBool('prayer_notif_${key}_adhan') ?? true;
     }

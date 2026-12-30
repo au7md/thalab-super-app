@@ -454,29 +454,41 @@ void main() {
       final toggleCenter = tester.getCenter(toggle);
       expect((pencilCenter.dy - toggleCenter.dy).abs(), lessThan(24));
       expect((pencilCenter.dx - toggleCenter.dx).abs(), lessThan(90));
-      // شرائح ملخص الظهر: المؤذن وتنبيه قبل/بعد الافتراضيان.
-      expect(find.text('مشاري راشد العفاسي'), findsWidgets);
-      expect(find.text('قبل 15 دقائق'), findsWidgets);
-      expect(find.text('بعد 15 دقيقة'), findsWidgets);
+      // شرائح ملخص الظهر بقرار 2026-12-30: ناصر القطامي،
+      // تنبيه قبل 15 دقيقة، وبلا تنبيه بعد افتراضيًا داخل
+      // بطاقة الظهر نفسها (بعد 15 للفجر وحده).
+      expect(
+        find.descendant(of: card.first, matching: find.text('ناصر القطامي')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card.first, matching: find.text('قبل 15 دقائق')),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(of: card.first, matching: find.text('بعد 15 دقيقة')),
+        findsNothing,
+      );
+      expect(find.text('مشاري راشد العفاسي'), findsNothing);
       await unmount(tester);
     });
 
-    testWidgets('افتراضيات عفاسي/قطامي بقلم وشرائح ورمضان بالمزيد', (
+    testWidgets('افتراضيات إسلام صبحي/قطامي بقلم وشرائح ورمضان بالمزيد', (
       tester,
     ) async {
       final semantics = tester.ensureSemantics();
       await pumpHub(tester, const Locale('ar', 'EG'));
 
-      // بلا أي اختيار محفوظ: الفجر إسلام صبحي — فجر، والظهر
-      // والعصر والعشاء مشاري العفاسي، والمغرب ناصر القطامي،
-      // ولا عبد الباسط ولا «تنبيه النظام الافتراضي» في أي سطر.
+      // بلا أي اختيار محفوظ بقرار 2026-12-30: الفجر إسلام
+      // صبحي — فجر، وباقي الصلوات كلها ناصر القطامي، ولا
+      // عفاسي ولا عبد الباسط ولا «تنبيه النظام الافتراضي».
       expect(find.textContaining('إسلام صبحي'), findsWidgets);
-      expect(find.textContaining('مشاري راشد العفاسي'), findsWidgets);
+      expect(find.textContaining('مشاري راشد العفاسي'), findsNothing);
       expect(find.textContaining('ناصر القطامي'), findsWidgets);
       expect(find.textContaining('عبد الباسط'), findsNothing);
       expect(find.textContaining('تنبيه النظام الافتراضي'), findsNothing);
       // شرائح ملخص غير الفجر فيها تنبيه قبل 15 دقيقة
-      // افتراضيًا، وشريحة بعد 15 دقيقة كذلك.
+      // افتراضيًا وبلا بعد؛ «بعد 15 دقيقة» شريحة الفجر وحده.
       expect(find.text('قبل 15 دقائق'), findsWidgets);
       expect(find.text('بعد 15 دقيقة'), findsWidgets);
       // قلم edit_outlined بجوار مفتاح كل صلاة، موسوم
@@ -491,7 +503,7 @@ void main() {
       await tester.tap(find.byTooltip('تخصيص أذان الظهر'));
       await tester.pump(const Duration(milliseconds: 500));
       expect(find.byType(BottomSheet), findsOneWidget);
-      expect(find.textContaining('مشاري راشد العفاسي'), findsWidgets);
+      expect(find.textContaining('ناصر القطامي'), findsWidgets);
       // أذكار بعد الصلاة داخل تخصيص الظهر نفسه، افتراضيًا
       // بعد 30 دقيقة، لا في تبويب الأذكار.
       final sheetAdhkar = find.descendant(
