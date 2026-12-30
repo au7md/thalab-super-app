@@ -248,8 +248,11 @@ class AdhanScreen extends StatefulWidget {
   final String prayerKey;
   final DateTime startedAt;
 
-  /// إغلاق مخصص حين تكون الشاشة جذر التطبيق (فتح بارد من
-  /// الأذان بلا افتتاحية): لا مسار تحتها يُرجع إليه.
+  /// إغلاق X/رجوع مخصص من مالك الشاشة (جذر الفتح البارد أو
+  /// مسار فوق القشرة): يقرر أصليًا الرجوع لما قبل الأذان إن
+  /// كان الأذان هو من قدّم التطبيق، أو البقاء داخله إن كان
+  /// المستخدم فيه أصلًا. الإغلاق لا يوقف الصوت؛ الإيقاف زرّه
+  /// والإشعار كما كانا. بلا معالج: رجوع مسار عادي.
   final VoidCallback? onClose;
 
   const AdhanScreen({
@@ -278,6 +281,7 @@ class _AdhanScreenState extends State<AdhanScreen>
   bool _silent = false;
   bool _callMuted = false;
   bool _busy = false;
+  bool _closeRequested = false;
   final DateTime _openedAt = DateTime.now();
 
   bool get _running => !_finished && !_stopped;
@@ -509,6 +513,27 @@ class _AdhanScreenState extends State<AdhanScreen>
     }
   }
 
+  /// X وزر/إيماءة الرجوع خروج واحد: الشاشة تتشال ويرجع
+  /// المستخدم لما كان قبله (أو داخل التطبيق إن كان فيه)،
+  /// بلا إيقاف صوت وبلا كشف الرئيسية. مرة واحدة فقط حتى
+  /// لا يكرر لمس مزدوج طلب الإغلاق الأصلي.
+  void _handleClose() {
+    if (_closeRequested) return;
+    // PopScope يمنع حتى Navigator.pop؛ طلب الإغلاق نفسه يفتح
+    // الباب (canPop) بعد إعادة البناء، فيمر رجوع مالك الشاشة
+    // المتحرك عند البقاء داخل التطبيق. معالج المالك غير
+    // متزامن (قناة أصلية أولًا) فتكون إعادة البناء قد تمت.
+    setState(() => _closeRequested = true);
+    final onClose = widget.onClose;
+    if (onClose != null) {
+      onClose();
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) Navigator.of(context).pop();
+      });
+    }
+  }
+
   void _onAdhkar() {
     // أذكار بعد الصلاة هي قسم «salah» نفسه الذي تفتحه إشعارات
     // ما بعد الصلاة (adhkar:salah) — وجهة واحدة لا نسخة ثانية،
@@ -527,55 +552,70 @@ class _AdhanScreenState extends State<AdhanScreen>
   @override
   Widget build(BuildContext context) {
     final d = _data;
+    // الرجوع النظامي لا يكشف ما تحت الشاشة من تلقاء نفسه:
+    // يمر بمعالج X نفسه فيرجع لما قبل الأذان عند الحاجة.
+    // دفع القبلة واستبدال الأذكار لا يتأثران (ليسا رجوعًا).
     if (d == null) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
+      return PopScope(
+        canPop: _closeRequested,
+        onPopInvokedWithResult: (didPop, _) {
+          if (!didPop) _handleClose();
+        },
+        child: const Scaffold(body: Center(child: CircularProgressIndicator())),
+      );
     }
     final done = _finished || _stopped;
     final elapsed = done ? _duration : DateTime.now().difference(_startedAt);
-    return Stack(
-      fit: StackFit.expand,
-      children: [
-        AdhanScreenView(
-          data: d,
-          elapsed: elapsed.isNegative ? Duration.zero : elapsed,
-          total: _duration,
-          running: _running,
-          finished: done,
-          muted: _muted,
-          silent: _silent,
-          callMuted: _callMuted,
-          onStopReplay: _onStopReplay,
-          onAdhkar: _onAdhkar,
-          onQibla: () =>
-              Navigator.of(context)
-                  .push(ThalabPageRoute(builder: (_) => const QiblaScreen())),
-          onClose: widget.onClose ?? () => Navigator.of(context).maybePop(),
-        ),
-        if (_toast != null)
-          Positioned(
-            left: 24,
-            right: 24,
-            bottom: 24,
-            child: IgnorePointer(
-              child: Center(
-                child: Material(
-                  color: Colors.black.withValues(alpha: 0.78),
-                  borderRadius: BorderRadius.circular(999),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 10,
-                    ),
-                    child: Text(
-                      _toast!,
-                      style: const TextStyle(color: Colors.white),
+    return PopScope(
+      canPop: _closeRequested,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _handleClose();
+      },
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          AdhanScreenView(
+            data: d,
+            elapsed: elapsed.isNegative ? Duration.zero : elapsed,
+            total: _duration,
+            running: _running,
+            finished: done,
+            muted: _muted,
+            silent: _silent,
+            callMuted: _callMuted,
+            onStopReplay: _onStopReplay,
+            onAdhkar: _onAdhkar,
+            onQibla: () =>
+                Navigator.of(context)
+                    .push(ThalabPageRoute(builder: (_) => const QiblaScreen())),
+            onClose: _handleClose,
+          ),
+          if (_toast != null)
+            Positioned(
+              left: 24,
+              right: 24,
+              bottom: 24,
+              child: IgnorePointer(
+                child: Center(
+                  child: Material(
+                    color: Colors.black.withValues(alpha: 0.78),
+                    borderRadius: BorderRadius.circular(999),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 10,
+                      ),
+                      child: Text(
+                        _toast!,
+                        style: const TextStyle(color: Colors.white),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

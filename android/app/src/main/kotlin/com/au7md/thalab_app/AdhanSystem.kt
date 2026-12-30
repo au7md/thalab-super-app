@@ -274,6 +274,28 @@ internal object AdhanScreenVisibility {
     @Volatile
     var appInPictureInPicture: Boolean = false
 
+    /**
+     * شاشة الأذان الحالية هي التي قدّمت مهمة الثعلب للأمام
+     * (فتح بارد، أو مهمة بالخلفية على الرئيسية/تطبيق آخر/قفل):
+     * إغلاقها بـX يرجع لما كان قبلها ولا يكشف واجهة التطبيق.
+     * لو كان المستخدم داخل الثعلب أصلًا تبقى false فيرجع
+     * الإغلاق لشاشته التي كان عليها. يضبطها MainActivity لحظة
+     * وصول حمولة الأذان (قبل onResume في الفتح الدافئ) وتُستهلك
+     * عند الإغلاق أو عند أي دخول مقصود للتطبيق؛ ساكنة هنا حتى
+     * تنجو من إعادة إنشاء النشاط داخل العملية نفسها.
+     */
+    @Volatile
+    var adhanBroughtTaskForward: Boolean = false
+
+    /**
+     * الفتح بارد: النشاط أُنشئ للأذان وحده بلا واجهة تطبيق
+     * سابقة، فإغلاق X ينهي النشاط نفسه بدل نقل مهمة لم يفتحها
+     * المستخدم للخلفية. الدافئ بالخلفية يُنقل للخلفية فقط
+     * حفاظًا على حالة التطبيق التي تركها.
+     */
+    @Volatile
+    var adhanColdStart: Boolean = false
+
     private val appInForeground: Boolean
         get() = appWindowFocused || appActivityResumed || appInPictureInPicture
 
@@ -411,7 +433,6 @@ object AdhanScheduler {
     // مستخدم ولا نصوص حرة (العنوان/الجسم/أسماء الشاشة تُترك
     // فارغة وتُشتق وقت الرنين). تُكتب وتُمسح مع كل حفظ/إلغاء.
     private const val DE_PREFS = "thalab_adhan_de"
-    private const val KEY_LAST_FIRED = "last_fired"
 
     internal fun isUserUnlocked(ctx: Context): Boolean = try {
         (ctx.getSystemService(Context.USER_SERVICE) as UserManager)
@@ -450,30 +471,6 @@ object AdhanScheduler {
     } catch (e: Exception) {
         Log.e(TAG, "DE load failed", e)
         emptyList()
-    }
-
-    /**
-     * آخر أذان أطلق فعلًا (معرّف:موعد) في DE: أذان رن قبل
-     * أول فك قفل لا يُحذف من قائمة CE (غير متاحة وقتها)،
-     * فبلا هذا الختم يعيد BOOT_COMPLETED بعد الفك تسليحه
-     * داخل مهلة العشر دقائق فيرن ثانية. الختم في DE لأنه
-     * يُكتب قبل الفك ويُقرأ بعده، ولا يحمل إلا معرّفًا ووقتًا.
-     */
-    fun markFired(ctx: Context, id: Int, whenMs: Long) {
-        if (id < 0 || whenMs <= 0L) return
-        try {
-            dePrefs(ctx).edit()
-                .putString(KEY_LAST_FIRED, "$id:$whenMs").commit()
-        } catch (e: Exception) {
-            Log.e(TAG, "DE markFired failed", e)
-        }
-    }
-
-    private fun isLastFired(ctx: Context, e: AdhanEntry): Boolean = try {
-        dePrefs(ctx).getString(KEY_LAST_FIRED, null) ==
-            "${e.id}:${e.whenMs}"
-    } catch (ex: Exception) {
-        false
     }
 
     fun load(ctx: Context): List<AdhanEntry> {
@@ -566,8 +563,7 @@ object AdhanScheduler {
         // معرّف مكرر كان يسلّح منبّهين لنفس الصلاة؛ الأخير يفوز
         // (نفس PendingIntent) والقائمة المحفوظة بلا تكرار.
         val kept = entries.filter { e ->
-            !isLastFired(ctx, e) &&
-                (e.whenMs > now ||
+            e.whenMs > now ||
                 (now - e.whenMs <= JUST_DUE_WINDOW_MS &&
                     previous.any {
                         // بعد إعادة تفسير منطقة قد يختلف whenMs
@@ -575,7 +571,7 @@ object AdhanScheduler {
                         // وقت الحائط يطابقها فلا يضيع المستحق.
                         it.prayerKey == e.prayerKey &&
                             (it.whenMs == e.whenMs || it.wall == wallOf(e.whenMs))
-                    }))
+                    })
         }
             .distinctBy { it.id }
             .sortedBy { it.whenMs }
@@ -678,16 +674,14 @@ object AdhanScheduler {
         val now = System.currentTimeMillis()
         if (!isUserUnlocked(ctx)) {
             // قبل أول فك قفل CE غير متاح: التسليح من نسخة DE
-            // فقط، وبلا حفظ في CE حتى لا تُمسح القائمة
-            // الحقيقية بقائمة فارغة. نسخة DE نفسها تُنقّى
-            // وتُحفظ (هي متاحة قبل الفك) فلا يبقى فيها ما
-            // أطلق أو فات. المستحق داخل المهلة يطلق فورًا.
-            val deKept = loadDe(ctx).filter {
-                it.id != excludeId && !isLastFired(ctx, it) &&
-                    it.whenMs > now - JUST_DUE_WINDOW_MS
-            }
-            saveDe(ctx, deKept)
-            deKept.forEach { arm(ctx, it) }
+            // فقط، وبلا أي حفظ حتى لا تُمسح القائمة الحقيقية
+            // بقائمة فارغة. المستحق داخل المهلة يطلق فورًا.
+            loadDe(ctx)
+                .filter {
+                    it.id != excludeId &&
+                        it.whenMs > now - JUST_DUE_WINDOW_MS
+                }
+                .forEach { arm(ctx, it) }
             return
         }
         // إعادة تشغيل/تحديث بعد الصلاة بدقائق: المستحق داخل مهلة
@@ -698,8 +692,7 @@ object AdhanScheduler {
         // بلا معنى) وداخل المهلة تطلق فورًا كالمستحق تمامًا.
         val all = reinterpretForTimezone(ctx, load(ctx))
         val kept = all.filter {
-            it.id != excludeId && !isLastFired(ctx, it) &&
-                it.whenMs > now - JUST_DUE_WINDOW_MS
+            it.id != excludeId && it.whenMs > now - JUST_DUE_WINDOW_MS
         }
         cancelDropped(ctx, all.filter { e -> kept.none { it.id == e.id } })
         save(ctx, kept)
@@ -754,13 +747,6 @@ class AdhanReceiver : BroadcastReceiver() {
             }
             return
         }
-        // ختم الإطلاق قبل أي شيء: لو رن قبل فك القفل ثم فُتح
-        // خلال المهلة لا يعيد BOOT_COMPLETED تسليحه ثانية.
-        AdhanScheduler.markFired(
-            context,
-            intent.getIntExtra("id", -1),
-            whenMs
-        )
         // سلسلة بلا انقطاع: كل إطلاق يعيد تسليح الباقي من القائمة
         // المحفوظة، فلا تعتمد الصلاة التالية على فتح التطبيق.
         try {
@@ -776,10 +762,7 @@ class AdhanReceiver : BroadcastReceiver() {
         ) {
             return
         }
-        // نسخة DE بلا عنوان (نص فارغ لا غائب): البديل عند الفراغ.
-        val title = intent.getStringExtra("title")
-            ?.takeIf { it.isNotEmpty() }
-            ?: ThalabLocale.pick(context, "الأذان", "Adhan")
+        val title = intent.getStringExtra("title") ?: ThalabLocale.pick(context, "الأذان", "Adhan")
         val body = intent.getStringExtra("body") ?: ""
         val svc = Intent(context, AdhanService::class.java).apply {
             action = AdhanService.ACTION_PLAY
@@ -1219,9 +1202,7 @@ class AdhanService : Service() {
             finish(keepNotification = true, forceNotification = true)
             return START_NOT_STICKY
         }
-        curTitle = intent?.getStringExtra("title")
-            ?.takeIf { it.isNotEmpty() }
-            ?: ThalabLocale.pick(this, "الأذان", "Adhan")
+        curTitle = intent?.getStringExtra("title") ?: ThalabLocale.pick(this, "الأذان", "Adhan")
         curBody = intent?.getStringExtra("body") ?: ""
         val muezzin = intent?.getStringExtra("muezzin") ?: ""
         useRinger = intent?.getBooleanExtra("followRinger", true) ?: true

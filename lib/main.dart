@@ -317,13 +317,27 @@ class _ThalabAppState extends State<ThalabApp> {
     if (mounted) setState(() => _alarmPayload = null);
   }
 
-  void _closeRootAdhan() {
-    _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((Object e) {
-      ErrorLog.recordSwallowed(e, where: 'app:clear-adhan-lock-root');
-      return null;
-    });
-    // إغلاق أذان الجذر يدخل فتح التطبيق الطبيعي (افتتاحية
-    // ثم رئيسية/تهيئة) فلا يُكسر مسار الفتح المعتاد.
+  Future<void> _closeRootAdhan() async {
+    // X/رجوع: الأصلي يطفئ فوق القفل ويرجع بالمهمة لما قبل
+    // الأذان إن كان الأذان من قدّمها (بارد: إنهاء النشاط؛
+    // دافئ بالخلفية: نقلها للخلفية) فلا تظهر افتتاحية ولا
+    // رئيسية مزعجة. إن كان المستخدم يفتح التطبيق أصلًا
+    // ووصل الأذان أثناء الافتتاحية، لا رجوع ويكمل فتحه.
+    try {
+      await _openPayloadChannel.invokeMethod<bool>('closeAdhanScreen');
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'app:close-adhan-root');
+      // احتياط: فوق القفل يُطفأ على الأقل كما كان.
+      _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((
+        Object e2,
+      ) {
+        ErrorLog.recordSwallowed(e2, where: 'app:clear-adhan-lock-root');
+        return null;
+      });
+    }
+    // حمولة الجذر تُمسح في الحالين: عند الرجوع للخلفية حتى
+    // لا تظهر شاشة أذان قديمة عند فتح مقصود لاحق، وعند
+    // البقاء ليدخل فتح التطبيق الطبيعي (افتتاحية ثم رئيسية).
     if (mounted) setState(() => _adhanPayload = null);
   }
 
@@ -526,6 +540,32 @@ class _MainShellScreenState extends State<MainShellScreen>
   bool _adhanScreenOpen = false;
   bool _alarmScreenOpen = false;
 
+  /// إغلاق X/رجوع لشاشة أذان فوق القشرة: الأصلي يقرر أولًا
+  /// الرجوع لما قبل الأذان إن كان الأذان من قدّم المهمة من
+  /// الخلفية (رئيسية/تطبيق آخر/قفل) فيُنقل التطبيق للخلفية
+  /// قبل إزالة المسار، فلا تومض الرئيسية ولا تُكشف شاشة
+  /// تركها المستخدم؛ والمسار يُزال بلا حركة وهو بالخلفية حتى
+  /// لا تبقى شاشة أذان قديمة عند فتح مقصود لاحق، وحالة
+  /// التطبيق تحتها محفوظة كما تركها. إن كان داخل الثعلب
+  /// أصلًا: رجوع عادي متحرك لشاشته. الصوت لا يُوقف هنا.
+  Future<void> _closeAdhanRoute(ThalabPageRoute<void> route) async {
+    var returnedToBackground = false;
+    try {
+      returnedToBackground =
+          await _openPayloadChannel.invokeMethod<bool>('closeAdhanScreen') ??
+          false;
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'app:close-adhan-route');
+    }
+    if (!mounted) return;
+    final navigator = Navigator.of(context);
+    if (returnedToBackground) {
+      navigator.removeRoute(route);
+    } else if (navigator.canPop()) {
+      navigator.pop();
+    }
+  }
+
   void _openNotificationPayload(String payload) {
     if (!mounted) return;
     // شاشة الأذان عند وقته (إشعار كامل الشاشة/ضغطته): تُفتح
@@ -557,26 +597,25 @@ class _MainShellScreenState extends State<MainShellScreen>
     if (adhan != null) {
       if (_adhanScreenOpen) return;
       _adhanScreenOpen = true;
-      Navigator.of(context)
-          .push(
-            ThalabPageRoute(
-              builder: (_) => AdhanScreen(
-                prayerKey: adhan.prayerKey,
-                startedAt: DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
-              ),
-              fullscreenDialog: true,
-              type: ThalabAxisType.scaled,
-            ),
-          )
-          .whenComplete(() {
-            _adhanScreenOpen = false;
-            _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((
-              Object e,
-            ) {
-              ErrorLog.recordSwallowed(e, where: 'app:clear-adhan-lock');
-              return null;
-            });
-          });
+      late final ThalabPageRoute<void> route;
+      route = ThalabPageRoute<void>(
+        builder: (_) => AdhanScreen(
+          prayerKey: adhan.prayerKey,
+          startedAt: DateTime.fromMillisecondsSinceEpoch(adhan.startedMs),
+          onClose: () => _closeAdhanRoute(route),
+        ),
+        fullscreenDialog: true,
+        type: ThalabAxisType.scaled,
+      );
+      Navigator.of(context).push(route).whenComplete(() {
+        _adhanScreenOpen = false;
+        _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((
+          Object e,
+        ) {
+          ErrorLog.recordSwallowed(e, where: 'app:clear-adhan-lock');
+          return null;
+        });
+      });
       return;
     }
     // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
