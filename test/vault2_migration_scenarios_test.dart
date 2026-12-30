@@ -679,12 +679,15 @@ void main() {
       // ولا يمس الظرف ولا الفهرس القائمين.
       final v3Before = prefs.getString(Vault2Store.kKekBundleV3);
       final indexBefore = prefs.getString(Vault2Store.kIndex);
-      await restoreBackupPrefs(prefs, <String, dynamic>{
-        Vault2Store.kKekBundleV3: 'مزروع',
-        Vault2Store.kIndex: 'مزروع',
-        Vault2Store.kBioWrapped: 'مزروع',
-        'user_name': 'اسم مستعاد',
-      });
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs(<String, dynamic>{
+          Vault2Store.kKekBundleV3: 'مزروع',
+          Vault2Store.kIndex: 'مزروع',
+          Vault2Store.kBioWrapped: 'مزروع',
+          'user_name': 'اسم مستعاد',
+        }),
+      );
       expect(prefs.getString(Vault2Store.kKekBundleV3), v3Before);
       expect(prefs.getString(Vault2Store.kIndex), indexBefore);
       expect(prefs.getString('user_name'), 'اسم مستعاد');

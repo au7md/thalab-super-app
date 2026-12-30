@@ -153,11 +153,14 @@ void main() {
       expect(snap['audio_custom_playlists'], contains('123'));
 
       // نسخة قديمة قبل القرار: الاستيراد يجرّدها أيضًا.
-      await restoreBackupPrefs(prefs, {
-        'audio_custom_playlists': jsonEncode({
-          'ق': [pathId, '789'],
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs({
+          'audio_custom_playlists': jsonEncode({
+            'ق': [pathId, '789'],
+          }),
         }),
-      });
+      );
       expect(
         prefs.getString('audio_custom_playlists'),
         isNot(contains('/data/')),

@@ -275,10 +275,13 @@ void main() {
       // نسخة قديمة/معدّلة تحمل المفتاح: الاستيراد يرفضه.
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final fresh = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(fresh, {
-        UserAdhanSounds.prefsKey: '[{"id":"user_9_9","name":"x"}]',
-        'prayer_muezzin_fajr': sound.id,
-      });
+      await applyPlannedPrefs(
+        fresh,
+        planRestoreBackupPrefs({
+          UserAdhanSounds.prefsKey: '[{"id":"user_9_9","name":"x"}]',
+          'prayer_muezzin_fajr': sound.id,
+        }),
+      );
       expect(fresh.getString(UserAdhanSounds.prefsKey), isNull);
       // الاختيار وحده قد يرجع، لكن بلا ملف على الجهاز يرجع للافتراضي.
       UserAdhanSounds.resetCacheForTest();

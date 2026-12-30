@@ -3,15 +3,11 @@
     <string name="app_name">الثعلب</string>
     <string name="widget_prayer_label">مواقيت الصلاة</string>
     <string name="widget_shortcuts_label">اختصارات الثعلب</string>
-    <string name="widget_maghrib">المغرب</string>
     <string name="widget_mushaf">المصحف</string>
     <string name="widget_adhkar">الأذكار</string>
     <string name="widget_shortcuts">اختصارات</string>
-    <string name="widget_qibla">القبلة</string>
-    <string name="widget_remaining">متبقٍّ</string>
     <string name="widget_gallery">المعرض</string>
     <string name="widget_more">المزيد</string>
-    <string name="widget_calendar">التقويم</string>
     <string name="widget_location">القاهرة، مصر</string>
     <string name="widget_hijri_sample">١٣ رجب ١٤٤٨ هـ</string>
     <string name="widget_next_sample">الفجر خلال</string>
@@ -44,5 +40,4 @@
     <string name="widget_single_sadaqah_desc">اختصار مباشر إلى صدقة جارية في الثعلب</string>
     <string name="widget_single_alarm_label">المنبّه</string>
     <string name="widget_single_alarm_desc">اختصار مباشر إلى المنبّه في الثعلب</string>
-    <string name="widget_single_notes_desc">اختصار مباشر إلى ملاحظات سريعة في الثعلب</string>
 </resources>

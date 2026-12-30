@@ -3,15 +3,11 @@
     <string name="app_name">Althalab</string>
     <string name="widget_prayer_label">Prayer times</string>
     <string name="widget_shortcuts_label">Thalab shortcuts</string>
-    <string name="widget_maghrib">Maghrib</string>
     <string name="widget_mushaf">Mushaf</string>
     <string name="widget_adhkar">Adhkar</string>
     <string name="widget_shortcuts">Shortcuts</string>
-    <string name="widget_qibla">Qibla</string>
-    <string name="widget_remaining">left</string>
     <string name="widget_gallery">Gallery</string>
     <string name="widget_more">More</string>
-    <string name="widget_calendar">Calendar</string>
     <string name="widget_location">Cairo, Egypt</string>
     <string name="widget_hijri_sample">13 Rajab 1448 AH</string>
     <string name="widget_next_sample">Fajr in</string>
@@ -44,5 +40,4 @@
     <string name="widget_single_sadaqah_desc">Direct shortcut to Sadaqah in Thalab</string>
     <string name="widget_single_alarm_label">Alarm</string>
     <string name="widget_single_alarm_desc">Direct shortcut to Alarm in Thalab</string>
-    <string name="widget_single_notes_desc">Direct shortcut to Quick notes in Thalab</string>
 </resources>

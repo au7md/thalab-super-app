@@ -129,28 +129,31 @@ void main() {
   test('الاسترجاع بيرجّع القيم ويرفض المفاتيح السرّية', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
-    final applied = await restoreBackupPrefs(prefs, <String, dynamic>{
-      'prayer_muezzin_isha': 'default',
-      'prayer_offset_isha': -2,
-      'adhan_volume_pct': 80,
-      'user_name': 'أحمد',
-      'quran_fav_surahs': ['الفاتحة', 'يس'],
-      'vault_pin_hash_v2': 'hack',
-      // نسخة قديمة فيها كبسولات من جهاز تاني: لازم تتجاهل،
-      // وإلا هتكتب فوق كبسولات الجهاز ده بمفتاح مختلف وتقفل الخزنة.
-      'thalab_time_capsules_json': 'foreign-encrypted-capsules',
-      'thalab_vault_notes_json': 'foreign-encrypted-notes',
-      // نسخة قديمة فيها سجل/مسار جهاز تاني: تتجاهل ولا تكتب فوق الحالي
-      'error_log_v1': '[{"msg":"foreign"}]',
-      'notif_last_error': 'foreign-error',
-      'last_audio_path': '/foreign/path/track.mp3',
-      'exact_alarm_asked_v1': true,
-      // وسوم جهاز آخر بمعرّفات لا معنى لها هنا: تتجاهل ولا تكتب فوق الحالي
-      'gallery_asset_tags_json': '{"99":["غريب"]}',
-      // نسخة قديمة فيها ركنان محذوفان: لا يُزرعان من جديد.
-      'gallery_smart_albums_v1': '[{"name":"سفر"}]',
-      'gallery_photo_stories_v1': '[{"name":"ذكرى"}]',
-    });
+    final applied = await applyPlannedPrefs(
+      prefs,
+      planRestoreBackupPrefs(<String, dynamic>{
+        'prayer_muezzin_isha': 'default',
+        'prayer_offset_isha': -2,
+        'adhan_volume_pct': 80,
+        'user_name': 'أحمد',
+        'quran_fav_surahs': ['الفاتحة', 'يس'],
+        'vault_pin_hash_v2': 'hack',
+        // نسخة قديمة فيها كبسولات من جهاز تاني: لازم تتجاهل،
+        // وإلا هتكتب فوق كبسولات الجهاز ده بمفتاح مختلف وتقفل الخزنة.
+        'thalab_time_capsules_json': 'foreign-encrypted-capsules',
+        'thalab_vault_notes_json': 'foreign-encrypted-notes',
+        // نسخة قديمة فيها سجل/مسار جهاز تاني: تتجاهل ولا تكتب فوق الحالي
+        'error_log_v1': '[{"msg":"foreign"}]',
+        'notif_last_error': 'foreign-error',
+        'last_audio_path': '/foreign/path/track.mp3',
+        'exact_alarm_asked_v1': true,
+        // وسوم جهاز آخر بمعرّفات لا معنى لها هنا: تتجاهل ولا تكتب فوق الحالي
+        'gallery_asset_tags_json': '{"99":["غريب"]}',
+        // نسخة قديمة فيها ركنان محذوفان: لا يُزرعان من جديد.
+        'gallery_smart_albums_v1': '[{"name":"سفر"}]',
+        'gallery_photo_stories_v1': '[{"name":"ذكرى"}]',
+      }),
+    );
     expect(applied, 5);
     expect(prefs.getString('prayer_muezzin_isha'), 'default');
     expect(prefs.getInt('prayer_offset_isha'), -2);
@@ -180,7 +183,7 @@ void main() {
 
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final after = await SharedPreferences.getInstance();
-    await restoreBackupPrefs(after, snap);
+    await applyPlannedPrefs(after, planRestoreBackupPrefs(snap));
     expect(after.getString('prayer_method_override'), 'karachi');
     expect(after.getInt('prayer_offset_asr'), 4);
     expect(after.getString('prayer_muezzin_maghrib'), 'user_123_1');

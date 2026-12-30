@@ -579,8 +579,6 @@ class _FoxBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const Center(
-      child: FoxMascot(size: 56, mood: FoxMood.happy, showBadge: false),
-    );
+    return const Center(child: FoxMascot(size: 56, mood: FoxMood.happy));
   }
 }

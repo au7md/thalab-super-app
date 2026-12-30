@@ -577,23 +577,6 @@ Map<String, dynamic> backupSnapshotPrefs(SharedPreferences prefs) {
   return planRestoreBackupPrefs(raw);
 }
 
-/// استرجاع إعدادات من نسخة: خطة كاملة ثم تطبيق ذرّي بتراجع.
-/// يرجّع عدد المفاتيح المطبّقة، أو 0 عند فشل التطبيق (بعد
-/// التراجع الكامل) بدل إعلان نجاح جزئي.
-Future<int> restoreBackupPrefs(
-  SharedPreferences prefs,
-  Map<dynamic, dynamic> data,
-) async {
-  try {
-    return await applyPlannedPrefs(prefs, planRestoreBackupPrefs(data));
-  } catch (e) {
-    ErrorLog.instance.record(
-      'backup restore prefs failed',
-      StackTrace.current,
-      kind: 'backup',
-      where: 'backup:restore-prefs',
-      errorType: '${e.runtimeType}',
-    );
-    return 0;
-  }
-}
+/// استرجاع إعدادات من نسخة يمرّ بخطة كاملة ثم تطبيق ذرّي
+/// بتراجع: [planRestoreBackupPrefs] ثم [applyPlannedPrefs]،
+/// كما يفعل الإنتاج في hub_service_backup.

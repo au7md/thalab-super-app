@@ -71,9 +71,7 @@ class QuickActionsSheet extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                ExcludeSemantics(
-                  child: FoxMascot(size: 40, mood: mood, showBadge: false),
-                ),
+                ExcludeSemantics(child: FoxMascot(size: 40, mood: mood)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Semantics(

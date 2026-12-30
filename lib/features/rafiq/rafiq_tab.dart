@@ -200,11 +200,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                         child: Center(
                           // تنفّس الثعلب معزول الرسم عن باقي البانر.
                           child: RepaintBoundary(
-                            child: FoxMascot(
-                              size: 30,
-                              mood: _foxMood(),
-                              showBadge: false,
-                            ),
+                            child: FoxMascot(size: 30, mood: _foxMood()),
                           ),
                         ),
                       ),

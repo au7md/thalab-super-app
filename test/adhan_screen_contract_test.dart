@@ -526,8 +526,9 @@ void main() {
       final ar = jsonDecode(read('lib/l10n/app_ar.arb')) as Map;
       final en = jsonDecode(read('lib/l10n/app_en.arb')) as Map;
       final keys = ar.keys.where((k) => '$k'.startsWith('adhan')).toList();
-      // العدد الدقيق بعد حذف مفاتيح adhanScreen الميتة في تنظيف المهملات.
-      expect(keys.length, 28);
+      // العدد الدقيق بعد حذف مفاتيح adhanScreen الميتة الثمانية
+      // في تنظيف المهملات (كان 28 قبل الحذف).
+      expect(keys.length, 20);
       for (final k in keys) {
         expect(en.containsKey(k), isTrue, reason: '$k missing in en');
       }

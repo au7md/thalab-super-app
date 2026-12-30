@@ -145,11 +145,13 @@ void main() {
         'vault2:cleanup-after-failed-write',
         'vault:import-rollback',
       ],
+      // backup:restore-prefs حُذف مع غلاف restoreBackupPrefs في
+      // تنظيف المهملات؛ فشل الاسترجاع يُسجَّل في مواضع الإنتاج
+      // (apply-plan/rollback هنا وimport-apply في hub_service).
       'lib/core/backup_prefs.dart': [
         'backup:prefs-revive',
         'backup:apply-plan',
         'backup:rollback',
-        'backup:restore-prefs',
       ],
       'lib/core/hub_service_backup.dart': [
         'backup:import-parse',

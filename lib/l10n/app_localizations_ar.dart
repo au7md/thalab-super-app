@@ -3788,9 +3788,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafTafsir => 'تفسير';
 
   @override
-  String get mushafTafsirRightsLink => 'بيان حقوق المجمع';
-
-  @override
   String get mushafTafsirLoadFailed => 'تعذّر تحميل التفسير، جرّب تاني';
 
   @override
@@ -8815,14 +8812,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhanScreenBrand => 'الثعلب ـ رفيق';
 
   @override
-  String get adhanScreenPhrase => 'حيّ على الصلاة، حيّ على الفلاح';
-
-  @override
-  String adhanScreenRemains(String time) {
-    return 'يتبقّى $time';
-  }
-
-  @override
   String get adhanScreenSilent => 'الهاتف صامت — الأذان مستمر بلا صوت';
 
   @override
@@ -8848,30 +8837,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get adhanScreenCompleted => 'اكتمل الأذان';
-
-  @override
-  String get adhanScreenVerseFajr =>
-      '﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾';
-
-  @override
-  String get adhanScreenVerseDhuhr =>
-      '﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾';
-
-  @override
-  String get adhanScreenVerseAsr =>
-      '﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾';
-
-  @override
-  String get adhanScreenVerseMaghrib =>
-      '﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾';
-
-  @override
-  String get adhanScreenVerseIsha =>
-      '﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾';
-
-  @override
-  String get adhanScreenAfterDua =>
-      'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه';
 
   @override
   String get adhanScreenAdhkarAfter => 'أذكار بعد الصلاة';
@@ -9150,9 +9115,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafSharePageFailed => 'تعذّرت مشاركة الصفحة، جرّب تاني';
-
-  @override
-  String get quranAudioRange => 'نطاق الاستماع';
 
   @override
   String get quranAudioRangeVerse => 'آية';

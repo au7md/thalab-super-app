@@ -142,8 +142,10 @@ void main() {
           9,
           reason: 'widgetCustom في $lang',
         );
+        // quranAudioRange العاري حُذف في تنظيف المهملات (بلا
+        // مستهلك؛ الحيّة هي اللواحق Verse/Page/Surah/Juz).
+        expect(keys, isNot(contains('quranAudioRange')), reason: lang);
         for (final key in [
-          'quranAudioRange',
           'quranAudioRangeJuz',
           'mushafSavePageBookmark',
           'mushafCardAddTafsir',
@@ -154,7 +156,7 @@ void main() {
       final generated = libSource('lib/l10n/app_localizations.dart');
       expect(generated, contains('widgetCustomTitle'));
       expect(generated, isNot(contains('prayerWidgetStyle')));
-      expect(generated, contains('quranAudioRange'));
+      expect(generated, contains('quranAudioRangeJuz'));
     });
   });
 

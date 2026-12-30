@@ -1473,7 +1473,6 @@
   },
   "quranAudioOpen": "Recitation",
   "mushafTafsir": "Tafsir",
-  "mushafTafsirRightsLink": "Complex rights statement",
   "mushafTafsirLoadFailed": "Couldn't load the tafsir, try again",
   "verseToolbarCopy": "Copy",
   "verseCopiedToast": "Verse copied",
@@ -4662,15 +4661,6 @@
   "licensesFoxTitle": "Fox artwork and app icon",
   "licensesFoxBody": "The app icon, fox artwork, and fox expressions are works made for this app; all rights are reserved to the developer, with no external source.",
   "adhanScreenBrand": "Thalab — Rafiq",
-  "adhanScreenPhrase": "Come to prayer, come to success",
-  "adhanScreenRemains": "{time} left",
-  "@adhanScreenRemains": {
-    "placeholders": {
-      "time": {
-        "type": "String"
-      }
-    }
-  },
   "adhanScreenSilent": "Phone is silent — the adhan continues without sound",
   "adhanScreenAudioMuted": "Muted — the adhan continues",
   "adhanScreenCallMuted": "Call in progress — sound returns after it",
@@ -4680,12 +4670,6 @@
   "adhanScreenDefaultLocation": "Cairo, Egypt",
   "adhanScreenClose": "Close adhan screen",
   "adhanScreenCompleted": "Adhan complete",
-  "adhanScreenVerseFajr": "…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.",
-  "adhanScreenVerseDhuhr": "So glorify Allah when you reach the evening and when you reach the morning.",
-  "adhanScreenVerseAsr": "By time, indeed mankind is in loss.",
-  "adhanScreenVerseMaghrib": "…and glorify the praises of your Lord before sunrise and before sunset.",
-  "adhanScreenVerseIsha": "And during the night, pray Tahajjud with it as an additional prayer for you.",
-  "adhanScreenAfterDua": "O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.",
   "adhanScreenAdhkarAfter": "Adhkar after prayer",
   "adhanPeriodMorning": "AM",
   "adhanPeriodMidday": "PM",
@@ -4864,7 +4848,6 @@
   "mushafCardAddTafsir": "Add verse tafsir",
   "mushafCardAddTafsirSub": "The tafsir appears inside the card as previewed",
   "mushafSharePageFailed": "Couldn't share the page, try again",
-  "quranAudioRange": "Listening range",
   "quranAudioRangeVerse": "Verse",
   "quranAudioRangePage": "Page",
   "quranAudioRangeSurah": "Surah",

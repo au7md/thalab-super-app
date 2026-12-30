@@ -13,9 +13,9 @@ const String kTafsirSourcePageUrl =
     'https://qul.tarteel.ai/resources/tafsir/tafsir-muyassar';
 
 /// المؤذن الاحتياطي المدمج برخصة CC0 1.0: ملف Beautiful_adhan.ogg من
-/// ويكيميديا كومنز (المؤلف Adam-synagda). اسمه لازم يطابق ملفًا في
-/// `android/app/src/main/res/raw` وFALLBACK_ADHAN_RAW في AdhanSystem.kt.
-const String kFallbackAdhanRawName = 'fallback_cc0_adhan';
+/// ويكيميديا كومنز (المؤلف Adam-synagda). اسمه في الناحية الأصلية
+/// وحدها (FALLBACK_ADHAN_RAW في AdhanSystem.kt) ويطابق ملفًا في
+/// `android/app/src/main/res/raw`.
 
 /// صفحة الملف على ويكيميديا كومنز (نص الرخصة وال attribution).
 const String kFallbackAdhanSourceUrl =

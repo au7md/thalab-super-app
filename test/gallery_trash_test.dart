@@ -182,9 +182,12 @@ void main() {
         final snapshot = backupSnapshotPrefs(prefs);
         expect(snapshot.containsKey(galleryTrashKey), isFalse);
         expect(snapshot['prayer_method_override'], 'ummalqura');
-        final applied = await restoreBackupPrefs(prefs, {
-          galleryTrashKey: '[{"id":"999","trashedAt":1}]',
-        });
+        final applied = await applyPlannedPrefs(
+          prefs,
+          planRestoreBackupPrefs({
+            galleryTrashKey: '[{"id":"999","trashedAt":1}]',
+          }),
+        );
         expect(applied, 0);
         expect(
           decodeTrashRecords(prefs.getString(galleryTrashKey)).single.id,

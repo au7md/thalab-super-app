@@ -6641,12 +6641,6 @@ abstract class AppLocalizations {
   /// **'تفسير'**
   String get mushafTafsir;
 
-  /// No description provided for @mushafTafsirRightsLink.
-  ///
-  /// In ar, this message translates to:
-  /// **'بيان حقوق المجمع'**
-  String get mushafTafsirRightsLink;
-
   /// No description provided for @mushafTafsirLoadFailed.
   ///
   /// In ar, this message translates to:
@@ -15215,18 +15209,6 @@ abstract class AppLocalizations {
   /// **'الثعلب ـ رفيق'**
   String get adhanScreenBrand;
 
-  /// No description provided for @adhanScreenPhrase.
-  ///
-  /// In ar, this message translates to:
-  /// **'حيّ على الصلاة، حيّ على الفلاح'**
-  String get adhanScreenPhrase;
-
-  /// No description provided for @adhanScreenRemains.
-  ///
-  /// In ar, this message translates to:
-  /// **'يتبقّى {time}'**
-  String adhanScreenRemains(String time);
-
   /// No description provided for @adhanScreenSilent.
   ///
   /// In ar, this message translates to:
@@ -15280,42 +15262,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اكتمل الأذان'**
   String get adhanScreenCompleted;
-
-  /// No description provided for @adhanScreenVerseFajr.
-  ///
-  /// In ar, this message translates to:
-  /// **'﴿وَقُرْآنَ الْفَجْرِ ۖ إِنَّ قُرْآنَ الْفَجْرِ كَانَ مَشْهُودًا﴾'**
-  String get adhanScreenVerseFajr;
-
-  /// No description provided for @adhanScreenVerseDhuhr.
-  ///
-  /// In ar, this message translates to:
-  /// **'﴿فَسُبْحَانَ اللَّهِ حِينَ تُمْسُونَ وَحِينَ تُصْبِحُونَ﴾'**
-  String get adhanScreenVerseDhuhr;
-
-  /// No description provided for @adhanScreenVerseAsr.
-  ///
-  /// In ar, this message translates to:
-  /// **'﴿وَالْعَصْرِ ۝ إِنَّ الْإِنسَانَ لَفِي خُسْرٍ﴾'**
-  String get adhanScreenVerseAsr;
-
-  /// No description provided for @adhanScreenVerseMaghrib.
-  ///
-  /// In ar, this message translates to:
-  /// **'﴿وَسَبِّحْ بِحَمْدِ رَبِّكَ قَبْلَ طُلُوعِ الشَّمْسِ وَقَبْلَ غُرُوبِهَا﴾'**
-  String get adhanScreenVerseMaghrib;
-
-  /// No description provided for @adhanScreenVerseIsha.
-  ///
-  /// In ar, this message translates to:
-  /// **'﴿وَمِنَ اللَّيْلِ فَتَهَجَّدْ بِهِ نَافِلَةً لَّكَ﴾'**
-  String get adhanScreenVerseIsha;
-
-  /// No description provided for @adhanScreenAfterDua.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللهم ربَّ هذه الدعوةِ التامةِ، والصلاةِ القائمةِ، آتِ محمدًا الوسيلةَ والفضيلةَ، وابعثه مقامًا محمودًا الذي وعدتَه'**
-  String get adhanScreenAfterDua;
 
   /// No description provided for @adhanScreenAdhkarAfter.
   ///
@@ -15784,12 +15730,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّرت مشاركة الصفحة، جرّب تاني'**
   String get mushafSharePageFailed;
-
-  /// No description provided for @quranAudioRange.
-  ///
-  /// In ar, this message translates to:
-  /// **'نطاق الاستماع'**
-  String get quranAudioRange;
 
   /// No description provided for @quranAudioRangeVerse.
   ///
