@@ -1110,6 +1110,11 @@ const List<String> _kVocalizedSurahNames = [
   'النَّاسِ',
 ];
 
+String mushafVocalizedSurahTitle(int surah) =>
+    'سُورَةُ ${mushafVocalizedSurahName(surah)}';
+
+String mushafVocalizedJuzTitle(int juz) => 'اَلْجُزْءُ $juz';
+
 String mushafVocalizedSurahName(int surah) => surah >= 1 && surah <= 114
     ? _kVocalizedSurahNames[surah - 1]
     : quran.getSurahNameArabic(surah);

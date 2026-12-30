@@ -683,7 +683,7 @@ class _SurahNameBanner extends StatelessWidget {
               child: FittedBox(
                 fit: BoxFit.scaleDown,
                 child: Text(
-                  'سُورَةُ ${mushafVocalizedSurahName(surah)}',
+                  mushafVocalizedSurahTitle(surah),
                   maxLines: 1,
                   style: thalabVerseTextStyle(
                     color: isNight

@@ -480,7 +480,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
           ),
           const SizedBox(width: 2),
           pill(
-            isArabic ? 'اَلْجُزْءُ $juzNumber' : l10n.mushafJuzTitle(juzNumber),
+            isArabic
+                ? mushafVocalizedJuzTitle(juzNumber)
+                : l10n.mushafJuzTitle(juzNumber),
             l10n.mushafJuzTitle(juzNumber),
             () => _openIndexSheet(juz: true),
             const Key('mushaf_juz_pill'),
@@ -488,7 +490,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
           const Spacer(),
           pill(
             isArabic
-                ? 'سُورَةُ ${mushafVocalizedSurahName(firstSurah)}'
+                ? mushafVocalizedSurahTitle(firstSurah)
                 : l10n.mushafSurahTitle(quran.getSurahNameEnglish(firstSurah)),
             l10n.mushafSurahTitle(
               isArabic

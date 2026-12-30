@@ -58,8 +58,8 @@ void main() {
     expect(reader, contains('width: 44'));
     expect(reader, contains('height: 44'));
     expect(reader, contains('EdgeInsets.fromLTRB(16, 6, 16, 24)'));
-    expect(reader, contains('اَلْجُزْءُ'));
-    expect(reader, contains('mushafVocalizedSurahName(firstSurah)'));
+    expect(reader, contains('mushafVocalizedJuzTitle(juzNumber)'));
+    expect(reader, contains('mushafVocalizedSurahTitle(firstSurah)'));
     expect(reader, contains('textDirection: TextDirection.ltr'));
     expect(reader, isNot(contains('borderRadius: BorderRadius.circular(32)')));
     expect(page, contains('mushaf_surah_banner_'));
