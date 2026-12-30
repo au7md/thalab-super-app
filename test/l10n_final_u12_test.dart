@@ -59,6 +59,8 @@ const _knownArabicFiles = <String, String>{
       'verse search normalization letters and word cores',
   'lib/features/rafiq/quran_screen.dart':
       'Eastern Arabic digits and digit input range',
+  'lib/features/rafiq/quran_mushaf_logic.dart':
+      'vocalized surah names (religious data, Arabic in both locales)',
   'lib/features/rafiq/quran_mushaf_data.dart':
       'Eastern Arabic digits and digit input range',
   'lib/core/muezzin_catalog.dart': 'bilingual muezzin and country names',
