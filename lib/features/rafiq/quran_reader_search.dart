@@ -489,7 +489,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
   }
 
   Widget _verseHitCard(AppLocalizations l10n, QuranVerseHit hit) {
-    final baseStyle = GoogleFonts.amiriQuran(
+    final baseStyle = thalabVerseTextStyle(
       color: _mushafInk(context),
       fontSize: 19,
       height: 1.9,

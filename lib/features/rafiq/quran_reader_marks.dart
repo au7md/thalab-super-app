@@ -293,7 +293,7 @@ class _MushafFavoritesScreenState extends State<_MushafFavoritesScreen> {
                 Text(
                   text,
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.amiriQuran(
+                  style: thalabVerseTextStyle(
                     color: _mushafInk(context),
                     fontSize: 21,
                     height: 1.9,
