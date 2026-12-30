@@ -9695,6 +9695,12 @@ abstract class AppLocalizations {
   /// **'{artist} ({count})'**
   String musicRadioArtistCount(String artist, int count);
 
+  /// No description provided for @notifNameSuffix.
+  ///
+  /// In ar, this message translates to:
+  /// **' يا {name}'**
+  String notifNameSuffix(String name);
+
   /// No description provided for @notifMuezzinDefaultName.
   ///
   /// In ar, this message translates to:

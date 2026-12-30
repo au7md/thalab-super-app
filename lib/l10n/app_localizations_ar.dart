@@ -5662,6 +5662,11 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String notifNameSuffix(String name) {
+    return ' يا $name';
+  }
+
+  @override
   String get notifMuezzinDefaultName => 'تنبيه النظام الافتراضي';
 
   @override

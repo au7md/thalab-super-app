@@ -3663,6 +3663,8 @@
       }
     }
   },
+  "notifNameSuffix": " يا {name}",
+  "@notifNameSuffix": {"placeholders": {"name": {"type": "String"}}},
   "notifMuezzinDefaultName": "تنبيه النظام الافتراضي",
   "notifMuezzinDefaultNote": "نغمة إشعار قياسية",
   "notifHijriTasuaaAshura": "تاسوعاء وعاشوراء",

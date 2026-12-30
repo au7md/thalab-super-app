@@ -5685,6 +5685,11 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String notifNameSuffix(String name) {
+    return ', $name';
+  }
+
+  @override
   String get notifMuezzinDefaultName => 'Default system alert';
 
   @override

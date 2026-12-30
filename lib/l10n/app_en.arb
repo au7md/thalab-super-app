@@ -2708,6 +2708,8 @@
       }
     }
   },
+  "notifNameSuffix": ", {name}",
+  "@notifNameSuffix": {"placeholders": {"name": {"type": "String"}}},
   "notifMuezzinDefaultName": "Default system alert",
   "notifMuezzinDefaultNote": "Standard notification tone",
   "notifHijriTasuaaAshura": "Tasuaa and Ashura",
