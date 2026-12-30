@@ -211,8 +211,8 @@ void main() {
     await _pump(tester, 8);
     // شريط هادئ: سورة تفاعلية وتحتها الجزء، ورقم الصفحة فقط،
     // وثلاث شرط للمزيد — لا صفحة نصية ولا اختصارات سفلية.
-    expect(find.text('سورة البقرة'), findsWidgets);
-    expect(find.text('الجزء ١'), findsOneWidget);
+    expect(find.text('سُورَةُ الْبَقَرَةِ'), findsWidgets);
+    expect(find.text('اَلْجُزْءُ ١'), findsOneWidget);
     expect(find.text('٢'), findsOneWidget);
     expect(find.textContaining('٢ / ٦٠٤'), findsNothing);
     expect(find.byKey(const Key('mushaf_more_lines')), findsOneWidget);
