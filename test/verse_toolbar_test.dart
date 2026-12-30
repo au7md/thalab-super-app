@@ -45,7 +45,9 @@ void main() {
     // المزيد شرطتان مرتبتان لا ثلاث، وبحث المصحف وحده في
     // رأسه بلا أيقونة بحث شامل، ولمس الآية فوري ويعيد
     // تحميل مضلعات الصفحة عند انتقالها.
-    expect(src, contains('const [20.0, 13.0]'));
+    expect(src, contains('Icons.settings_rounded'));
+    expect(src, contains("Key('mushaf_dock_bookmark')"));
+    expect(src, contains("Key('mushaf_khatma_toast')"));
     expect(src, isNot(contains('manage_search_rounded')));
     expect(src, contains('didUpdateWidget'));
     expect(src, contains('onPointerDown'));

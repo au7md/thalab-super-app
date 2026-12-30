@@ -1,17 +1,8 @@
 part of 'quran_screen.dart';
 
-// قارئ المصحف النصي التفاعلي: آيات الصفحة نفسها قابلة للضغط
-// (تظليل هادئ + بطاقة الآية: نسخ/مشاركة/علامة/تفسير/تلاوة)،
-// وترويسة سورة مزخرفة وبسملة عند بداية كل سورة. شريط علوي
-// واحد رفيع: رجوع وكبسولتا السورة/الجزء فقط، بلا أيقونات
-// مكررة. الشريط السفلي قاعدة هادئة: سابق/تالي حول حبة
-// «صفحة X / 604 • الحزب Y» القابلة للضغط للانتقال، وتحتها
-// ستة اختصارات دائرية ملونة هادئة (تلاوة/تفسير/مشاركة/بحث/
-// علامات/إعدادات) بتسميات صغيرة. في وضع الختمة فقط صف مضغوط
-// فوق القاعدة: تقدم الورد صغيرًا وزر «أكملت الصفحة» بعلامة
-// صح ينقل للتالية، وآخر صفحة متبقية في الورد زرّها «إتمام
-// الورد»؛ القراءة العادية بلا زر إتمام إطلاقًا. ضغطة الفراغ
-// تخفي الأدوات وتُظهرها، وضغطة الآية لا تخفيها.
+// قارئ المصحف بالمحاكاة المعتمدة: كبسولتا السورة والجزء
+// ورجوع أعلى، وقاعدة عائمة أسفل فيها صح الختمة والنجمة
+// والاستماع وترس الإعدادات ورقم الصفحة، وكلها عملية.
 
 /// بدايات الأحزاب الستين (سورة، آية) بتقسيم المصحف المدني
 /// القياسي — كل حزب نصف جزء، فالأحزاب الفردية بدايات أجزاء.
@@ -175,6 +166,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
 
   /// إتمام صفحة جارٍ حفظه: الزر معطّل حتى لا يُحسب مرتين.
   bool _khatmaBusy = false;
+  bool _showKhatmaToast = false;
+  Timer? _khatmaToastTimer;
 
   /// أبعد صفحة وصلها القارئ في هذه الجلسة بقلب الصفحات
   /// يدويًا: ضغطة صح تحسب كل ما مرّ به حتى هنا ولو رجع
@@ -317,6 +310,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
     WidgetsBinding.instance.removeObserver(this);
     _instantGeneration++;
     _instantAdhanTimer?.cancel();
+    _khatmaToastTimer?.cancel();
     unawaited(_instantOwnerSub?.cancel());
     unawaited(_instantIntentSub?.cancel());
     unawaited(_instantInterruptionSub?.cancel());
@@ -344,7 +338,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
     final juzNumber = quran.getJuzNumber(firstSurah, firstVerse);
     // خلفية الصفحة والشاشة لون ورق واحد متناسق فاتحًا وليليًا،
     // فلا تظهر الصفحة كبطاقة غريبة فوق خلفية مختلفة.
-    final paperBg = _isNight ? kMushafPaperNight : kMushafPaperLight;
+    final paperBg = _isNight ? const Color(0xFF161616) : kMushafPaperLight;
 
     return Theme(
       data: _mushafReaderThemeData(context, _isNight),
@@ -382,9 +376,17 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                         bottom: 10,
                         child: _buildInstantPlayerCard(),
                       ),
+                    if (_showKhatmaToast)
+                      Positioned(
+                        left: 0,
+                        right: 0,
+                        bottom: 18,
+                        child: Center(child: _buildKhatmaToast()),
+                      ),
                   ],
                 ),
               ),
+              _buildReaderBottomDock(),
             ],
           ),
         ),
@@ -399,152 +401,259 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
   /// بكامل الشاشة بلا شريط سفلي.
   Widget _buildReaderHeader(int firstSurah, int firstVerse, int juzNumber) {
     final l10n = AppLocalizations.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(10, 4, 10, 4),
+    final surface = _isNight
+        ? const Color(0xFF2C2C2C)
+        : const Color(0xFFFFF8EA);
+    final ink = _isNight ? Colors.white : _readerInk;
+    Widget pill(String text, VoidCallback onTap, Key key) => Semantics(
+      button: true,
+      label: text,
+      child: InkWell(
+        key: key,
+        borderRadius: BorderRadius.circular(20),
+        onTap: onTap,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: surface,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Text(
+            _uiDigits(context, text),
+            maxLines: 1,
+            style: TextStyle(
+              color: ink,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+        ),
+      ),
+    );
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      decoration: BoxDecoration(
+        border: Border(
+          bottom: BorderSide(
+            color: _isNight ? const Color(0xFF262626) : const Color(0xFFE3D5B8),
+          ),
+        ),
+      ),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Semantics(
             button: true,
-            label: l10n.mushafSurahTitle(quran.getSurahNameArabic(firstSurah)),
+            label: MaterialLocalizations.of(context).backButtonTooltip,
             child: InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => _openIndexSheet(juz: false),
-              child: ExcludeSemantics(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            l10n.mushafSurahTitle(
-                              quran.getSurahNameArabic(firstSurah),
-                            ),
-                            style: TextStyle(
-                              color: _readerInk,
-                              fontSize: 17,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                          Icon(
-                            Icons.keyboard_arrow_down_rounded,
-                            size: 18,
-                            color: _readerMuted,
-                          ),
-                        ],
-                      ),
-                      Text(
-                        _uiDigits(context, l10n.mushafJuzTitle(juzNumber)),
-                        style: TextStyle(
-                          color: _readerMuted,
-                          fontSize: 11,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                    ],
+              key: const Key('mushaf_reader_back'),
+              customBorder: const CircleBorder(),
+              onTap: () => Navigator.maybePop(context),
+              child: SizedBox(
+                width: 48,
+                height: 48,
+                child: Center(
+                  child: Container(
+                    width: 28,
+                    height: 28,
+                    decoration: BoxDecoration(
+                      color: _isNight ? Colors.white : ink,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      Icons.arrow_forward_rounded,
+                      size: 18,
+                      color: _isNight ? Colors.black : Colors.white,
+                    ),
                   ),
                 ),
               ),
+            ),
+          ),
+          const SizedBox(width: 8),
+          pill(
+            l10n.mushafJuzTitle(juzNumber),
+            () => _openIndexSheet(juz: true),
+            const Key('mushaf_juz_pill'),
+          ),
+          const Spacer(),
+          pill(
+            l10n.mushafSurahTitle(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? quran.getSurahNameArabic(firstSurah)
+                  : quran.getSurahNameEnglish(firstSurah),
+            ),
+            () => _openIndexSheet(juz: false),
+            const Key('mushaf_surah_pill'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildKhatmaToast() {
+    return Container(
+      key: const Key('mushaf_khatma_toast'),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      decoration: BoxDecoration(
+        color: const Color(0xFF9B7BF7),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(
+            color: Color(0x66000000),
+            blurRadius: 12,
+            offset: Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Text(
+        AppLocalizations.of(context).mushafICompletedPage,
+        style: const TextStyle(
+          color: Color(0xFF121212),
+          fontSize: 14,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+    );
+  }
+
+  void _flashKhatmaToast() {
+    _khatmaToastTimer?.cancel();
+    setState(() => _showKhatmaToast = true);
+    _khatmaToastTimer = Timer(const Duration(milliseconds: 2500), () {
+      if (mounted) setState(() => _showKhatmaToast = false);
+    });
+  }
+
+  /// القاعدة العائمة المعتمدة: رقم الصفحة، وصح الختمة عند
+  /// الحاجة، نجمة العلامة، الاستماع، وترس الإعدادات.
+  Widget _buildReaderBottomDock() {
+    final l10n = AppLocalizations.of(context);
+    final surface = _isNight
+        ? const Color(0xFF2C2C2C)
+        : const Color(0xFFFFF8EA);
+    final ink = _isNight ? Colors.white : _readerInk;
+    Widget dockButton({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      bool check = false,
+      bool selected = false,
+    }) => Semantics(
+      button: true,
+      selected: selected,
+      label: label,
+      child: InkWell(
+        key: key,
+        customBorder: const CircleBorder(),
+        onTap: onTap,
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: check ? const Color(0x269B7BF7) : Colors.transparent,
+            border: check
+                ? Border.all(color: const Color(0xFF9B7BF7), width: 2)
+                : null,
+          ),
+          child: Icon(
+            icon,
+            size: 22,
+            color: selected ? const Color(0xFF9B7BF7) : ink,
+          ),
+        ),
+      ),
+    );
+    final saved = _savedPageBookmarks.contains(_currentPage);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      child: Row(
+        children: [
+          const SizedBox(width: 44),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: surface,
+              borderRadius: BorderRadius.circular(32),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x80000000),
+                  blurRadius: 16,
+                  offset: Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (widget.isKhatmahMode && _khatmaPlan != null)
+                  _khatmaCheckCircle(_khatmaPlan!),
+                dockButton(
+                  key: const Key('mushaf_dock_bookmark'),
+                  icon: saved ? Icons.star_rounded : Icons.star_border_rounded,
+                  label: l10n.mushafSavePageBookmark,
+                  selected: saved,
+                  onTap: () => unawaited(_toggleCurrentPageBookmark()),
+                ),
+                dockButton(
+                  key: const Key('mushaf_dock_listen'),
+                  icon: _instantPlaying
+                      ? Icons.pause_rounded
+                      : Icons.play_arrow_rounded,
+                  label: l10n.recitationsListen,
+                  selected: _instantVerse != null,
+                  onTap: () {
+                    if (_instantPlaying) {
+                      unawaited(_instantPlayer.pause());
+                    } else if (_instantVerse != null) {
+                      unawaited(_resumeInstantPlayback());
+                    } else {
+                      final verse = _shortcutVerse();
+                      unawaited(_playVerseInstant(verse.$1, verse.$2));
+                    }
+                  },
+                ),
+                dockButton(
+                  key: const Key('mushaf_more_lines'),
+                  icon: Icons.settings_rounded,
+                  label: l10n.mushafSettingsTitle,
+                  onTap: _openReaderMore,
+                ),
+              ],
             ),
           ),
           const Spacer(),
-          if (widget.isKhatmahMode && _khatmaPlan != null) ...[
-            _khatmaCheckCircle(_khatmaPlan!),
-            const SizedBox(width: 8),
-          ],
           Semantics(
             button: true,
             label:
-                '${l10n.mushafGoToPageTitle} • '
-                '${l10n.mushafHizbTitle(_mushafHizbNumber(firstSurah, firstVerse))}',
+                '${l10n.mushafGoToPageTitle} • ${l10n.mushafHizbTitle(_mushafHizbNumber(_shortcutVerse().$1, _shortcutVerse().$2))}',
             child: InkWell(
-              borderRadius: BorderRadius.circular(99),
+              customBorder: const CircleBorder(),
               onTap: _openGoToPage,
-              child: ExcludeSemantics(
-                child: SizedBox(
-                  width: ThalabTouch.min,
-                  height: ThalabTouch.min,
-                  child: Center(
-                    child: Container(
-                      key: const Key('mushaf_page_number_circle'),
-                      width: 38,
-                      height: 38,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: _isNight
-                            ? const Color(0xFF2B2118)
-                            : const Color(0xFFFFF8EA),
-                        border: Border.all(
-                          color: ThalabPalette.gold.withValues(alpha: 0.75),
-                          width: 1.4,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: ThalabPalette.gold.withValues(alpha: 0.18),
-                            blurRadius: 8,
-                            offset: const Offset(0, 2),
-                          ),
-                        ],
-                      ),
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4),
-                          child: Text(
-                            _uiDigits(context, '$_currentPage'),
-                            maxLines: 1,
-                            softWrap: false,
-                            style: TextStyle(
-                              color: _readerInk,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w900,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ),
+              child: Container(
+                key: const Key('mushaf_page_number_circle'),
+                width: 48,
+                height: 48,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: surface,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: _isNight
+                        ? const Color(0xFF3F3F3F)
+                        : const Color(0xFFE3D5B8),
                   ),
                 ),
-              ),
-            ),
-          ),
-          Semantics(
-            button: true,
-            label: l10n.navMore,
-            child: InkWell(
-              key: const Key('mushaf_more_lines'),
-              borderRadius: BorderRadius.circular(99),
-              onTap: _openReaderMore,
-              child: ExcludeSemantics(
-                child: SizedBox(
-                  width: ThalabTouch.min,
-                  height: ThalabTouch.min,
-                  child: Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      crossAxisAlignment: CrossAxisAlignment.end,
-                      children: [
-                        for (final width in const [20.0, 13.0]) ...[
-                          Container(
-                            width: width,
-                            height: 2.8,
-                            decoration: BoxDecoration(
-                              color: _readerInk,
-                              borderRadius: BorderRadius.circular(99),
-                            ),
-                          ),
-                          if (width == 20.0) const SizedBox(height: 5),
-                        ],
-                      ],
-                    ),
+                child: Text(
+                  _uiDigits(context, '$_currentPage'),
+                  style: TextStyle(
+                    color: ink,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -589,9 +698,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
     // يدويًا في طريقه للصح، فيكتمل تدريجيًا مع تقدم الورد.
     final shownDone = (done + newlyPassed.length).clamp(0, total);
     final progress = total <= 0 ? 0.0 : shownDone / total;
-    final ringColor = completesWard
-        ? ThalabPalette.goldDeep
-        : ThalabPalette.sageDeep;
+    final ringColor = const Color(0xFF9B7BF7);
     return Tooltip(
       message: plan.finished
           ? label
@@ -606,18 +713,21 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
           onTap: plan.finished || _khatmaBusy
               ? null
               : canComplete
-              ? () => unawaited(_completeKhatmaPage())
+              ? () {
+                  _flashKhatmaToast();
+                  unawaited(_completeKhatmaPage());
+                }
               : beforeWard
               ? () => _goToReaderPage(plan.currentPage)
               : () => unawaited(_completeKhatmaPage()),
           child: SizedBox(
-            width: 44,
-            height: 44,
+            width: 48,
+            height: 48,
             child: Center(
               child: SizedBox(
                 key: const Key('mushaf_khatma_progress_ring'),
-                width: 34,
-                height: 34,
+                width: 42,
+                height: 42,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -632,8 +742,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                     ),
                     Center(
                       child: Container(
-                        width: 24,
-                        height: 24,
+                        width: 34,
+                        height: 34,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: _isNight
@@ -644,7 +754,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                           canComplete || plan.finished
                               ? Icons.check_rounded
                               : Icons.menu_book_rounded,
-                          size: 14,
+                          size: 22,
                           color: ringColor,
                         ),
                       ),
@@ -1028,6 +1138,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
       );
     } else if (_instantVerse == null) {
       _instantAdhanTimer?.cancel();
+      _khatmaToastTimer?.cancel();
       _instantAdhanTimer = null;
     }
   }

@@ -33,7 +33,9 @@ void main() {
     expect(reader, isNot(contains("Key('mushaf_reader_bottom_bar')")));
     expect(reader, contains("Key('mushaf_instant_player_card')"));
     expect(reader, contains("Key('mushaf_page_number_circle')"));
-    expect(reader, contains('width: 38'));
+    expect(reader, contains('width: 48'));
+    expect(reader, contains("Key('mushaf_dock_listen')"));
+    expect(reader, contains('Icons.settings_rounded'));
     expect(page, contains('alpha: 0.84'));
     // خلفية الصفحة والشريط العلوي من ثابتين مشتركين واحدين
     // فاتح/داكن، لا لونان منفصلان يفترقان.
