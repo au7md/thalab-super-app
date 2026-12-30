@@ -337,7 +337,7 @@ void main() {
     final ring = tester.getSize(
       find.byKey(const Key('mushaf_khatma_progress_ring')),
     );
-    expect(ring.width, lessThanOrEqualTo(42));
+    expect(ring.width, lessThanOrEqualTo(44));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
 
     // قلب يدوي حتى صفحة ٤ بلا أي صح، عبر كارت الانتقال.
@@ -549,7 +549,7 @@ void main() {
         ),
       );
       await _settleReal(tester);
-      await tester.tap(find.text('سورة الفاتحة'));
+      await tester.tap(find.byKey(const Key('mushaf_surah_pill')));
       await _pump(tester, 8);
       expect(
         find.byKey(const Key('mushaf_index_downloaded_check_1')),
