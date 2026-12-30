@@ -68,7 +68,7 @@ class AlarmRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasValue = value != null && value!.trim().isNotEmpty;
+    final hasValue = !(value == null || value!.trim().isEmpty);
     final end = trailing ?? (hasValue ? null : const AlarmDots());
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
