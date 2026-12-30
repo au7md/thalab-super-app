@@ -3522,7 +3522,8 @@
       }
     }
   },
-  "notifDefaultName": "صديقي",
+  "notifNameSuffix": " يا {name}",
+  "@notifNameSuffix": {"placeholders": {"name": {"type": "String"}}},
   "notifMuezzinDefaultName": "تنبيه النظام الافتراضي",
   "notifMuezzinDefaultNote": "نغمة إشعار قياسية",
   "notifHijriTasuaaAshura": "تاسوعاء وعاشوراء",
@@ -3532,7 +3533,7 @@
   "notifHijriArafahFull": "يوم عرفة المبارك (صيامه يكفّر سنتين)",
   "notifHijriWhiteDaysFull": "الأيام البيض (13–15 من الشهر الهجري)",
   "notifTestAdhanTitle": "تجربة الأذان المجدول",
-  "notifTestAdhanBody": "أهلاً يا {name}، الأذان يعمل بنظام الثعلب الجديد.",
+  "notifTestAdhanBody": "أهلاً{name}، الأذان يعمل بنظام الثعلب الجديد.",
   "@notifTestAdhanBody": {
     "placeholders": {
       "name": {
@@ -3540,7 +3541,7 @@
       }
     }
   },
-  "notifBeforePrayerTitle": "اقتربت صلاة {prayer} يا {name}",
+  "notifBeforePrayerTitle": "اقتربت صلاة {prayer}{name}",
   "@notifBeforePrayerTitle": {
     "placeholders": {
       "prayer": {
@@ -3574,7 +3575,7 @@
     }
   },
   "notifFajrNote": " • الصلاة خير من النوم",
-  "notifAdhanBody": "أقم صلاتك يا {name} ({muezzin})",
+  "notifAdhanBody": "أقم صلاتك{name} ({muezzin})",
   "@notifAdhanBody": {
     "placeholders": {
       "name": {
@@ -3593,7 +3594,7 @@
       }
     }
   },
-  "notifIqamaBody": "أقم صلاتك يا {name} — سوِّ الصفوف وتقبّل الله طاعتك.",
+  "notifIqamaBody": "أقم صلاتك{name} — سوِّ الصفوف وتقبّل الله طاعتك.",
   "@notifIqamaBody": {
     "placeholders": {
       "name": {
@@ -3602,7 +3603,7 @@
     }
   },
   "notifChannelPrayersName": "مواقيت الصلاة - رفيق",
-  "notifMorningTitle": "أذكار الصباح يا {name}",
+  "notifMorningTitle": "أذكار الصباح{name}",
   "@notifMorningTitle": {
     "placeholders": {
       "name": {
@@ -3611,7 +3612,7 @@
     }
   },
   "notifMorningBody": "حصّن يومك بذكر الله — افتح وِرد الصباح في رفيق",
-  "notifEveningTitle": "أذكار المساء يا {name}",
+  "notifEveningTitle": "أذكار المساء{name}",
   "@notifEveningTitle": {
     "placeholders": {
       "name": {
@@ -3620,7 +3621,7 @@
     }
   },
   "notifEveningBody": "أمسينا وأمسى الملك لله — موعد أذكار المساء الآن",
-  "notifSleepTitle": "أذكار النوم يا {name}",
+  "notifSleepTitle": "أذكار النوم{name}",
   "@notifSleepTitle": {
     "placeholders": {
       "name": {
@@ -3629,7 +3630,7 @@
     }
   },
   "notifSleepBody": "اختم يومك بأذكار النوم وسورة الملك",
-  "notifWirdTitle": "وِردك القرآني اليومي يا {name}",
+  "notifWirdTitle": "وِردك القرآني اليومي{name}",
   "@notifWirdTitle": {
     "placeholders": {
       "name": {
@@ -3648,7 +3649,7 @@
       }
     }
   },
-  "notifHijriBody": "تذكير من تقويم الثعلب الهجري يا {name} — {timing}.",
+  "notifHijriBody": "تذكير من تقويم الثعلب الهجري{name} — {timing}.",
   "@notifHijriBody": {
     "placeholders": {
       "name": {
@@ -4078,7 +4079,7 @@
   "ageBirthdayReminder": "تذكير بيوم ميلادك",
   "ageBirthdayReminderSub": "إشعار احتفالي جميل في يوم ميلادك كل سنة، على جهازك فقط",
   "ageBirthdayReminderTime": "وقت التذكير",
-  "notifBirthdayTitle": "🎂 كل سنة وانت طيب يا {name}!",
+  "notifBirthdayTitle": "🎂 كل سنة وانت طيب{name}!",
   "@notifBirthdayTitle": {
     "placeholders": {
       "name": {
@@ -4819,6 +4820,8 @@
   "adhkarNowTime": "الآن وقتها",
   "adhkarContinueNow": "أكمل الآن",
   "adhkarSectionsTitle": "أقسام الأذكار",
+  "notifFajrPreAlarmBodyNoName": "اقترب أذان الفجر (بعد {minutes} دقيقة)",
+  "@notifFajrPreAlarmBodyNoName": {"placeholders": {"minutes": {"type": "String"}}},
   "notifAfterPrayerTitle": "أذكار بعد صلاة {prayer}",
   "@notifAfterPrayerTitle": {
     "placeholders": {
@@ -4827,7 +4830,7 @@
       }
     }
   },
-  "notifAfterPrayerBody": "أتممت الصلاة يا {name} — وقت أذكار ما بعد الصلاة في رفيق.",
+  "notifAfterPrayerBody": "أتممت الصلاة{name} — وقت أذكار ما بعد الصلاة في رفيق.",
   "@notifAfterPrayerBody": {
     "placeholders": {
       "name": {
@@ -4835,7 +4838,7 @@
       }
     }
   },
-  "notifDailyDhikrTitle": "ذكرك اليومي يا {name}",
+  "notifDailyDhikrTitle": "ذكرك اليومي{name}",
   "@notifDailyDhikrTitle": {
     "placeholders": {
       "name": {
@@ -4844,7 +4847,7 @@
     }
   },
   "notifDailyDhikrBody": "ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.",
-  "notifRafiqiTitle": "رفيقي اليومي يا {name}",
+  "notifRafiqiTitle": "رفيقي اليومي{name}",
   "@notifRafiqiTitle": {
     "placeholders": {
       "name": {
@@ -4853,7 +4856,7 @@
     }
   },
   "notifRafiqiBody": "صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.",
-  "notifRamadanSuhoorTitle": "وقت السحور يا {name}",
+  "notifRamadanSuhoorTitle": "وقت السحور{name}",
   "@notifRamadanSuhoorTitle": {
     "placeholders": {
       "name": {
@@ -4862,7 +4865,7 @@
     }
   },
   "notifRamadanSuhoorBody": "تسحّر قبل الفجر، وتقبّل الله صيامك.",
-  "notifRamadanIftarTitle": "حان وقت الإفطار يا {name}",
+  "notifRamadanIftarTitle": "حان وقت الإفطار{name}",
   "@notifRamadanIftarTitle": {
     "placeholders": {
       "name": {
@@ -4871,7 +4874,7 @@
     }
   },
   "notifRamadanIftarBody": "ذهب الظمأ وابتلّت العروق وثبت الأجر إن شاء الله.",
-  "notifRamadanTaraweehTitle": "صلاة التراويح يا {name}",
+  "notifRamadanTaraweehTitle": "صلاة التراويح{name}",
   "@notifRamadanTaraweehTitle": {
     "placeholders": {
       "name": {
@@ -4880,7 +4883,7 @@
     }
   },
   "notifRamadanTaraweehBody": "قيام رمضان بعد العشاء — تقبّل الله منك.",
-  "notifTasbihGoalTitle": "أكملت هدف السبحة يا {name}",
+  "notifTasbihGoalTitle": "أكملت هدف السبحة{name}",
   "@notifTasbihGoalTitle": {
     "placeholders": {
       "name": {
@@ -6166,11 +6169,8 @@
   "onboardingTourLocationNameBubble": "اسمك ومدينتك، عشان أرحب بيك ومواقيت الصلاة والقبلة تبقى مظبوطة",
   "onboardingTourPermsNote": "دوس على كل واحدة، وأنا أجهّزها معاك واحدة واحدة — ومفيش حاجة بتتفعّل من وراك.",
   "onboardingTourEnter": "يلا ندخل 🐾",
-  "onboardingTourMicTitle": "الميكروفون",
-  "onboardingTourMicWhy": "وقت التسجيل بس، لو حابب",
   "onboardingTourBubbleNotif": "برافو! كده صوت الأذان هيوصلك في وقته 🔔",
   "onboardingTourBubbleBattery": "تمام! الأذان والمنبّه هيصحوا معاك على طول ⏰",
-  "onboardingTourBubbleMic": "جاهز! لما تسجّل هسمعك بوضوح 🎙️",
   "onboardingTourBubbleAutoStart": "تمام! كده التطبيق هيشتغل في الخلفية براحته 🚀",
   "onboardingTourBubbleLater": "تمام، سبتها زي ما هي — تقدر ترجعلها أي وقت 🐾",
   "onboardingTourBubbleAllReady": "كله جاهز! يلا ندخل ونبدأ",

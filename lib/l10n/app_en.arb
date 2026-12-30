@@ -2567,7 +2567,8 @@
       }
     }
   },
-  "notifDefaultName": "friend",
+  "notifNameSuffix": ", {name}",
+  "@notifNameSuffix": {"placeholders": {"name": {"type": "String"}}},
   "notifMuezzinDefaultName": "Default system alert",
   "notifMuezzinDefaultNote": "Standard notification tone",
   "notifHijriTasuaaAshura": "Tasuaa and Ashura",
@@ -2577,7 +2578,7 @@
   "notifHijriArafahFull": "The blessed Day of Arafah (fasting it expiates two years)",
   "notifHijriWhiteDaysFull": "White days (13–15 of the Hijri month)",
   "notifTestAdhanTitle": "Scheduled adhan test",
-  "notifTestAdhanBody": "Hello {name}, the adhan works with Thalab's new system.",
+  "notifTestAdhanBody": "Hello{name}, the adhan works with Thalab's new system.",
   "@notifTestAdhanBody": {
     "placeholders": {
       "name": {
@@ -2585,7 +2586,7 @@
       }
     }
   },
-  "notifBeforePrayerTitle": "{prayer} prayer is near, {name}",
+  "notifBeforePrayerTitle": "{prayer} prayer is near{name}",
   "@notifBeforePrayerTitle": {
     "placeholders": {
       "prayer": {
@@ -2619,7 +2620,7 @@
     }
   },
   "notifFajrNote": " • Prayer is better than sleep",
-  "notifAdhanBody": "Establish your prayer, {name} ({muezzin})",
+  "notifAdhanBody": "Establish your prayer{name} ({muezzin})",
   "@notifAdhanBody": {
     "placeholders": {
       "name": {
@@ -2638,7 +2639,7 @@
       }
     }
   },
-  "notifIqamaBody": "Establish your prayer, {name} — straighten the rows, and may Allah accept your worship.",
+  "notifIqamaBody": "Establish your prayer{name} — straighten the rows, and may Allah accept your worship.",
   "@notifIqamaBody": {
     "placeholders": {
       "name": {
@@ -2647,7 +2648,7 @@
     }
   },
   "notifChannelPrayersName": "Prayer times - Rafiq",
-  "notifMorningTitle": "Morning adhkar, {name}",
+  "notifMorningTitle": "Morning adhkar{name}",
   "@notifMorningTitle": {
     "placeholders": {
       "name": {
@@ -2656,7 +2657,7 @@
     }
   },
   "notifMorningBody": "Fortify your day with the remembrance of Allah — open the morning wird in Rafiq",
-  "notifEveningTitle": "Evening adhkar, {name}",
+  "notifEveningTitle": "Evening adhkar{name}",
   "@notifEveningTitle": {
     "placeholders": {
       "name": {
@@ -2665,7 +2666,7 @@
     }
   },
   "notifEveningBody": "We have entered the evening and dominion belongs to Allah — time for the evening adhkar",
-  "notifSleepTitle": "Sleep adhkar, {name}",
+  "notifSleepTitle": "Sleep adhkar{name}",
   "@notifSleepTitle": {
     "placeholders": {
       "name": {
@@ -2674,7 +2675,7 @@
     }
   },
   "notifSleepBody": "End your day with the sleep adhkar and Surah Al-Mulk",
-  "notifWirdTitle": "Your daily Quran wird, {name}",
+  "notifWirdTitle": "Your daily Quran wird{name}",
   "@notifWirdTitle": {
     "placeholders": {
       "name": {
@@ -2693,7 +2694,7 @@
       }
     }
   },
-  "notifHijriBody": "A reminder from Thalab's Hijri calendar, {name} — {timing}.",
+  "notifHijriBody": "A reminder from Thalab's Hijri calendar{name} — {timing}.",
   "@notifHijriBody": {
     "placeholders": {
       "name": {
@@ -3110,7 +3111,7 @@
   "ageBirthdayReminder": "Birthday reminder",
   "ageBirthdayReminderSub": "A cheerful yearly notification on your birthday, on your device only",
   "ageBirthdayReminderTime": "Reminder time",
-  "notifBirthdayTitle": "🎂 Happy birthday, {name}!",
+  "notifBirthdayTitle": "🎂 Happy birthday{name}!",
   "@notifBirthdayTitle": {
     "placeholders": {
       "name": {
@@ -3851,6 +3852,8 @@
   "adhkarNowTime": "Its time is now",
   "adhkarContinueNow": "Continue now",
   "adhkarSectionsTitle": "Adhkar sections",
+  "notifFajrPreAlarmBodyNoName": "The Fajr adhan is near (in {minutes} min)",
+  "@notifFajrPreAlarmBodyNoName": {"placeholders": {"minutes": {"type": "String"}}},
   "notifAfterPrayerTitle": "Adhkar after {prayer}",
   "@notifAfterPrayerTitle": {
     "placeholders": {
@@ -3859,7 +3862,7 @@
       }
     }
   },
-  "notifAfterPrayerBody": "You prayed, {name} — time for the post-prayer adhkar in Rafiq.",
+  "notifAfterPrayerBody": "You prayed{name} — time for the post-prayer adhkar in Rafiq.",
   "@notifAfterPrayerBody": {
     "placeholders": {
       "name": {
@@ -3867,7 +3870,7 @@
       }
     }
   },
-  "notifDailyDhikrTitle": "Your daily dhikr, {name}",
+  "notifDailyDhikrTitle": "Your daily dhikr{name}",
   "@notifDailyDhikrTitle": {
     "placeholders": {
       "name": {
@@ -3876,7 +3879,7 @@
     }
   },
   "notifDailyDhikrBody": "One calm dhikr to open your day — open Rafiq and say it.",
-  "notifRafiqiTitle": "Your daily companion, {name}",
+  "notifRafiqiTitle": "Your daily companion{name}",
   "@notifRafiqiTitle": {
     "placeholders": {
       "name": {
@@ -3885,7 +3888,7 @@
     }
   },
   "notifRafiqiBody": "A calm morning: your prayer, adhkar and wird await in Rafiq.",
-  "notifRamadanSuhoorTitle": "Suhoor time, {name}",
+  "notifRamadanSuhoorTitle": "Suhoor time{name}",
   "@notifRamadanSuhoorTitle": {
     "placeholders": {
       "name": {
@@ -3894,7 +3897,7 @@
     }
   },
   "notifRamadanSuhoorBody": "Eat suhoor before Fajr; may Allah accept your fast.",
-  "notifRamadanIftarTitle": "Iftar time, {name}",
+  "notifRamadanIftarTitle": "Iftar time{name}",
   "@notifRamadanIftarTitle": {
     "placeholders": {
       "name": {
@@ -3903,7 +3906,7 @@
     }
   },
   "notifRamadanIftarBody": "The thirst is gone and the reward is confirmed, God willing.",
-  "notifRamadanTaraweehTitle": "Taraweeh prayer, {name}",
+  "notifRamadanTaraweehTitle": "Taraweeh prayer{name}",
   "@notifRamadanTaraweehTitle": {
     "placeholders": {
       "name": {
@@ -3912,7 +3915,7 @@
     }
   },
   "notifRamadanTaraweehBody": "Ramadan night prayer after Isha — may Allah accept it.",
-  "notifTasbihGoalTitle": "Tasbih goal complete, {name}",
+  "notifTasbihGoalTitle": "Tasbih goal complete{name}",
   "@notifTasbihGoalTitle": {
     "placeholders": {
       "name": {
@@ -5119,11 +5122,8 @@
   "onboardingTourLocationNameBubble": "Your name and city, so I can greet you and prayer times and qibla stay exact",
   "onboardingTourPermsNote": "Tap each one and I'll set it up with you, one by one — nothing turns on behind your back.",
   "onboardingTourEnter": "Let's go in 🐾",
-  "onboardingTourMicTitle": "Microphone",
-  "onboardingTourMicWhy": "Only when recording, if you like",
   "onboardingTourBubbleNotif": "Bravo! The adhan will reach you right on time 🔔",
   "onboardingTourBubbleBattery": "Done! Adhan and alarms will wake with you ⏰",
-  "onboardingTourBubbleMic": "Ready! When you record, I'll hear you clearly 🎙️",
   "onboardingTourBubbleAutoStart": "Done! The app can work in the background freely 🚀",
   "onboardingTourBubbleLater": "Okay, left as is — you can come back anytime 🐾",
   "onboardingTourBubbleAllReady": "All ready! Let's go in and start",

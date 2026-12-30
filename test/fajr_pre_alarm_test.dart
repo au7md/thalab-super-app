@@ -81,10 +81,10 @@ void main() {
     );
   });
 
-  test('الكتالوج: ثلاثة مقاطع بأسمائها والافتراضي أجيبوا داعي الله أولًا', () {
+  test('الكتالوج والافتراضي الله يناديك سحيرًا أولًا', () {
     expect(FajrPreAlarmSettings.catalog.map((e) => e.resourceName), [
-      'fajr_pre_ajybwa_daei_allah',
       'fajr_pre_allah_yunadik_suhiran',
+      'fajr_pre_ajybwa_daei_allah',
       'fajr_pre_alsalat_khayr_min_alnawm',
     ]);
     expect(

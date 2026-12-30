@@ -6,8 +6,8 @@ part of 'onboarding_screen.dart';
 
 /// خطوة الأذونات: مفاتيح تنوّر وبصمة ثعلب تختم، بلا كلمات
 /// حالة — الحالة تُقرأ بصريًا، والثعلب يقفز ويتكلم بعد كل
-/// مفتاح. كل مفتاح يطلب إذنه الحقيقي؛ الميكروفون اختياري
-/// يُطلب وقت التسجيل فقط.
+/// مفتاح. كل مفتاح يطلب إذنه الحقيقي؛ إذن الميكروفون لا يظهر
+/// هنا ويُطلب وقت التسجيل فقط.
 extension _OnboardingPermissions on _OnboardingScreenState {
   Widget _permissionsPage(Color muted) {
     final l10n = AppLocalizations.of(context);
@@ -62,22 +62,6 @@ extension _OnboardingPermissions on _OnboardingScreenState {
                 bubble: l10n.onboardingTourBubbleAutoStart,
               ),
             ),
-          _permKey(
-            icon: Icons.mic_rounded,
-            title: l10n.onboardingTourMicTitle,
-            why: l10n.onboardingTourMicWhy,
-            done: _micAck,
-            optional: true,
-            onTap: () {
-              setState(() {
-                _micAck = !_micAck;
-                _foxJump++;
-                _permBubble = _micAck
-                    ? l10n.onboardingTourBubbleMic
-                    : l10n.onboardingTourBubbleLater;
-              });
-            },
-          ),
           const SizedBox(height: 6),
           Text(
             l10n.onboardingTourPermsNote,
