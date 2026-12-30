@@ -3222,7 +3222,7 @@
   "licensesQuranTextTitle": "Quran text",
   "licensesQuranTextBody": "Verse text and surah/page/juz data are bundled in the app and work offline, via the quran package version 1.3.3 from pub.dev (project: github.com/aqeelshamz/quran, package license MIT).\nThe package does not document the source of its original text, so the app does not attribute the text to any specific edition or authority. The photographed Mushaf page images are separate from this text and their attribution is in the “Mushaf page images” entry.",
   "licensesMushafImagesTitle": "Mushaf page images",
-  "licensesMushafImagesBody": "Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.",
+  "licensesMushafImagesBody": "Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab repository.",
   "adhanMigrationNoticeTitle": "Adhan sounds have changed",
   "adhanMigrationNoticeBody": "We removed old adhan recordings from the app and moved your selection to the default muezzin for that prayer. You can choose another muezzin or import your own sound from the notifications center. A sound you imported yourself was not touched.",
   "adhanMigrationNoticeOk": "OK",

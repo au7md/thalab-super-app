@@ -34,7 +34,7 @@
 `https://au7md.github.io/thalab/mushaf/v1.1.1`
 (`kMushafPagesBaseUrl` في `lib/features/rafiq/quran_screen.dart`)،
 وحقوق رسمها لمجمع الملك فهد ومساهمة quran.ws برخصة CC BY 4.0،
-والتفاصيل في `mushaf/NOTICE.md` بمستودع thalab-legal.
+والتفاصيل في `docs/mushaf/NOTICE.md` بمستودع thalab.
 
 ## القراءة مصوّرة فقط، والنص للكارت فقط
 

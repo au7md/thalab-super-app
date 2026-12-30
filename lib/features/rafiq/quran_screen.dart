@@ -59,9 +59,9 @@ part 'quran_reader_settings.dart';
 part 'quran_reader_page.dart';
 part 'quran_reader_search.dart';
 
-/// صور صفحات المصحف تُستضاف على GitHub Pages لمستودع thalab-legal.
+/// صور صفحات المصحف تُستضاف على GitHub Pages لمستودع thalab.
 /// حقوق الرسم لمجمع الملك فهد، ورخصة مساهمة quran.ws هي CC BY 4.0
-/// (راجع mushaf/NOTICE.md في ذلك المستودع).
+/// (راجع docs/mushaf/NOTICE.md في ذلك المستودع).
 const String kMushafPagesBaseUrl =
     'https://au7md.github.io/thalab/mushaf/v1.1.1';
 const String kMushafPagesDirName = 'mushaf_pages_v2';

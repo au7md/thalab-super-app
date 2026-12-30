@@ -11006,7 +11006,7 @@ abstract class AppLocalizations {
   /// No description provided for @licensesMushafImagesBody.
   ///
   /// In ar, this message translates to:
-  /// **'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab-legal.'**
+  /// **'حقوق الرسم لمجمع الملك فهد، ومساهمة quran.ws مرخّصة برخصة المشاع الإبداعي CC BY 4.0 (نسب المصنّف 4.0 دولي).\nنص الرخصة: https://creativecommons.org/licenses/by/4.0/\nتفاصيل الإسناد في ملف NOTICE بمستودع thalab.'**
   String get licensesMushafImagesBody;
 
   /// No description provided for @adhanMigrationNoticeTitle.
