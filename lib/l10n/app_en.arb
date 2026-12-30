@@ -34,7 +34,6 @@
   "onboardingPermLocationWhy": "Pick the method shown in front of you; neither is forced.",
   "onboardingLocationDeniedForever": "Location is permanently denied — you can pick your city manually inside the app",
   "onboardingAutoStartFallback": "Open: Settings ← Apps ← Thalab ← Battery usage ← Allow background activity",
-  "onboardingReadyDefaultName": "friend",
   "onboardingPromiseOffline": "Works offline",
   "onboardingPromiseDataOnDevice": "Your data stays on your device",
   "onboardingLocationManual": "Manual choice",
@@ -52,17 +51,9 @@
   "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
-  "settingsNotificationsGroup": "Notifications",
-  "settingsAllNotifications": "Enable all notifications",
-  "settingsAllNotificationsSub": "Adhan, adhkar, daily wird, and occasions",
   "settingsFollowRinger": "Adhan respects silent mode",
-  "settingsFollowRingerSub": "When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position",
-  "settingsBackupTitle": "Backup & restore",
-  "settingsBackupSub": "Export or restore your data from the backup screen",
   "settingsHaptics": "Interactive haptics",
   "settingsHapticsSub": "A light vibration for taps, navigation, and switches in the app",
-  "settingsUpdateCheck": "Check for updates automatically",
-  "settingsUpdateCheckSub": "A quiet check for the latest version once a month when you open “More”, with an in-app notice when one is available",
   "settingsVaultSecure": "Vault screen protection",
   "settingsVaultSecureSub": "Block screenshots and hide the vault in the recent-apps list",
   "settingsVaultHidden": "Hide the vault from More",
@@ -101,13 +92,9 @@
   "settingsAccentSub": "Tap a color and it applies at once",
   "settingsLanguageTitle": "Language",
   "settingsLanguageSub": "Switches instantly, no confirmation",
-  "settingsAboutGroup": "About the app",
   "settingsLicensesTitle": "Licenses & attribution",
-  "settingsLicensesSub": "Package licenses and content attribution and sources",
   "settingsErrorLogTitle": "Error log",
-  "settingsErrorLogSub": "Recent errors on this device; share or clear them",
   "settingsReportTitle": "Report a problem",
-  "settingsReportSub": "Describe what happened and send the log with it",
   "settingsAboutDeveloperTitle": "About the developer",
   "settingsAboutDeveloperSub": "The developer card, contact options, and app version",
   "settingsSourcesRightsTitle": "Sources and credits",
@@ -156,7 +143,6 @@
   "sourcesMushafLink": "The page-hosting site",
   "sourcesOpenLicenses": "Full licences and credits",
   "sourcesLinkCopied": "Link copied",
-  "settingsVersionTitle": "App version",
   "prayerFajr": "Fajr",
   "prayerSunrise": "Sunrise",
   "prayerDhuhr": "Dhuhr",
@@ -603,7 +589,8 @@
   "notifFullScreenTitle": "Adhan and alarm screen",
   "notifFullScreenOn": "Opens full-screen at adhan and alarm time",
   "notifFullScreenOff": "Not allowed — only a heads-up notification will show; the screen will not open by itself at adhan or alarm time",
-  "notifFullScreenButton": "Allow full-screen",  "notifDndOn": "Do Not Disturb is on — it may mute the adhan depending on system settings.",
+  "notifFullScreenButton": "Allow full-screen",
+  "notifDndOn": "Do Not Disturb is on — it may mute the adhan depending on system settings.",
   "notifRingerSilent": "The phone is silent right now.",
   "notifRingerVibrate": "The phone is on vibrate right now.",
   "notifScheduledCount": "Scheduled adhans: {count}",
@@ -815,7 +802,6 @@
   "editorFilterLabel": "{name} filter",
   "editorCropHandle": "Crop handle: drag to resize the crop frame",
   "editorCropMove": "Crop frame: drag to move it",
-  "commonAdd": "Add",
   "vaultSearchClear": "Clear search",
   "vaultSearchResultsCount": "{count} results in the vault",
   "@vaultSearchResultsCount": {
@@ -1132,134 +1118,7 @@
       "minutes": {}
     }
   },
-  "splashGreetFajr1": "Your dawn is light, {name}",
-  "@splashGreetFajr1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetFajr2": "Welcome to the stillness of dawn, {name}",
-  "@splashGreetFajr2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetFajr3": "May Allah accept your dawn, {name}",
-  "@splashGreetFajr3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubFajr": "A new day begins with remembrance and prayer",
-  "splashGreetMorning1": "Your morning is fragrant with remembrance, {name}",
-  "@splashGreetMorning1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMorning2": "Morning of light, {name}",
-  "@splashGreetMorning2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMorning3": "May your day be blessed, {name}",
-  "@splashGreetMorning3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubMorning": "Your companion is ready to order your day calmly",
-  "splashGreetDhuhr1": "Your noon is serenity, {name}",
-  "@splashGreetDhuhr1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetDhuhr2": "Welcome back, {name}",
-  "@splashGreetDhuhr2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetDhuhr3": "May Allah accept your noon, {name}",
-  "@splashGreetDhuhr3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubDhuhr": "A short pause to reorder your day",
-  "splashGreetAsr1": "Your afternoon is blessed, {name}",
-  "@splashGreetAsr1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetAsr2": "Welcome, {name} — the best of the day remains",
-  "@splashGreetAsr2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetAsr3": "May Allah keep you firm in remembrance, {name}",
-  "@splashGreetAsr3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubAsr": "Evening adhkar are near, and your wird is almost complete",
-  "splashGreetMaghrib1": "Your sunset is accepted, {name}",
-  "@splashGreetMaghrib1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMaghrib2": "Welcome at sunset, {name}",
-  "@splashGreetMaghrib2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMaghrib3": "May Allah accept your day, {name}",
-  "@splashGreetMaghrib3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubMaghrib": "Time for evening adhkar and end-of-day calm",
-  "splashGreetNight1": "Your night is serenity, {name}",
-  "@splashGreetNight1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetNight2": "Welcome to the quiet of night, {name}",
-  "@splashGreetNight2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetNight3": "Sleep upon remembrance, {name}",
-  "@splashGreetNight3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubNight": "End your day with wird, remembrance, and tranquility",
   "splashNextPrayer": "Next prayer",
-  "splashCountdownHours": "In {hours}h {minutes}m",
-  "@splashCountdownHours": {
-    "placeholders": {
-      "hours": {},
-      "minutes": {}
-    }
-  },
-  "splashCountdownMinutes": "In {minutes} minutes",
-  "@splashCountdownMinutes": {
-    "placeholders": {
-      "minutes": {}
-    }
-  },
   "@splashWirdProgress": {
     "placeholders": {
       "done": {},
@@ -3336,7 +3195,6 @@
   "profileSaved": "Your profile was saved and identity updated ✓",
   "profileTitle": "Profile",
   "profileAddName": "Add your name",
-  "profilePersonalName": "Personal name",
   "profileNameHint": "Leave empty if you do not want a name",
   "profileNotebookCardSub": "Your card in Thalab",
   "profileNameBioTitle": "Your name and bio",
@@ -4728,7 +4586,6 @@
   "profileBirthdate": "Birthday (optional)",
   "profileBirthdateClear": "Remove birthday",
   "profileIdCardBrand": "Althalab — ID card",
-  "profileIdCardShare": "Share ID card",
   "profileIdCardShareFailed": "Could not share the ID card",
   "profileStepPhotoTitle": "Your photo or your fox",
   "profileYourPhoto": "Your photo",
@@ -4970,15 +4827,11 @@
   "settingsResetConfirmTitle": "Reset to defaults?",
   "settingsResetConfirmBody": "Appearance, color, font and its size, notifications, haptics, reduce motion, update checks and vault protection return to their defaults. Your data, language and files are untouched.",
   "settingsResetDone": "Settings are back to defaults",
-  "settingsDisabled": "Disabled",
   "settingsTextSizeTitle": "Text size",
   "settingsTextSizeSub": "Smaller or larger only, applied instantly",
   "settingsTextSizeSmall": "Smaller",
   "settingsTextSizeLarge": "Larger",
   "settingsReduceMotion": "Reduce motion",
-  "settingsReduceMotionSub": "Calmer, shorter motion in the app, on top of your device setting",
-  "settingsVaultOpenTitle": "Secret fox vault",
-  "settingsVaultOpenSub": "Your accounts, notes, files and capsules behind their lock",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{Open now — locks after 1 idle minute} other{Open now — locks after {minutes} idle minutes}}",
   "@vaultOpenSubtitleMinutes": {
     "placeholders": {
@@ -5264,9 +5117,7 @@
   "onboardingTourSectionsHint": "Every section is calm and organized — you'll feel at home fast 🐾",
   "onboardingTourNameHint": "Your name, if you like…",
   "onboardingFontAsil": "Al-Asil",
-  "onboardingFontAsilDesc": "Clear and familiar",
   "onboardingFontWaraqa": "Al-Waraqa",
-  "onboardingFontWaraqaDesc": "Easy for reading",
   "onboardingTourPermsBubble": "Last step before entering! Tap Next and I will open them with you one by one",
   "onboardingTourLocationNameBubble": "Your name and city, so I can greet you and prayer times and qibla stay exact",
   "onboardingTourPermsNote": "Tap each one and I'll set it up with you, one by one — nothing turns on behind your back.",
@@ -5291,22 +5142,7 @@
   "moreHubLocked": "Locked",
   "moreHubProfileShort": "Profile",
   "settingsGroupAppearanceLanguage": "Appearance & language",
-  "settingsGroupAppearanceLanguageSub": "Mode, font and language",
-  "settingsGroupPrayerAdhan": "Prayer & adhan",
-  "settingsGroupPrayerAdhanSub": "Location, muezzin and before/after alerts",
-  "settingsGroupNotificationsSub2": "Adhkar and daily reminders",
-  "settingsGroupPrivacyData": "Privacy & data",
-  "settingsGroupPrivacyDataSub": "Backup, vault and permissions",
-  "settingsGroupAboutSub2": "Developer, sharing and sources",
-  "settingsProtected": "Protected",
-  "settingsEnabledF": "Enabled",
-  "settingsHintSectionOwn": "Each section's settings live inside it: hiding the vault in the vault, note reminders in notes, alarm sounds in the alarm.",
-  "settingsPrayerCenterTitle": "Prayer times & muezzin",
-  "settingsPrayerCenterSub": "Location, muezzin and before/after alerts per prayer",
-  "settingsAdhkarCenterTitle": "Adhkar & daily reminders",
-  "settingsAdhkarCenterSub": "Morning and evening adhkar and reminders",
   "settingsShareAppTitle": "Share the app",
-  "settingsShareAppSub": "Share Althalab with someone you love",
   "moreHubAboutVersion": "Althalab {version}",
   "@moreHubAboutVersion": {
     "placeholders": {
