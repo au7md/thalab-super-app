@@ -1,5 +1,5 @@
 name: Repo cleanup (one-time)
-on: workflow_dispatch
+on: {push: {branches: [chore-repo-cleanup-1]}}
 permissions:
   contents: write
 jobs:
