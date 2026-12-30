@@ -234,7 +234,10 @@ extension _Vault2ListsPart on _Vault2ScreenState {
     final l10n = AppLocalizations.of(context);
     final title = TextEditingController();
     final body = TextEditingController();
-    var openAt = DateTime.now().add(const Duration(days: 30));
+    // اليوم بتاريخ فقط: initialDate قبل firstDate ولو بميلي
+    // ثانية يُسقط showDatePicker بتأكيد.
+    final today = DateTime.now();
+    var openAt = DateTime(today.year, today.month, today.day);
     _vaultSheet<void>(
       context,
       title: l10n.vaultKindCapsule,
@@ -272,10 +275,12 @@ extension _Vault2ListsPart on _Vault2ScreenState {
                     '${openAt.minute.toString().padLeft(2, '0')}',
                 drawerTab: 3,
                 onTap: () async {
+                  final now = DateTime.now();
+                  final first = DateTime(now.year, now.month, now.day);
                   final date = await showDatePicker(
                     context: ctx,
-                    initialDate: openAt,
-                    firstDate: DateTime.now(),
+                    initialDate: openAt.isBefore(first) ? first : openAt,
+                    firstDate: first,
                     lastDate: DateTime.now().add(const Duration(days: 3650)),
                   );
                   if (date == null || !ctx.mounted) return;

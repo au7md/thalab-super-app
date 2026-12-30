@@ -6,7 +6,6 @@ import 'dart:async';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
-import 'package:google_fonts/google_fonts.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../core/design/thalab_design.dart';
@@ -16,6 +15,7 @@ import '../../l10n/app_localizations.dart';
 import 'quran_screen.dart';
 import 'recitations_controller.dart';
 import '../../core/transitions.dart';
+import '../../core/verse_text_style.dart';
 
 const _green = Color(0xFF1D7A4F);
 const _greenDeep = Color(0xFF14532D);
@@ -1987,7 +1987,7 @@ class _RecitationPlayerScreen extends StatelessWidget {
               key: ValueKey('${item.surah}:$verse'),
               textAlign: TextAlign.center,
               textDirection: TextDirection.rtl,
-              style: GoogleFonts.amiriQuran(
+              style: thalabVerseTextStyle(
                 color: Colors.white,
                 fontSize: 27,
                 height: 2.05,
