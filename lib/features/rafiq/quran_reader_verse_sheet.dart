@@ -139,7 +139,7 @@ extension _QuranReaderVerseSheet on _QuranPageReaderScreenState {
                           child: Text(
                             verseText,
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.amiriQuran(
+                            style: thalabVerseTextStyle(
                               color: _readerInk,
                               fontSize: 24,
                               height: 1.9,

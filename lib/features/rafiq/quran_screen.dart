@@ -30,6 +30,7 @@ import 'package:photo_manager/photo_manager.dart';
 import '../../core/rafiq_notifications_service.dart';
 import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
+import '../../core/verse_text_style.dart';
 import '../../core/motion.dart';
 import '../../core/mushaf_page_integrity.dart';
 import '../../core/screen_awake.dart';
