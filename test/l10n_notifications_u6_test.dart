@@ -15,7 +15,7 @@ void main() {
 
   test('نصوص الإشعارات العربية كما كانت', () {
     expect(
-      ar.notifBeforePrayerTitle('الفجر', 'أحمد'),
+      ar.notifBeforePrayerTitle('الفجر', ' يا أحمد'),
       'اقتربت صلاة الفجر يا أحمد',
     );
     expect(
@@ -27,29 +27,30 @@ void main() {
       'حان الآن موعد أذان الفجر • الصلاة خير من النوم',
     );
     expect(
-      ar.notifAdhanBody('أحمد', 'تنبيه النظام الافتراضي'),
+      ar.notifAdhanBody(' يا أحمد', 'تنبيه النظام الافتراضي'),
       'أقم صلاتك يا أحمد (تنبيه النظام الافتراضي)',
     );
     expect(ar.notifIqamaTitle('الظهر'), 'حان موعد إقامة صلاة الظهر');
-    expect(ar.notifMorningTitle('أحمد'), 'أذكار الصباح يا أحمد');
+    expect(ar.notifMorningTitle(' يا أحمد'), 'أذكار الصباح يا أحمد');
     expect(ar.notifChannelPrayersName, 'مواقيت الصلاة - رفيق');
     expect(ar.notifChannelAzkarName, 'الأذكار اليومية - رفيق');
-    expect(ar.notifDefaultName, 'صديقي');
+    expect(ar.notifEveningTitle(''), 'أذكار المساء');
+    expect(ar.notifEveningTitle(' يا أحمد'), 'أذكار المساء يا أحمد');
   });
 
   test('الإنجليزية بلا عربية', () {
     for (final text in [
-      en.notifBeforePrayerTitle('Fajr', 'Ahmed'),
+      en.notifBeforePrayerTitle('Fajr', ', Ahmed'),
       en.notifBeforePrayerBody(15, 'Fajr'),
       en.notifAdhanTitle('Fajr', en.notifFajrNote),
-      en.notifAdhanBody('Ahmed', 'Default system alert'),
-      en.notifIqamaBody('Ahmed'),
-      en.notifMorningBody,
+      en.notifAdhanBody(', Ahmed', 'Default system alert'),
+      en.notifIqamaBody(', Ahmed'),
+      en.notifMorningTitle(''),
       en.notifEveningBody,
       en.notifSleepBody,
       en.notifWirdBody,
       en.notifChannelEventsName,
-      en.notifHijriBody('Ahmed', en.notifHijriTimingTomorrow),
+      en.notifHijriBody(', Ahmed', en.notifHijriTimingTomorrow),
     ]) {
       expect(arabic.hasMatch(text), isFalse, reason: text);
     }

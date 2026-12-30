@@ -98,13 +98,13 @@ void main() {
       expect(migrated, 3);
       final prefs = await SharedPreferences.getInstance();
       // المهاجَر يروح لمؤذن فرضه الافتراضي حرفيًا لا لتنبيه النظام:
-      // الفجر إسلام صبحي، والظهر والعصر مشاري العفاسي.
+      // الفجر إسلام صبحي، والظهر والعصر ناصر القطامي.
       expect(
         prefs.getString('prayer_muezzin_fajr'),
         'catalog_fajr_islam_sobhi',
       );
-      expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_afasy');
-      expect(prefs.getString('prayer_muezzin_asr'), 'catalog_afasy');
+      expect(prefs.getString('prayer_muezzin_dhuhr'), 'catalog_nasser_qatami');
+      expect(prefs.getString('prayer_muezzin_asr'), 'catalog_nasser_qatami');
       // الافتراضي والمستورد كما هي — المستورد لا يُمسّ أبدًا.
       expect(prefs.getString('prayer_muezzin_maghrib'), 'default');
       expect(prefs.getString('prayer_muezzin_isha'), 'user_123_1');
@@ -139,28 +139,28 @@ void main() {
     expect(prefs.getBool(AdhanSounds.migrationNoticeKey), isNull);
   });
 
-  test('افتراضيات حرفية: إسلام صبحي وعفاسي وقطامي، 3 مختلفين، قبل 15', () {
+  test('افتراضيات حرفية: إسلام صبحي للفجر وقطامي للباقي، قبل 15', () {
     // القائمة الحرفية بقرار أحمد: الفجر إسلام صبحي — فجر،
-    // الظهر والعصر والعشاء مشاري العفاسي، المغرب ناصر القطامي.
+    // وباقي الصلوات كلها ناصر القطامي.
     expect(AdhanSounds.defaultMuezzinByPrayer, {
       'fajr': 'catalog_fajr_islam_sobhi',
-      'dhuhr': 'catalog_afasy',
-      'asr': 'catalog_afasy',
+      'dhuhr': 'catalog_nasser_qatami',
+      'asr': 'catalog_nasser_qatami',
       'maghrib': 'catalog_nasser_qatami',
-      'isha': 'catalog_afasy',
+      'isha': 'catalog_nasser_qatami',
     });
     final defaults = [
       for (final k in AdhanSounds.prayerKeys) AdhanSounds.defaultMuezzinFor(k),
     ];
     expect(defaults, [
       'catalog_fajr_islam_sobhi',
-      'catalog_afasy',
-      'catalog_afasy',
       'catalog_nasser_qatami',
-      'catalog_afasy',
+      'catalog_nasser_qatami',
+      'catalog_nasser_qatami',
+      'catalog_nasser_qatami',
     ]);
-    // ثلاثة مختلفون فقط، ولا واحد منهم تنبيه النظام ولا عبد الباسط.
-    expect(defaults.toSet(), hasLength(3));
+    // مختلفان فقط، ولا واحد منهم تنبيه النظام ولا عبد الباسط.
+    expect(defaults.toSet(), hasLength(2));
     expect(defaults, isNot(contains(AdhanSounds.defaultId)));
     expect(defaults, isNot(contains('catalog_abdul_basit')));
     expect(
@@ -168,7 +168,7 @@ void main() {
       isNot(contains('عبد الباسط')),
     );
     expect(AdhanSounds.nameOf(defaults[0]), contains('إسلام صبحي'));
-    expect(AdhanSounds.nameOf(defaults[1]), contains('العفاسي'));
+    expect(AdhanSounds.nameOf(defaults[1]), contains('القطامي'));
     expect(AdhanSounds.nameOf(defaults[3]), contains('القطامي'));
     // كلهم مدمجون أوفلاين ومسموحون لفرضهم؛ غير الفجر من العامين.
     for (final k in AdhanSounds.prayerKeys) {
