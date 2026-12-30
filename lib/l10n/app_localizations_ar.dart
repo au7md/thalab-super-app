@@ -118,9 +118,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية';
 
   @override
-  String get onboardingReadyDefaultName => 'صديقي';
-
-  @override
   String get onboardingPromiseOffline => 'يعمل دون اتصال';
 
   @override
@@ -159,27 +156,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
-  String get settingsNotificationsGroup => 'الإشعارات';
-
-  @override
-  String get settingsAllNotifications => 'تفعيل كل التنبيهات';
-
-  @override
-  String get settingsAllNotificationsSub => 'الأذان والأذكار والورد والمناسبات';
-
-  @override
   String get settingsFollowRinger => 'الأذان يحترم وضع الصامت';
-
-  @override
-  String get settingsFollowRingerSub =>
-      'عند الصامت أو الاهتزاز: إشعار بدون صوت، ولو رجع عادي أثناء الأذان يكمل من موضعه التقديري';
-
-  @override
-  String get settingsBackupTitle => 'النسخ الاحتياطي والاستعادة';
-
-  @override
-  String get settingsBackupSub =>
-      'تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي';
 
   @override
   String get settingsHaptics => 'الاهتزاز التفاعلي';
@@ -187,13 +164,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsHapticsSub =>
       'اهتزاز خفيف عند الضغط والتنقل والتبديل داخل التطبيق';
-
-  @override
-  String get settingsUpdateCheck => 'فحص التحديثات تلقائيًا';
-
-  @override
-  String get settingsUpdateCheckSub =>
-      'فحص هادئ لأحدث إصدار مرة كل شهر عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد';
 
   @override
   String get settingsVaultSecure => 'حماية شاشة الخزنة';
@@ -315,25 +285,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsLanguageSub => 'تتبدل فورًا بلا تأكيد';
 
   @override
-  String get settingsAboutGroup => 'حول التطبيق';
-
-  @override
   String get settingsLicensesTitle => 'التراخيص والإسناد';
-
-  @override
-  String get settingsLicensesSub => 'تراخيص الحزم وإسناد المحتوى ومصادره';
 
   @override
   String get settingsErrorLogTitle => 'سجل الأخطاء';
 
   @override
-  String get settingsErrorLogSub => 'آخر الأخطاء على الجهاز ومشاركتها أو مسحها';
-
-  @override
   String get settingsReportTitle => 'بلّغ عن مشكلة';
-
-  @override
-  String get settingsReportSub => 'اكتب ما حدث وأرسل السجل معه';
 
   @override
   String get settingsAboutDeveloperTitle => 'عن المطوّر';
@@ -429,9 +387,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sourcesLinkCopied => 'اتنسخ الرابط';
-
-  @override
-  String get settingsVersionTitle => 'إصدار التطبيق';
 
   @override
   String get prayerFajr => 'الفجر';
@@ -2280,9 +2235,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'لوحة الرسم فوق الصورة: اسحب للرسم أو التمويه حسب الأداة المختارة';
 
   @override
-  String get commonAdd => 'إضافة';
-
-  @override
   String get vaultSearchClear => 'مسح البحث';
 
   @override
@@ -3007,125 +2959,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String splashGreetFajr1(Object name) {
-    return 'فجرك نور يا $name';
-  }
-
-  @override
-  String splashGreetFajr2(Object name) {
-    return 'أهلًا بك في سكون الفجر يا $name';
-  }
-
-  @override
-  String splashGreetFajr3(Object name) {
-    return 'تقبل الله فجرك يا $name';
-  }
-
-  @override
-  String get splashSubFajr => 'يوم جديد يبدأ بذكر وصلاة';
-
-  @override
-  String splashGreetMorning1(Object name) {
-    return 'صباحك عطر بذكر الله يا $name';
-  }
-
-  @override
-  String splashGreetMorning2(Object name) {
-    return 'صباح النور يا $name';
-  }
-
-  @override
-  String splashGreetMorning3(Object name) {
-    return 'يومك مبارك بإذن الله يا $name';
-  }
-
-  @override
-  String get splashSubMorning => 'رفيقك جاهز يرتب يومك بهدوء';
-
-  @override
-  String splashGreetDhuhr1(Object name) {
-    return 'ظهرك سكينة يا $name';
-  }
-
-  @override
-  String splashGreetDhuhr2(Object name) {
-    return 'أهلًا بعودتك يا $name';
-  }
-
-  @override
-  String splashGreetDhuhr3(Object name) {
-    return 'تقبل الله ظهرك يا $name';
-  }
-
-  @override
-  String get splashSubDhuhr => 'استراحة قصيرة تعيد ترتيب يومك';
-
-  @override
-  String splashGreetAsr1(Object name) {
-    return 'عصرك بركة يا $name';
-  }
-
-  @override
-  String splashGreetAsr2(Object name) {
-    return 'أهلًا بك يا $name، بقي من اليوم أجمله';
-  }
-
-  @override
-  String splashGreetAsr3(Object name) {
-    return 'ثبتك الله على ذكرك يا $name';
-  }
-
-  @override
-  String get splashSubAsr => 'أذكار المساء تقترب، ووردك على وشك التمام';
-
-  @override
-  String splashGreetMaghrib1(Object name) {
-    return 'مغربك قبول يا $name';
-  }
-
-  @override
-  String splashGreetMaghrib2(Object name) {
-    return 'أهلًا بك عند الغروب يا $name';
-  }
-
-  @override
-  String splashGreetMaghrib3(Object name) {
-    return 'تقبل الله يومك يا $name';
-  }
-
-  @override
-  String get splashSubMaghrib => 'وقت أذكار المساء وهدوء آخر النهار';
-
-  @override
-  String splashGreetNight1(Object name) {
-    return 'ليلك سكينة يا $name';
-  }
-
-  @override
-  String splashGreetNight2(Object name) {
-    return 'أهلًا بك في هدوء الليل يا $name';
-  }
-
-  @override
-  String splashGreetNight3(Object name) {
-    return 'تصبح على ذكر يا $name';
-  }
-
-  @override
-  String get splashSubNight => 'خاتمة يومك بورد وذكر وطمأنينة';
-
-  @override
   String get splashNextPrayer => 'الصلاة القادمة';
-
-  @override
-  String splashCountdownHours(Object hours, Object minutes) {
-    return 'بعد $hours س و$minutes دقيقة';
-  }
-
-  @override
-  String splashCountdownMinutes(Object minutes) {
-    return 'بعد $minutes دقيقة';
-  }
 
   @override
   String onboardingStepProgress(int current, int total) {
@@ -6511,9 +6345,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileAddName => 'أضف اسمك';
 
   @override
-  String get profilePersonalName => 'الاسم الشخصي';
-
-  @override
   String get profileNameHint => 'اتركه فارغًا لو لا تريد اسمًا';
 
   @override
@@ -8799,9 +8630,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileIdCardBrand => 'الثعلب ـ كارت تعريف';
 
   @override
-  String get profileIdCardShare => 'مشاركة كارت التعريف';
-
-  @override
   String get profileIdCardShareFailed => 'تعذّرت مشاركة كارت التعريف';
 
   @override
@@ -9237,9 +9065,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsResetDone => 'رجعت الإعدادات للافتراضي';
 
   @override
-  String get settingsDisabled => 'معطّل';
-
-  @override
   String get settingsTextSizeTitle => 'حجم الخط';
 
   @override
@@ -9253,17 +9078,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsReduceMotion => 'تقليل الحركة';
-
-  @override
-  String get settingsReduceMotionSub =>
-      'حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك';
-
-  @override
-  String get settingsVaultOpenTitle => 'خزنة الثعلب السرية';
-
-  @override
-  String get settingsVaultOpenSub =>
-      'حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها';
 
   @override
   String vaultOpenSubtitleMinutes(int minutes) {
@@ -9842,13 +9656,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get onboardingFontAsil => 'خط الأصيل';
 
   @override
-  String get onboardingFontAsilDesc => 'واضح ومألوف';
-
-  @override
   String get onboardingFontWaraqa => 'خط الورقة';
-
-  @override
-  String get onboardingFontWaraqaDesc => 'مريح للقراءة';
 
   @override
   String get onboardingTourPermsBubble =>
@@ -9940,54 +9748,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsGroupAppearanceLanguage => 'المظهر واللغة';
 
   @override
-  String get settingsGroupAppearanceLanguageSub => 'الوضع والخط واللغة';
-
-  @override
-  String get settingsGroupPrayerAdhan => 'الصلاة والأذان';
-
-  @override
-  String get settingsGroupPrayerAdhanSub => 'الموقع والمؤذن والتنبيه قبل/بعد';
-
-  @override
-  String get settingsGroupNotificationsSub2 => 'الأذكار والتنبيهات اليومية';
-
-  @override
-  String get settingsGroupPrivacyData => 'الخصوصية والبيانات';
-
-  @override
-  String get settingsGroupPrivacyDataSub => 'النسخ والخزنة والأذونات';
-
-  @override
-  String get settingsGroupAboutSub2 => 'عن المطوّر والمشاركة والمصادر';
-
-  @override
-  String get settingsProtected => 'محمية';
-
-  @override
-  String get settingsEnabledF => 'مفعّلة';
-
-  @override
-  String get settingsHintSectionOwn =>
-      'إعدادات كل قسم جوه قسمه: إخفاء الخزنة في الخزنة، وتذكير الملاحظات في الملاحظات، وأصوات المنبّه في المنبّه.';
-
-  @override
-  String get settingsPrayerCenterTitle => 'مواقيت الصلاة والمؤذن';
-
-  @override
-  String get settingsPrayerCenterSub =>
-      'الموقع والمؤذن والتنبيه قبل/بعد لكل صلاة';
-
-  @override
-  String get settingsAdhkarCenterTitle => 'الأذكار والتنبيهات اليومية';
-
-  @override
-  String get settingsAdhkarCenterSub => 'أذكار الصباح والمساء والتذكيرات';
-
-  @override
   String get settingsShareAppTitle => 'مشاركة التطبيق';
-
-  @override
-  String get settingsShareAppSub => 'شارك الثعلب مع من تحب';
 
   @override
   String moreHubAboutVersion(String version) {

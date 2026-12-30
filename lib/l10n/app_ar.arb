@@ -37,7 +37,6 @@
   "onboardingPermLocationWhy": "اختار الطريقة الظاهرة قدامك، ومفيش إجبار على أي واحدة.",
   "onboardingLocationDeniedForever": "الموقع مرفوض نهائياً — يمكنك اختيار مدينتك يدوياً داخل التطبيق",
   "onboardingAutoStartFallback": "افتح: الإعدادات ← التطبيقات ← الثعلب ← استخدام البطارية ← السماح بالنشاط في الخلفية",
-  "onboardingReadyDefaultName": "صديقي",
   "onboardingPromiseOffline": "يعمل دون اتصال",
   "onboardingPromiseDataOnDevice": "بياناتك على جهازك",
   "onboardingLocationManual": "اختيار يدوي",
@@ -55,17 +54,9 @@
   "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
-  "settingsNotificationsGroup": "الإشعارات",
-  "settingsAllNotifications": "تفعيل كل التنبيهات",
-  "settingsAllNotificationsSub": "الأذان والأذكار والورد والمناسبات",
   "settingsFollowRinger": "الأذان يحترم وضع الصامت",
-  "settingsFollowRingerSub": "عند الصامت أو الاهتزاز: إشعار بدون صوت، ولو رجع عادي أثناء الأذان يكمل من موضعه التقديري",
-  "settingsBackupTitle": "النسخ الاحتياطي والاستعادة",
-  "settingsBackupSub": "تصدير بياناتك أو استرجاعها من شاشة النسخ الاحتياطي",
   "settingsHaptics": "الاهتزاز التفاعلي",
   "settingsHapticsSub": "اهتزاز خفيف عند الضغط والتنقل والتبديل داخل التطبيق",
-  "settingsUpdateCheck": "فحص التحديثات تلقائيًا",
-  "settingsUpdateCheckSub": "فحص هادئ لأحدث إصدار مرة كل شهر عند فتح «المزيد»، وتنبيه داخل التطبيق عند وجود جديد",
   "settingsVaultSecure": "حماية شاشة الخزنة",
   "settingsVaultSecureSub": "منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة",
   "settingsVaultHidden": "إخفاء الخزنة من «المزيد»",
@@ -104,13 +95,9 @@
   "settingsAccentSub": "دوس اللون ويتطبق على طول",
   "settingsLanguageTitle": "اللغة",
   "settingsLanguageSub": "تتبدل فورًا بلا تأكيد",
-  "settingsAboutGroup": "حول التطبيق",
   "settingsLicensesTitle": "التراخيص والإسناد",
-  "settingsLicensesSub": "تراخيص الحزم وإسناد المحتوى ومصادره",
   "settingsErrorLogTitle": "سجل الأخطاء",
-  "settingsErrorLogSub": "آخر الأخطاء على الجهاز ومشاركتها أو مسحها",
   "settingsReportTitle": "بلّغ عن مشكلة",
-  "settingsReportSub": "اكتب ما حدث وأرسل السجل معه",
   "settingsAboutDeveloperTitle": "عن المطوّر",
   "settingsAboutDeveloperSub": "بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق",
   "settingsSourcesRightsTitle": "المصادر والحقوق",
@@ -159,7 +146,6 @@
   "sourcesMushafLink": "صفحة استضافة الصفحات",
   "sourcesOpenLicenses": "التراخيص والإسناد الكاملة",
   "sourcesLinkCopied": "اتنسخ الرابط",
-  "settingsVersionTitle": "إصدار التطبيق",
   "prayerFajr": "الفجر",
   "prayerSunrise": "الشروق",
   "prayerDhuhr": "الظهر",
@@ -980,7 +966,8 @@
   "notifFullScreenTitle": "شاشة الأذان والمنبّه",
   "notifFullScreenOn": "تظهر كاملة وقت الأذان والمنبّه",
   "notifFullScreenOff": "غير مسموح — هيظهر تنبيه عالٍ بس ومش هتفتح الشاشة لوحدها وقت الأذان أو المنبّه",
-  "notifFullScreenButton": "السماح بالشاشة الكاملة",  "notifDndOn": "وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.",
+  "notifFullScreenButton": "السماح بالشاشة الكاملة",
+  "notifDndOn": "وضع عدم الإزعاج مفعّل الآن — قد يكتم صوت الأذان حسب إعدادات النظام.",
   "notifRingerSilent": "الموبايل صامت الآن.",
   "notifRingerVibrate": "الموبايل على الاهتزاز الآن.",
   "notifScheduledCount": "أذانات مجدولة: {count}",
@@ -1426,7 +1413,6 @@
       }
     }
   },
-  "commonAdd": "إضافة",
   "vaultSearchClear": "مسح البحث",
   "vaultSearchResultsCount": "{count} نتيجة في الخزنة",
   "@vaultSearchResultsCount": {
@@ -1861,134 +1847,7 @@
       "minutes": {}
     }
   },
-  "splashGreetFajr1": "فجرك نور يا {name}",
-  "@splashGreetFajr1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetFajr2": "أهلًا بك في سكون الفجر يا {name}",
-  "@splashGreetFajr2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetFajr3": "تقبل الله فجرك يا {name}",
-  "@splashGreetFajr3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubFajr": "يوم جديد يبدأ بذكر وصلاة",
-  "splashGreetMorning1": "صباحك عطر بذكر الله يا {name}",
-  "@splashGreetMorning1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMorning2": "صباح النور يا {name}",
-  "@splashGreetMorning2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMorning3": "يومك مبارك بإذن الله يا {name}",
-  "@splashGreetMorning3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubMorning": "رفيقك جاهز يرتب يومك بهدوء",
-  "splashGreetDhuhr1": "ظهرك سكينة يا {name}",
-  "@splashGreetDhuhr1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetDhuhr2": "أهلًا بعودتك يا {name}",
-  "@splashGreetDhuhr2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetDhuhr3": "تقبل الله ظهرك يا {name}",
-  "@splashGreetDhuhr3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubDhuhr": "استراحة قصيرة تعيد ترتيب يومك",
-  "splashGreetAsr1": "عصرك بركة يا {name}",
-  "@splashGreetAsr1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetAsr2": "أهلًا بك يا {name}، بقي من اليوم أجمله",
-  "@splashGreetAsr2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetAsr3": "ثبتك الله على ذكرك يا {name}",
-  "@splashGreetAsr3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubAsr": "أذكار المساء تقترب، ووردك على وشك التمام",
-  "splashGreetMaghrib1": "مغربك قبول يا {name}",
-  "@splashGreetMaghrib1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMaghrib2": "أهلًا بك عند الغروب يا {name}",
-  "@splashGreetMaghrib2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetMaghrib3": "تقبل الله يومك يا {name}",
-  "@splashGreetMaghrib3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubMaghrib": "وقت أذكار المساء وهدوء آخر النهار",
-  "splashGreetNight1": "ليلك سكينة يا {name}",
-  "@splashGreetNight1": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetNight2": "أهلًا بك في هدوء الليل يا {name}",
-  "@splashGreetNight2": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashGreetNight3": "تصبح على ذكر يا {name}",
-  "@splashGreetNight3": {
-    "placeholders": {
-      "name": {}
-    }
-  },
-  "splashSubNight": "خاتمة يومك بورد وذكر وطمأنينة",
   "splashNextPrayer": "الصلاة القادمة",
-  "splashCountdownHours": "بعد {hours} س و{minutes} دقيقة",
-  "@splashCountdownHours": {
-    "placeholders": {
-      "hours": {},
-      "minutes": {}
-    }
-  },
-  "splashCountdownMinutes": "بعد {minutes} دقيقة",
-  "@splashCountdownMinutes": {
-    "placeholders": {
-      "minutes": {}
-    }
-  },
   "@splashWirdProgress": {
     "placeholders": {
       "done": {},
@@ -4303,7 +4162,6 @@
   "profileSaved": "تم حفظ ملفك الشخصي وتحديث الهوية ✓",
   "profileTitle": "الملف الشخصي",
   "profileAddName": "أضف اسمك",
-  "profilePersonalName": "الاسم الشخصي",
   "profileNameHint": "اتركه فارغًا لو لا تريد اسمًا",
   "profileNotebookCardSub": "بطاقتك في الثعلب",
   "profileNameBioTitle": "اسمك ونبذتك",
@@ -5772,7 +5630,6 @@
   "profileBirthdate": "يوم الميلاد (اختياري)",
   "profileBirthdateClear": "حذف يوم الميلاد",
   "profileIdCardBrand": "الثعلب ـ كارت تعريف",
-  "profileIdCardShare": "مشاركة كارت التعريف",
   "profileIdCardShareFailed": "تعذّرت مشاركة كارت التعريف",
   "profileStepPhotoTitle": "صورتك أو ثعلبك",
   "profileYourPhoto": "صورتك",
@@ -6014,15 +5871,11 @@
   "settingsResetConfirmTitle": "إعادة الضبط للافتراضي؟",
   "settingsResetConfirmBody": "يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.",
   "settingsResetDone": "رجعت الإعدادات للافتراضي",
-  "settingsDisabled": "معطّل",
   "settingsTextSizeTitle": "حجم الخط",
   "settingsTextSizeSub": "أصغر أو أكبر فقط، ويتطبق فورًا",
   "settingsTextSizeSmall": "أصغر",
   "settingsTextSizeLarge": "أكبر",
   "settingsReduceMotion": "تقليل الحركة",
-  "settingsReduceMotionSub": "حركات أهدأ وأقصر داخل التطبيق، فوق إعداد جهازك",
-  "settingsVaultOpenTitle": "خزنة الثعلب السرية",
-  "settingsVaultOpenSub": "حساباتك وملاحظاتك وملفاتك وكبسولاتك خلف قفلها",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{مفتوحة الآن — تُقفل بعد دقيقة خمول} other{مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول}}",
   "@vaultOpenSubtitleMinutes": {
     "placeholders": {
@@ -6308,9 +6161,7 @@
   "onboardingTourSectionsHint": "كل قسم هادي ومنظم، وهتلاقي نفسك فيه بسرعة 🐾",
   "onboardingTourNameHint": "اسمك لو حابب…",
   "onboardingFontAsil": "خط الأصيل",
-  "onboardingFontAsilDesc": "واضح ومألوف",
   "onboardingFontWaraqa": "خط الورقة",
-  "onboardingFontWaraqaDesc": "مريح للقراءة",
   "onboardingTourPermsBubble": "آخر خطوة قبل الدخول! دوس التالي وأنا أفتحهم معاك واحد واحد",
   "onboardingTourLocationNameBubble": "اسمك ومدينتك، عشان أرحب بيك ومواقيت الصلاة والقبلة تبقى مظبوطة",
   "onboardingTourPermsNote": "دوس على كل واحدة، وأنا أجهّزها معاك واحدة واحدة — ومفيش حاجة بتتفعّل من وراك.",
@@ -6338,22 +6189,7 @@
   "moreHubLocked": "مقفولة",
   "moreHubProfileShort": "الملف الشخصي",
   "settingsGroupAppearanceLanguage": "المظهر واللغة",
-  "settingsGroupAppearanceLanguageSub": "الوضع والخط واللغة",
-  "settingsGroupPrayerAdhan": "الصلاة والأذان",
-  "settingsGroupPrayerAdhanSub": "الموقع والمؤذن والتنبيه قبل/بعد",
-  "settingsGroupNotificationsSub2": "الأذكار والتنبيهات اليومية",
-  "settingsGroupPrivacyData": "الخصوصية والبيانات",
-  "settingsGroupPrivacyDataSub": "النسخ والخزنة والأذونات",
-  "settingsGroupAboutSub2": "عن المطوّر والمشاركة والمصادر",
-  "settingsProtected": "محمية",
-  "settingsEnabledF": "مفعّلة",
-  "settingsHintSectionOwn": "إعدادات كل قسم جوه قسمه: إخفاء الخزنة في الخزنة، وتذكير الملاحظات في الملاحظات، وأصوات المنبّه في المنبّه.",
-  "settingsPrayerCenterTitle": "مواقيت الصلاة والمؤذن",
-  "settingsPrayerCenterSub": "الموقع والمؤذن والتنبيه قبل/بعد لكل صلاة",
-  "settingsAdhkarCenterTitle": "الأذكار والتنبيهات اليومية",
-  "settingsAdhkarCenterSub": "أذكار الصباح والمساء والتذكيرات",
   "settingsShareAppTitle": "مشاركة التطبيق",
-  "settingsShareAppSub": "شارك الثعلب مع من تحب",
   "moreHubAboutVersion": "الثعلب {version}",
   "@moreHubAboutVersion": {
     "placeholders": {
