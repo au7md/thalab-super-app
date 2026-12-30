@@ -41,10 +41,10 @@ class AlarmCard extends StatelessWidget {
   }
 }
 
-/// صف تفاصيل: بلاطة أيقونة وعنوان وقيمته الحالية ظاهرة،
-/// النقط ••• في الخانة الفارغة فقط، وتختفي عند وجود قيمة
-/// مختارة مع بقاء مكانها حتى تتناسق الصفوف،
-/// أو مفتاح تبديل.
+/// صف تفاصيل: بلاطة أيقونة وعنوان وقيمته الحالية ظاهرة
+/// على حافة النهاية مباشرة بلا مكان فارغ محجوز بعدها؛
+/// النقط ••• في الخانة الفارغة فقط، أو مفتاح تبديل
+/// بجانب القيمة على الحافة نفسها.
 class AlarmRow extends StatelessWidget {
   const AlarmRow({
     super.key,
@@ -68,6 +68,8 @@ class AlarmRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasValue = !(value == null || value!.trim().isEmpty);
+    final end = trailing ?? (hasValue ? null : const AlarmDots());
     final row = Padding(
       padding: const EdgeInsets.symmetric(vertical: 9),
       child: Row(
@@ -86,12 +88,13 @@ class AlarmRow extends StatelessWidget {
               ),
             ),
           ),
-          if (value != null) ...[
+          if (hasValue) ...[
             Flexible(
               child: Text(
                 value!,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.end,
                 style: TextStyle(
                   fontSize: 13.5,
                   fontWeight: FontWeight.w700,
@@ -99,12 +102,9 @@ class AlarmRow extends StatelessWidget {
                 ),
               ),
             ),
-            const SizedBox(width: 8),
+            if (end != null) const SizedBox(width: 8),
           ],
-          trailing ??
-              (value == null || value!.trim().isEmpty
-                  ? const AlarmDots()
-                  : const SizedBox(width: 36, height: 36)),
+          if (end != null) end,
         ],
       ),
     );
