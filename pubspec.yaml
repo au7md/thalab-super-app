@@ -67,7 +67,8 @@ flutter:
     - assets/images/fox_moods/
     # وضعيات الثعلب في شاشات البداية «جولة الثعلب» المعتمدة.
     - assets/images/onboarding/
-    # صور القرّاء التسعة الحقيقية الموثقة الحقوق (docs/sources/RECITER_PHOTOS.md).
+    # صور ثمانية من القرّاء التسعة الحقيقية الموثقة الحقوق
+    # (الشاطري بلا صورة؛ docs/sources/RECITER_PHOTOS.md).
     - assets/images/reciters/
     - assets/google_fonts/
     # نقرة سبحة مولّدة داخل المشروع (لا مصدر خارجي).

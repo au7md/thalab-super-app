@@ -18,7 +18,7 @@ class AppInfo {
     defaultValue: '',
   );
 
-  /// "1.1.0" أو "1.1.0 (5100)"
+  /// "1.2.0" أو "1.2.0 (21600)"
   static String get display => build.isEmpty ? version : '$version ($build)';
 
   /// إيميل المطوّر الذي يُوجَّه إليه «بلّغ عن مشكلة» فيفتح بريد

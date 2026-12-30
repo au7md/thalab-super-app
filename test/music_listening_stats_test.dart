@@ -227,13 +227,16 @@ void main() {
     test('الاستيراد يجرّد مسارات نسخة قديمة قبل زرعها', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(prefs, <String, dynamic>{
-        listeningStatsPrefsKey: jsonEncode({
-          '42': {'s': 90, 'last': 1000},
-          '/foreign/device/rec.m4a': {'s': 1, 'last': 1},
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs(<String, dynamic>{
+          listeningStatsPrefsKey: jsonEncode({
+            '42': {'s': 90, 'last': 1000},
+            '/foreign/device/rec.m4a': {'s': 1, 'last': 1},
+          }),
+          'audio_recent_ids': ['42', '/foreign/device/rec.m4a'],
         }),
-        'audio_recent_ids': ['42', '/foreign/device/rec.m4a'],
-      });
+      );
       final restored =
           jsonDecode(prefs.getString(listeningStatsPrefsKey)!) as Map;
       expect(restored.keys, ['42']);

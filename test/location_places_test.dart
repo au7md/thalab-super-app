@@ -182,10 +182,13 @@ void main() {
     test('استيراد نسخة قديمة بإحداثيات دقيقة يدوّرها أيضًا', () async {
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(prefs, <String, dynamic>{
-        'saved_lat': 30.04441,
-        'saved_lng': 31.23571,
-      });
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs(<String, dynamic>{
+          'saved_lat': 30.04441,
+          'saved_lng': 31.23571,
+        }),
+      );
       expect(prefs.getDouble('saved_lat'), 30.044);
       expect(prefs.getDouble('saved_lng'), 31.236);
     });

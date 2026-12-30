@@ -102,20 +102,23 @@ void main() {
     test('قيم خارج النطاق تُحصر، وأعلام المصحف الجهازية لا تسافر', () async {
       SharedPreferences.setMockInitialValues({});
       final prefs = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(prefs, {
-        'adhan_volume_pct': 250,
-        'hijri_day_offset': 9,
-        'calendar_week_start': 3,
-        'prayer_offset_fajr': -90,
-        'prayer_notif_dhuhr_before': 999,
-        'prayer_notif_fajr_before': 15,
-        'notif_morning_hour': 25,
-        'notif_morning_min': -4,
-        'mushaf_offline_downloaded': true,
-        'mushaf_asked_offline_download': true,
-        'quran_is_khatmah_entry': true,
-        'mushaf_keep_awake': true,
-      });
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs({
+          'adhan_volume_pct': 250,
+          'hijri_day_offset': 9,
+          'calendar_week_start': 3,
+          'prayer_offset_fajr': -90,
+          'prayer_notif_dhuhr_before': 999,
+          'prayer_notif_fajr_before': 15,
+          'notif_morning_hour': 25,
+          'notif_morning_min': -4,
+          'mushaf_offline_downloaded': true,
+          'mushaf_asked_offline_download': true,
+          'quran_is_khatmah_entry': true,
+          'mushaf_keep_awake': true,
+        }),
+      );
       expect(prefs.getInt('adhan_volume_pct'), 100);
       expect(prefs.getInt('hijri_day_offset'), 2);
       expect(prefs.getInt('calendar_week_start'), DateTime.saturday);
@@ -138,14 +141,20 @@ void main() {
         'saved_lng': 31.236,
       });
       final prefs = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(prefs, {'saved_lat': 29.0});
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs({'saved_lat': 29.0}),
+      );
       expect(prefs.getDouble('saved_lat'), 30.044);
-      await restoreBackupPrefs(prefs, {'saved_lat': 999.0, 'saved_lng': 31.0});
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs({'saved_lat': 999.0, 'saved_lng': 31.0}),
+      );
       expect(prefs.getDouble('saved_lat'), 30.044);
-      await restoreBackupPrefs(prefs, {
-        'saved_lat': 29.979,
-        'saved_lng': 31.134,
-      });
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs({'saved_lat': 29.979, 'saved_lng': 31.134}),
+      );
       expect(prefs.getDouble('saved_lat'), 29.979);
     });
 

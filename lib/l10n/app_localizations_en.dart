@@ -3813,9 +3813,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafTafsir => 'Tafsir';
 
   @override
-  String get mushafTafsirRightsLink => 'Complex rights statement';
-
-  @override
   String get mushafTafsirLoadFailed => 'Couldn\'t load the tafsir, try again';
 
   @override
@@ -8881,14 +8878,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhanScreenBrand => 'Thalab — Rafiq';
 
   @override
-  String get adhanScreenPhrase => 'Come to prayer, come to success';
-
-  @override
-  String adhanScreenRemains(String time) {
-    return '$time left';
-  }
-
-  @override
   String get adhanScreenSilent =>
       'Phone is silent — the adhan continues without sound';
 
@@ -8916,29 +8905,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get adhanScreenCompleted => 'Adhan complete';
-
-  @override
-  String get adhanScreenVerseFajr =>
-      '…and the recitation of dawn; indeed, the recitation of dawn is ever witnessed.';
-
-  @override
-  String get adhanScreenVerseDhuhr =>
-      'So glorify Allah when you reach the evening and when you reach the morning.';
-
-  @override
-  String get adhanScreenVerseAsr => 'By time, indeed mankind is in loss.';
-
-  @override
-  String get adhanScreenVerseMaghrib =>
-      '…and glorify the praises of your Lord before sunrise and before sunset.';
-
-  @override
-  String get adhanScreenVerseIsha =>
-      'And during the night, pray Tahajjud with it as an additional prayer for you.';
-
-  @override
-  String get adhanScreenAfterDua =>
-      'O Allah, Lord of this perfect call and the established prayer, grant Muhammad the intercession and favor, and raise him to the praised station You promised him.';
 
   @override
   String get adhanScreenAdhkarAfter => 'Adhkar after prayer';
@@ -9217,9 +9183,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSharePageFailed => 'Couldn\'t share the page, try again';
-
-  @override
-  String get quranAudioRange => 'Listening range';
 
   @override
   String get quranAudioRangeVerse => 'Verse';

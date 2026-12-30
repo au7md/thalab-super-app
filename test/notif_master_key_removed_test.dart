@@ -41,12 +41,15 @@ void main() {
   test('نسخة قديمة false لا تُزرع ولا تكسر التفضيلات الفردية', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
-    final applied = await restoreBackupPrefs(prefs, <String, dynamic>{
-      'notif_master_enabled': false,
-      'notif_daily_dhikr': false,
-      'prayer_notif_fajr_adhan': true,
-      'more_sadaqah_reminder_enabled': true,
-    });
+    final applied = await applyPlannedPrefs(
+      prefs,
+      planRestoreBackupPrefs(<String, dynamic>{
+        'notif_master_enabled': false,
+        'notif_daily_dhikr': false,
+        'prayer_notif_fajr_adhan': true,
+        'more_sadaqah_reminder_enabled': true,
+      }),
+    );
     // الثلاثة الفردية تُستعاد، والعام القديم وحده يُسقَط.
     expect(applied, 3);
     expect(prefs.containsKey('notif_master_enabled'), isFalse);

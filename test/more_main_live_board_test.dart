@@ -244,13 +244,16 @@ void main() {
       }
       SharedPreferences.setMockInitialValues(<String, Object>{});
       final prefs = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(prefs, <String, dynamic>{
-        SadaqahPrefs.reminderHour: 25,
-        SadaqahPrefs.reminderMinute: 90,
-        SadaqahPrefs.streakDays: -3,
-        SadaqahPrefs.totalDays: 999999999,
-        'sadaqah_streak': 50,
-      });
+      await applyPlannedPrefs(
+        prefs,
+        planRestoreBackupPrefs(<String, dynamic>{
+          SadaqahPrefs.reminderHour: 25,
+          SadaqahPrefs.reminderMinute: 90,
+          SadaqahPrefs.streakDays: -3,
+          SadaqahPrefs.totalDays: 999999999,
+          'sadaqah_streak': 50,
+        }),
+      );
       expect(prefs.getInt(SadaqahPrefs.reminderHour), 23);
       expect(prefs.getInt(SadaqahPrefs.reminderMinute), 59);
       expect(prefs.getInt(SadaqahPrefs.streakDays), 0);

@@ -26,11 +26,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const FoxMascot(
-                size: 64,
-                mood: FoxMood.listening,
-                showBadge: false,
-              ),
+              const FoxMascot(size: 64, mood: FoxMood.listening),
               const SizedBox(height: 14),
               Text(
                 _exportLabel,

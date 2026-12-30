@@ -28,7 +28,6 @@ extension _MusicStudioPlayer on _MusicStudioScreenState {
                     builder: (context, p, _) => FoxMascot(
                       size: 40,
                       mood: p ? FoxMood.happy : FoxMood.listening,
-                      showBadge: false,
                     ),
                   ),
                   const SizedBox(width: 12),

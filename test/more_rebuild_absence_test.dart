@@ -175,10 +175,13 @@ void main() {
 
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final restored = await SharedPreferences.getInstance();
-    final applied = await restoreBackupPrefs(restored, <String, dynamic>{
-      for (final key in blockedKeys) key: 'planted',
-      'user_name': 'أحمد',
-    });
+    final applied = await applyPlannedPrefs(
+      restored,
+      planRestoreBackupPrefs(<String, dynamic>{
+        for (final key in blockedKeys) key: 'planted',
+        'user_name': 'أحمد',
+      }),
+    );
     expect(applied, 1);
     for (final key in blockedKeys) {
       expect(restored.containsKey(key), isFalse, reason: key);
@@ -188,19 +191,22 @@ void main() {
   test('قيم مستعادة محصورة وأنواع خاطئة تُسقَط لا تسمّم', () async {
     SharedPreferences.setMockInitialValues(<String, Object>{});
     final prefs = await SharedPreferences.getInstance();
-    await restoreBackupPrefs(prefs, <String, dynamic>{
-      // مفاتيح التركيز المحذوفة تُسقَط لا تُحصر وتُزرع.
-      'daily_focus_goal_min': -50,
-      'adhan_volume_pct': 150,
-      'hijri_day_offset': 9,
-      'quran_last_page': 9999,
-      'pomodoro_count': -3,
-      'notif_morning_hour': 25,
-      'prayer_offset_fajr': 'not-a-number',
-      'notif_master_enabled': 'yes',
-      'saved_lat': 30.04444,
-      // بلا saved_lng: نصف زوج موقع لا يُقبل
-    });
+    await applyPlannedPrefs(
+      prefs,
+      planRestoreBackupPrefs(<String, dynamic>{
+        // مفاتيح التركيز المحذوفة تُسقَط لا تُحصر وتُزرع.
+        'daily_focus_goal_min': -50,
+        'adhan_volume_pct': 150,
+        'hijri_day_offset': 9,
+        'quran_last_page': 9999,
+        'pomodoro_count': -3,
+        'notif_morning_hour': 25,
+        'prayer_offset_fajr': 'not-a-number',
+        'notif_master_enabled': 'yes',
+        'saved_lat': 30.04444,
+        // بلا saved_lng: نصف زوج موقع لا يُقبل
+      }),
+    );
     expect(prefs.containsKey('daily_focus_goal_min'), isFalse);
     expect(prefs.getInt('adhan_volume_pct'), 100);
     expect(prefs.getInt('hijri_day_offset'), 2);

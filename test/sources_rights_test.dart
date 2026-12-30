@@ -27,7 +27,8 @@ void main() {
     expect(fallbackUse, isNonNegative, reason: 'الاحتياطي مش مستخدم');
     expect(fallbackUse, lessThan(lastFalse), reason: 'الاحتياطي بعد الرفض');
     final sources = libSource('lib/core/content_sources.dart');
-    expect(sources, contains("kFallbackAdhanRawName = 'fallback_cc0_adhan'"));
+    expect(sources, contains('FALLBACK_ADHAN_RAW'));
+    expect(sources, isNot(contains('kFallbackAdhanRawName')));
     expect(sources, contains('CC0'));
   });
 

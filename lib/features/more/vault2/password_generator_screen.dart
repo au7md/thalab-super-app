@@ -329,43 +329,6 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   }
 }
 
-/// حقل إدخال موحّد لكل الأدوات بلغة «لوحة حية»: سطح كارت
-/// وحدّ خافت يتلوّن بلون الركن عند التركيز.
-InputDecoration toolInput(
-  BuildContext context,
-  String label, {
-  String? hint,
-  String? suffix,
-  Color accent = MoreCornerColors.settings,
-}) {
-  final radius = BorderRadius.circular(ThalabRadius.lg);
-  return InputDecoration(
-    labelText: label,
-    hintText: hint,
-    suffixText: suffix,
-    filled: true,
-    fillColor: ThalabPalette.card(context),
-    labelStyle: TextStyle(color: ThalabPalette.muted(context)),
-    hintStyle: TextStyle(color: ThalabPalette.muted(context)),
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-    border: OutlineInputBorder(
-      borderRadius: radius,
-      borderSide: BorderSide(color: ThalabPalette.border(context)),
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: radius,
-      borderSide: BorderSide(color: ThalabPalette.border(context)),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: radius,
-      borderSide: BorderSide(
-        color: ThalabPalette.readable(context, accent),
-        width: 1.6,
-      ),
-    ),
-  );
-}
-
 /// نسخ نص للحافظة مع تنبيه.
 void copyWithToast(BuildContext context, String text, {String? message}) {
   Clipboard.setData(ClipboardData(text: text));

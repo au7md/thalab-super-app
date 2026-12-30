@@ -11,42 +11,17 @@ import 'theme.dart';
 /// لأيقونة التطبيق الخارجية (اللانشر) فقط، ولا تُستخدم هنا أبدًا.
 const String foxTransparentAsset = 'assets/images/fox_icon.webp';
 
-/// حالات الثعلب: كل حالة لها حركة وشارة تعبيرية مختلفة.
+/// حالات الثعلب: كل حالة لها حركة مختلفة.
 enum FoxMood { idle, happy, sleepy, praying, listening, studying, camera }
 
-String foxBadgeFor(FoxMood mood) {
-  switch (mood) {
-    case FoxMood.happy:
-      return '';
-    case FoxMood.sleepy:
-      return '';
-    case FoxMood.praying:
-      return '';
-    case FoxMood.listening:
-      return '';
-    case FoxMood.studying:
-      return '';
-    case FoxMood.camera:
-      return '';
-    case FoxMood.idle:
-      return '';
-  }
-}
-
-/// الثعلب الحي: شعار التطبيق بحركة تنفّس وتمايل وشارة حسب الحالة.
+/// الثعلب الحي: شعار التطبيق بحركة تنفّس وتمايل حسب الحالة.
 /// داخل التطبيق دائمًا بخلفية شفافة مندمجًا مع خلفية الشاشة؛
 /// الخلفية السوداء لأيقونة التطبيق الخارجية فقط.
 class FoxMascot extends StatefulWidget {
   final double size;
   final FoxMood mood;
-  final bool showBadge;
 
-  const FoxMascot({
-    super.key,
-    this.size = 120,
-    this.mood = FoxMood.idle,
-    this.showBadge = true,
-  });
+  const FoxMascot({super.key, this.size = 120, this.mood = FoxMood.idle});
 
   @override
   State<FoxMascot> createState() => _FoxMascotState();
@@ -114,15 +89,14 @@ class _FoxMascotState extends State<FoxMascot>
   @override
   Widget build(BuildContext context) {
     final s = widget.size;
-    // زخرفي لقارئ الشاشة: العناوين حوله تحمل المعنى، وشارة الحالة
-    // رمز تعبيري كان سيُقرأ بصوت عالٍ بلا فائدة.
+    // زخرفي لقارئ الشاشة: العناوين حوله تحمل المعنى.
     final sleepy = widget.mood == FoxMood.sleepy;
     return ExcludeSemantics(
       child: AnimatedBuilder(
         animation: _c,
-        // الشجرة الثابتة (الصورة والشارة) تُبنى مرة واحدة وتُمرَّر
-        // كـchild؛ كل إطار تنفّس يعيد بناء التحويلات الثلاثة فقط،
-        // لا الصورة وشارتها من جديد ٦٠ مرة في الثانية.
+        // الشجرة الثابتة (الصورة) تُبنى مرة واحدة وتُمرَّر كـchild؛
+        // كل إطار تنفّس يعيد بناء التحويلات الثلاثة فقط، لا الصورة
+        // من جديد ٦٠ مرة في الثانية.
         child: SizedBox(
           width: s,
           height: s,
@@ -148,37 +122,6 @@ class _FoxMascotState extends State<FoxMascot>
                   ),
                 ),
               ),
-              if (widget.showBadge && foxBadgeFor(widget.mood).isNotEmpty)
-                PositionedDirectional(
-                  end: -s * 0.02,
-                  bottom: -s * 0.02,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 350),
-                    transitionBuilder: (child, anim) =>
-                        ScaleTransition(scale: anim, child: child),
-                    child: Container(
-                      key: ValueKey(widget.mood),
-                      width: s * 0.30,
-                      height: s * 0.30,
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(
-                        color: Theme.of(context).cardColor,
-                        shape: BoxShape.circle,
-                        boxShadow: [
-                          BoxShadow(
-                            color: Colors.black.withValues(alpha: 0.12),
-                            blurRadius: 8,
-                            offset: const Offset(0, 3),
-                          ),
-                        ],
-                      ),
-                      child: Text(
-                        foxBadgeFor(widget.mood),
-                        style: TextStyle(fontSize: s * 0.17),
-                      ),
-                    ),
-                  ),
-                ),
             ],
           ),
         ),

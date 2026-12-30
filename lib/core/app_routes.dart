@@ -3,10 +3,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
-import '../features/more/alarm/alarm_screen.dart';
 import '../features/more/backup/backup_screen.dart';
 import '../features/more/system/error_log_screen.dart';
-import '../features/more/system/profile_and_settings.dart';
 import '../features/more/vault2/vault2_screen.dart';
 import '../features/rafiq/adhkar_hub_screen.dart';
 import '../features/rafiq/hijri_events_screen.dart';
@@ -24,7 +22,6 @@ import 'transitions.dart';
 /// مسماة/روابط عميقة في التطبيق تستدعي اسمًا من الخارج. مسار الخزنة
 /// القديمة حُذف نهائيًا مع إعادة بناء «المزيد».
 enum AppRoute {
-  profile,
   notificationsHub,
   qibla,
   quran,
@@ -35,7 +32,6 @@ enum AppRoute {
   backup,
   vault2,
 
-  alarm,
   errorLog,
   search,
 }
@@ -46,8 +42,6 @@ class AppRoutes {
   /// يبني الشاشة بتاعة المسار.
   static Widget build(AppRoute route) {
     switch (route) {
-      case AppRoute.profile:
-        return const UserProfileScreen();
       case AppRoute.notificationsHub:
         return const NotificationsHubScreen();
       case AppRoute.qibla:
@@ -67,8 +61,6 @@ class AppRoutes {
         return const BackupScreen();
       case AppRoute.vault2:
         return const Vault2Screen();
-      case AppRoute.alarm:
-        return const AlarmScreen();
       case AppRoute.search:
         return const UnifiedSearchScreen();
       case AppRoute.errorLog:
@@ -84,7 +76,7 @@ class AppRoutes {
   static Future<T?> push<T>(BuildContext context, AppRoute r) =>
       Navigator.push<T>(context, route<T>(r));
 
-  /// مركز الإشعارات على تبويب محدد (0 صلوات، 1 أذكار، 2 هدوء).
+  /// مركز الإشعارات على تبويب محدد (0 صلوات، 1 أذكار، 2 المزيد).
   static Future<void> pushNotifications(BuildContext context, {int tab = 0}) =>
       Navigator.push<void>(
         context,

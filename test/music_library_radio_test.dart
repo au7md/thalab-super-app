@@ -300,7 +300,7 @@ void main() {
 
       SharedPreferences.setMockInitialValues({});
       final fresh = await SharedPreferences.getInstance();
-      await restoreBackupPrefs(fresh, snapshot);
+      await applyPlannedPrefs(fresh, planRestoreBackupPrefs(snapshot));
       expect(fresh.getString(libraryRadioStationsPrefsKey), encoded);
     });
   });
