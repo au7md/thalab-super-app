@@ -366,7 +366,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
 
   @override
   Widget build(BuildContext context) {
-    final paper = widget.isNight ? kMushafPaperNight : kMushafPaperLight;
+    final paper = widget.isNight ? const Color(0xFF171512) : kMushafPaperLight;
     final image = widget.isLocal && widget.docsPath.isNotEmpty
         ? Image.file(
             MushafDownloadEngine.pageFile(widget.docsPath, widget.pageNum),
@@ -440,17 +440,27 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                       children: [
                         Positioned.fromRect(
                           rect: mushafPageImageRect(display),
-                          child: widget.isNight
-                              ? ColorFiltered(
-                                  colorFilter: const ColorFilter.matrix([
-                                    0.72, 0.06, 0.02, 0, 12, //
-                                    0.04, 0.60, 0.02, 0, 7, //
-                                    0.02, 0.03, 0.40, 0, 2, //
-                                    0, 0, 0, 1, 0,
-                                  ]),
-                                  child: image,
-                                )
-                              : image,
+                          child: ColorFiltered(
+                            // بياض الصورة يُدفَّأ ليلًا ونهارًا
+                            // ليلتحم بلون خلفية التطبيق الورقي،
+                            // فلا صفحة بيضاء فوق خلفية مصفرة.
+                            colorFilter: ColorFilter.matrix(
+                              widget.isNight
+                                  ? const [
+                                      0.72, 0.06, 0.02, 0, 12, //
+                                      0.04, 0.60, 0.02, 0, 7, //
+                                      0.02, 0.03, 0.40, 0, 2, //
+                                      0, 0, 0, 1, 0,
+                                    ]
+                                  : const [
+                                      1, 0, 0, 0, 0, //
+                                      0, 0.972, 0, 0, 1, //
+                                      0, 0, 0.902, 0, 5, //
+                                      0, 0, 0, 1, 0,
+                                    ],
+                            ),
+                            child: image,
+                          ),
                         ),
                         if (selectedPolygon != null)
                           CustomPaint(
@@ -474,6 +484,20 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                     ),
                   ),
                 ),
+                // إطارات أسماء السور المزخرفة داخل فجوة العنوان
+                // نفسها، بالمضلعات الحقيقية فقط حتى لا تركب
+                // فوق آية أو بسملة.
+                if (_hasRealPolygons && widget.pageNum > 2)
+                  for (final banner in _surahBanners(display))
+                    Positioned.fromRect(
+                      rect: banner.$2,
+                      child: IgnorePointer(
+                        child: _SurahNameBanner(
+                          surah: banner.$1,
+                          isNight: widget.isNight,
+                        ),
+                      ),
+                    ),
                 if (selected != null && selectedRect != null)
                   Positioned(
                     left: 10,
@@ -498,6 +522,50 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
         },
       ),
     );
+  }
+
+  /// بدايات السور في الصفحة ومواضع إطاراتها: آخر آية قبل
+  /// السورة وأول آية فيها من المضلعات الحقيقية، والفجوة
+  /// بينهما هي موضع العنوان والبسملة في الصورة نفسها.
+  List<(int, Rect)> _surahBanners(Size display) {
+    final imageRect = mushafPageImageRect(display);
+    final segments = quran.getPageData(widget.pageNum);
+    final banners = <(int, Rect)>[];
+    double? previousBottom;
+    for (final segment in segments) {
+      final surah = segment['surah'] as int;
+      final start = segment['start'] as int;
+      final end = segment['end'] as int;
+      if (start == 1 && surah > 1) {
+        MushafVersePolygon? first;
+        for (final polygon in _polygons) {
+          if (polygon.surah == surah && polygon.verse == 1) {
+            first = polygon;
+            break;
+          }
+        }
+        if (first != null) {
+          final rect = mushafSurahBannerRect(
+            imageRect: imageRect,
+            previousVerseBottom: previousBottom ?? imageRect.top + 2,
+            firstVerseTop: _displayBounds(first, display).top,
+            hasBasmala: surah != 9,
+          );
+          if (rect != null) banners.add((surah, rect));
+        }
+      }
+      MushafVersePolygon? last;
+      for (final polygon in _polygons) {
+        if (polygon.surah == surah && polygon.verse == end) {
+          last = polygon;
+          break;
+        }
+      }
+      if (last != null) {
+        previousBottom = _displayBounds(last, display).bottom;
+      }
+    }
+    return banners;
   }
 
   Widget _networkImage() {
@@ -562,4 +630,85 @@ class _VerseHighlightPainter extends CustomPainter {
       old.color != color ||
       old.pageNum != pageNum ||
       old.imageRect != imageRect;
+}
+
+/// إطار اسم السورة المزخرف: حدّان ذهبيان ووردتان جانبيتان
+/// والاسم بالتشكيل، بخلفية ورقية مطابقة لصفحة القراءة
+/// فاتحة وداكنة، فيبدو جزءًا من الصفحة لا ملصقًا فوقها.
+class _SurahNameBanner extends StatelessWidget {
+  final int surah;
+  final bool isNight;
+
+  const _SurahNameBanner({required this.surah, required this.isNight});
+
+  @override
+  Widget build(BuildContext context) {
+    final frame = isNight ? const Color(0xFFC9B083) : const Color(0xFF4A3B28);
+    final inner = isNight ? const Color(0xFF8A6D43) : const Color(0xFF8A6D43);
+    return Container(
+      key: Key('mushaf_surah_banner_$surah'),
+      decoration: BoxDecoration(
+        color: isNight ? const Color(0xFF1D1915) : const Color(0xFFFDF6E3),
+        border: Border.all(color: frame, width: 1.4),
+        borderRadius: BorderRadius.circular(4),
+        boxShadow: [
+          BoxShadow(
+            color: frame.withValues(alpha: 0.35),
+            blurRadius: 0,
+            spreadRadius: -3,
+            offset: const Offset(0, 0),
+          ),
+        ],
+      ),
+      child: Container(
+        margin: const EdgeInsets.all(3),
+        decoration: BoxDecoration(
+          border: Border.all(color: inner, width: 0.8),
+          borderRadius: BorderRadius.circular(2),
+        ),
+        child: Row(
+          children: [
+            const SizedBox(width: 10),
+            Text(
+              '❁',
+              style: TextStyle(
+                color: isNight
+                    ? const Color(0xFFC9B083)
+                    : const Color(0xFF6D5433),
+                fontSize: 17,
+                height: 1,
+              ),
+            ),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  mushafVocalizedSurahTitle(surah),
+                  maxLines: 1,
+                  style: thalabVerseTextStyle(
+                    color: isNight
+                        ? const Color(0xFFF4EAD8)
+                        : const Color(0xFF29241D),
+                    fontSize: 19,
+                    height: 1.15,
+                  ).copyWith(fontWeight: FontWeight.w700),
+                ),
+              ),
+            ),
+            Text(
+              '❁',
+              style: TextStyle(
+                color: isNight
+                    ? const Color(0xFFC9B083)
+                    : const Color(0xFF6D5433),
+                fontSize: 17,
+                height: 1,
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+        ),
+      ),
+    );
+  }
 }

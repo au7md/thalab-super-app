@@ -338,7 +338,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
     final juzNumber = quran.getJuzNumber(firstSurah, firstVerse);
     // خلفية الصفحة والشاشة لون ورق واحد متناسق فاتحًا وليليًا،
     // فلا تظهر الصفحة كبطاقة غريبة فوق خلفية مختلفة.
-    final paperBg = _isNight ? const Color(0xFF161616) : kMushafPaperLight;
+    final paperBg = _isNight ? const Color(0xFF171512) : kMushafPaperLight;
 
     return Theme(
       data: _mushafReaderThemeData(context, _isNight),
@@ -394,53 +394,54 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
     );
   }
 
-  /// الشريط الهادئ: يمين اسم السورة تفاعليًا وتحته الجزء بخط
-  /// صغير، ويسار رقم الصفحة فقط ودائرة إتمام الختمة الصغيرة
-  /// الخفيفة بجانبه في وضع الختمة، ثم «المزيد» شرطتان مرتبتان
-  /// الثانية أقصر ومحاذاة للأولى من نفس الطرف. الصفحة بعدها
-  /// بكامل الشاشة بلا شريط سفلي.
+  /// شريط علوي صغير: رجوع بسهم لليمين داخل دائرة شفافة،
+  /// وكبسولتا جزء وسورة صغيرتان بالتشكيل، بلا شريط كبير.
   Widget _buildReaderHeader(int firstSurah, int firstVerse, int juzNumber) {
     final l10n = AppLocalizations.of(context);
-    final surface = _isNight
-        ? const Color(0xFF2C2C2C)
-        : const Color(0xFFFFF8EA);
-    final ink = _isNight ? Colors.white : _readerInk;
-    Widget pill(String text, VoidCallback onTap, Key key) => Semantics(
-      button: true,
-      label: text,
-      child: InkWell(
-        key: key,
-        borderRadius: BorderRadius.circular(20),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: surface,
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            _uiDigits(context, text),
-            maxLines: 1,
-            style: TextStyle(
-              color: ink,
-              fontSize: 14,
-              fontWeight: FontWeight.w700,
+    final isArabic = Localizations.localeOf(context).languageCode == 'ar';
+    final ink = _isNight ? const Color(0xFFF4EAD8) : _readerInk;
+    final glass = (_isNight ? Colors.white : Colors.white).withValues(
+      alpha: _isNight ? 0.08 : 0.38,
+    );
+    final border = (_isNight ? Colors.white : const Color(0xFF745B37))
+        .withValues(alpha: _isNight ? 0.14 : 0.18);
+    Widget pill(String text, String label, VoidCallback onTap, Key key) =>
+        Semantics(
+          button: true,
+          label: label,
+          child: InkWell(
+            key: key,
+            borderRadius: BorderRadius.circular(99),
+            onTap: onTap,
+            child: SizedBox(
+              height: 48,
+              child: Center(
+                child: Container(
+                  height: 30,
+                  padding: const EdgeInsets.symmetric(horizontal: 13),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: glass,
+                    borderRadius: BorderRadius.circular(99),
+                    border: Border.all(color: border),
+                  ),
+                  child: Text(
+                    _uiDigits(context, text),
+                    maxLines: 1,
+                    style: TextStyle(
+                      color: ink,
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w700,
+                      height: 1,
+                    ),
+                  ),
+                ),
+              ),
             ),
           ),
-        ),
-      ),
-    );
-    return Container(
-      padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: _isNight ? const Color(0xFF262626) : const Color(0xFFE3D5B8),
-          ),
-        ),
-      ),
+        );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(14, 2, 14, 2),
       child: Row(
         children: [
           Semantics(
@@ -455,32 +456,44 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                 height: 48,
                 child: Center(
                   child: Container(
-                    width: 28,
-                    height: 28,
+                    width: 34,
+                    height: 34,
                     decoration: BoxDecoration(
-                      color: _isNight ? Colors.white : ink,
+                      color: glass,
                       shape: BoxShape.circle,
+                      border: Border.all(color: border),
                     ),
-                    child: Icon(
-                      Icons.arrow_forward_rounded,
-                      size: 18,
-                      color: _isNight ? Colors.black : Colors.white,
+                    // السهم لليمين دائمًا كما طلب أحمد، لا ينعكس
+                    // مع اتجاه الواجهة.
+                    child: Directionality(
+                      textDirection: TextDirection.ltr,
+                      child: Icon(
+                        Icons.arrow_forward_rounded,
+                        size: 18,
+                        color: ink,
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 2),
           pill(
+            isArabic
+                ? mushafVocalizedJuzTitle(juzNumber)
+                : l10n.mushafJuzTitle(juzNumber),
             l10n.mushafJuzTitle(juzNumber),
             () => _openIndexSheet(juz: true),
             const Key('mushaf_juz_pill'),
           ),
           const Spacer(),
           pill(
+            isArabic
+                ? mushafVocalizedSurahTitle(firstSurah)
+                : l10n.mushafSurahTitle(quran.getSurahNameEnglish(firstSurah)),
             l10n.mushafSurahTitle(
-              Localizations.localeOf(context).languageCode == 'ar'
+              isArabic
                   ? quran.getSurahNameArabic(firstSurah)
                   : quran.getSurahNameEnglish(firstSurah),
             ),
@@ -526,20 +539,21 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
     });
   }
 
-  /// القاعدة العائمة المعتمدة: رقم الصفحة، وصح الختمة عند
-  /// الحاجة، نجمة العلامة، الاستماع، وترس الإعدادات.
+  /// الفكرة ٥: أزرار عائمة منفصلة صغيرة، كلها بنفس الحجم
+  /// تمامًا بما فيها رقم الصفحة وصح الختمة، مرفوعة عن الحافة
+  /// في دوائر شفافة هادية بلا كبسولة جامعة.
   Widget _buildReaderBottomDock() {
     final l10n = AppLocalizations.of(context);
-    final surface = _isNight
-        ? const Color(0xFF2C2C2C)
-        : const Color(0xFFFFF8EA);
-    final ink = _isNight ? Colors.white : _readerInk;
-    Widget dockButton({
+    final ink = _isNight ? const Color(0xFFF4EAD8) : _readerInk;
+    final glass = (_isNight ? const Color(0xFF2A2621) : const Color(0xFFFDF8EC))
+        .withValues(alpha: 0.72);
+    final border = (_isNight ? Colors.white : const Color(0xFF745B37))
+        .withValues(alpha: _isNight ? 0.16 : 0.20);
+    Widget circle({
       required Key key,
-      required IconData icon,
       required String label,
       required VoidCallback onTap,
-      bool check = false,
+      required Widget child,
       bool selected = false,
     }) => Semantics(
       button: true,
@@ -549,117 +563,117 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
         key: key,
         customBorder: const CircleBorder(),
         onTap: onTap,
-        child: Container(
+        child: SizedBox(
           width: 48,
           height: 48,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: check ? const Color(0x269B7BF7) : Colors.transparent,
-            border: check
-                ? Border.all(color: const Color(0xFF9B7BF7), width: 2)
-                : null,
-          ),
-          child: Icon(
-            icon,
-            size: 22,
-            color: selected ? const Color(0xFF9B7BF7) : ink,
+          child: Center(
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: glass,
+                shape: BoxShape.circle,
+                border: Border.all(color: border),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(
+                      alpha: _isNight ? 0.35 : 0.14,
+                    ),
+                    blurRadius: 18,
+                    offset: const Offset(0, 8),
+                  ),
+                ],
+              ),
+              child: child,
+            ),
           ),
         ),
       ),
     );
+    Widget iconButton({
+      required Key key,
+      required IconData icon,
+      required String label,
+      required VoidCallback onTap,
+      bool selected = false,
+    }) => circle(
+      key: key,
+      label: label,
+      onTap: onTap,
+      selected: selected,
+      child: Icon(
+        icon,
+        size: 20,
+        color: selected ? const Color(0xFF9B7BF7) : ink,
+      ),
+    );
     final saved = _savedPageBookmarks.contains(_currentPage);
+    final shortcut = _shortcutVerse();
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
-      child: Row(
-        children: [
-          const SizedBox(width: 44),
-          const Spacer(),
-          Container(
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: surface,
-              borderRadius: BorderRadius.circular(32),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x80000000),
-                  blurRadius: 16,
-                  offset: Offset(0, 4),
-                ),
-              ],
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (widget.isKhatmahMode && _khatmaPlan != null)
-                  _khatmaCheckCircle(_khatmaPlan!),
-                dockButton(
-                  key: const Key('mushaf_dock_bookmark'),
-                  icon: saved ? Icons.star_rounded : Icons.star_border_rounded,
-                  label: l10n.mushafSavePageBookmark,
-                  selected: saved,
-                  onTap: () => unawaited(_toggleCurrentPageBookmark()),
-                ),
-                dockButton(
-                  key: const Key('mushaf_dock_listen'),
-                  icon: _instantPlaying
-                      ? Icons.pause_rounded
-                      : Icons.play_arrow_rounded,
-                  label: l10n.recitationsListen,
-                  selected: _instantVerse != null,
-                  onTap: () {
-                    if (_instantPlaying) {
-                      unawaited(_instantPlayer.pause());
-                    } else if (_instantVerse != null) {
-                      unawaited(_resumeInstantPlayback());
-                    } else {
-                      final verse = _shortcutVerse();
-                      unawaited(_playVerseInstant(verse.$1, verse.$2));
-                    }
-                  },
-                ),
-                dockButton(
-                  key: const Key('mushaf_more_lines'),
-                  icon: Icons.settings_rounded,
-                  label: l10n.mushafSettingsTitle,
-                  onTap: _openReaderMore,
-                ),
-              ],
-            ),
-          ),
-          const Spacer(),
-          Semantics(
-            button: true,
-            label:
-                '${l10n.mushafGoToPageTitle} • ${l10n.mushafHizbTitle(_mushafHizbNumber(_shortcutVerse().$1, _shortcutVerse().$2))}',
-            child: InkWell(
-              customBorder: const CircleBorder(),
+      padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+      child: Directionality(
+        textDirection: TextDirection.ltr,
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            circle(
+              key: const Key('mushaf_page_number_button'),
+              label:
+                  '${l10n.mushafGoToPageTitle} • ${l10n.mushafHizbTitle(_mushafHizbNumber(shortcut.$1, shortcut.$2))}',
               onTap: _openGoToPage,
-              child: Container(
+              child: Text(
                 key: const Key('mushaf_page_number_circle'),
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: surface,
-                  shape: BoxShape.circle,
-                  border: Border.all(
-                    color: _isNight
-                        ? const Color(0xFF3F3F3F)
-                        : const Color(0xFFE3D5B8),
-                  ),
-                ),
-                child: Text(
-                  _uiDigits(context, '$_currentPage'),
-                  style: TextStyle(
-                    color: ink,
-                    fontSize: 15,
-                    fontWeight: FontWeight.w700,
-                  ),
+                _uiDigits(context, '$_currentPage'),
+                maxLines: 1,
+                style: TextStyle(
+                  color: ink,
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  height: 1,
                 ),
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 7),
+            iconButton(
+              key: const Key('mushaf_more_lines'),
+              icon: Icons.settings_rounded,
+              label: l10n.mushafSettingsTitle,
+              onTap: _openReaderMore,
+            ),
+            const SizedBox(width: 7),
+            iconButton(
+              key: const Key('mushaf_dock_listen'),
+              icon: _instantPlaying
+                  ? Icons.pause_rounded
+                  : Icons.play_arrow_rounded,
+              label: l10n.recitationsListen,
+              selected: _instantVerse != null,
+              onTap: () {
+                if (_instantPlaying) {
+                  unawaited(_instantPlayer.pause());
+                } else if (_instantVerse != null) {
+                  unawaited(_resumeInstantPlayback());
+                } else {
+                  final verse = _shortcutVerse();
+                  unawaited(_playVerseInstant(verse.$1, verse.$2));
+                }
+              },
+            ),
+            const SizedBox(width: 7),
+            iconButton(
+              key: const Key('mushaf_dock_bookmark'),
+              icon: saved ? Icons.star_rounded : Icons.star_border_rounded,
+              label: l10n.mushafSavePageBookmark,
+              selected: saved,
+              onTap: () => unawaited(_toggleCurrentPageBookmark()),
+            ),
+            if (widget.isKhatmahMode && _khatmaPlan != null) ...[
+              const SizedBox(width: 7),
+              _khatmaCheckCircle(_khatmaPlan!),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -726,8 +740,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
             child: Center(
               child: SizedBox(
                 key: const Key('mushaf_khatma_progress_ring'),
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
@@ -742,19 +756,21 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                     ),
                     Center(
                       child: Container(
-                        width: 34,
-                        height: 34,
+                        width: 38,
+                        height: 38,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: _isNight
-                              ? const Color(0xFF2B2118)
-                              : const Color(0xFFFFF8EA),
+                          color:
+                              (_isNight
+                                      ? const Color(0xFF2A2621)
+                                      : const Color(0xFFEEE8FF))
+                                  .withValues(alpha: 0.72),
                         ),
                         child: Icon(
                           canComplete || plan.finished
                               ? Icons.check_rounded
                               : Icons.menu_book_rounded,
-                          size: 22,
+                          size: 20,
                           color: ringColor,
                         ),
                       ),
