@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:pointycastle/digests/sha256.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
+import 'package:thalab_app/features/more/alarm/alarm_design.dart';
 import 'package:thalab_app/features/more/alarm/alarm_editor.dart';
 import 'package:thalab_app/features/more/alarm/alarm_models.dart';
 import 'package:thalab_app/features/more/alarm/alarm_ringing.dart';
@@ -753,6 +754,71 @@ void main() {
     expect(find.text('الغفوة'), findsOneWidget);
     expect(find.text('الاستيقاظ'), findsOneWidget);
     expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('تفاصيل المحرر على الحافة RTL/LTR وبأكبر خط', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final tmp = Directory.systemTemp.createTempSync('alarm_edge_test');
+    AlarmSounds.testDirOverride = tmp;
+    addTearDown(() {
+      AlarmSounds.testDirOverride = null;
+      tmp.deleteSync(recursive: true);
+    });
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    final screenWidth =
+        tester.view.physicalSize.width / tester.view.devicePixelRatio;
+
+    for (final direction in [TextDirection.rtl, TextDirection.ltr]) {
+      await tester.pumpWidget(
+        appFor(
+          Directionality(
+            textDirection: direction,
+            child: const AlarmEditorScreen(
+              initial: FoxAlarm(id: 'edge', hour: 6, minute: 0),
+            ),
+          ),
+          // سقف خط التطبيق الفعلي (GEN-10)، لا مقاس تجريبي أصغر.
+          textScale: 1.6,
+        ),
+      );
+      for (var i = 0; i < 5; i++) {
+        await tester.pump(const Duration(milliseconds: 200));
+      }
+      await tester.drag(find.byType(ListView), const Offset(0, -900));
+      await tester.pump(const Duration(milliseconds: 400));
+
+      // هامش القائمة 20 + حد البطاقة 1 + حشوتها 16: القيمة/النقط/
+      // المفتاح على حافة النهاية نفسها، بلا 36+8 محجوزة بعد القيم.
+      double endInset(Finder finder) {
+        final rect = tester.getRect(finder);
+        return direction == TextDirection.rtl
+            ? rect.left
+            : screenWidth - rect.right;
+      }
+
+      for (final finder in [
+        find.byType(AlarmDots),
+        find.text('ماريمبا الصباح'),
+        find.text('غفوة 5 دقائق'),
+        find.text('صوت تدريجي'),
+        find.byType(Switch),
+      ]) {
+        expect(finder, findsOneWidget, reason: '$direction $finder');
+        expect(endInset(finder), closeTo(37, 0.01), reason: '$direction');
+      }
+
+      // قيمة الاهتزاز ملاصقة لمفتاحها بفاصل 8 فقط.
+      final vibration = tester.getRect(find.text('نبضات'));
+      final toggle = tester.getRect(find.byType(Switch));
+      final gap = direction == TextDirection.rtl
+          ? vibration.left - toggle.right
+          : toggle.left - vibration.right;
+      expect(gap, closeTo(8, 0.01), reason: '$direction');
+      expect(tester.takeException(), isNull, reason: '$direction');
+    }
     await unmountScreen(tester);
   });
 }
