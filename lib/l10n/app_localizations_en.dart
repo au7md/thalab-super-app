@@ -6441,7 +6441,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get licensesMushafImagesBody =>
-      'Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab-legal repository.';
+      'Artwork rights belong to the King Fahd Complex, and the quran.ws contribution is licensed under Creative Commons CC BY 4.0 (Attribution 4.0 International).\nLicense text: https://creativecommons.org/licenses/by/4.0/\nAttribution details are in the NOTICE file in the thalab repository.';
 
   @override
   String get adhanMigrationNoticeTitle => 'Adhan sounds have changed';
