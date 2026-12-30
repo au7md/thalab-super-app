@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/features/rafiq/adhan_screen.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
@@ -207,6 +208,149 @@ void main() {
       expect(main, contains('_adhanScreenOpen'));
     });
 
+    test('إغلاق X يرجع لما قبل الأذان بلا كشف التطبيق ولا إيقاف صوت', () {
+      // مصدر القرار أصلي لحظة وصول الحمولة: بارد، أو دافئ غير
+      // مستأنف (رئيسية/تطبيق آخر/قفل)؛ داخل الثعلب يبقى داخله،
+      // والدخول المقصود بلا حمولة يلغي علم الرجوع.
+      expect(native, contains('var adhanBroughtTaskForward'));
+      expect(native, contains('var adhanColdStart'));
+      expect(
+        activity,
+        contains('captureOpenPayload(intent, coldStart = true)'),
+      );
+      expect(
+        activity,
+        contains('AdhanScreenVisibility.adhanColdStart = coldStart'),
+      );
+      expect(activity, contains('appActivityResumed ||'));
+      expect(activity, contains('appInPictureInPicture'));
+      // الإغلاق الأصلي: فوق القفل يُطفأ، البارد ينهي نشاطه،
+      // والدافئ يرجع للخلفية حفاظًا على حالة التطبيق؛ ولا
+      // يمس خدمة الأذان/إيقافها فالصوت والإشعار باقيان.
+      expect(activity, contains('"closeAdhanScreen"'));
+      expect(activity, contains('moveTaskToBack(true)'));
+      expect(activity, contains('finish()'));
+      final closeBlock = activity.substring(
+        activity.indexOf('"closeAdhanScreen"'),
+        activity.indexOf('else -> result.notImplemented()'),
+      );
+      expect(closeBlock, contains('setAdhanLockScreen(false)'));
+      expect(closeBlock, isNot(contains('ACTION_STOP')));
+      expect(closeBlock, isNot(contains('stopService')));
+      expect(closeBlock, isNot(contains('AdhanService')));
+      // Dart: الجذر والمسار فوق القشرة معًا عبر القناة نفسها،
+      // والمسار يُزال بلا حركة بعد الرجوع للخلفية فلا وميض
+      // رئيسية ولا شاشة أذان قديمة عند فتح مقصود لاحق.
+      expect(
+        "invokeMethod<bool>('closeAdhanScreen')".allMatches(main).length,
+        2,
+      );
+      expect(main, contains('onClose: () => _closeAdhanRoute(route)'));
+      expect(main, contains('navigator.removeRoute(route)'));
+      // X والرجوع معالج واحد مرة واحدة، والإيقاف زرّه وحده.
+      expect(screen, contains('onClose: _handleClose'));
+      // الرجوع محبوس حتى طلب الإغلاق نفسه، ثم يمر رجوع
+      // المالك المتحرك عند البقاء داخل التطبيق.
+      expect(screen, contains('canPop: _closeRequested'));
+      expect('stopAdhan()'.allMatches(screen).length, 1);
+      final handleClose = screen.substring(
+        screen.indexOf('void _handleClose()'),
+        screen.indexOf('void _onAdhkar()'),
+      );
+      expect(handleClose, isNot(contains('stopAdhan')));
+    });
+
+    testWidgets('X والرجوع خروج واحد، وبلا معالج رجوع مسار عادي', (
+      tester,
+    ) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Widget wrap(Widget home) => MaterialApp(
+        locale: const Locale('ar'),
+        supportedLocales: const [Locale('ar'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          // ignore: deprecated_member_use
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          // ignore: deprecated_member_use
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: home,
+      );
+      // بمعالج إغلاق: لمس مزدوج ثم رجوع = طلب واحد فقط.
+      var closes = 0;
+      await tester.pumpWidget(
+        wrap(
+          AdhanScreen(
+            prayerKey: 'fajr',
+            startedAt: DateTime.now(),
+            onClose: () => closes++,
+          ),
+        ),
+      );
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(find.byKey(const Key('adhan-close')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('adhan-close')));
+      await tester.tap(find.byKey(const Key('adhan-close')));
+      expect(closes, 1);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      expect(closes, 1);
+      // بلا معالج: X يرجع للشاشة تحتها، والرجوع النظامي كذلك
+      // رغم PopScope (لا مسار محبوس).
+      await tester.pumpWidget(
+        wrap(
+          Builder(
+            builder: (context) => Scaffold(
+              body: TextButton(
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => AdhanScreen(
+                      prayerKey: 'fajr',
+                      startedAt: DateTime.now(),
+                    ),
+                  ),
+                ),
+                child: const Text('افتح'),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final useBack in [false, true]) {
+        await tester.tap(find.text('افتح'));
+        // تحميل المواقيت/التفضيلات غير متزامن: انتظر ظهور X
+        // بمهلة محدودة بدل إطار واحد قد يسبق اكتماله.
+        for (var i = 0; i < 20; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+          if (find.byKey(const Key('adhan-close')).evaluate().isNotEmpty) {
+            break;
+          }
+        }
+        expect(
+          find.byKey(const Key('adhan-close')),
+          findsOneWidget,
+          reason: 'back=$useBack',
+        );
+        if (useBack) {
+          await tester.binding.handlePopRoute();
+        } else {
+          await tester.tap(find.byKey(const Key('adhan-close')));
+        }
+        // إطارات متتابعة لحركة الرجوع (مدار الشاشة يمنع
+        // pumpAndSettle): كل pump إطار واحد.
+        for (var i = 0; i < 10; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(find.text('افتح'), findsOneWidget, reason: 'back=$useBack');
+        expect(find.byKey(const Key('adhan-close')), findsNothing);
+      }
+      expect(tester.takeException(), isNull);
+    });
+
     test('أذان الفتح البارد مباشر بلا افتتاحية وفتح التطبيق سليم', () {
       expect(main, contains('initialAdhanPayload'));
       expect(main, contains('parseAdhanPayload(payload) != null'));
@@ -215,8 +359,9 @@ void main() {
       expect(main, contains('home: _alarmPayload != null'));
       expect(main, contains(': _adhanPayload != null'));
       expect(main, contains('onClose: _closeRootAdhan'));
-      // غير الأذان يبقى لقشرة التطبيق، وإغلاق الجذر يرجع
-      // لمسار الافتتاحية الطبيعي.
+      // غير الأذان يبقى لقشرة التطبيق؛ وإغلاق الجذر عند
+      // البقاء داخل التطبيق يرجع لمسار الافتتاحية الطبيعي،
+      // وعند تقديم الأذان للمهمة يرجع لما قبلها (العقد أعلاه).
       expect(
         main,
         contains('RafiqNotificationsService.pendingPayload = payload'),
