@@ -274,6 +274,28 @@ internal object AdhanScreenVisibility {
     @Volatile
     var appInPictureInPicture: Boolean = false
 
+    /**
+     * شاشة الأذان الحالية هي التي قدّمت مهمة الثعلب للأمام
+     * (فتح بارد، أو مهمة بالخلفية على الرئيسية/تطبيق آخر/قفل):
+     * إغلاقها بـX يرجع لما كان قبلها ولا يكشف واجهة التطبيق.
+     * لو كان المستخدم داخل الثعلب أصلًا تبقى false فيرجع
+     * الإغلاق لشاشته التي كان عليها. يضبطها MainActivity لحظة
+     * وصول حمولة الأذان (قبل onResume في الفتح الدافئ) وتُستهلك
+     * عند الإغلاق أو عند أي دخول مقصود للتطبيق؛ ساكنة هنا حتى
+     * تنجو من إعادة إنشاء النشاط داخل العملية نفسها.
+     */
+    @Volatile
+    var adhanBroughtTaskForward: Boolean = false
+
+    /**
+     * الفتح بارد: النشاط أُنشئ للأذان وحده بلا واجهة تطبيق
+     * سابقة، فإغلاق X ينهي النشاط نفسه بدل نقل مهمة لم يفتحها
+     * المستخدم للخلفية. الدافئ بالخلفية يُنقل للخلفية فقط
+     * حفاظًا على حالة التطبيق التي تركها.
+     */
+    @Volatile
+    var adhanColdStart: Boolean = false
+
     private val appInForeground: Boolean
         get() = appWindowFocused || appActivityResumed || appInPictureInPicture
 

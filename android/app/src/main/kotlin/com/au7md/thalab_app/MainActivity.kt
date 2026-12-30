@@ -282,15 +282,46 @@ class MainActivity : FlutterFragmentActivity() {
                 }
                 // Dart أغلق شاشة الأذان: إطفاء وضع فوق القفل حتى
                 // لا يبقى التطبيق كله ظاهرًا فوق القفل بعدها.
+                // يصل أيضًا عند مغادرة الشاشة لوجهة داخل التطبيق
+                // (أذكار بعد الصلاة): دخول مقصود، فلا يبقى علم
+                // «الأذان قدّم المهمة» ليُرجع إغلاقًا لاحقًا.
                 "clearAdhanLock" -> {
+                    AdhanScreenVisibility.adhanBroughtTaskForward = false
+                    AdhanScreenVisibility.adhanColdStart = false
                     runOnUiThread { setAdhanLockScreen(false) }
                     result.success(true)
+                }
+                // إغلاق X/رجوع من شاشة الأذان: إطفاء فوق القفل
+                // أولًا، وإن كان الأذان هو من قدّم المهمة (رئيسية/
+                // تطبيق آخر/قفل) ترجع المهمة لما قبلها بلا كشف
+                // واجهة التطبيق: البارد ينهي نشاطه الذي أُنشئ
+                // للأذان وحده، والدافئ يُنقل للخلفية حفاظًا على
+                // حالة التطبيق. داخل الثعلب أصلًا: لا نقل، وDart
+                // يرجع لشاشته. الصوت والإشعار لا يُمسان هنا؛
+                // إيقافهما زر الإيقاف/الإشعار كما كان.
+                // يعيد true إن رجعت المهمة للخلفية/انتهت.
+                "closeAdhanScreen" -> {
+                    val broughtForward =
+                        AdhanScreenVisibility.adhanBroughtTaskForward
+                    val coldStart = AdhanScreenVisibility.adhanColdStart
+                    AdhanScreenVisibility.adhanBroughtTaskForward = false
+                    AdhanScreenVisibility.adhanColdStart = false
+                    runOnUiThread { setAdhanLockScreen(false) }
+                    val returned = when {
+                        !broughtForward -> false
+                        coldStart -> {
+                            finish()
+                            true
+                        }
+                        else -> moveTaskToBack(true)
+                    }
+                    result.success(returned)
                 }
                 else -> result.notImplemented()
             }
         }
         // نية البدء البارد إن حملت حمولة فتح (أذان/ودجت).
-        captureOpenPayload(intent)
+        captureOpenPayload(intent, coldStart = true)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/screen_secure")
             .setMethodCallHandler { call, result ->
                 if (call.method == "set") {
@@ -1840,8 +1871,19 @@ class MainActivity : FlutterFragmentActivity() {
      * النية عند إعادة إنشاء النشاط. القيم المسموحة قائمة مغلقة:
      * أي حمولة غريبة من تطبيق آخر تُتجاهل.
      */
-    private fun captureOpenPayload(intent: Intent?) {
-        val payload = intent?.getStringExtra("thalab_payload") ?: return
+    private fun captureOpenPayload(intent: Intent?, coldStart: Boolean = false) {
+        val payload = intent?.getStringExtra("thalab_payload")
+        if (payload == null) {
+            // دخول مقصود بلا حمولة (أيقونة/أخيرة) والنشاط حي:
+            // المستخدم نفسه قدّم التطبيق، فإغلاق شاشة أذان
+            // ظاهرة يرجع داخل التطبيق لا لما قبله. البارد بلا
+            // حمولة لا يمس علمًا قائمًا (إعادة إنشاء النشاط).
+            if (!coldStart) {
+                AdhanScreenVisibility.adhanBroughtTaskForward = false
+                AdhanScreenVisibility.adhanColdStart = false
+            }
+            return
+        }
         intent.removeExtra("thalab_payload")
         // قائمة ويدجت/أذان مغلقة، تطابق isWidgetPayload في Dart:
         // وجهات ثابتة + أذكار بقسم معروف + آية بسورة/آية صالحتين.
@@ -1872,6 +1914,22 @@ class MainActivity : FlutterFragmentActivity() {
             (verseParts[1].toIntOrNull() ?: 0) in 1..114 &&
             (verseParts[2].toIntOrNull() ?: 0) in 1..286
         if (payload !in fixed && !adhkarOk && !verseOk && !adhanOk && !alarmOk) return
+        if (adhanOk) {
+            // هل الأذان هو من قدّم المهمة؟ البارد نعم دائمًا.
+            // الدافئ يُحسم الآن في onNewIntent قبل onResume:
+            // مستأنف/صورة-داخل-صورة يعني المستخدم داخل الثعلب
+            // أصلًا فيبقى إغلاق X داخله، وغير المستأنف كان على
+            // الرئيسية/تطبيق آخر/قفل فيرجع إليه عند الإغلاق.
+            AdhanScreenVisibility.adhanColdStart = coldStart
+            AdhanScreenVisibility.adhanBroughtTaskForward = coldStart ||
+                !(AdhanScreenVisibility.appActivityResumed ||
+                    AdhanScreenVisibility.appInPictureInPicture)
+        } else {
+            // وجهة مقصودة أخرى (ودجت/مواقيت/منبّه): دخول
+            // التطبيق نفسه هو القصد، فلا علم رجوع للأذان.
+            AdhanScreenVisibility.adhanBroughtTaskForward = false
+            AdhanScreenVisibility.adhanColdStart = false
+        }
         // فوق القفل لشاشة الأذان فقط، ويُطفأ عند إغلاقها من Dart
         // أو عند وصول حمولة أخرى؛ لا يبقى وضعًا دائمًا للتطبيق.
         setAdhanLockScreen(adhanOk || alarmOk)
