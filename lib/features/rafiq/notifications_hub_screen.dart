@@ -105,7 +105,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   final Map<String, int> _prayerAdhkarMins = {};
 
-  bool _dailyDhikr = true;
+  bool _dailyDhikr = false;
 
   int _dhikrH = 9, _dhikrM = 0;
 
@@ -113,7 +113,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   bool _tasbihGoalNotif = true;
 
-  bool _rafiqiDaily = true;
+  bool _rafiqiDaily = false;
 
   int _rafiqiH = 7, _rafiqiM = 30;
 

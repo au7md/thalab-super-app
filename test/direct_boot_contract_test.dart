@@ -106,6 +106,30 @@ void main() {
     expect(alarm, contains('save(ctx, kept)'));
   });
 
+  test('أذان رن قبل الفك لا يتكرر بعد الفك داخل المهلة', () {
+    // الختم في DE (يُكتب قبل الفك ويُقرأ بعده) بمعرّف وموعد.
+    expect(adhan, contains('KEY_LAST_FIRED = "last_fired"'));
+    expect(adhan, contains('fun markFired(ctx: Context'));
+    expect(adhan, contains('AdhanScheduler.markFired('));
+    // التسليح في المسارين والجدولة يستثني المختوم، فلا يعيد
+    // BOOT_COMPLETED بعد الفك أذانًا رن مقفلًا داخل المهلة.
+    expect(
+      '!isLastFired(ctx,'.allMatches(adhan).length,
+      greaterThanOrEqualTo(3),
+    );
+    // نسخة DE تُنقّى وتُحفظ قبل الفك؛ CE وحدها لا تُحفظ.
+    expect(adhan, contains('saveDe(ctx, deKept)'));
+  });
+
+  test('عنوان نسخة DE الفارغ له بديل لا إشعار بلا عنوان', () {
+    // minimal يفرّغ العنوان نصًا لا غيابًا، فالبديل عند الفراغ
+    // في مستقبل الرنين وخدمته معًا.
+    expect(
+      '?.takeIf { it.isNotEmpty() }'.allMatches(adhan).length,
+      greaterThanOrEqualTo(2),
+    );
+  });
+
   test('مستقبلات الإقلاع متصلة بعملها فعلًا لا معلنة فقط', () {
     final adhanBoot = adhan.substring(adhan.indexOf('class AdhanBootReceiver'));
     expect(adhanBoot, contains('AdhanScheduler.rearm(context)'));

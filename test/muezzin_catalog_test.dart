@@ -136,7 +136,7 @@ void main() {
         prefs.getString('prayer_muezzin_maghrib'),
         'catalog_nasser_qatami',
       );
-      expect(prefs.getString('prayer_muezzin_isha'), 'catalog_afasy');
+      expect(prefs.getString('prayer_muezzin_isha'), 'catalog_nasser_qatami');
     });
 
     test('استيراد مربوط يُشغَّل فعلًا ويظهر متاحًا', () async {
@@ -192,7 +192,7 @@ void main() {
         prefs.getString('prayer_muezzin_maghrib'),
         'catalog_nasser_qatami',
       );
-      expect(prefs.getString('prayer_muezzin_isha'), 'catalog_afasy');
+      expect(prefs.getString('prayer_muezzin_isha'), 'catalog_nasser_qatami');
       expect(
         prefs.getString('prayer_muezzin_fajr'),
         'catalog_fajr_islam_sobhi',

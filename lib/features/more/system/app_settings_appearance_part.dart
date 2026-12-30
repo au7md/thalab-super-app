@@ -161,9 +161,13 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
         decoration: BoxDecoration(
           color: isCurrent
-              ? (dark ? const Color(0xFFF2E9D8) : Colors.white)
+              ? accent.withValues(alpha: dark ? 0.28 : 0.18)
               : Colors.transparent,
           borderRadius: BorderRadius.circular(11),
+          border: Border.all(
+            color: isCurrent ? accent : Colors.transparent,
+            width: 1.2,
+          ),
           boxShadow: isCurrent
               ? [
                   BoxShadow(
@@ -182,11 +186,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
               const SizedBox(width: 4),
             ],
             if (icon != null) ...[
-              Icon(
-                icon,
-                size: 16,
-                color: isCurrent ? const Color(0xFF33261A) : readable,
-              ),
+              Icon(icon, size: 16, color: readable),
               const SizedBox(width: 5),
             ],
             Flexible(
@@ -201,9 +201,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                     fontFamily: fontFamily,
                     fontSize: 13.5,
                     fontWeight: ThalabType.heavy,
-                    color: isCurrent
-                        ? const Color(0xFF33261A)
-                        : ThalabPalette.muted(context),
+                    color: isCurrent ? readable : ThalabPalette.muted(context),
                   ),
                 ),
               ),
@@ -413,8 +411,8 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
     );
   }
 
-  /// درج حجم الخط: أصغر/أكبر فقط من درجات ThemeController،
-  /// والحالي ١٫٠ لا يعلّم أيًا منهما.
+  /// درج حجم الخط: الاختيار يتعلم ويتحفظ، ودوسه تاني
+  /// يلغيه ويرجع الافتراضي ١٫٠ بلا تعليم.
   Widget _textSizeDrawer(AppLocalizations l10n, Color accent) {
     final smaller = ThemeController.textScaleChoices.first;
     final larger = ThemeController.textScaleChoices[2];
@@ -434,7 +432,9 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                   icon: Icons.text_decrease_rounded,
                   isCurrent: currentScale == smaller,
                   accent: accent,
-                  onTap: () => ThemeController.instance.setTextScale(smaller),
+                  onTap: () => ThemeController.instance.setTextScale(
+                    currentScale == smaller ? 1.0 : smaller,
+                  ),
                 ),
               ),
               const SizedBox(width: 3),
@@ -444,7 +444,9 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                   icon: Icons.text_increase_rounded,
                   isCurrent: currentScale == larger,
                   accent: accent,
-                  onTap: () => ThemeController.instance.setTextScale(larger),
+                  onTap: () => ThemeController.instance.setTextScale(
+                    currentScale == larger ? 1.0 : larger,
+                  ),
                 ),
               ),
             ],
