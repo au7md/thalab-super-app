@@ -680,18 +680,28 @@ class _SurahNameBanner extends StatelessWidget {
               ),
             ),
             Expanded(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  mushafVocalizedSurahTitle(surah),
-                  maxLines: 1,
-                  style: thalabVerseTextStyle(
-                    color: isNight
-                        ? const Color(0xFFF4EAD8)
-                        : const Color(0xFF29241D),
-                    fontSize: 19,
-                    height: 1.15,
-                  ).copyWith(fontWeight: FontWeight.w700),
+              // حبر الاسم بالتشكيل مركزه أسفل مركز صندوق سطره
+              // بنحو نقطة (قياس بكسلات: صندوق ٢٢ وحبره نازل
+              // ٠٫٧٥)، فرفعة نقطة واحدة تُجلس الاسم بصريًا في
+              // قلب الإطار لا نازلًا نحو حدّه السفلي. وFittedBox
+              // يصغّر الاسم كله داخل الإطار مهما كبر خط النظام،
+              // فلا يخرج حرف ولا تشكيل عن الحدّين.
+              child: Transform.translate(
+                offset: const Offset(0, -1),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    mushafVocalizedSurahTitle(surah),
+                    maxLines: 1,
+                    textAlign: TextAlign.center,
+                    style: thalabVerseTextStyle(
+                      color: isNight
+                          ? const Color(0xFFF4EAD8)
+                          : const Color(0xFF29241D),
+                      fontSize: 19,
+                      height: 1.15,
+                    ).copyWith(fontWeight: FontWeight.w700),
+                  ),
                 ),
               ),
             ),
