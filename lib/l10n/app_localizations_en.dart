@@ -119,9 +119,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Open: Settings ← Apps ← Thalab ← Battery usage ← Allow background activity';
 
   @override
-  String get onboardingReadyDefaultName => 'friend';
-
-  @override
   String get onboardingPromiseOffline => 'Works offline';
 
   @override
@@ -160,28 +157,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageEnglish => 'English';
 
   @override
-  String get settingsNotificationsGroup => 'Notifications';
-
-  @override
-  String get settingsAllNotifications => 'Enable all notifications';
-
-  @override
-  String get settingsAllNotificationsSub =>
-      'Adhan, adhkar, daily wird, and occasions';
-
-  @override
   String get settingsFollowRinger => 'Adhan respects silent mode';
-
-  @override
-  String get settingsFollowRingerSub =>
-      'When silent or on vibrate: a notification with no sound; back to normal during the adhan resumes it at its estimated position';
-
-  @override
-  String get settingsBackupTitle => 'Backup & restore';
-
-  @override
-  String get settingsBackupSub =>
-      'Export or restore your data from the backup screen';
 
   @override
   String get settingsHaptics => 'Interactive haptics';
@@ -189,13 +165,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get settingsHapticsSub =>
       'A light vibration for taps, navigation, and switches in the app';
-
-  @override
-  String get settingsUpdateCheck => 'Check for updates automatically';
-
-  @override
-  String get settingsUpdateCheckSub =>
-      'A quiet check for the latest version once a month when you open “More”, with an in-app notice when one is available';
 
   @override
   String get settingsVaultSecure => 'Vault screen protection';
@@ -317,28 +286,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsLanguageSub => 'Switches instantly, no confirmation';
 
   @override
-  String get settingsAboutGroup => 'About the app';
-
-  @override
   String get settingsLicensesTitle => 'Licenses & attribution';
-
-  @override
-  String get settingsLicensesSub =>
-      'Package licenses and content attribution and sources';
 
   @override
   String get settingsErrorLogTitle => 'Error log';
 
   @override
-  String get settingsErrorLogSub =>
-      'Recent errors on this device; share or clear them';
-
-  @override
   String get settingsReportTitle => 'Report a problem';
-
-  @override
-  String get settingsReportSub =>
-      'Describe what happened and send the log with it';
 
   @override
   String get settingsAboutDeveloperTitle => 'About the developer';
@@ -436,9 +390,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sourcesLinkCopied => 'Link copied';
-
-  @override
-  String get settingsVersionTitle => 'App version';
 
   @override
   String get prayerFajr => 'Fajr';
@@ -2293,9 +2244,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Drawing canvas over the photo: drag to draw or blur with the selected tool';
 
   @override
-  String get commonAdd => 'Add';
-
-  @override
   String get vaultSearchClear => 'Clear search';
 
   @override
@@ -3029,128 +2977,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String splashGreetFajr1(Object name) {
-    return 'Your dawn is light, $name';
-  }
-
-  @override
-  String splashGreetFajr2(Object name) {
-    return 'Welcome to the stillness of dawn, $name';
-  }
-
-  @override
-  String splashGreetFajr3(Object name) {
-    return 'May Allah accept your dawn, $name';
-  }
-
-  @override
-  String get splashSubFajr => 'A new day begins with remembrance and prayer';
-
-  @override
-  String splashGreetMorning1(Object name) {
-    return 'Your morning is fragrant with remembrance, $name';
-  }
-
-  @override
-  String splashGreetMorning2(Object name) {
-    return 'Morning of light, $name';
-  }
-
-  @override
-  String splashGreetMorning3(Object name) {
-    return 'May your day be blessed, $name';
-  }
-
-  @override
-  String get splashSubMorning =>
-      'Your companion is ready to order your day calmly';
-
-  @override
-  String splashGreetDhuhr1(Object name) {
-    return 'Your noon is serenity, $name';
-  }
-
-  @override
-  String splashGreetDhuhr2(Object name) {
-    return 'Welcome back, $name';
-  }
-
-  @override
-  String splashGreetDhuhr3(Object name) {
-    return 'May Allah accept your noon, $name';
-  }
-
-  @override
-  String get splashSubDhuhr => 'A short pause to reorder your day';
-
-  @override
-  String splashGreetAsr1(Object name) {
-    return 'Your afternoon is blessed, $name';
-  }
-
-  @override
-  String splashGreetAsr2(Object name) {
-    return 'Welcome, $name — the best of the day remains';
-  }
-
-  @override
-  String splashGreetAsr3(Object name) {
-    return 'May Allah keep you firm in remembrance, $name';
-  }
-
-  @override
-  String get splashSubAsr =>
-      'Evening adhkar are near, and your wird is almost complete';
-
-  @override
-  String splashGreetMaghrib1(Object name) {
-    return 'Your sunset is accepted, $name';
-  }
-
-  @override
-  String splashGreetMaghrib2(Object name) {
-    return 'Welcome at sunset, $name';
-  }
-
-  @override
-  String splashGreetMaghrib3(Object name) {
-    return 'May Allah accept your day, $name';
-  }
-
-  @override
-  String get splashSubMaghrib => 'Time for evening adhkar and end-of-day calm';
-
-  @override
-  String splashGreetNight1(Object name) {
-    return 'Your night is serenity, $name';
-  }
-
-  @override
-  String splashGreetNight2(Object name) {
-    return 'Welcome to the quiet of night, $name';
-  }
-
-  @override
-  String splashGreetNight3(Object name) {
-    return 'Sleep upon remembrance, $name';
-  }
-
-  @override
-  String get splashSubNight =>
-      'End your day with wird, remembrance, and tranquility';
-
-  @override
   String get splashNextPrayer => 'Next prayer';
-
-  @override
-  String splashCountdownHours(Object hours, Object minutes) {
-    return 'In ${hours}h ${minutes}m';
-  }
-
-  @override
-  String splashCountdownMinutes(Object minutes) {
-    return 'In $minutes minutes';
-  }
 
   @override
   String onboardingStepProgress(int current, int total) {
@@ -5685,7 +5512,9 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get notifDefaultName => 'friend';
+  String notifNameSuffix(String name) {
+    return ', $name';
+  }
 
   @override
   String get notifMuezzinDefaultName => 'Default system alert';
@@ -5718,12 +5547,12 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifTestAdhanBody(String name) {
-    return 'Hello $name, the adhan works with Thalab\'s new system.';
+    return 'Hello$name, the adhan works with Thalab\'s new system.';
   }
 
   @override
   String notifBeforePrayerTitle(String prayer, String name) {
-    return '$prayer prayer is near, $name';
+    return '$prayer prayer is near$name';
   }
 
   @override
@@ -5741,7 +5570,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifAdhanBody(String name, String muezzin) {
-    return 'Establish your prayer, $name ($muezzin)';
+    return 'Establish your prayer$name ($muezzin)';
   }
 
   @override
@@ -5751,7 +5580,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifIqamaBody(String name) {
-    return 'Establish your prayer, $name — straighten the rows, and may Allah accept your worship.';
+    return 'Establish your prayer$name — straighten the rows, and may Allah accept your worship.';
   }
 
   @override
@@ -5759,7 +5588,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifMorningTitle(String name) {
-    return 'Morning adhkar, $name';
+    return 'Morning adhkar$name';
   }
 
   @override
@@ -5768,7 +5597,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifEveningTitle(String name) {
-    return 'Evening adhkar, $name';
+    return 'Evening adhkar$name';
   }
 
   @override
@@ -5777,7 +5606,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifSleepTitle(String name) {
-    return 'Sleep adhkar, $name';
+    return 'Sleep adhkar$name';
   }
 
   @override
@@ -5786,7 +5615,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifWirdTitle(String name) {
-    return 'Your daily Quran wird, $name';
+    return 'Your daily Quran wird$name';
   }
 
   @override
@@ -5806,7 +5635,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifHijriBody(String name, String timing) {
-    return 'A reminder from Thalab\'s Hijri calendar, $name — $timing.';
+    return 'A reminder from Thalab\'s Hijri calendar$name — $timing.';
   }
 
   @override
@@ -6460,7 +6289,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifBirthdayTitle(String name) {
-    return '🎂 Happy birthday, $name!';
+    return '🎂 Happy birthday$name!';
   }
 
   @override
@@ -6540,9 +6369,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get profileAddName => 'Add your name';
-
-  @override
-  String get profilePersonalName => 'Personal name';
 
   @override
   String get profileNameHint => 'Leave empty if you do not want a name';
@@ -7751,18 +7577,23 @@ class AppLocalizationsEn extends AppLocalizations {
   String get adhkarSectionsTitle => 'Adhkar sections';
 
   @override
+  String notifFajrPreAlarmBodyNoName(String minutes) {
+    return 'The Fajr adhan is near (in $minutes min)';
+  }
+
+  @override
   String notifAfterPrayerTitle(String prayer) {
     return 'Adhkar after $prayer';
   }
 
   @override
   String notifAfterPrayerBody(String name) {
-    return 'You prayed, $name — time for the post-prayer adhkar in Rafiq.';
+    return 'You prayed$name — time for the post-prayer adhkar in Rafiq.';
   }
 
   @override
   String notifDailyDhikrTitle(String name) {
-    return 'Your daily dhikr, $name';
+    return 'Your daily dhikr$name';
   }
 
   @override
@@ -7771,7 +7602,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRafiqiTitle(String name) {
-    return 'Your daily companion, $name';
+    return 'Your daily companion$name';
   }
 
   @override
@@ -7780,7 +7611,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRamadanSuhoorTitle(String name) {
-    return 'Suhoor time, $name';
+    return 'Suhoor time$name';
   }
 
   @override
@@ -7789,7 +7620,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRamadanIftarTitle(String name) {
-    return 'Iftar time, $name';
+    return 'Iftar time$name';
   }
 
   @override
@@ -7798,7 +7629,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifRamadanTaraweehTitle(String name) {
-    return 'Taraweeh prayer, $name';
+    return 'Taraweeh prayer$name';
   }
 
   @override
@@ -7807,7 +7638,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String notifTasbihGoalTitle(String name) {
-    return 'Tasbih goal complete, $name';
+    return 'Tasbih goal complete$name';
   }
 
   @override
@@ -8866,9 +8697,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get profileIdCardBrand => 'Althalab — ID card';
 
   @override
-  String get profileIdCardShare => 'Share ID card';
-
-  @override
   String get profileIdCardShareFailed => 'Could not share the ID card';
 
   @override
@@ -9310,9 +9138,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsResetDone => 'Settings are back to defaults';
 
   @override
-  String get settingsDisabled => 'Disabled';
-
-  @override
   String get settingsTextSizeTitle => 'Text size';
 
   @override
@@ -9326,17 +9151,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get settingsReduceMotion => 'Reduce motion';
-
-  @override
-  String get settingsReduceMotionSub =>
-      'Calmer, shorter motion in the app, on top of your device setting';
-
-  @override
-  String get settingsVaultOpenTitle => 'Secret fox vault';
-
-  @override
-  String get settingsVaultOpenSub =>
-      'Your accounts, notes, files and capsules behind their lock';
 
   @override
   String vaultOpenSubtitleMinutes(int minutes) {
@@ -9921,13 +9735,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingFontAsil => 'Al-Asil';
 
   @override
-  String get onboardingFontAsilDesc => 'Clear and familiar';
-
-  @override
   String get onboardingFontWaraqa => 'Al-Waraqa';
-
-  @override
-  String get onboardingFontWaraqaDesc => 'Easy for reading';
 
   @override
   String get onboardingTourPermsBubble =>
@@ -9945,22 +9753,12 @@ class AppLocalizationsEn extends AppLocalizations {
   String get onboardingTourEnter => 'Let\'s go in 🐾';
 
   @override
-  String get onboardingTourMicTitle => 'Microphone';
-
-  @override
-  String get onboardingTourMicWhy => 'Only when recording, if you like';
-
-  @override
   String get onboardingTourBubbleNotif =>
       'Bravo! The adhan will reach you right on time 🔔';
 
   @override
   String get onboardingTourBubbleBattery =>
       'Done! Adhan and alarms will wake with you ⏰';
-
-  @override
-  String get onboardingTourBubbleMic =>
-      'Ready! When you record, I\'ll hear you clearly 🎙️';
 
   @override
   String get onboardingTourBubbleAutoStart =>
@@ -10021,56 +9819,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsGroupAppearanceLanguage => 'Appearance & language';
 
   @override
-  String get settingsGroupAppearanceLanguageSub => 'Mode, font and language';
-
-  @override
-  String get settingsGroupPrayerAdhan => 'Prayer & adhan';
-
-  @override
-  String get settingsGroupPrayerAdhanSub =>
-      'Location, muezzin and before/after alerts';
-
-  @override
-  String get settingsGroupNotificationsSub2 => 'Adhkar and daily reminders';
-
-  @override
-  String get settingsGroupPrivacyData => 'Privacy & data';
-
-  @override
-  String get settingsGroupPrivacyDataSub => 'Backup, vault and permissions';
-
-  @override
-  String get settingsGroupAboutSub2 => 'Developer, sharing and sources';
-
-  @override
-  String get settingsProtected => 'Protected';
-
-  @override
-  String get settingsEnabledF => 'Enabled';
-
-  @override
-  String get settingsHintSectionOwn =>
-      'Each section\'s settings live inside it: hiding the vault in the vault, note reminders in notes, alarm sounds in the alarm.';
-
-  @override
-  String get settingsPrayerCenterTitle => 'Prayer times & muezzin';
-
-  @override
-  String get settingsPrayerCenterSub =>
-      'Location, muezzin and before/after alerts per prayer';
-
-  @override
-  String get settingsAdhkarCenterTitle => 'Adhkar & daily reminders';
-
-  @override
-  String get settingsAdhkarCenterSub =>
-      'Morning and evening adhkar and reminders';
-
-  @override
   String get settingsShareAppTitle => 'Share the app';
-
-  @override
-  String get settingsShareAppSub => 'Share Althalab with someone you love';
 
   @override
   String moreHubAboutVersion(String version) {
