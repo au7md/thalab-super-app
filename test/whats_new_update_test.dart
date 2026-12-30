@@ -314,8 +314,11 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text("What's new in ${AppInfo.version}"), findsOneWidget);
-      // نصوص الإصدار الحالي 1.2.0 تشمل ما جهز في مسار 1.2.1 التجريبي.
-      expect(find.textContaining('Sources and credits'), findsOneWidget);
+      // نصوص الإصدار الحالي 27.1.2 تصف ما تغيّر منذ 1.2.0 المنشورة.
+      expect(
+        find.textContaining('Mushaf reading and the khatma'),
+        findsOneWidget,
+      );
       await t.tap(find.text('Got it'));
       await t.pumpAndSettle();
       await shown;

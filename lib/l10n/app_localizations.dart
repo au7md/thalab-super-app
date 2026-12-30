@@ -4978,6 +4978,42 @@ abstract class AppLocalizations {
   /// **'الجديد في {version}'**
   String whatsNewTitle(String version);
 
+  /// No description provided for @releaseNote2712Mushaf.
+  ///
+  /// In ar, this message translates to:
+  /// **'قراءة المصحف والختمة اتحسّنت لتجربة أهدى وأوضح في مسار القراءة.'**
+  String get releaseNote2712Mushaf;
+
+  /// No description provided for @releaseNote2712Defaults.
+  ///
+  /// In ar, this message translates to:
+  /// **'افتراضيات جديدة للأذان والتنبيهات، وإذن الميكروفون عند التسجيل فقط.'**
+  String get releaseNote2712Defaults;
+
+  /// No description provided for @releaseNote2712KhatmaFont.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصلاح خط آيات الختمة حتى تظهر الحروف والتشكيل بشكل سليم.'**
+  String get releaseNote2712KhatmaFont;
+
+  /// No description provided for @releaseNote2712AdhanClose.
+  ///
+  /// In ar, this message translates to:
+  /// **'زر إغلاق شاشة الأذان يرجّعك لما كنت عليه دون إيقاف الصوت.'**
+  String get releaseNote2712AdhanClose;
+
+  /// No description provided for @releaseNote2712Alarm.
+  ///
+  /// In ar, this message translates to:
+  /// **'إصلاحات لحالات المنبّه الحدّية، منها المنبّه لمرة واحدة ومواعيده.'**
+  String get releaseNote2712Alarm;
+
+  /// No description provided for @releaseNote2712Cleanup.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنظيف داخلي وإصلاحات استقرار دون حذف أي ميزة أو صوت.'**
+  String get releaseNote2712Cleanup;
+
   /// No description provided for @releaseNote121Mushaf.
   ///
   /// In ar, this message translates to:

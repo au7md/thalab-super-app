@@ -123,9 +123,9 @@ void main() {
       expect(pubspec, contains('14 + 3 قبل الفجر'));
     });
 
-    test('أرضية الإصدار التالي فوق 17400', () {
+    test('أرضية الإصدار التالي فوق 25600', () {
       final versionTest = read('test/version_test.dart');
-      expect(versionTest, contains('greaterThan(17400)'));
+      expect(versionTest, contains('greaterThan(25600)'));
     });
   });
 }

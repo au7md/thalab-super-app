@@ -2831,6 +2831,30 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get releaseNote2712Mushaf =>
+      'Mushaf reading and the khatma are improved for a calmer, clearer reading path.';
+
+  @override
+  String get releaseNote2712Defaults =>
+      'New adhan and notification defaults, and microphone permission only when recording.';
+
+  @override
+  String get releaseNote2712KhatmaFont =>
+      'Fixed the khatma verse font so letters and diacritics render correctly.';
+
+  @override
+  String get releaseNote2712AdhanClose =>
+      'The adhan screen close button returns you to what you were doing without stopping the sound.';
+
+  @override
+  String get releaseNote2712Alarm =>
+      'Fixes for alarm edge cases, including one-time alarms and their times.';
+
+  @override
+  String get releaseNote2712Cleanup =>
+      'Internal cleanup and stability fixes, with no feature or sound removed.';
+
+  @override
   String get releaseNote121Mushaf =>
       'The Quran reading screen is rebuilt: a cleaner bar, saved zoom, and a verse card with four actions.';
 

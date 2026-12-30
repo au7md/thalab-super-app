@@ -2814,6 +2814,30 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get releaseNote2712Mushaf =>
+      'قراءة المصحف والختمة اتحسّنت لتجربة أهدى وأوضح في مسار القراءة.';
+
+  @override
+  String get releaseNote2712Defaults =>
+      'افتراضيات جديدة للأذان والتنبيهات، وإذن الميكروفون عند التسجيل فقط.';
+
+  @override
+  String get releaseNote2712KhatmaFont =>
+      'إصلاح خط آيات الختمة حتى تظهر الحروف والتشكيل بشكل سليم.';
+
+  @override
+  String get releaseNote2712AdhanClose =>
+      'زر إغلاق شاشة الأذان يرجّعك لما كنت عليه دون إيقاف الصوت.';
+
+  @override
+  String get releaseNote2712Alarm =>
+      'إصلاحات لحالات المنبّه الحدّية، منها المنبّه لمرة واحدة ومواعيده.';
+
+  @override
+  String get releaseNote2712Cleanup =>
+      'تنظيف داخلي وإصلاحات استقرار دون حذف أي ميزة أو صوت.';
+
+  @override
   String get releaseNote121Mushaf =>
       'شاشة قراءة المصحف اتعادت: شريط أنيق، تكبير محفوظ، وبطاقة آية بأربع أدوات.';
 
