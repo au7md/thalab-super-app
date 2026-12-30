@@ -97,15 +97,9 @@ void main() {
     expect(ui, contains('kMushafPagesHostUrl'));
     // رابط الإفصاح يطابق أصل جلب الصفحات الفعلي.
     final quran = libSource('lib/features/rafiq/quran_screen.dart');
-    expect(
-      quran,
-      contains('https://au7md.github.io/thalab/mushaf/v1.1.1'),
-    );
+    expect(quran, contains('https://au7md.github.io/thalab/mushaf/v1.1.1'));
     final sources = libSource('lib/core/content_sources.dart');
-    expect(
-      sources,
-      contains('https://au7md.github.io/thalab/mushaf/v1.1.1'),
-    );
+    expect(sources, contains('https://au7md.github.io/thalab/mushaf/v1.1.1'));
   });
 
   test('عدد التسجيلات بيتعرض بأرقام عربية-هندية في الواجهة العربية', () {
