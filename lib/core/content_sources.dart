@@ -47,4 +47,4 @@ const String kMp3QuranRightsUrl = 'https://www.mp3quran.net/ar/privacy';
 /// وتُحفظ على الجهاز. لازم يطابق kMushafPagesBaseUrl في
 /// quran_screen.dart — ده رابط الإفصاح في شاشة المصادر.
 const String kMushafPagesHostUrl =
-    'https://au7md.github.io/thalab-legal/mushaf/v1.1.1';
+    'https://au7md.github.io/thalab/mushaf/v1.1.1';
