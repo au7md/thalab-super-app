@@ -1882,11 +1882,11 @@ class RecitationsPlayerScreen extends StatefulWidget {
   const RecitationsPlayerScreen({super.key});
 
   @override
-  State<_RecitationPlayerScreen> createState() =>
-      _RecitationPlayerScreenState();
+  State<RecitationsPlayerScreen> createState() =>
+      _RecitationsPlayerScreenState();
 }
 
-class _RecitationPlayerScreenState extends State<_RecitationPlayerScreen> {
+class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
   bool _textMode = false;
   bool _autoScroll = false;
   double _fontSize = 27;
@@ -2446,7 +2446,7 @@ class _RecitationPlayerScreenState extends State<_RecitationPlayerScreen> {
               ListTile(
                 title: Text(arabic ? 'تكرار' : 'Repeat'),
                 subtitle: SegmentedButton<CatalogRepeatMode>(
-                  segments: const [
+                  segments: [
                     ButtonSegment(
                       value: CatalogRepeatMode.off,
                       label: Text(arabic ? 'إيقاف' : 'Off'),

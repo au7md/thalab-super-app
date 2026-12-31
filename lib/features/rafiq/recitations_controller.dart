@@ -42,17 +42,6 @@ class RecitationItem {
     return RecitationItem(parts[0], surah);
   }
 
-  Future<void> setCatalogRepeat(CatalogRepeatMode mode) async {
-    await ensureLoaded();
-    catalogRepeat = mode;
-    if (mode == CatalogRepeatMode.one) {
-      await player.setLoopMode(LoopMode.one);
-    } else {
-      await player.setLoopMode(LoopMode.off);
-    }
-    await _persist();
-  }
-
   @override
   bool operator ==(Object other) =>
       other is RecitationItem &&
@@ -684,6 +673,15 @@ class RecitationsController extends ChangeNotifier {
     catalogFavorites.contains(id)
         ? catalogFavorites.remove(id)
         : catalogFavorites.add(id);
+    await _persist();
+  }
+
+  Future<void> setCatalogRepeat(CatalogRepeatMode mode) async {
+    await ensureLoaded();
+    catalogRepeat = mode;
+    await player.setLoopMode(
+      mode == CatalogRepeatMode.one ? LoopMode.one : LoopMode.off,
+    );
     await _persist();
   }
 

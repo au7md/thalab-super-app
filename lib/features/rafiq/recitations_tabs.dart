@@ -67,6 +67,7 @@ class MajlisTab extends StatelessWidget {
                     final item = majlisItemFor(session.edition, surah)!;
                     final recitation =
                         RecitationItem(session.edition, surah);
+                    final makkah = quran.getPlaceOfRevelation(surah) == 'Makkah';
                     return ListTile(
                       minLeadingWidth: 40,
                       leading: _surahBadge(context, surah),
@@ -79,19 +80,21 @@ class MajlisTab extends StatelessWidget {
                       ),
                       subtitle: Text(
                         _isArabic(context)
-                            ? '${quran.getVerseCount(surah)} آية · ${item.source}'
-                            : '${quran.getVerseCount(surah)} verses · ${item.source}',
+                            ? 'سورة $surah · ${quran.getVerseCount(surah)} آية · '
+                                  '${makkah ? 'مكية' : 'مدنية'} · ${item.source}'
+                            : 'Surah $surah · ${quran.getVerseCount(surah)} verses · '
+                                  '${makkah ? 'Makkah' : 'Madinah'} · ${item.source}',
                       ),
                       trailing: Wrap(
                         spacing: 0,
                         children: [
                           IconButton(
-                            tooltip: 'تشغيل',
+                            tooltip: _isArabic(context) ? 'تشغيل' : 'Play',
                             onPressed: () => onPlay(item),
                             icon: const Icon(Icons.play_arrow_rounded),
                           ),
                           IconButton(
-                            tooltip: 'تنزيل',
+                            tooltip: _isArabic(context) ? 'تنزيل' : 'Download',
                             onPressed: () => RecitationsController.instance
                                 .download(recitation),
                             icon: const Icon(Icons.download_rounded),
@@ -101,7 +104,7 @@ class MajlisTab extends StatelessWidget {
                             builder: (context, _) {
                               final c = RecitationsController.instance;
                               return IconButton(
-                                tooltip: 'مفضلة',
+                                tooltip: _isArabic(context) ? 'مفضلة' : 'Favorite',
                                 onPressed: () =>
                                     c.toggleCatalogFavorite(item.id),
                                 icon: Icon(

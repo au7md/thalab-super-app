@@ -9,6 +9,7 @@ class AudioCatalogItem {
   final String title;
   final String? titleEn;
   final String performer;
+  final String? performerEn;
   final AudioCatalogType type;
   final int? surah;
   final int? year;
@@ -28,6 +29,7 @@ class AudioCatalogItem {
     required this.title,
     this.titleEn,
     required this.performer,
+    this.performerEn,
     required this.type,
     this.surah,
     this.year,
@@ -43,7 +45,7 @@ class AudioCatalogItem {
     this.duration,
   });
 
-  String get reciter => performer;
+  String get reciter => performerEn ?? performer;
   String get sourceAndRights => '$source · رابط بثّ موثّق من الكتالوج';
 }
 
@@ -247,7 +249,9 @@ final List<AudioCatalogItem> kMajlisCatalog = List.unmodifiable([
       AudioCatalogItem(
         id: 'majlis:${session.id}:$surah',
         title: quranSurahNameAr(surah),
+        titleEn: quran.getSurahName(surah),
         performer: session.reciterAr,
+        performerEn: session.reciterEn,
         type: session.year == null
             ? AudioCatalogType.mujawwad
             : AudioCatalogType.rare,
@@ -314,6 +318,8 @@ List<AudioCatalogItem> searchAudioCatalog(String query) {
         (item) =>
             _searchText(item.title).contains(needle) ||
             _searchText(item.performer).contains(needle) ||
+            _searchText(item.performerEn ?? '').contains(needle) ||
+            _searchText(item.titleEn ?? '').contains(needle) ||
             _searchText(item.source).contains(needle) ||
             (item.year?.toString().contains(needle) ?? false) ||
             _searchText(item.occasion ?? '').contains(needle) ||
