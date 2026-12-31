@@ -172,11 +172,7 @@ const List<(String, String, RadioCategory)> _radioSeedRecords = [
   ),
   ('mahmoud_ali__albanna', 'محمود علي البنا', RadioCategory.quran),
   ('mohammad_refaat', 'محمد رفعت', RadioCategory.quran),
-  (
-    'mohammed_siddiq_alminshawi',
-    'محمد صديق المنشاوي',
-    RadioCategory.quran,
-  ),
+  ('mohammed_siddiq_alminshawi', 'محمد صديق المنشاوي', RadioCategory.quran),
   (
     'mohammed_siddiq_alminshawi_mojawwad',
     'محمد صديق المنشاوي مجود',
@@ -270,16 +266,18 @@ List<RadioStation> searchRadioStations(
   RadioCategory? category,
 }) {
   final normalized = normalizeRadioSearch(query);
-  return stations.where((station) {
-    if (category != null && station.category != category) return false;
-    if (normalized.isEmpty) return true;
-    final searchable = normalizeRadioSearch(
-      '${station.name} ${radioCategoryLabel(station.category, arabic: true)} '
-      '${radioCategoryLabel(station.category, arabic: false)} '
-      '${station.country} ${station.language}',
-    );
-    return searchable.contains(normalized);
-  }).toList(growable: false);
+  return stations
+      .where((station) {
+        if (category != null && station.category != category) return false;
+        if (normalized.isEmpty) return true;
+        final searchable = normalizeRadioSearch(
+          '${station.name} ${radioCategoryLabel(station.category, arabic: true)} '
+          '${radioCategoryLabel(station.category, arabic: false)} '
+          '${station.country} ${station.language}',
+        );
+        return searchable.contains(normalized);
+      })
+      .toList(growable: false);
 }
 
 RadioCategory classifyRadio(String name) {
@@ -318,7 +316,8 @@ String _apiText(Object? value) {
 List<RadioStation> decodeMp3QuranRadios(String body) {
   final decoded = jsonDecode(body);
   final records = switch (decoded) {
-    Map<String, dynamic> map when map['radios'] is List => map['radios'] as List,
+    Map<String, dynamic> map when map['radios'] is List =>
+      map['radios'] as List,
     List<dynamic> list => list,
     _ => const <dynamic>[],
   };
@@ -391,13 +390,9 @@ List<RadioStation> mergeRadioStations(
   return List<RadioStation>.unmodifiable(bySlug.values);
 }
 
-RadioNowNext radioNowNext(
-  Iterable<RadioProgram> programs,
-  DateTime localTime,
-) {
-  final now = (localTime.weekday - 1) * 1440 +
-      localTime.hour * 60 +
-      localTime.minute;
+RadioNowNext radioNowNext(Iterable<RadioProgram> programs, DateTime localTime) {
+  final now =
+      (localTime.weekday - 1) * 1440 + localTime.hour * 60 + localTime.minute;
   final occurrences = <(RadioProgram, int, int)>[];
   for (final program in programs) {
     if (program.weekday < 1 ||
@@ -410,7 +405,8 @@ RadioNowNext radioNowNext(
       continue;
     }
     final start = (program.weekday - 1) * 1440 + program.startMinute;
-    final end = (program.weekday - 1) * 1440 +
+    final end =
+        (program.weekday - 1) * 1440 +
         program.endMinute +
         (program.endMinute <= program.startMinute ? 1440 : 0);
     for (final weekOffset in [-10080, 0, 10080]) {
@@ -418,72 +414,76 @@ RadioNowNext radioNowNext(
     }
   }
   occurrences.sort((a, b) => a.$2.compareTo(b.$2));
-  final active = occurrences.where((entry) => now >= entry.$2 && now < entry.$3);
+  final active = occurrences.where(
+    (entry) => now >= entry.$2 && now < entry.$3,
+  );
   final current = active.isEmpty ? null : active.first.$1;
-  final next = occurrences
-      .where((entry) => entry.$2 > now)
-      .firstOrNull
-      ?.$1;
+  final next = occurrences.where((entry) => entry.$2 > now).firstOrNull?.$1;
   return RadioNowNext(now: current, next: next);
 }
 
 List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
   final all = stations.toList(growable: false);
-  final definitions = <(String, String, String, String, String, Set<RadioCategory>)>[
-    (
-      'fajr',
-      'باقة الفجر',
-      'Fajr bundle',
-      'تلاوات قرآنية للبداية الهادئة لليوم.',
-      'Quran recitations for a calm start to the day.',
-      {RadioCategory.quran, RadioCategory.haramain},
-    ),
-    (
-      'ramadan',
-      'باقة رمضان',
-      'Ramadan bundle',
-      'محطات قرآنية وأذكار للاستماع في رمضان.',
-      'Quran and remembrance stations for Ramadan.',
-      {RadioCategory.quran, RadioCategory.adhkar, RadioCategory.haramain},
-    ),
-    (
-      'adhkar-ruqya',
-      'باقة الأذكار والرقية',
-      'Adhkar & ruqya bundle',
-      'محطات الأذكار والرقية المتاحة في الكتالوج.',
-      'Available remembrance and ruqya stations.',
-      {RadioCategory.adhkar},
-    ),
-    (
-      'calm-recitation',
-      'باقة التلاوات الخاشعة',
-      'Reflective recitations bundle',
-      'محطات القرآن المتاحة للاستماع.',
-      'Available Quran stations for listening.',
-      {RadioCategory.quran},
-    ),
-    (
-      'lessons',
-      'باقة الدروس',
-      'Lessons bundle',
-      'الدروس والفتاوى المتاحة في الكتالوج.',
-      'Available lessons and fatwa stations.',
-      {RadioCategory.lessons},
-    ),
-  ];
-  return definitions.map((definition) {
-    final members = all
-        .where((station) => definition.$6.contains(station.category))
-        .toList(growable: false);
-    return RadioBundle(
-      id: definition.$1,
-      nameAr: definition.$2,
-      nameEn: definition.$3,
-      descriptionAr: definition.$4,
-      descriptionEn: definition.$5,
-      stationIds: members.map((station) => station.id).toList(growable: false),
-      featuredStationId: members.isEmpty ? null : members.first.id,
-      artworkKey: 'bundle-${definition.$1}',
-    );
-  }).toList(growable: false);
+  final definitions =
+      <(String, String, String, String, String, Set<RadioCategory>)>[
+        (
+          'fajr',
+          'باقة الفجر',
+          'Fajr bundle',
+          'تلاوات قرآنية للبداية الهادئة لليوم.',
+          'Quran recitations for a calm start to the day.',
+          {RadioCategory.quran, RadioCategory.haramain},
+        ),
+        (
+          'ramadan',
+          'باقة رمضان',
+          'Ramadan bundle',
+          'محطات قرآنية وأذكار للاستماع في رمضان.',
+          'Quran and remembrance stations for Ramadan.',
+          {RadioCategory.quran, RadioCategory.adhkar, RadioCategory.haramain},
+        ),
+        (
+          'adhkar-ruqya',
+          'باقة الأذكار والرقية',
+          'Adhkar & ruqya bundle',
+          'محطات الأذكار والرقية المتاحة في الكتالوج.',
+          'Available remembrance and ruqya stations.',
+          {RadioCategory.adhkar},
+        ),
+        (
+          'calm-recitation',
+          'باقة التلاوات الخاشعة',
+          'Reflective recitations bundle',
+          'محطات القرآن المتاحة للاستماع.',
+          'Available Quran stations for listening.',
+          {RadioCategory.quran},
+        ),
+        (
+          'lessons',
+          'باقة الدروس',
+          'Lessons bundle',
+          'الدروس والفتاوى المتاحة في الكتالوج.',
+          'Available lessons and fatwa stations.',
+          {RadioCategory.lessons},
+        ),
+      ];
+  return definitions
+      .map((definition) {
+        final members = all
+            .where((station) => definition.$6.contains(station.category))
+            .toList(growable: false);
+        return RadioBundle(
+          id: definition.$1,
+          nameAr: definition.$2,
+          nameEn: definition.$3,
+          descriptionAr: definition.$4,
+          descriptionEn: definition.$5,
+          stationIds: members
+              .map((station) => station.id)
+              .toList(growable: false),
+          featuredStationId: members.isEmpty ? null : members.first.id,
+          artworkKey: 'bundle-${definition.$1}',
+        );
+      })
+      .toList(growable: false);
 }

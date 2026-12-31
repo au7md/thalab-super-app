@@ -9,7 +9,6 @@ import 'package:share_plus/share_plus.dart';
 import '../../core/audio_playback_coordinator.dart';
 import '../../core/design/thalab_design.dart';
 import '../music/audio_channel_hub.dart';
-import 'quran_audio_data.dart';
 import 'religious_radio_data.dart';
 import 'religious_radio_library.dart';
 
@@ -26,6 +25,15 @@ class ReligiousRadioPlayer extends StatefulWidget {
   final RadioStation station;
   final List<RadioStation> stations;
   final bool autoplay;
+
+  static ValueListenable<int> get playbackRevision =>
+      _ReligiousRadioPlayerState.playbackRevision;
+  static RadioStation? get currentStation =>
+      _ReligiousRadioPlayerState.currentStation;
+  static bool isPlayingStation(RadioStation station) =>
+      _ReligiousRadioPlayerState.isPlayingStation(station);
+  static Future<void> toggleStation(RadioStation station) =>
+      _ReligiousRadioPlayerState.toggleStation(station);
 
   @override
   State<ReligiousRadioPlayer> createState() => _ReligiousRadioPlayerState();
@@ -76,15 +84,14 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
     _hub.mediaActions.listen(_onMediaAction);
     _player.playerStateStream.listen((state) {
       playbackRevision.value++;
-      _loading = state.processingState == ProcessingState.loading ||
+      _loading =
+          state.processingState == ProcessingState.loading ||
           state.processingState == ProcessingState.buffering;
       if (state.playing &&
           _current != null &&
           _recordedStationId != _current!.id) {
         _recordedStationId = _current!.id;
-        unawaited(
-          ReligiousRadioLibrary.instance.recordPlayed(_current!),
-        );
+        unawaited(ReligiousRadioLibrary.instance.recordPlayed(_current!));
       }
       if (state.processingState == ProcessingState.completed) {
         unawaited(_player.pause());
@@ -131,9 +138,7 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
       return;
     }
     try {
-      if (changedStation ||
-          _sourceStationId != station.id ||
-          retrying) {
+      if (changedStation || _sourceStationId != station.id || retrying) {
         await _setSource(station, intent);
       }
       if (intent != _playIntent ||
@@ -326,9 +331,8 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
         Text(
           station.name,
           textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            fontWeight: FontWeight.w900,
-          ),
+          style: Theme.of(context).textTheme.headlineSmall
+              ?.copyWith(fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 6),
         Text(
@@ -367,9 +371,8 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
               height: 72,
               child: IconButton.filled(
                 tooltip: _playing ? copy.pause : copy.play,
-                onPressed: () => unawaited(
-                  _playing ? _pause() : _play(station),
-                ),
+                onPressed: () =>
+                    unawaited(_playing ? _pause() : _play(station)),
                 icon: _loading
                     ? const SizedBox(
                         width: 26,
@@ -377,7 +380,9 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
                         child: CircularProgressIndicator(strokeWidth: 2),
                       )
                     : Icon(
-                        _playing ? Icons.pause_rounded : Icons.play_arrow_rounded,
+                        _playing
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
                         size: 36,
                       ),
               ),
@@ -424,9 +429,8 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
             ),
             IconButton(
               tooltip: copy.share,
-              onPressed: () => Share.share(
-                '${station.name}\n${station.streamUrl}',
-              ),
+              onPressed: () =>
+                  Share.share('${station.name}\n${station.streamUrl}'),
               icon: const Icon(Icons.share_outlined),
             ),
           ],
@@ -465,9 +469,8 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
             Expanded(
               child: Text(
                 station.name,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w900,
-                ),
+                style: Theme.of(context).textTheme.titleLarge
+                    ?.copyWith(fontWeight: FontWeight.w900),
               ),
             ),
           ],
@@ -511,15 +514,18 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
           const SizedBox(height: 10),
           Text(
             copy.similarStations,
-            style: Theme.of(context).textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w800,
-            ),
+            style: Theme.of(context).textTheme.titleMedium
+                ?.copyWith(fontWeight: FontWeight.w800),
           ),
           for (final other in similar)
             ListTile(
               contentPadding: EdgeInsets.zero,
               leading: RadioArtwork(station: other, size: 48),
-              title: Text(other.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+              title: Text(
+                other.name,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               trailing: const Icon(Icons.play_arrow_rounded),
               onTap: () {
                 setState(() {
@@ -586,9 +592,8 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
     var opened = false;
     try {
       opened =
-          await const MethodChannel(
-            'com.au7md.thalab_app/audio_studio',
-          ).invokeMethod<bool>('openUserConfirmedUrl', {'url': url}) ??
+          await const MethodChannel('com.au7md.thalab_app/audio_studio')
+              .invokeMethod<bool>('openUserConfirmedUrl', {'url': url}) ??
           false;
     } catch (_) {
       opened = false;
@@ -623,16 +628,9 @@ class RadioArtwork extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final normalizedName = normalizeRadioSearch(station?.name ?? '');
-    final reciter = kQuranReciters.where((item) {
-      final name = normalizeRadioSearch('${item.nameAr} ${item.nameEn}');
-      return station != null &&
-          item.photoAsset != null &&
-          name.split(' ').where((part) => part.length > 3).any(
-            normalizedName.contains,
-          );
-    }).firstOrNull;
-    if (reciter?.photoAsset case final asset?) {
+    final slug = station == null ? null : radioStationSlug(station!);
+    final asset = slug == null ? null : _radioArtworkAssets[slug];
+    if (asset != null) {
       return ClipRRect(
         borderRadius: BorderRadius.circular(size * .24),
         child: Image.asset(
@@ -696,6 +694,17 @@ class RadioArtwork extends StatelessWidget {
   }
 }
 
+const _radioArtworkAssets = <String, String>{
+  'mishary_alafasi': 'assets/images/reciters/alafasy.jpg',
+  'maher_almuaiqly': 'assets/images/reciters/muaiqly.jpg',
+  'mahmoud_khalil_alhussary': 'assets/images/reciters/husary.jpg',
+  'abdulbasit_abdulsamad': 'assets/images/reciters/abdulbasit.jpg',
+  'abdulrahman_alsudaes': 'assets/images/reciters/sudais.jpg',
+  'yasser_aldosari': 'assets/images/reciters/dosari.jpg',
+  'nasser_alqatami': 'assets/images/reciters/qatami.jpg',
+  'saad_alghamdi': 'assets/images/reciters/ghamdi.jpg',
+};
+
 class _LiveDot extends StatefulWidget {
   const _LiveDot();
 
@@ -719,11 +728,7 @@ class _LiveDotState extends State<_LiveDot>
   @override
   Widget build(BuildContext context) => FadeTransition(
     opacity: Tween<double>(begin: .35, end: 1).animate(_pulse),
-    child: const Icon(
-      Icons.circle,
-      size: 10,
-      color: ThalabPalette.ember,
-    ),
+    child: const Icon(Icons.circle, size: 10, color: ThalabPalette.ember),
   );
 }
 
@@ -752,9 +757,8 @@ class _RadioCopy {
 
   final bool arabic;
   String get playerTitle => arabic ? 'مشغل الإذاعة' : 'Radio player';
-  String country(String value) => value == 'غير محدد' && !arabic
-      ? 'Unspecified'
-      : value;
+  String country(String value) =>
+      value == 'غير محدد' && !arabic ? 'Unspecified' : value;
   String language(String value) =>
       value == 'العربية' && !arabic ? 'Arabic' : value;
   String stationDescription(RadioStation station) =>
@@ -763,10 +767,12 @@ class _RadioCopy {
       : station.description;
   String get guideMode => arabic ? 'دليل المحطة' : 'Station guide';
   String get live => arabic ? 'مباشر' : 'LIVE';
-  String get streamError =>
-      arabic ? 'تعذر الاتصال بالبث. تحقق من الشبكة وحاول مجددًا.' : 'The stream could not be reached. Check your connection and retry.';
+  String get streamError => arabic
+      ? 'تعذر الاتصال بالبث. تحقق من الشبكة وحاول مجددًا.'
+      : 'The stream could not be reached. Check your connection and retry.';
   String get retry => arabic ? 'إعادة المحاولة' : 'Retry';
-  String get buffering => arabic ? 'جارٍ الاتصال بالبث…' : 'Connecting to the stream…';
+  String get buffering =>
+      arabic ? 'جارٍ الاتصال بالبث…' : 'Connecting to the stream…';
   String get previous => arabic ? 'المحطة السابقة' : 'Previous station';
   String get next => arabic ? 'المحطة التالية' : 'Next station';
   String get pause => arabic ? 'إيقاف مؤقت' : 'Pause';
@@ -775,18 +781,19 @@ class _RadioCopy {
   String get sleepTimer => arabic ? 'مؤقت النوم' : 'Sleep timer';
   String get share => arabic ? 'مشاركة' : 'Share';
   String get about => arabic ? 'عن المحطة' : 'About';
-  String get details => arabic ? 'التصنيف والبلد واللغة' : 'Category, country & language';
+  String get details =>
+      arabic ? 'التصنيف والبلد واللغة' : 'Category, country & language';
   String get today => arabic ? 'جدول اليوم' : "Today's schedule";
-  String get continuousBroadcast =>
-      arabic ? 'بث متواصل — لا يتوفر جدول منشور.' : 'Continuous broadcast — no published schedule is available.';
+  String get continuousBroadcast => arabic
+      ? 'بث متواصل — لا يتوفر جدول منشور.'
+      : 'Continuous broadcast — no published schedule is available.';
   String get sourceRights => arabic ? 'المصدر والحقوق' : 'Source & rights';
   String get source => arabic ? 'المصدر' : 'Source';
   String get rights => arabic ? 'بيان الحقوق' : 'Rights statement';
   String get similarStations => arabic ? 'محطات مشابهة' : 'Similar stations';
   String get now => arabic ? 'الآن' : 'Now';
   String get cancelTimer => arabic ? 'إلغاء المؤقت' : 'Cancel timer';
-  String sleepMinutes(int value) =>
-      arabic ? '$value دقيقة' : '$value minutes';
+  String sleepMinutes(int value) => arabic ? '$value دقيقة' : '$value minutes';
   String sleepRemaining(int seconds) => arabic
       ? 'يتوقف التشغيل بعد ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'
       : 'Playback stops in ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';

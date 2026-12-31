@@ -29,11 +29,7 @@ void main() {
       expect(searchRadioStations([station], 'quran').single, station);
       expect(searchRadioStations([station], 'مِصر').single, station);
       expect(
-        searchRadioStations(
-          [station],
-          '',
-          category: RadioCategory.adhkar,
-        ),
+        searchRadioStations([station], '', category: RadioCategory.adhkar),
         isEmpty,
       );
     });
@@ -55,10 +51,7 @@ void main() {
       expect(stations.single.language, isNotEmpty);
       expect(stations.single.description, isNotEmpty);
       expect(stations.single.sourceName, isNotEmpty);
-      expect(
-        Uri.parse(stations.single.streamUrl).scheme,
-        'https',
-      );
+      expect(Uri.parse(stations.single.streamUrl).scheme, 'https');
       expect(
         isAllowedRadioStreamUrl(Uri.parse(stations.single.streamUrl)),
         isTrue,
@@ -83,9 +76,7 @@ void main() {
         isFalse,
       );
       expect(
-        radioSlugFromUri(
-          Uri.parse('https://backup.qurango.net/radio/test/'),
-        ),
+        radioSlugFromUri(Uri.parse('https://backup.qurango.net/radio/test/')),
         'test',
       );
       expect(
@@ -101,15 +92,11 @@ void main() {
         isNull,
       );
       expect(
-        radioSlugFromUri(
-          Uri.parse('https://backup.qurango.net/radio//test'),
-        ),
+        radioSlugFromUri(Uri.parse('https://backup.qurango.net/radio//test')),
         isNull,
       );
       expect(
-        radioSlugFromUri(
-          Uri.parse('https://backup.qurango.net/radio/test//'),
-        ),
+        radioSlugFromUri(Uri.parse('https://backup.qurango.net/radio/test//')),
         isNull,
       );
     });
@@ -230,23 +217,21 @@ void main() {
         endMinute: 23 * 60,
         sourceUrl: 'https://example.com/schedule',
       );
-      final now = radioNowNext(
-        [morning, evening, sunday],
-        DateTime(2026, 12, 28, 1, 30),
-      );
+      final now = radioNowNext([
+        morning,
+        evening,
+        sunday,
+      ], DateTime(2026, 12, 28, 1, 30));
       expect(now.now?.title, 'Morning');
       expect(now.next?.title, 'Evening');
 
-      final overnight = radioNowNext(
-        [evening],
-        DateTime(2026, 12, 29, 0, 15),
-      );
+      final overnight = radioNowNext([evening], DateTime(2026, 12, 29, 0, 15));
       expect(overnight.now?.title, 'Evening');
 
-      final wrap = radioNowNext(
-        [sunday, morning],
-        DateTime(2026, 12, 28, 0, 15),
-      );
+      final wrap = radioNowNext([
+        sunday,
+        morning,
+      ], DateTime(2026, 12, 28, 0, 15));
       expect(wrap.now, isNull);
       expect(wrap.next?.title, 'Morning');
     });
@@ -264,10 +249,9 @@ void main() {
         );
         expect(bundle.artworkKey, isNotEmpty);
       }
-      expect(
-        bundles.singleWhere((bundle) => bundle.id == 'fajr').stationIds,
-        [station.id],
-      );
+      expect(bundles.singleWhere((bundle) => bundle.id == 'fajr').stationIds, [
+        station.id,
+      ]);
     });
 
     test('every bundle has offline seed members', () {
@@ -275,29 +259,32 @@ void main() {
       expect(bundles, hasLength(5));
       expect(bundles.every((bundle) => bundle.stationIds.isNotEmpty), isTrue);
       expect(
-        bundles.every((bundle) =>
-            bundle.featuredStationId != null &&
-            bundle.stationIds.contains(bundle.featuredStationId)),
+        bundles.every(
+          (bundle) =>
+              bundle.featuredStationId != null &&
+              bundle.stationIds.contains(bundle.featuredStationId),
+        ),
         isTrue,
       );
     });
 
-    test('favorites and recent stations are persisted in preferences', () async {
-      SharedPreferences.setMockInitialValues({});
-      final library = ReligiousRadioLibrary.instance;
-      await library.toggleFavorite(station);
-      await library.recordPlayed(station);
-      final prefs = await SharedPreferences.getInstance();
-      expect(
-        prefs.getStringList(ReligiousRadioLibrary.favoritesKey),
-        [station.id],
-      );
-      expect(
-        prefs.getStringList(ReligiousRadioLibrary.recentKey),
-        [station.id],
-      );
-      await library.removeFavorite(station);
-      await library.removeRecent(station);
-    });
+    test(
+      'favorites and recent stations are persisted in preferences',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final library = ReligiousRadioLibrary.instance;
+        await library.toggleFavorite(station);
+        await library.recordPlayed(station);
+        final prefs = await SharedPreferences.getInstance();
+        expect(prefs.getStringList(ReligiousRadioLibrary.favoritesKey), [
+          station.id,
+        ]);
+        expect(prefs.getStringList(ReligiousRadioLibrary.recentKey), [
+          station.id,
+        ]);
+        await library.removeFavorite(station);
+        await library.removeRecent(station);
+      },
+    );
   });
 }

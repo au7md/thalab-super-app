@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/features/rafiq/religious_radio_data.dart';
@@ -34,10 +35,9 @@ void main() {
     await _pumpRadio(tester);
 
     final tabTexts = tester
-        .widgetList<Text>(find.descendant(
-          of: find.byType(TabBar),
-          matching: find.byType(Text),
-        ))
+        .widgetList<Text>(
+          find.descendant(of: find.byType(TabBar), matching: find.byType(Text)),
+        )
         .map((text) => text.data)
         .toList();
     expect(tabTexts, ['المحطات', 'الجدول', 'الباقات', 'المحفوظة']);
@@ -98,10 +98,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
-        home: ReligiousRadioPlayer(
-          station: _station,
-          stations: [_station],
-        ),
+        home: ReligiousRadioPlayer(station: _station, stations: [_station]),
       ),
     );
     await _pumpRadio(tester);

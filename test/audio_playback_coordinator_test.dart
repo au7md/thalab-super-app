@@ -196,10 +196,7 @@ void main() {
     test('تذكير الإذاعة لا يحفظ فشل جدولة الإشعار', () {
       final schedule = read('lib/core/rafiq_notifications_schedule.dart');
       final library = read('lib/features/rafiq/religious_radio_library.dart');
-      expect(
-        schedule,
-        contains('Future<bool> scheduleRadioProgramReminder('),
-      );
+      expect(schedule, contains('Future<bool> scheduleRadioProgramReminder('));
       expect(library, contains('if (!scheduled)'));
       expect(library, contains('savedProgramReminders.remove(key)'));
     });

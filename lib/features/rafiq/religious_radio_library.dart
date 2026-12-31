@@ -9,7 +9,8 @@ import '../../core/rafiq_notifications_service.dart';
 import 'religious_radio_data.dart';
 
 class ReligiousRadioCatalog {
-  ReligiousRadioCatalog({HttpClient? client}) : _client = client ?? HttpClient();
+  ReligiousRadioCatalog({HttpClient? client})
+    : _client = client ?? HttpClient();
 
   final HttpClient _client;
 
@@ -18,9 +19,7 @@ class ReligiousRadioCatalog {
         .getUrl(Uri.parse(radioCatalogEndpoint))
         .timeout(const Duration(seconds: 15));
     request.headers.set(HttpHeaders.acceptHeader, 'application/json');
-    final response = await request.close().timeout(
-      const Duration(seconds: 15),
-    );
+    final response = await request.close().timeout(const Duration(seconds: 15));
     if (response.statusCode != HttpStatus.ok) {
       await response.drain<void>();
       throw HttpException('Radio catalog HTTP ${response.statusCode}');
@@ -196,14 +195,14 @@ class ReligiousRadioLibrary extends ChangeNotifier {
       savedProgramReminders.add(key);
       final scheduled = await RafiqNotificationsService.instance
           .scheduleRadioProgramReminder(
-        id: id,
-        title: notificationTitle,
-        body: notificationBody,
-        channelName: notificationChannel,
-        weekday: program.weekday,
-        hour: program.startMinute ~/ 60,
-        minute: program.startMinute % 60,
-      );
+            id: id,
+            title: notificationTitle,
+            body: notificationBody,
+            channelName: notificationChannel,
+            weekday: program.weekday,
+            hour: program.startMinute ~/ 60,
+            minute: program.startMinute % 60,
+          );
       if (!scheduled) {
         savedProgramReminders.remove(key);
         notifyListeners();
