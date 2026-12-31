@@ -89,6 +89,23 @@ void main() {
     ThemeController.instance.mode.value = ThemeMode.light;
   });
 
+  testWidgets('مفتاحا اللغة والوضع متساويان في السطوعين', (t) async {
+    await _pump(t, _onboarding());
+    final toggleButtons = find.byWidgetPredicate(
+      (widget) =>
+          widget is SizedBox && widget.width == 88 && widget.height == 40,
+    );
+    expect(toggleButtons, findsNWidgets(2));
+    expect(t.getSize(toggleButtons.first), const Size(88, 40));
+    expect(t.getSize(toggleButtons.last), const Size(88, 40));
+
+    await t.pumpWidget(_app(_onboarding(), dark: true));
+    await t.pumpAndSettle();
+    expect(toggleButtons, findsNWidgets(2));
+    expect(t.getSize(toggleButtons.first), const Size(88, 40));
+    expect(t.getSize(toggleButtons.last), const Size(88, 40));
+  });
+
   group('منطق الخطوات والحفظ', () {
     test('الخطوات محصورة والتخطي إلا في الأخيرة', () {
       expect(OnboardingState.pageCount, 4);

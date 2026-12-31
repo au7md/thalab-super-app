@@ -581,13 +581,13 @@ class RafiqNotificationsService {
   }
 
   /// نطاق معرّفات أفق التذكيرات اليومية (ADH-09): 1100–1323،
-  /// سبع خانات (استيقاظ/صباح/مساء/نوم/ورد/ذكر يومي/رفيقي)
+  /// ست خانات (استيقاظ/صباح/مساء/نوم/ورد/ذكر يومي)
   /// بخطوة 32 يومًا لكل خانة، والأفق الفعلي 14 يومًا. خارج كل
   /// النطاقات القائمة (صلوات 100–499، ثابتة 501–511، مناسبات
   /// 700–999، كبسولات 2700–2899).
   static const int dailyReminderIdBase = 1100;
   static const int dailyReminderSlotStride = 32;
-  static const int dailyReminderSlotCount = 7;
+  static const int dailyReminderSlotCount = 6;
 
   /// معرّف موعد [dayIndex] من أفق التذكير اليومي ذي الخانة
   /// [slot] (ترتيب الخانات في مزامنة التذكيرات اليومية).

@@ -32,8 +32,9 @@ void main() {
         .readAsStringSync();
     for (final source in [sync, load]) {
       expect(source, contains("getBool('notif_daily_dhikr') ?? false"));
-      expect(source, contains("getBool('notif_rafiqi_daily') ?? false"));
+      expect(source, isNot(contains("getBool('notif_rafiqi_daily')")));
     }
+    expect(sync, contains("prefs.remove('notif_rafiqi_daily')"));
   });
   appearanceAndAlarmContracts();
   defaultsBehaviorContracts();
@@ -104,7 +105,7 @@ void defaultsBehaviorContracts() {
   test('تحديث من 1.2.0 باختيارات محفوظة: لا شيء يتغير', () async {
     // اختيارات صريحة من النسخة المنشورة: عفاسي للظهر، تنبيه
     // نظام للعشاء، قبل/بعد مضبوطان، منبّه قبل فجر بصوت آخر
-    // و30 دقيقة ومقفول، رفيقي/ذكر مفعّلان صراحة.
+    // و30 دقيقة ومقفول وذكر يومي مفعّل صراحة.
     SharedPreferences.setMockInitialValues({
       'prayer_muezzin_dhuhr': 'catalog_afasy',
       'prayer_muezzin_isha': 'default',
@@ -115,7 +116,6 @@ void defaultsBehaviorContracts() {
       'fajr_pre_sound': 'fajr_pre_ajybwa_daei_allah',
       'fajr_pre_minutes': 30,
       'notif_daily_dhikr': true,
-      'notif_rafiqi_daily': true,
     });
     final prefs = await SharedPreferences.getInstance();
     // هجرة المؤذنين لا تمس اختيارًا جائزًا لفرضه ولا تنبيه النظام.
@@ -130,7 +130,6 @@ void defaultsBehaviorContracts() {
     expect(fajrPre.sound, 'fajr_pre_ajybwa_daei_allah');
     expect(fajrPre.minutesBefore, 30);
     expect(prefs.getBool('notif_daily_dhikr'), isTrue);
-    expect(prefs.getBool('notif_rafiqi_daily'), isTrue);
   });
 
   test('تحديث بلا اختيارات: الافتراضيات الجديدة وحدها تسري', () async {
@@ -142,7 +141,6 @@ void defaultsBehaviorContracts() {
     SharedPreferences.setMockInitialValues({});
     final prefs = await SharedPreferences.getInstance();
     expect(prefs.getBool('notif_daily_dhikr'), isNull);
-    expect(prefs.getBool('notif_rafiqi_daily'), isNull);
     final sync = File('lib/core/rafiq_notifications_sync.dart')
         .readAsStringSync();
     expect(sync, contains('await _plugin.cancelAll();'));

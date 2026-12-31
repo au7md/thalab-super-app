@@ -604,6 +604,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         children: [
           TextField(
             controller: _nameCtrl,
+            minLines: 1,
+            maxLines: 2,
             textInputAction: TextInputAction.next,
             onChanged: (_) {
               _markDirty();
@@ -953,8 +955,6 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                             children: [
                               Text(
                                 _displayName,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
                                 style: const TextStyle(
                                   fontSize: 23,
                                   fontWeight: FontWeight.w900,

@@ -35,7 +35,6 @@ import 'prayer_times_ui.dart';
 import 'ramadan_mode_screen.dart';
 import 'adhkar_hub_screen.dart';
 import 'notifications_hub_screen.dart';
-import 'rafiqi_screen.dart';
 import 'sadaqah_screen.dart';
 import 'recitations_controller.dart';
 import 'recitations_screen.dart';

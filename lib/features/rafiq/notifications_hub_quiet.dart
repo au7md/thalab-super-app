@@ -266,7 +266,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
       children: [
         // «تنبيهات أخرى» أعلى التبويب لا أسفله، وتذكير رمضان
         // هنا مكانه (نُقل من تبويب الأذكار) مع الهجري وهدف
-        // السبحة ورفيقي اليومي في بطاقة واحدة.
+        // السبحة في بطاقة واحدة.
         _sectionTitle(l10n.notifOtherSection, ''),
         _groupedCard([
           _reminderTile(
@@ -303,28 +303,6 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               setState(() => _tasbihGoalNotif = v);
               _save('notif_tasbih_goal', v);
             },
-          ),
-          _reminderTile(
-            l10n: l10n,
-            title: l10n.notifRafiqiDaily,
-            subtitle: l10n.notifRafiqiDailySub,
-            icon: Icons.eco_rounded,
-            value: _rafiqiDaily,
-            timeLabel: _timeLabel(l10n, _rafiqiH, _rafiqiM),
-            onChanged: (v) {
-              setState(() => _rafiqiDaily = v);
-              _save('notif_rafiqi_daily', v);
-            },
-            onTimeTap: () => _pickTime(
-              'notif_rafiqi_hour',
-              'notif_rafiqi_min',
-              _rafiqiH,
-              _rafiqiM,
-              (h, m) {
-                _rafiqiH = h;
-                _rafiqiM = m;
-              },
-            ),
           ),
         ]),
         _sectionTitle(l10n.notifQuietSection, l10n.notifQuietSub),

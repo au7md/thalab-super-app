@@ -12,6 +12,7 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/rafiq/rafiq_tab.dart';
+import 'package:thalab_app/features/rafiq/recitations_screen.dart';
 
 import 'support/screen_harness.dart';
 
@@ -86,10 +87,11 @@ void main() {
       'القبلة',
       'التقويم',
       'رمضان',
-      'رفيقي',
+      'إذاعة القرآن الكريم',
     ]) {
       expect(find.text(title), findsWidgets, reason: title);
     }
+    expect(find.text('رفيقي'), findsNothing);
     // لا أبواب/بطاقات محذوفة على الرئيسية.
     for (final gone in [
       'آياتي',
@@ -113,6 +115,21 @@ void main() {
     expect(find.bySemanticsLabel('ابحث في رفيق'), findsOneWidget);
     expect(find.bySemanticsLabel('مركز الإشعارات'), findsOneWidget);
     expect(find.bySemanticsLabel('الإشعارات والأذان'), findsNothing);
+    for (final icon in [
+      Icons.search_rounded,
+      Icons.notifications_none_rounded,
+    ]) {
+      final iconFinder = find.byIcon(icon);
+      expect(t.widget<Icon>(iconFinder).size, 18);
+      final target = find.ancestor(
+        of: iconFinder,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is SizedBox && widget.width == 48 && widget.height == 48,
+        ),
+      );
+      expect(t.getSize(target.first), const Size(48, 48));
+    }
     semantics.dispose();
     await unmountScreen(t);
   });
@@ -164,20 +181,20 @@ void main() {
     // نفس الارتفاع، بلا مساحة زيادة فوق الأركان.
     expect((fox.dy - bell.dy).abs(), lessThan(2));
     expect((search.dy - fox.dy).abs(), lessThan(2));
-    // المحتوى أطول من الشاشة عمدًا: رفيقي وصدقة جارية جنب
+    // المحتوى أطول من الشاشة عمدًا: إذاعة القرآن وصدقة جارية جنب
     // بعض تحت، ويظهران بالتمرير بلا قصّ من الجنب، وبطاقة
     // «وردك اليوم» محذوفة نهائيًا.
     expect(t.getTopLeft(find.text('صدقة جارية')).dy, greaterThan(800));
     await t.drag(find.byType(ListView), const Offset(0, -900));
     await t.pump(const Duration(milliseconds: 600));
     expect(t.takeException(), isNull);
-    expect(find.text('رفيقي'), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
     expect(find.text('صدقة جارية'), findsOneWidget);
     expect(find.text('وردك اليوم'), findsNothing);
     // جنب بعض فعلًا: نفس الارتفاع تقريبًا.
-    final rafiqiY = t.getTopLeft(find.text('رفيقي')).dy;
+    final radioY = t.getTopLeft(find.text('إذاعة القرآن الكريم')).dy;
     final sadaqahY = t.getTopLeft(find.text('صدقة جارية')).dy;
-    expect((rafiqiY - sadaqahY).abs(), lessThan(2));
+    expect((radioY - sadaqahY).abs(), lessThan(2));
     await unmountScreen(t);
   });
 
@@ -189,6 +206,18 @@ void main() {
     expect(find.text('Mushaf'), findsWidgets);
     expect(find.text('Ramadan'), findsOneWidget);
     expect(find.text('My verses'), findsNothing);
+    await unmountScreen(t);
+  });
+
+  testWidgets('بطاقة إذاعة القرآن تفتح مشغل التلاوات الحالي', (t) async {
+    await _pump(t);
+    final radio = find.text('إذاعة القرآن الكريم');
+    await t.ensureVisible(radio);
+    await t.tap(radio);
+    await t.pump(const Duration(milliseconds: 500));
+
+    expect(find.byType(RecitationsScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
     await unmountScreen(t);
   });
 }

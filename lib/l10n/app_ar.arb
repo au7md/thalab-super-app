@@ -3113,7 +3113,6 @@
   "adhkarCatQuraniTitle": "أدعية قرآنية",
   "adhkarCatQuraniSubtitle": "من دعاء الأنبياء في القرآن",
   "adhkarDiverseTitle": "أذكار متنوعة",
-  "adhkarDiverseNewBadge": "جديد",
   "adhkarDiverseSubtitle": "أبواب من روح «حصن المسلم» بأسلوب التطبيق، وكل ذكر موثّق بمصدره",
   "adhkarDiverseCount": "{count, plural, =1{{count} ذكر} other{{count} أذكار}}",
   "@adhkarDiverseCount": {
@@ -4382,7 +4381,7 @@
   "rafiqHomeNowTime": "الآن وقتها",
   "rafiqHomeQuickTasbih": "سبحة سريعة",
   "rafiqHomeTileRafiqi": "رفيقي",
-  "rafiqHomeRafiqiValue": "يومك في مكان واحد",
+  "rafiqHomeQuranRadioTitle": "إذاعة القرآن الكريم",
   "rafiqHomeUntilAdhan": "حتى أذان {name} • {time}",
   "@rafiqHomeUntilAdhan": {
     "placeholders": {
@@ -4483,8 +4482,6 @@
       }
     }
   },
-  "notifRafiqiDaily": "رفيقي اليومي",
-  "notifRafiqiDailySub": "رسالة صباحية هادئة",
   "notifQuietHours": "ساعات الهدوء",
   "notifQuietSub": "الأذان مستثنى دائمًا",
   "notifQuietLongWindowWarning": "بهذا البدء يمتد الهدوء حتى الفجر فيغطي معظم اليوم، وتُكتم التنبيهات غير الأذانية كلها تقريبًا",
@@ -4852,15 +4849,6 @@
     }
   },
   "notifDailyDhikrBody": "ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.",
-  "notifRafiqiTitle": "رفيقي اليومي{name}",
-  "@notifRafiqiTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifRafiqiBody": "صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.",
   "notifRamadanSuhoorTitle": "وقت السحور{name}",
   "@notifRamadanSuhoorTitle": {
     "placeholders": {

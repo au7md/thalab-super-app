@@ -2158,7 +2158,6 @@
   "adhkarCatQuraniTitle": "Quranic duas",
   "adhkarCatQuraniSubtitle": "From the duas of the prophets in the Quran",
   "adhkarDiverseTitle": "Diverse adhkar",
-  "adhkarDiverseNewBadge": "New",
   "adhkarDiverseSubtitle": "Doors in the spirit of Hisn al-Muslim, in the app style, every dhikr with its documented source",
   "adhkarDiverseCount": "{count, plural, =1{{count} dhikr} other{{count} adhkar}}",
   "@adhkarDiverseCount": {
@@ -3414,7 +3413,7 @@
   "rafiqHomeNowTime": "Its time is now",
   "rafiqHomeQuickTasbih": "Quick tasbih",
   "rafiqHomeTileRafiqi": "My companion",
-  "rafiqHomeRafiqiValue": "Your day in one place",
+  "rafiqHomeQuranRadioTitle": "Quran Radio",
   "rafiqHomeUntilAdhan": "Until {name} adhan • {time}",
   "@rafiqHomeUntilAdhan": {
     "placeholders": {
@@ -3515,8 +3514,6 @@
       }
     }
   },
-  "notifRafiqiDaily": "Daily companion",
-  "notifRafiqiDailySub": "A calm morning message",
   "notifQuietHours": "Quiet hours",
   "notifQuietSub": "The adhan is always exempt",
   "notifQuietLongWindowWarning": "Starting then, quiet hours run until Fajr and cover most of the day, silencing almost all non-adhan reminders",
@@ -3884,15 +3881,6 @@
     }
   },
   "notifDailyDhikrBody": "One calm dhikr to open your day — open Rafiq and say it.",
-  "notifRafiqiTitle": "Your daily companion{name}",
-  "@notifRafiqiTitle": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "notifRafiqiBody": "A calm morning: your prayer, adhkar and wird await in Rafiq.",
   "notifRamadanSuhoorTitle": "Suhoor time{name}",
   "@notifRamadanSuhoorTitle": {
     "placeholders": {

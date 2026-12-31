@@ -113,6 +113,9 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     final prefs = await SharedPreferences.getInstance();
     // مفاتيح مؤرخة أقدم من ٦٠ يومًا لا تتراكم بلا حد.
     await DatedPrefsPrune.prune(prefs);
+    await prefs.remove('notif_rafiqi_daily');
+    await prefs.remove('notif_rafiqi_hour');
+    await prefs.remove('notif_rafiqi_min');
     // لا مفتاح إشعارات عام (M-01): قيمة قديمة عالقة مطفأة بلا
     // واجهة كانت توقف المزامنة كلها صامتًا؛ كل تفضيل فردي
     // (صلاة/ذكر/تذكير) يحكم نفسه في موضعه أدناه.
@@ -410,8 +413,7 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
     // ---- التذكيرات اليومية: أفق 14 يومًا بفجر كل يوم (ADH-09) ----
     // لا تكرار بلا حد: كل موعد يُحسم بساعات هدوء يومه وفجره،
     // ويُجدوَل لمرة واحدة. الخانات بترتيب dailyReminderId:
-    // استيقاظ/صباح/مساء/نوم/ورد/ذكر يومي/رفيقي، بنفس المفاتيح
-    // والافتراضيات والنصوص والوجهات كما كانت.
+    // استيقاظ/صباح/مساء/نوم/ورد/ذكر يومي.
     final dailyReminders =
         <({bool enabled, String title, String body, int hour, int minute})>[
           (
@@ -455,13 +457,6 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
             body: _l10n.notifDailyDhikrBody,
             hour: prefs.getInt('notif_daily_dhikr_hour') ?? 9,
             minute: prefs.getInt('notif_daily_dhikr_min') ?? 0,
-          ),
-          (
-            enabled: prefs.getBool('notif_rafiqi_daily') ?? false,
-            title: _l10n.notifRafiqiTitle(userName),
-            body: _l10n.notifRafiqiBody,
-            hour: prefs.getInt('notif_rafiqi_hour') ?? 7,
-            minute: prefs.getInt('notif_rafiqi_min') ?? 30,
           ),
         ];
     for (var slot = 0; slot < dailyReminders.length; slot++) {

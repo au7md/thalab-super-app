@@ -1001,36 +1001,13 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Row(
-          children: [
-            Expanded(
-              child: Text(
-                l10n.adhkarDiverseTitle,
-                maxLines: 1,
-                style: const TextStyle(
-                  fontSize: 16.5,
-                  fontWeight: FontWeight.w900,
-                ),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-              decoration: BoxDecoration(
-                color: ThalabPalette.accentReadable(context),
-                borderRadius: BorderRadius.circular(999),
-              ),
-              child: Text(
-                l10n.adhkarDiverseNewBadge,
-                maxLines: 1,
-                softWrap: false,
-                style: const TextStyle(
-                  fontSize: 10.5,
-                  fontWeight: FontWeight.w900,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ],
+        Text(
+          l10n.adhkarDiverseTitle,
+          maxLines: 1,
+          style: const TextStyle(
+            fontSize: 16.5,
+            fontWeight: FontWeight.w900,
+          ),
         ),
         const SizedBox(height: 4),
         Text(

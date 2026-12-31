@@ -106,35 +106,36 @@ extension _OnboardingChrome on _OnboardingScreenState {
               onTap: () => LocaleController.instance.setLocale(
                 arabic ? LocaleController.english : LocaleController.arabic,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.language_rounded,
-                      size: 15,
-                      color: Color(0xFFC96F2E),
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        arabic
-                            ? l10n.settingsLanguageEnglish
-                            : l10n.settingsLanguageArabic,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12.5,
-                          fontWeight: ThalabType.bold,
+              child: SizedBox(
+                width: 88,
+                height: 40,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.language_rounded,
+                        size: 16,
+                        color: Color(0xFFC96F2E),
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          arabic
+                              ? l10n.settingsLanguageEnglish
+                              : l10n.settingsLanguageArabic,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 12.5,
+                            fontWeight: ThalabType.bold,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -152,12 +153,18 @@ extension _OnboardingChrome on _OnboardingScreenState {
               onTap: () => ThemeController.instance.setTheme(
                 dark ? ThemeMode.light : ThemeMode.dark,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-                child: Icon(
-                  dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                  size: 16,
-                  color: const Color(0xFFC96F2E),
+              child: SizedBox(
+                width: 88,
+                height: 40,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Center(
+                    child: Icon(
+                      dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                      size: 16,
+                      color: Color(0xFFC96F2E),
+                    ),
+                  ),
                 ),
               ),
             ),
