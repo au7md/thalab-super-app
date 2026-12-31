@@ -4978,6 +4978,18 @@ abstract class AppLocalizations {
   /// **'الجديد في {version}'**
   String whatsNewTitle(String version);
 
+  /// No description provided for @releaseNote2710Recitations.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن جديد للتلاوات القرآنية.'**
+  String get releaseNote2710Recitations;
+
+  /// No description provided for @releaseNote2710Radio.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذاعة دينية للاستماع إلى المحتوى الصوتي.'**
+  String get releaseNote2710Radio;
+
   /// No description provided for @releaseNote2712Mushaf.
   ///
   /// In ar, this message translates to:

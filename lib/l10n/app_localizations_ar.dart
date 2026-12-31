@@ -2814,6 +2814,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get releaseNote2710Recitations => 'ركن جديد للتلاوات القرآنية.';
+
+  @override
+  String get releaseNote2710Radio => 'إذاعة دينية للاستماع إلى المحتوى الصوتي.';
+
+  @override
   String get releaseNote2712Mushaf =>
       'قراءة المصحف والختمة اتحسّنت لتجربة أهدى وأوضح في مسار القراءة.';
 
