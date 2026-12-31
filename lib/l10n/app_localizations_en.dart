@@ -2831,7 +2831,8 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get releaseNote2710Recitations => 'A new corner for Quran recitations.';
+  String get releaseNote2710Recitations =>
+      'A new corner for Quran recitations.';
 
   @override
   String get releaseNote2710Radio =>

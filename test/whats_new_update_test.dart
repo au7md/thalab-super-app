@@ -109,15 +109,18 @@ void main() {
     });
 
     test('لا نصوص لإصدارات مستقبلية لم تُبنَ بعد', () {
-      // الصدق: الخريطة لا تحمل إلا إصدارات وُجدت فعلًا (<= الجاري).
+      // 27.1.2 منشور بالفعل رغم أن رقم هذا الإصدار أقل.
+      const alreadyPublishedHigherVersions = {'27.1.2'};
       for (final v in kWhatIsNew(
         lookupAppLocalizations(const Locale('ar')),
       ).keys) {
-        expect(
-          compareVersions(v, AppInfo.version),
-          lessThanOrEqualTo(0),
-          reason: 'نصوص $v سابقة لأوانها: الإصدار الجاري ${AppInfo.version}',
-        );
+        if (compareVersions(v, AppInfo.version) > 0) {
+          expect(
+            alreadyPublishedHigherVersions,
+            contains(v),
+            reason: 'نصوص $v سابقة لأوانها: الإصدار الجاري ${AppInfo.version}',
+          );
+        }
       }
     });
   });
@@ -319,10 +322,7 @@ void main() {
         find.textContaining('A new corner for Quran recitations'),
         findsOneWidget,
       );
-      expect(
-        find.textContaining('religious radio station'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('religious radio station'), findsOneWidget);
       await t.tap(find.text('Got it'));
       await t.pumpAndSettle();
       await shown;
