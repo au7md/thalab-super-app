@@ -1,0 +1,33 @@
+name: Delete completed runs (one-time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+jobs:
+  delete:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete completed workflow runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -u
+          deleted=0
+          while :; do
+            ids=$(gh api "repos/${{ github.repository }}/actions/runs?status=completed&per_page=100" --jq '.workflow_runs[].id')
+            if [ -z "$ids" ]; then break; fi
+            progressed=0
+            for id in $ids; do
+              if [ "$id" = "${{ github.run_id }}" ]; then continue; fi
+              if gh api -X DELETE "repos/${{ github.repository }}/actions/runs/$id" >/dev/null 2>&1; then
+                deleted=$((deleted+1)); progressed=1
+              fi
+            done
+            echo "Deleted so far: $deleted"
+            if [ "$progressed" = "0" ]; then break; fi
+          done
+          echo "Total deleted: $deleted"
