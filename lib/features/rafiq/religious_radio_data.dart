@@ -2,11 +2,13 @@ import 'dart:convert';
 
 import '../../core/content_sources.dart';
 
-enum RadioCategory { quran, adhkar, lessons, official }
+enum RadioCategory { quran, adhkar, lessons, haramain, official }
 
-bool isMp3QuranStreamUrl(Uri uri) =>
+bool isAllowedRadioStreamUrl(Uri uri) =>
     uri.scheme == 'https' &&
-    (uri.host == 'mp3quran.net' || uri.host.endsWith('.mp3quran.net')) &&
+    (uri.host == 'backup.qurango.net' ||
+        uri.host == 'mp3quran.net' ||
+        uri.host.endsWith('.mp3quran.net')) &&
     uri.userInfo.isEmpty &&
     (!uri.hasPort || uri.port == 443);
 
@@ -60,7 +62,8 @@ class RadioStation {
     if (id.isEmpty ||
         name.isEmpty ||
         url == null ||
-        !isMp3QuranStreamUrl(url) ||
+        !isAllowedRadioStreamUrl(url) ||
+        radioSlugFromUri(url) == null ||
         sourceUrl == null ||
         sourceUrl.scheme != 'https' ||
         sourceUrl.host.isEmpty ||
@@ -131,9 +134,100 @@ class RadioBundle {
 const Map<String, List<RadioProgram>> publishedRadioSchedules = {};
 
 const radioCatalogEndpoint =
-    'https://mp3quran.net/api/v3/radios?language=ar';
-const radioCatalogSource = 'mp3quran.net';
+    'https://www.mp3quran.net/api/v3/radios?language=ar';
+const radioCatalogSource = 'MP3Quran.net';
 const radioCatalogRightsUrl = kMp3QuranRightsUrl;
+const radioStreamHost = 'backup.qurango.net';
+
+const List<(String, String, RadioCategory)> _radioSeedRecords = [
+  ('ibrahim_akhdar', 'إذاعة إبراهيم الأخضر', RadioCategory.quran),
+  ('ahmad_trabulsi', 'أحمد الطرابلسي', RadioCategory.quran),
+  ('ahmed_ajmy', 'أحمد بن علي العجمي', RadioCategory.quran),
+  ('ahmed_hawashi', 'أحمد حواشي', RadioCategory.quran),
+  ('ahmed_khader_tarabulsi', 'أحمد خضر الطرابلسي', RadioCategory.quran),
+  ('ahmed_saber', 'أحمد صابر', RadioCategory.quran),
+  ('ahmed_amer', 'أحمد عامر', RadioCategory.quran),
+  ('ahmed_nauina', 'أحمد نعينع', RadioCategory.quran),
+  ('athkar_sabah', 'أذكار الصباح', RadioCategory.adhkar),
+  ('athkar_masa', 'أذكار المساء', RadioCategory.adhkar),
+  ('roqiah', 'الرقية الشرعية', RadioCategory.adhkar),
+  ('eid', 'تكبيرات العيد', RadioCategory.adhkar),
+  ('mix', 'إذاعة متنوعة', RadioCategory.quran),
+  ('khushu', 'تلاوات خاشعة', RadioCategory.quran),
+  ('makkah', 'الحرم المكي', RadioCategory.haramain),
+  ('madinah', 'الحرم النبوي', RadioCategory.haramain),
+  ('translation', 'ترجمة معاني القرآن الكريم', RadioCategory.lessons),
+  ('tafsir', 'تفسير', RadioCategory.lessons),
+  ('fatwa', 'فتاوى', RadioCategory.lessons),
+  ('seera', 'السيرة النبوية', RadioCategory.lessons),
+  ('bukhari', 'صحيح البخاري', RadioCategory.lessons),
+  ('muslim', 'صحيح مسلم', RadioCategory.lessons),
+  ('riyad', 'رياض الصالحين', RadioCategory.lessons),
+  ('fi_zilal_alsiyra', 'في ظلال السيرة', RadioCategory.lessons),
+  ('sawtiat', 'صوتيات منوعة', RadioCategory.quran),
+  (
+    'mahmoud_ali__albanna_mojawwad',
+    'محمود علي البنا مجود',
+    RadioCategory.quran,
+  ),
+  ('mahmoud_ali__albanna', 'محمود علي البنا', RadioCategory.quran),
+  ('mohammad_refaat', 'محمد رفعت', RadioCategory.quran),
+  (
+    'mohammed_siddiq_alminshawi',
+    'محمد صديق المنشاوي',
+    RadioCategory.quran,
+  ),
+  (
+    'mohammed_siddiq_alminshawi_mojawwad',
+    'محمد صديق المنشاوي مجود',
+    RadioCategory.quran,
+  ),
+  ('mostafa_ismaeel', 'مصطفى إسماعيل', RadioCategory.quran),
+  ('abdulbasit_abdulsamad', 'عبد الباسط عبد الصمد', RadioCategory.quran),
+  (
+    'abdulbasit_abdulsamad_mojawwad',
+    'عبد الباسط عبد الصمد مجود',
+    RadioCategory.quran,
+  ),
+  ('mahmoud_khalil_alhussary', 'محمود خليل الحصري', RadioCategory.quran),
+  (
+    'mahmoud_khalil_alhussary_mojawwad',
+    'محمود خليل الحصري مجود',
+    RadioCategory.quran,
+  ),
+  ('mishary_alafasi', 'مشاري راشد العفاسي', RadioCategory.quran),
+  ('maher_almuaiqly', 'ماهر المعيقلي', RadioCategory.quran),
+  ('saad_alghamdi', 'سعد الغامدي', RadioCategory.quran),
+  ('abdulrahman_alsudaes', 'عبد الرحمن السديس', RadioCategory.quran),
+  ('saud_alshuraim', 'سعود الشريم', RadioCategory.quran),
+  ('khaled_aljaleel', 'خالد الجليل', RadioCategory.quran),
+  ('yasser_aldosari', 'ياسر الدوسري', RadioCategory.quran),
+  ('nasser_alqatami', 'ناصر القطامي', RadioCategory.quran),
+  ('idrees_abkr', 'إدريس أبكر', RadioCategory.quran),
+  ('fares_abbad', 'فارس عباد', RadioCategory.quran),
+  ('hazza_albalushi', 'هزاع البلوشي', RadioCategory.quran),
+  ('ali_jaber', 'علي جابر', RadioCategory.quran),
+  ('mohammed_ayyub', 'محمد أيوب', RadioCategory.quran),
+  ('mohamed_gibreel', 'محمد جبريل', RadioCategory.quran),
+  ('abu_bakr_alshatri', 'أبو بكر الشاطري', RadioCategory.quran),
+  ('tawfeeq_alsayegh', 'توفيق الصايغ', RadioCategory.quran),
+];
+
+final List<RadioStation> seedRadioStations = List<RadioStation>.unmodifiable(
+  _radioSeedRecords.map(
+    (record) => RadioStation(
+      id: 'mp3quran-${record.$1}',
+      name: record.$2,
+      category: record.$3,
+      country: record.$3 == RadioCategory.haramain ? 'السعودية' : 'غير محدد',
+      language: 'العربية',
+      description: 'بث مباشر من كتالوج mp3quran الرسمي.',
+      streamUrl: 'https://$radioStreamHost/radio/${record.$1}',
+      sourceName: radioCatalogSource,
+      sourceUrl: kMp3QuranSourceUrl,
+    ),
+  ),
+);
 
 String radioCategoryLabel(RadioCategory category, {required bool arabic}) {
   if (arabic) {
@@ -141,6 +235,7 @@ String radioCategoryLabel(RadioCategory category, {required bool arabic}) {
       RadioCategory.quran => 'قرآن',
       RadioCategory.adhkar => 'أذكار',
       RadioCategory.lessons => 'دروس وفتاوى',
+      RadioCategory.haramain => 'الحرمين',
       RadioCategory.official => 'إذاعات رسمية',
     };
   }
@@ -148,6 +243,7 @@ String radioCategoryLabel(RadioCategory category, {required bool arabic}) {
     RadioCategory.quran => 'Quran',
     RadioCategory.adhkar => 'Adhkar',
     RadioCategory.lessons => 'Lessons & fatwas',
+    RadioCategory.haramain => 'Haramain',
     RadioCategory.official => 'Official stations',
   };
 }
@@ -188,6 +284,12 @@ List<RadioStation> searchRadioStations(
 
 RadioCategory classifyRadio(String name) {
   final value = normalizeRadioSearch(name);
+  if (value.contains('الحرم') ||
+      value.contains('haram') ||
+      value.contains('makkah') ||
+      value.contains('madinah')) {
+    return RadioCategory.haramain;
+  }
   if (value.contains('اذكار') ||
       value.contains('رقيه') ||
       value.contains('adhkar') ||
@@ -224,20 +326,20 @@ List<RadioStation> decodeMp3QuranRadios(String body) {
   final ids = <String>{};
   for (final record in records) {
     if (record is! Map) continue;
-    final id = record['id']?.toString().trim() ?? '';
     final name = _apiText(record['name']);
     final stream = record['url']?.toString().trim() ?? '';
     final uri = Uri.tryParse(stream);
-    if (id.isEmpty ||
+    final slug = uri == null ? null : radioSlugFromUri(uri);
+    if (slug == null ||
         name.isEmpty ||
         uri == null ||
-        !isMp3QuranStreamUrl(uri)) {
+        !isAllowedRadioStreamUrl(uri)) {
       continue;
     }
-    if (!ids.add('mp3quran-$id')) continue;
+    if (!ids.add(slug)) continue;
     stations.add(
       RadioStation(
-        id: 'mp3quran-$id',
+        id: 'mp3quran-$slug',
         name: name,
         category: classifyRadio(
           '${_apiText(record['category'])} ${_apiText(record['type'])} $name',
@@ -260,6 +362,33 @@ List<RadioStation> decodeMp3QuranRadios(String body) {
     );
   }
   return List<RadioStation>.unmodifiable(stations);
+}
+
+String? radioSlugFromUri(Uri uri) {
+  final match = RegExp(r'^/radio/([a-zA-Z0-9_-]+)/?$').firstMatch(uri.path);
+  return match?.group(1)?.toLowerCase();
+}
+
+String? radioStationSlug(RadioStation station) {
+  final uri = Uri.tryParse(station.streamUrl);
+  if (uri == null || !isAllowedRadioStreamUrl(uri)) return null;
+  return radioSlugFromUri(uri);
+}
+
+List<RadioStation> mergeRadioStations(
+  Iterable<RadioStation> seed,
+  Iterable<RadioStation> live,
+) {
+  final bySlug = <String, RadioStation>{};
+  for (final station in seed) {
+    final slug = radioStationSlug(station);
+    if (slug != null) bySlug[slug] = station;
+  }
+  for (final station in live) {
+    final slug = radioStationSlug(station);
+    if (slug != null) bySlug[slug] = station;
+  }
+  return List<RadioStation>.unmodifiable(bySlug.values);
 }
 
 RadioNowNext radioNowNext(
@@ -307,7 +436,7 @@ List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
       'Fajr bundle',
       'تلاوات قرآنية للبداية الهادئة لليوم.',
       'Quran recitations for a calm start to the day.',
-      {RadioCategory.quran},
+      {RadioCategory.quran, RadioCategory.haramain},
     ),
     (
       'ramadan',
@@ -315,7 +444,7 @@ List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
       'Ramadan bundle',
       'محطات قرآنية وأذكار للاستماع في رمضان.',
       'Quran and remembrance stations for Ramadan.',
-      {RadioCategory.quran, RadioCategory.adhkar},
+      {RadioCategory.quran, RadioCategory.adhkar, RadioCategory.haramain},
     ),
     (
       'adhkar-ruqya',

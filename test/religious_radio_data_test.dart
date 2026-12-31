@@ -41,15 +41,16 @@ void main() {
     test('decodes only unique records with required values and URL shape', () {
       final stations = decodeMp3QuranRadios('''
         {"radios":[
-          {"id":1,"name":"إذاعة القرآن","url":"https://server1.mp3quran.net/one"},
-          {"id":1,"name":"تكرار","url":"https://server1.mp3quran.net/two"},
+          {"id":1,"name":"إذاعة القرآن","url":"https://backup.qurango.net/radio/one"},
+          {"id":2,"name":"تكرار","url":"https://backup.qurango.net/radio/one"},
           {"id":2,"name":"بلا رابط","url":""},
-          {"id":3,"name":"","url":"https://server1.mp3quran.net/three"},
+          {"id":3,"name":"","url":"https://backup.qurango.net/radio/three"},
+          {"id":5,"name":"مسار غير صحيح","url":"https://backup.qurango.net/elsewhere/one"},
           {"id":4,"name":"رابط غير صالح","url":"file:///tmp/audio"}
         ]}
       ''');
       expect(stations, hasLength(1));
-      expect(stations.single.id, 'mp3quran-1');
+      expect(stations.single.id, 'mp3quran-one');
       expect(stations.single.country, isNotEmpty);
       expect(stations.single.language, isNotEmpty);
       expect(stations.single.description, isNotEmpty);
@@ -59,10 +60,136 @@ void main() {
         'https',
       );
       expect(
-        isMp3QuranStreamUrl(Uri.parse(stations.single.streamUrl)),
+        isAllowedRadioStreamUrl(Uri.parse(stations.single.streamUrl)),
         isTrue,
       );
     });
+
+    test('allows official HTTPS stream hosts only', () {
+      expect(
+        isAllowedRadioStreamUrl(
+          Uri.parse('https://backup.qurango.net/radio/athkar_sabah'),
+        ),
+        isTrue,
+      );
+      expect(
+        isAllowedRadioStreamUrl(
+          Uri.parse('http://backup.qurango.net/radio/athkar_sabah'),
+        ),
+        isFalse,
+      );
+      expect(
+        isAllowedRadioStreamUrl(Uri.parse('https://other.example/radio/test')),
+        isFalse,
+      );
+      expect(
+        radioSlugFromUri(
+          Uri.parse('https://backup.qurango.net/radio/test/'),
+        ),
+        'test',
+      );
+      expect(
+        radioSlugFromUri(
+          Uri.parse('https://backup.qurango.net/elsewhere/test'),
+        ),
+        isNull,
+      );
+      expect(
+        radioSlugFromUri(
+          Uri.parse('https://backup.qurango.net/radio/nested/test'),
+        ),
+        isNull,
+      );
+      expect(
+        radioSlugFromUri(
+          Uri.parse('https://backup.qurango.net/radio//test'),
+        ),
+        isNull,
+      );
+      expect(
+        radioSlugFromUri(
+          Uri.parse('https://backup.qurango.net/radio/test//'),
+        ),
+        isNull,
+      );
+    });
+
+    test(
+      'provides all verified seed stations and merges live records by slug',
+      () {
+        expect(seedRadioStations, hasLength(51));
+        expect(
+          seedRadioStations.map((station) => station.id).toSet(),
+          hasLength(51),
+        );
+        expect(
+          seedRadioStations.where((s) => s.category == RadioCategory.quran),
+          hasLength(37),
+        );
+        expect(
+          seedRadioStations.where((s) => s.category == RadioCategory.adhkar),
+          hasLength(4),
+        );
+        expect(
+          seedRadioStations.where((s) => s.category == RadioCategory.lessons),
+          hasLength(8),
+        );
+        expect(
+          seedRadioStations.where((s) => s.category == RadioCategory.haramain),
+          hasLength(2),
+        );
+        expect(
+          seedRadioStations.every(
+            (station) =>
+                station.name.isNotEmpty &&
+                station.category != RadioCategory.official &&
+                station.country.isNotEmpty &&
+                station.language.isNotEmpty &&
+                station.description.isNotEmpty &&
+                station.sourceName.isNotEmpty &&
+                isAllowedRadioStreamUrl(Uri.parse(station.streamUrl)),
+          ),
+          isTrue,
+        );
+
+        final live = RadioStation(
+          id: 'mp3quran-live-override',
+          name: 'اسم محدث',
+          category: RadioCategory.quran,
+          country: 'غير محدد',
+          language: 'العربية',
+          description: 'بث مباشر',
+          streamUrl: 'https://backup.qurango.net/radio/ibrahim_akhdar',
+          sourceName: radioCatalogSource,
+          sourceUrl: 'https://www.mp3quran.net/',
+        );
+        final merged = mergeRadioStations(seedRadioStations, [live]);
+        expect(merged, hasLength(51));
+        expect(
+          merged.singleWhere((station) => station.id == live.id).name,
+          live.name,
+        );
+
+        final wrongPath = RadioStation(
+          id: 'wrong-path',
+          name: 'يجب ألا يستبدل محطة البذرة',
+          category: RadioCategory.quran,
+          country: 'غير محدد',
+          language: 'العربية',
+          description: 'بث مباشر',
+          streamUrl: 'https://backup.qurango.net/elsewhere/ibrahim_akhdar',
+          sourceName: radioCatalogSource,
+          sourceUrl: 'https://www.mp3quran.net/',
+        );
+        final safeMerge = mergeRadioStations(seedRadioStations, [wrongPath]);
+        expect(
+          safeMerge
+              .singleWhere((station) => station.id == 'mp3quran-ibrahim_akhdar')
+              .name,
+          'إذاعة إبراهيم الأخضر',
+        );
+      },
+    );
   });
 
   group('religious radio schedules and bundles', () {
@@ -140,6 +267,18 @@ void main() {
       expect(
         bundles.singleWhere((bundle) => bundle.id == 'fajr').stationIds,
         [station.id],
+      );
+    });
+
+    test('every bundle has offline seed members', () {
+      final bundles = radioBundles(seedRadioStations);
+      expect(bundles, hasLength(5));
+      expect(bundles.every((bundle) => bundle.stationIds.isNotEmpty), isTrue);
+      expect(
+        bundles.every((bundle) =>
+            bundle.featuredStationId != null &&
+            bundle.stationIds.contains(bundle.featuredStationId)),
+        isTrue,
       );
     });
 

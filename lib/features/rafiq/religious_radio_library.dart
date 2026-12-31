@@ -63,6 +63,7 @@ class ReligiousRadioLibrary extends ChangeNotifier {
   Future<void> _load(ReligiousRadioCatalog catalog) async {
     loading = true;
     loadError = null;
+    stations = seedRadioStations;
     notifyListeners();
     try {
       final prefs = await SharedPreferences.getInstance();
@@ -71,16 +72,22 @@ class ReligiousRadioLibrary extends ChangeNotifier {
       savedProgramReminders =
           prefs.getStringList(remindersKey)?.toSet() ?? <String>{};
       try {
-        stations = await catalog.fetchStations();
+        stations = mergeRadioStations(
+          seedRadioStations,
+          await catalog.fetchStations(),
+        );
         await prefs.setString(
           catalogCacheKey,
           jsonEncode(stations.map((station) => station.toJson()).toList()),
         );
       } catch (error) {
         final cached = prefs.getString(catalogCacheKey);
-        if (cached == null) rethrow;
-        stations = _decodeCachedStations(cached);
-        if (stations.isEmpty) rethrow;
+        if (cached != null) {
+          stations = mergeRadioStations(
+            seedRadioStations,
+            _decodeCachedStations(cached),
+          );
+        }
         loadError = error;
       }
       if (stations.isNotEmpty) {
