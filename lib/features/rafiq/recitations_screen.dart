@@ -2415,7 +2415,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                       onPressed: () => _sleepSheet(context, l10n, c),
                       icon: const Icon(Icons.bedtime_rounded),
                     ),
-                    const Tooltip(
+                    Tooltip(
                       message: arabic
                           ? 'بث حي؛ لا يتوفر له تنزيل ثابت'
                           : 'Live stream; no fixed download is available',

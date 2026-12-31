@@ -221,7 +221,7 @@ class _TawashihTabState extends State<TawashihTab> {
                     onPressed: () => widget.onPlay(item),
                     icon: const Icon(Icons.play_arrow_rounded),
                   ),
-                  const Tooltip(
+                  Tooltip(
                     message: _isArabic(context)
                         ? 'بث حي؛ لا يتوفر له تنزيل ثابت'
                         : 'Live stream; no fixed download is available',
