@@ -1,5 +1,6 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/features/rafiq/religious_radio_data.dart';
 import 'package:thalab_app/features/rafiq/religious_radio_player.dart';
@@ -17,6 +18,17 @@ const _station = RadioStation(
   sourceUrl: 'https://example.com/',
 );
 
+Widget _app(Widget home) => MaterialApp(
+  locale: const Locale('ar'),
+  supportedLocales: const [Locale('ar'), Locale('en')],
+  localizationsDelegates: const [
+    GlobalMaterialLocalizations.delegate,
+    GlobalWidgetsLocalizations.delegate,
+    GlobalCupertinoLocalizations.delegate,
+  ],
+  home: home,
+);
+
 Future<void> _pumpRadio(WidgetTester tester) async {
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 350));
@@ -27,11 +39,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ar'),
-        supportedLocales: [Locale('ar'), Locale('en')],
-        home: ReligiousRadioScreen(initialStations: [_station]),
-      ),
+      _app(const ReligiousRadioScreen(initialStations: [_station])),
     );
     await _pumpRadio(tester);
 
@@ -49,11 +57,7 @@ void main() {
 
   testWidgets('tapping the live card opens its radio player', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ar'),
-        supportedLocales: [Locale('ar'), Locale('en')],
-        home: ReligiousRadioScreen(initialStations: [_station]),
-      ),
+      _app(const ReligiousRadioScreen(initialStations: [_station])),
     );
     await _pumpRadio(tester);
     await tester.tap(find.text(_station.name).first);
@@ -65,11 +69,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ar'),
-        supportedLocales: [Locale('ar'), Locale('en')],
-        home: ReligiousRadioScreen(initialStations: [_station]),
-      ),
+      _app(const ReligiousRadioScreen(initialStations: [_station])),
     );
     await _pumpRadio(tester);
     await tester.tap(find.text('الجدول'));
@@ -79,11 +79,7 @@ void main() {
 
   testWidgets('bundle and saved tabs render their content', (tester) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ar'),
-        supportedLocales: [Locale('ar'), Locale('en')],
-        home: ReligiousRadioScreen(initialStations: [_station]),
-      ),
+      _app(const ReligiousRadioScreen(initialStations: [_station])),
     );
     await _pumpRadio(tester);
 
@@ -100,10 +96,8 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      const MaterialApp(
-        locale: Locale('ar'),
-        supportedLocales: [Locale('ar'), Locale('en')],
-        home: ReligiousRadioPlayer(station: _station, stations: [_station]),
+      _app(
+        const ReligiousRadioPlayer(station: _station, stations: [_station]),
       ),
     );
     await _pumpRadio(tester);
