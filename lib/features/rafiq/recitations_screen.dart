@@ -893,59 +893,6 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     );
   }
 
-  List<Widget> _libraryRows(
-    BuildContext context,
-    AppLocalizations l10n,
-    RecitationsController c,
-  ) {
-    final entries = <(IconData, String, String, int)>[
-      (
-        Icons.favorite_rounded,
-        l10n.recitationsFavorites,
-        '${c.favReciters.length + c.favItems.length}',
-        0,
-      ),
-      (
-        Icons.queue_music_rounded,
-        l10n.recitationsPlaylists,
-        '${c.playlists.length}',
-        1,
-      ),
-      (
-        Icons.download_done_rounded,
-        l10n.recitationsDownloaded,
-        '${_downloadedKeys.length}',
-        2,
-      ),
-    ];
-    return [
-      const SizedBox(height: 12),
-      Card(
-        margin: EdgeInsets.zero,
-        clipBehavior: Clip.antiAlias,
-        child: Column(
-          children: [
-            for (var i = 0; i < entries.length; i++) ...[
-              if (i > 0) const Divider(height: 1, indent: 58),
-              ListTile(
-                leading: _numBadgeIcon(context, entries[i].$1),
-                title: Text(
-                  entries[i].$2,
-                  style: const TextStyle(fontWeight: FontWeight.w900),
-                ),
-                subtitle: Text(entries[i].$3),
-                trailing: const Icon(Icons.chevron_right_rounded),
-                onTap: () => _openLibrary(context, entries[i].$4),
-              ),
-            ],
-          ],
-        ),
-      ),
-      _section(context, l10n.recitationsFeatured),
-      _itemTile(context, RecitationItem(kQuranReciters.first.edition, 55)),
-    ];
-  }
-
   Widget _section(
     BuildContext context,
     String title, {

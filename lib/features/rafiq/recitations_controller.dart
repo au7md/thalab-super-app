@@ -1915,6 +1915,11 @@ class RecitationsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> deleteAllDownloads() async {
+    await QuranAudioStore.deleteAll();
+    notifyListeners();
+  }
+
   Future<List<RecitationItem>> downloadedItems() async {
     final out = <RecitationItem>[];
     for (final reciter in kAllQuranReciters) {

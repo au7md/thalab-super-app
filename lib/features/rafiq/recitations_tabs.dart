@@ -435,8 +435,7 @@ class RecitationsLibraryTab extends StatelessWidget {
                                 ),
                               );
                               if (delete == true) {
-                                await QuranAudioStore.deleteAll();
-                                c.notifyListeners();
+                                await c.deleteAllDownloads();
                               }
                             },
                       icon: const Icon(Icons.delete_sweep_rounded),
