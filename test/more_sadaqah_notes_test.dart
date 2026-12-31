@@ -16,6 +16,17 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 void main() {
+  test('٢٨ فكرة متنوعة محلية بلا تكرار عربي أو إنجليزي', () {
+    final ar = sadaqahIdeas(lookupAppLocalizations(const Locale('ar')));
+    final en = sadaqahIdeas(lookupAppLocalizations(const Locale('en')));
+    expect(ar, hasLength(sadaqahIdeaCount));
+    expect(en, hasLength(sadaqahIdeaCount));
+    expect(ar.toSet(), hasLength(sadaqahIdeaCount));
+    expect(en.toSet(), hasLength(sadaqahIdeaCount));
+    expect(sadaqahIdeaKind(27), inInclusiveRange(0, 6));
+    expect(sadaqahParseLog('{"2026-12-17":27}'), {'2026-12-17': 27});
+  });
+
   group('استمرارية صدقة جارية', () {
     final now = DateTime(2026, 12, 17, 10);
 

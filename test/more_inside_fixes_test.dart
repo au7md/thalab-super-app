@@ -38,7 +38,7 @@ void main() {
   });
 
   group('عرض على مقاس هاتف', () {
-    testWidgets('صدقة في رفيق: بذرة وازرع وسجل، وبلا عدّاد آمين', (
+    testWidgets('صدقة في رفيق: بذرة ونية وسجل بلا زر ازرع أو عدّاد آمين', (
       tester,
     ) async {
       SharedPreferences.setMockInitialValues(<String, Object>{
@@ -59,13 +59,15 @@ void main() {
       expect(find.text(l10n.sadaqahSeedTitle), findsOneWidget);
       expect(find.text(l10n.sadaqahWeekPath), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text(l10n.sadaqahPlantFromRafiq),
+        find.text(l10n.moreSadaqahIntentionTitle),
         300,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text(l10n.sadaqahPlantShareVerse), findsOneWidget);
-      expect(find.text(l10n.sadaqahPlantDuaParents), findsOneWidget);
+      expect(find.text('ازرع من داخل رفيق'), findsNothing);
+      expect(find.byType(TextField), findsOneWidget);
+      expect(sadaqahIdeas(l10n), hasLength(sadaqahIdeaCount));
+      expect(sadaqahIdeas(l10n).toSet(), hasLength(sadaqahIdeaCount));
       await tester.scrollUntilVisible(
         find.text(l10n.sadaqahLogTitle),
         300,

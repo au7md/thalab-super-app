@@ -1,5 +1,5 @@
 // تصميم التقويم بالمحاكاة المعتمدة: شهري بمبدّل في النص وحده،
-// بلا دائرة وبلا «العودة لليوم» وبلا قسم مناسبات مكرر؛ المناسبات
+// مع عودة لليوم وبلا قسم مناسبات مكرر؛ المناسبات
 // بتفاصيلها كاملة كما هي؛ والمحوّل بتسميات فوق الحقول وسنة واسعة.
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -40,15 +40,41 @@ void main() {
   setUpAll(loadFonts);
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  testWidgets('الشهري 360×800: مبدّل في النص وبلا تكرار', (t) async {
+  testWidgets('الشهري: مبدّل وعودة لليوم وعلامات موحدة', (t) async {
     await _pump(t, 1);
     expect(find.text('هجري ✓'), findsOneWidget);
     expect(find.text('ميلادي'), findsOneWidget);
+    expect(find.text('العودة لليوم'), findsOneWidget);
     // المبدّل في النص بالظبط لوحده في السطر.
     final segCenter = t.getCenter(find.text('هجري ✓')).dx;
     final gregCenter = t.getCenter(find.text('ميلادي')).dx;
     expect((segCenter + gregCenter) / 2, closeTo(180, 3));
-    expect(find.text('العودة لليوم'), findsNothing);
+    final markerFinder = find.byWidgetPredicate((widget) {
+      final key = widget.key;
+      return key is ValueKey<String> &&
+          key.value.startsWith('hijri_day_marker_');
+    });
+    expect(markerFinder, findsWidgets);
+    final firstMarker = t.widget<Container>(markerFinder.first);
+    expect(t.getSize(markerFinder.first), const Size(5, 5));
+    expect((firstMarker.decoration as BoxDecoration).shape, BoxShape.circle);
+    expect(
+      (firstMarker.decoration as BoxDecoration).color,
+      (t.widget<Container>(markerFinder.last).decoration as BoxDecoration)
+          .color,
+    );
+
+    final monthTitle = find.byKey(
+      const ValueKey('hijri_calendar_month_title'),
+    );
+    final todayTitle = t.widget<Text>(monthTitle).data;
+    await t.tap(find.byTooltip('الشهر السابق'));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.widget<Text>(monthTitle).data, isNot(todayTitle));
+    await t.tap(find.byKey(const ValueKey('hijri_calendar_back_to_today')));
+    await t.pump(const Duration(milliseconds: 300));
+    expect(t.widget<Text>(monthTitle).data, todayTitle);
+
     expect(find.text('المناسبات الإسلامية القادمة'), findsNothing);
     for (var i = 0; i < 4; i++) {
       await t.drag(

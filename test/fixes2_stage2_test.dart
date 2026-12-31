@@ -42,6 +42,7 @@ void main() {
     expect(normalizeQuranSearchText('القرآن'), 'القران');
     expect(normalizeQuranSearchText('الصـــبر'), 'الصبر');
     expect(normalizeQuranSearchText('  تطمئن   القلوب '), 'تطمين القلوب');
+    expect(normalizeQuranSearchText('تطمئن، القلوب'), 'تطمين القلوب');
   });
 
   test('بحث بالكلمة: نتائج بترتيب المصحف داخل الرتبة وصفحة صحيحة', () {
@@ -76,6 +77,11 @@ void main() {
     final phrase = index.search('تطمئن القلوب');
     expect((phrase.hits.first.surah, phrase.hits.first.verse), (13, 28));
     expect(phrase.hits.first.page, 252);
+    final punctuatedPhrase = index.search('تطمئن، القلوب');
+    expect(
+      (punctuatedPhrase.hits.first.surah, punctuatedPhrase.hits.first.verse),
+      (13, 28),
+    );
 
     final fullPhrase = index.search('إن الله مع الصابرين');
     expect(

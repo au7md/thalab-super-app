@@ -4643,6 +4643,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get hijriTodayTitle => 'التاريخ الهجري اليوم';
 
   @override
+  String get calendarBackToToday => 'العودة لليوم';
+
+  @override
   String hijriGregorianDate(int day, String month, int year) {
     return '$day $month $year م';
   }
@@ -8712,10 +8715,53 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSadaqahIdea12 => 'استمع لشخص يحتاج من يسمعه';
 
   @override
-  String get moreSadaqahIdea13 => 'ازرع بذرة أو اعتنِ بشتلة صغيرة';
+  String get moreSadaqahIdea13 =>
+      'اعتنِ بشتلة في حديقة أو مساحة مشتركة';
 
   @override
   String get moreSadaqahIdea14 => 'سامح شخصًا أخطأ في حقك';
+
+  @override
+  String get moreSadaqahIdea15 => 'اتصل بشخص يعيش وحده واطمئن عليه';
+
+  @override
+  String get moreSadaqahIdea16 => 'شارك وجبة مع جار أو زميل';
+
+  @override
+  String get moreSadaqahIdea17 => 'ساعد طالبًا في فهم درس';
+
+  @override
+  String get moreSadaqahIdea18 => 'أهدِ كتابًا نافعًا إلى مكتبة مجتمعية';
+
+  @override
+  String get moreSadaqahIdea19 => 'اعرض توصيل شخص لا يملك وسيلة مناسبة';
+
+  @override
+  String get moreSadaqahIdea20 => 'أعد غرضًا مفقودًا إلى صاحبه';
+
+  @override
+  String get moreSadaqahIdea21 => 'اترك ماءً لمن يعمل في الخارج';
+
+  @override
+  String get moreSadaqahIdea22 => 'رتّب مكانًا مشتركًا ليستفيد منه الجميع';
+
+  @override
+  String get moreSadaqahIdea23 => 'شجّع شخصًا يمر بوقت صعب بكلمة صادقة';
+
+  @override
+  String get moreSadaqahIdea24 => 'ساعد كبير سن في إنجاز مشوار';
+
+  @override
+  String get moreSadaqahIdea25 => 'خفف استهلاك الماء أثناء الاستخدام';
+
+  @override
+  String get moreSadaqahIdea26 => 'صِل بين شخصين انقطعت بينهما المودة';
+
+  @override
+  String get moreSadaqahIdea27 => 'شارك دليلًا عمليًا مفيدًا مع مجتمعك';
+
+  @override
+  String get moreSadaqahIdea28 => 'قدّم مستلزمات مدرسية جيدة لمن يحتاجها';
 
   @override
   String get moreSadaqahDoneButton => 'فعلت خيرًا اليوم';
@@ -8990,18 +9036,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get sadaqahWeekPath => 'طريقك هذا الأسبوع';
-
-  @override
-  String get sadaqahPlantFromRafiq => 'ازرع من داخل رفيق';
-
-  @override
-  String get sadaqahPlantShareVerse => 'شارك آية';
-
-  @override
-  String get sadaqahPlantDuaParents => 'ادعُ لوالديك';
-
-  @override
-  String get sadaqahPlantDedicateTasbih => 'اهدِ تسبيحك';
 
   @override
   String get sadaqahKindKnowledge => 'علم ينتفع به';

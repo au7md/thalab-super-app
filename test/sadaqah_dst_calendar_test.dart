@@ -45,8 +45,14 @@ void main() {
 
     test('فكرة اليوم تتقدم بعد القفزة لا تتكرر', () {
       // إزاحة يوم السنة: ٨ مارس = ٦٦، و٩ مارس = ٦٧.
-      expect(sadaqahIdeaIndexOfDay(DateTime(2026, 3, 8, 10)), 66 % 14);
-      expect(sadaqahIdeaIndexOfDay(DateTime(2026, 3, 9, 10)), 67 % 14);
+      expect(
+        sadaqahIdeaIndexOfDay(DateTime(2026, 3, 8, 10)),
+        66 % sadaqahIdeaCount,
+      );
+      expect(
+        sadaqahIdeaIndexOfDay(DateTime(2026, 3, 9, 10)),
+        67 % sadaqahIdeaCount,
+      );
     });
 
     test('العودة للخلف لا تكسر الحساب أيضًا', () {

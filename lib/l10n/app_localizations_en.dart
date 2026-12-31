@@ -4653,6 +4653,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get hijriTodayTitle => 'Today\'s Hijri date';
 
   @override
+  String get calendarBackToToday => 'Back to today';
+
+  @override
   String hijriGregorianDate(int day, String month, int year) {
     return '$day $month $year';
   }
@@ -8776,10 +8779,58 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSadaqahIdea12 => 'Listen to someone who needs to be heard';
 
   @override
-  String get moreSadaqahIdea13 => 'Plant a seed or care for a small seedling';
+  String get moreSadaqahIdea13 =>
+      'Care for a seedling in a garden or shared space';
 
   @override
   String get moreSadaqahIdea14 => 'Forgive someone who wronged you';
+
+  @override
+  String get moreSadaqahIdea15 => 'Check in on someone who lives alone';
+
+  @override
+  String get moreSadaqahIdea16 => 'Share a meal with a neighbor or colleague';
+
+  @override
+  String get moreSadaqahIdea17 => 'Help a student understand a lesson';
+
+  @override
+  String get moreSadaqahIdea18 => 'Donate a useful book to a community library';
+
+  @override
+  String get moreSadaqahIdea19 =>
+      'Offer a ride to someone without suitable transport';
+
+  @override
+  String get moreSadaqahIdea20 => 'Return a lost item to its owner';
+
+  @override
+  String get moreSadaqahIdea21 =>
+      'Leave drinking water for someone working outdoors';
+
+  @override
+  String get moreSadaqahIdea22 => 'Tidy a shared space for everyone to use';
+
+  @override
+  String get moreSadaqahIdea23 =>
+      'Encourage someone going through a hard time';
+
+  @override
+  String get moreSadaqahIdea24 => 'Help an older person with an errand';
+
+  @override
+  String get moreSadaqahIdea25 => 'Use only the water you need';
+
+  @override
+  String get moreSadaqahIdea26 =>
+      'Help reconnect two people who have fallen out';
+
+  @override
+  String get moreSadaqahIdea27 => 'Share a practical guide with your community';
+
+  @override
+  String get moreSadaqahIdea28 =>
+      'Give usable school supplies to someone who needs them';
 
   @override
   String get moreSadaqahDoneButton => 'I did a good deed today';
@@ -9056,18 +9107,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get sadaqahWeekPath => 'Your path this week';
-
-  @override
-  String get sadaqahPlantFromRafiq => 'Plant from within Rafiq';
-
-  @override
-  String get sadaqahPlantShareVerse => 'Share a verse';
-
-  @override
-  String get sadaqahPlantDuaParents => 'Pray for your parents';
-
-  @override
-  String get sadaqahPlantDedicateTasbih => 'Dedicate your tasbih';
 
   @override
   String get sadaqahKindKnowledge => 'Beneficial knowledge';

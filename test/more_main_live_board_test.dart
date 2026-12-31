@@ -155,7 +155,7 @@ void main() {
     test('فكرة اليوم تدور ولا تتكرر يومين متتاليين', () {
       final ar = lookupAppLocalizations(const Locale('ar'));
       final ideas = sadaqahIdeas(ar);
-      expect(ideas.length, 14);
+      expect(ideas.length, sadaqahIdeaCount);
       expect(ideas.toSet().length, ideas.length);
       expect(
         sadaqahIdeaOfDay(ar, today),
