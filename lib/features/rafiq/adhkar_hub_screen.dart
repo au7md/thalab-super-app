@@ -1004,10 +1004,7 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
         Text(
           l10n.adhkarDiverseTitle,
           maxLines: 1,
-          style: const TextStyle(
-            fontSize: 16.5,
-            fontWeight: FontWeight.w900,
-          ),
+          style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w900),
         ),
         const SizedBox(height: 4),
         Text(
