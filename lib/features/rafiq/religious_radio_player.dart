@@ -2,6 +2,8 @@ import 'dart:async';
 
 // ignore: deprecated_member_use
 import 'package:flutter/foundation.dart';
+// material_ui migration is blocked; see the note in lib/main.dart.
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:just_audio/just_audio.dart';
