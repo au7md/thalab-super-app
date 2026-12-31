@@ -1,3 +1,4 @@
+// ignore: deprecated_member_use
 import 'package:flutter/material.dart' show Icons, Key, TextField;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran/quran.dart' as quran;
