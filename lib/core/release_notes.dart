@@ -21,8 +21,8 @@ import 'app_info.dart';
 /// فقط لمن يرقّي فعليًا إلى 1.1.1، لا لمن ما زال على 1.1.0.
 Map<String, List<String>> kWhatIsNew(AppLocalizations l10n) =>
     <String, List<String>>{
-      // 27.1.2 غير منشور بعد؛ نصوصه تصف ما تغيّر فعلًا منذ 1.2.0
-      // المنشورة، وتظهر فقط لمن يرقّي إلى 27.1.2 نفسه.
+      // 27.1.2 منشور في 30 ديسمبر 2026؛ نصوصه تصف ما تغيّر فعلًا
+      // وتظهر فقط لمن يرقّي إلى 27.1.2 نفسه.
       '27.1.2': <String>[
         l10n.releaseNote2712Mushaf,
         l10n.releaseNote2712Defaults,
@@ -31,7 +31,7 @@ Map<String, List<String>> kWhatIsNew(AppLocalizations l10n) =>
         l10n.releaseNote2712Alarm,
         l10n.releaseNote2712Cleanup,
       ],
-      // الإصدار الرسمي 1.2.0 يحمل كل ما جهز في مسار 1.2.1
+      // الإصدار الرسمي 27.1.2 يحمل كل ما جهز قبل نشره
       // التجريبي أيضًا، فتظهر نصوصه مجمعة تحت رقم واحد.
       '1.2.0': <String>[
         l10n.releaseNote121Mushaf,
