@@ -123,7 +123,7 @@ class ReligiousRadioLibrary extends ChangeNotifier {
             .whereType<RadioStation>()
             .where((station) => ids.add(station.id)),
       );
-    } catch (_) {
+    } on FormatException {
       return const [];
     }
   }
@@ -175,7 +175,9 @@ class ReligiousRadioLibrary extends ChangeNotifier {
   }
 
   Future<void> removeRecent(RadioStation station) async {
-    recentIds.remove(station.id);
+    recentIds = recentIds
+        .where((id) => id != station.id)
+        .toList(growable: false);
     final prefs = await SharedPreferences.getInstance();
     await _save(prefs);
     notifyListeners();

@@ -598,7 +598,9 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
           await const MethodChannel('com.au7md.thalab_app/audio_studio')
               .invokeMethod<bool>('openUserConfirmedUrl', {'url': url}) ??
           false;
-    } catch (_) {
+    } on PlatformException {
+      opened = false;
+    } on MissingPluginException {
       opened = false;
     }
     if (opened || !context.mounted) return;

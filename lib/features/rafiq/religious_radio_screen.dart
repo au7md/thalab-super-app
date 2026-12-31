@@ -489,7 +489,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
         .where((station) => bundle.stationIds.contains(station.id))
         .toList(growable: false);
     await Navigator.of(context).push(
-      MaterialPageRoute<void>(
+      ThalabPageRoute<void>(
         builder: (context) => Scaffold(
           appBar: AppBar(
             title: Text(copy.arabic ? bundle.nameAr : bundle.nameEn),
@@ -622,7 +622,9 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
           await const MethodChannel('com.au7md.thalab_app/audio_studio')
               .invokeMethod<bool>('openUserConfirmedUrl', {'url': url}) ??
           false;
-    } catch (_) {
+    } on PlatformException {
+      opened = false;
+    } on MissingPluginException {
       opened = false;
     }
     if (opened || !context.mounted) return;

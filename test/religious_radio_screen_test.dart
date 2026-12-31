@@ -29,6 +29,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
+        supportedLocales: [Locale('ar'), Locale('en')],
         home: ReligiousRadioScreen(initialStations: [_station]),
       ),
     );
@@ -50,6 +51,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
+        supportedLocales: [Locale('ar'), Locale('en')],
         home: ReligiousRadioScreen(initialStations: [_station]),
       ),
     );
@@ -65,6 +67,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
+        supportedLocales: [Locale('ar'), Locale('en')],
         home: ReligiousRadioScreen(initialStations: [_station]),
       ),
     );
@@ -78,6 +81,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
+        supportedLocales: [Locale('ar'), Locale('en')],
         home: ReligiousRadioScreen(initialStations: [_station]),
       ),
     );
@@ -98,6 +102,7 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         locale: Locale('ar'),
+        supportedLocales: [Locale('ar'), Locale('en')],
         home: ReligiousRadioPlayer(station: _station, stations: [_station]),
       ),
     );

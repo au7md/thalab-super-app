@@ -20,6 +20,14 @@ final _arabic = RegExp(r'[\u0600-\u06FF]');
 
 /// ملفات Dart الوحيدة المسموح أن تحتوي سلاسل عربية، مع السبب.
 const _knownArabicFiles = <String, String>{
+  // أسماء المحطات ومحتوى الإذاعة المصاحب لهما لغويًا بطبيعته.
+  'lib/features/rafiq/religious_radio_data.dart':
+      'bilingual station and radio catalog content',
+  // نسختا الواجهة محفوظتان معًا في محول النصوص الخاص بميزة الإذاعة.
+  'lib/features/rafiq/religious_radio_screen.dart':
+      'feature-scoped Arabic and English radio catalog copy',
+  'lib/features/rafiq/religious_radio_player.dart':
+      'feature-scoped Arabic and English radio player copy',
   // محتوى ديني يبقى عربيًا بالتصميم.
   'lib/core/adhkar_data.dart': 'adhkar religious content',
   'lib/features/rafiq/adhan_screen.dart':
