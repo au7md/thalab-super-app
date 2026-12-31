@@ -18,16 +18,18 @@ const _station = RadioStation(
   sourceUrl: 'https://example.com/',
 );
 
-Widget _app(Widget home) => MaterialApp(
-  locale: const Locale('ar'),
-  supportedLocales: const [Locale('ar'), Locale('en')],
-  localizationsDelegates: const [
-    GlobalMaterialLocalizations.delegate,
-    GlobalWidgetsLocalizations.delegate,
-    GlobalCupertinoLocalizations.delegate,
-  ],
-  home: home,
-);
+Widget _app(Widget home) {
+  return MaterialApp(
+    locale: const Locale('ar'),
+    supportedLocales: const [Locale('ar'), Locale('en')],
+    localizationsDelegates: const [
+      GlobalMaterialLocalizations.delegate,
+      GlobalWidgetsLocalizations.delegate,
+      GlobalCupertinoLocalizations.delegate,
+    ],
+    home: home,
+  );
+}
 
 Future<void> _pumpRadio(WidgetTester tester) async {
   await tester.pump();
