@@ -229,6 +229,39 @@ class SourcesRightsScreen extends StatelessWidget {
             label: '${l10n.sourcesAudioTermsLink} · MP3Quran',
             url: kMp3QuranRightsUrl,
           ),
+          _body(
+            context,
+            arabic
+                ? 'المجالس: 9 تسجيلات/كتالوجات (المنشاوي مجوّد وتسجيل 1387هـ، الحصري، عبد الباسط، مصطفى إسماعيل، البنا، الطبلاوي، رفعت، الصياد). كل جلسة تعرض السور المتاحة فقط حسب API، ومصدر كل عنصر MP3Quran. شعيشع والبهتيمي والشحات أنور مستبعدون لعدم ظهورهم في الكتالوج المتحقق.'
+                : 'Majlis: nine verified catalogs (Minshawi mujawwad and 1387 AH, Husary, Abdul Basit, Mustafa Ismail, Banna, Tablawi, Refaat, and Sayyad). Each session exposes only the API-listed surahs; MP3Quran is shown per item. Shusha, Bahteemi, and El-Shahat Anwar are excluded because they were absent from the verified catalog.',
+          ),
+          _link(
+            context,
+            label: '${l10n.sourcesAudioSourceLink} · MP3Quran reciter API v3',
+            url: kMp3QuranRecitersApiUrl,
+          ),
+          _body(
+            context,
+            arabic
+                ? 'التواشيح تعرض بثوثًا حيّة موضوعية من QuranGo، لا تسجيلات فردية منسوبة لمنشد. لا تُعرض كلمات غير موثقة ولا يُتاح تنزيل لبث حي.'
+                : 'Tawashih currently lists thematic live QuranGo streams, not tracks attributed to individual performers. No unverified lyrics or live-stream downloads are offered.',
+          ),
+          _link(
+            context,
+            label: '${l10n.sourcesAudioSourceLink} · MP3Quran radios API v3',
+            url: kMp3QuranRadiosApiUrl,
+          ),
+          _link(
+            context,
+            label: '${l10n.sourcesAudioSourceLink} · QuranGo Radio',
+            url: kQuranGoRadioSourceUrl,
+          ),
+          _body(
+            context,
+            arabic
+                ? 'صور القرّاء الثمانية الموثقة: Wikimedia Commons وفق جدول المؤلف والترخيص في docs/sources/RECITER_PHOTOS.md؛ الشاطري وبقية الأسماء الجديدة يستخدمون زخرفة/حرفًا مولّدًا داخل التطبيق.'
+                : 'Eight existing reciter photos are credited and licensed in docs/sources/RECITER_PHOTOS.md. Shatri and new performers use in-app generated ornament/initial artwork.',
+          ),
         ]),
         MoreCornerSectionTitle(
           title: l10n.sourcesMushafSection,

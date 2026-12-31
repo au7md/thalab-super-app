@@ -13,22 +13,24 @@ import '../../core/error_log.dart';
 import '../../core/haptics.dart';
 import '../../l10n/app_localizations.dart';
 import 'quran_screen.dart';
+import 'recitations_catalog.dart';
 import 'recitations_controller.dart';
+import 'recitations_tabs.dart';
 import '../../core/transitions.dart';
 import '../../core/verse_text_style.dart';
 
-const _green = Color(0xFF1D7A4F);
-const _greenDeep = Color(0xFF14532D);
+const _green = ThalabPalette.emberDeep;
+const _greenDeep = ThalabPalette.recitationsNavy;
 const _reciterColors = [
-  Color(0xFF1D7A4F),
-  Color(0xFFB45309),
-  Color(0xFF31579E),
-  Color(0xFF7C4A12),
-  Color(0xFF0F766E),
-  Color(0xFF6D28D9),
-  Color(0xFF9A3412),
-  Color(0xFF166534),
-  Color(0xFF854D0E),
+  ThalabPalette.recitationsNavy,
+  ThalabPalette.orange,
+  ThalabPalette.ember,
+  ThalabPalette.goldDeep,
+  ThalabPalette.recitationsNavyDark,
+  ThalabPalette.clay,
+  ThalabPalette.emberDeep,
+  ThalabPalette.warmBrown,
+  ThalabPalette.recitationsNavy,
 ];
 
 String _surahName(BuildContext context, int surah) =>
@@ -47,7 +49,7 @@ String _clock(Duration d) {
 
 Future<void> _openPlayer(BuildContext context) {
   return Navigator.of(context)
-      .push(ThalabPageRoute(builder: (_) => const _RecitationPlayerScreen()));
+      .push(ThalabPageRoute(builder: (_) => const RecitationsPlayerScreen()));
 }
 
 Future<void> _playAndOpen(
@@ -69,6 +71,34 @@ Future<void> _playAndOpen(
   await _openPlayer(context);
 }
 
+Future<void> _playCatalogAndOpen(
+  BuildContext context,
+  AudioCatalogItem item, {
+  List<AudioCatalogItem>? queue,
+}) async {
+  final c = RecitationsController.instance;
+  if (item.edition != null && item.surah != null) {
+    final session = kMajlisSessions.where(
+      (candidate) => candidate.edition == item.edition,
+    );
+    final queueItems = session.isEmpty
+        ? null
+        : session.first.surahs
+              .map((surah) => RecitationItem(item.edition!, surah))
+              .toList();
+    unawaited(
+      c.playItem(
+        RecitationItem(item.edition!, item.surah!),
+        inQueue: queueItems,
+        fullSurah: true,
+      ),
+    );
+  } else {
+    unawaited(c.playRadio(item, inQueue: queue));
+  }
+  await _openPlayer(context);
+}
+
 class RecitationsScreen extends StatefulWidget {
   const RecitationsScreen({super.key});
 
@@ -80,7 +110,6 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
   final _search = TextEditingController();
   String _query = '';
   bool _searchOpen = false;
-  int _segment = 0; // 0 السور، 1 مكتبتي
   int _filter = 0; // الكل/المكية/المدنية/المنزّلة/المفضلة
   Set<String> _downloadedKeys = {};
   final _downloading = <String, double>{};
@@ -119,123 +148,168 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = RecitationsController.instance;
-    return Scaffold(
-      appBar: AppBar(
-        title: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(l10n.recitationsTitle),
-            Text(
-              '${l10n.recitationsBrand} · ${l10n.recitationsRecitersCount}',
-              style: TextStyle(
-                fontSize: 11.5,
-                color: Theme.of(context).colorScheme.onSurfaceVariant,
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    return DefaultTabController(
+      length: 4,
+      child: Scaffold(
+        appBar: AppBar(
+          title: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(l10n.recitationsTitle),
+              Text(
+                '${l10n.recitationsBrand} · ${l10n.recitationsRecitersCount}',
+                style: TextStyle(
+                  fontSize: 11.5,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
               ),
+            ],
+          ),
+          actions: [
+            IconButton(
+              key: const Key('recitations_search_toggle'),
+              tooltip: l10n.recitationsSearchHint,
+              icon: Icon(
+                _searchOpen ? Icons.close_rounded : Icons.search_rounded,
+              ),
+              onPressed: () => setState(() {
+                _searchOpen = !_searchOpen;
+                if (!_searchOpen) {
+                  _query = '';
+                  _search.clear();
+                }
+              }),
             ),
           ],
         ),
-        actions: [
-          IconButton(
-            tooltip: l10n.recitationsSearchHint,
-            icon: Icon(
-              _searchOpen ? Icons.close_rounded : Icons.search_rounded,
-            ),
-            onPressed: () => setState(() {
-              _searchOpen = !_searchOpen;
-              if (!_searchOpen) {
-                _query = '';
-                _search.clear();
-              }
-            }),
-          ),
-        ],
-      ),
-      body: AnimatedBuilder(
-        animation: c,
-        builder: (context, _) {
-          final searching = _searchOpen && _query.trim().isNotEmpty;
-          return Column(
+        body: AnimatedBuilder(
+          animation: c,
+          builder: (context, _) => Column(
             children: [
-              Expanded(
-                child: ListView(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
-                  children: [
-                    if (_searchOpen) ...[
-                      TextField(
-                        controller: _search,
-                        autofocus: true,
-                        decoration: InputDecoration(
-                          hintText: l10n.recitationsSearchHint,
-                          prefixIcon: const Icon(Icons.search_rounded),
-                          border: OutlineInputBorder(
-                            borderRadius: BorderRadius.circular(14),
+              if (c.resume != null)
+                _resumeStrip(context, l10n, c)
+              else if (c.catalogHistory.isNotEmpty &&
+                  catalogItemById(c.catalogHistory.first) != null)
+                _catalogResumeStrip(
+                  context,
+                  catalogItemById(c.catalogHistory.first)!,
+                ),
+              AnimatedSize(
+                duration: const Duration(milliseconds: 220),
+                curve: Curves.easeInOut,
+                child: _searchOpen
+                    ? Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 8),
+                        child: TextField(
+                          key: const Key('recitations_unified_search'),
+                          controller: _search,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            hintText: l10n.recitationsSearchHint,
+                            prefixIcon: const Icon(Icons.search_rounded),
+                            suffixIcon: IconButton(
+                              tooltip: arabic ? 'مسح البحث' : 'Clear search',
+                              onPressed: () => setState(() {
+                                _search.clear();
+                                _query = '';
+                                _searchOpen = false;
+                              }),
+                              icon: const Icon(Icons.close_rounded),
+                            ),
+                            border: OutlineInputBorder(
+                              borderRadius: BorderRadius.circular(14),
+                            ),
                           ),
+                          onChanged: (value) => setState(() {
+                            _query = value;
+                            if (value.trim().isEmpty) _searchOpen = false;
+                          }),
                         ),
-                        onChanged: (v) => setState(() => _query = v),
-                      ),
-                      const SizedBox(height: 8),
-                    ],
-                    if (searching) ..._searchResults(context, l10n),
-                    if (!searching) ...[
-                      if (c.resume != null) _resumeStrip(context, l10n, c),
-                      _wirdRow(context, l10n, c),
-                      _section(
-                        context,
-                        l10n.recitationsReciters,
-                        action: l10n.recitationsAllReciters,
-                        onAction: () => Navigator.of(context).push(
-                          ThalabPageRoute(
-                            builder: (_) => const _RecitersScreen(),
-                          ),
-                        ),
-                      ),
-                      _reciterRail(context, c),
-                      const SizedBox(height: 14),
-                      SegmentedButton<int>(
-                        key: const Key('recitations_segment'),
-                        showSelectedIcon: false,
-                        segments: [
-                          ButtonSegment(
-                            value: 0,
-                            label: Text(l10n.recitationsSurahs),
-                          ),
-                          ButtonSegment(
-                            value: 1,
-                            label: Text(l10n.recitationsMyLibrary),
-                          ),
-                        ],
-                        selected: {_segment},
-                        onSelectionChanged: (s) =>
-                            setState(() => _segment = s.single),
-                      ),
-                      if (_segment == 0) ...[
-                        const SizedBox(height: 10),
-                        _filters(context, l10n),
-                        const SizedBox(height: 10),
-                        _surahRows(context, l10n, c),
-                      ] else
-                        ..._libraryRows(context, l10n, c),
-                      const SizedBox(height: 14),
-                      Text(
-                        l10n.recitationsSourceNote,
-                        style: TextStyle(
-                          color: Theme.of(context).colorScheme.onSurfaceVariant,
-                          fontSize: 12,
-                          height: 1.6,
-                        ),
-                      ),
-                    ],
+                      )
+                    : const SizedBox.shrink(),
+              ),
+              if (_query.trim().isEmpty)
+                TabBar(
+                  isScrollable: true,
+                  tabs: [
+                    Tab(text: arabic ? 'المرتل' : 'Murattal'),
+                    Tab(text: arabic ? 'المجالس' : 'Majlis'),
+                    Tab(text: arabic ? 'تواشيح' : 'Tawashih'),
+                    Tab(text: arabic ? 'مكتبتي' : 'My Library'),
                   ],
                 ),
+              Expanded(
+                child: _query.trim().isNotEmpty
+                    ? ListView(
+                        key: const Key('recitations_search_results'),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                        children: _searchResults(context, l10n),
+                      )
+                    : TabBarView(
+                        children: [
+                          _murattalTab(context, l10n, c),
+                          MajlisTab(onPlay: (item) {
+                            _playCatalogAndOpen(context, item);
+                          }),
+                          TawashihTab(
+                            onPlay: (item) => _playCatalogAndOpen(
+                              context,
+                              item,
+                              queue: kTawashihRadios,
+                            ),
+                          ),
+                          RecitationsLibraryTab(
+                            onPlayRecitation: (item) =>
+                                _playAndOpen(context, item),
+                            onPlayCatalog: (item) =>
+                                _playCatalogAndOpen(context, item),
+                          ),
+                        ],
+                      ),
               ),
               if (c.hasCurrent) _miniPlayer(context, l10n, c),
             ],
-          );
-        },
+          ),
+        ),
       ),
     );
   }
+
+  Widget _murattalTab(
+    BuildContext context,
+    AppLocalizations l10n,
+    RecitationsController c,
+  ) => ListView(
+    padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+    children: [
+      if (c.resume != null) const SizedBox(height: 3),
+      _wirdRow(context, l10n, c),
+      _section(
+        context,
+        l10n.recitationsReciters,
+        action: l10n.recitationsAllReciters,
+        onAction: () => Navigator.of(context).push(
+          ThalabPageRoute(builder: (_) => const _RecitersScreen()),
+        ),
+      ),
+      _reciterRail(context, c),
+      const SizedBox(height: 10),
+      _filters(context, l10n),
+      const SizedBox(height: 10),
+      _surahRows(context, l10n, c),
+      const SizedBox(height: 14),
+      Text(
+        l10n.recitationsSourceNote,
+        style: TextStyle(
+          color: Theme.of(context).colorScheme.onSurfaceVariant,
+          fontSize: 12,
+          height: 1.6,
+        ),
+      ),
+    ],
+  );
 
   void _openLibrary(BuildContext context, int tab) {
     Navigator.of(context)
@@ -245,7 +319,15 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
   List<Widget> _searchResults(BuildContext context, AppLocalizations l10n) {
     final reciters = searchReciters(_query);
     final surahs = searchSurahs(_query);
-    if (reciters.isEmpty && surahs.isEmpty) {
+    final catalog = groupedAudioSearch(_query);
+    final majlis = catalog['majlis'] ?? const <AudioCatalogItem>[];
+    final tawashih = catalog['tawashih'] ?? const <AudioCatalogItem>[];
+    final performers = searchTawashihPerformers(_query);
+    if (reciters.isEmpty &&
+        surahs.isEmpty &&
+        majlis.isEmpty &&
+        tawashih.isEmpty &&
+        performers.isEmpty) {
       return [
         Padding(
           padding: const EdgeInsets.all(24),
@@ -259,6 +341,87 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
         _reciterRow(context, r, kQuranReciters.indexOf(r)),
       if (surahs.isNotEmpty) _section(context, l10n.recitationsSurahs),
       for (final s in surahs.take(20)) _surahRow(context, s),
+      if (majlis.isNotEmpty)
+        _section(context, Localizations.localeOf(context).languageCode == 'ar'
+            ? 'المجالس'
+            : 'Majlis'),
+      for (final item in majlis.take(30))
+        Card(
+          margin: const EdgeInsets.symmetric(vertical: 3),
+          child: ListTile(
+            leading: CatalogArtwork(
+              title: item.performer,
+              asset: item.artworkAsset,
+            ),
+            title: Text(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? item.title
+                  : item.titleEn ?? item.title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            subtitle: Text(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? item.performer
+                  : item.reciter,
+            ),
+            trailing: const Icon(Icons.play_arrow_rounded),
+            onTap: () => _playCatalogAndOpen(context, item),
+          ),
+        ),
+      if (tawashih.isNotEmpty)
+        _section(context, Localizations.localeOf(context).languageCode == 'ar'
+            ? 'تواشيح'
+            : 'Tawashih'),
+      for (final item in tawashih)
+        Card(
+          margin: const EdgeInsets.symmetric(vertical: 3),
+          child: ListTile(
+            leading: CatalogArtwork(
+              title: Localizations.localeOf(context).languageCode == 'ar'
+                  ? item.title
+                  : item.titleEn ?? item.title,
+            ),
+            title: Text(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? item.title
+                  : item.titleEn ?? item.title,
+            ),
+            subtitle: Text(
+              Localizations.localeOf(context).languageCode == 'ar'
+                  ? '${item.performer} · بث مباشر'
+                  : 'Live radio · ${item.source}',
+            ),
+            trailing: const Icon(Icons.play_arrow_rounded),
+            onTap: () => _playCatalogAndOpen(
+              context,
+              item,
+              queue: kTawashihRadios,
+            ),
+          ),
+        ),
+      if (performers.isNotEmpty)
+        _section(context, Localizations.localeOf(context).languageCode == 'ar'
+            ? 'المنشدون'
+            : 'Performers'),
+      for (final performer in performers)
+        ListTile(
+          leading: CatalogArtwork(
+            title: Localizations.localeOf(context).languageCode == 'ar'
+                ? performer.$1
+                : performer.$2,
+          ),
+          title: Text(
+            Localizations.localeOf(context).languageCode == 'ar'
+                ? performer.$1
+                : performer.$2,
+          ),
+          subtitle: Text(
+            Localizations.localeOf(context).languageCode == 'ar'
+                ? 'لم يُعثر على تسجيل منفرد موثق'
+                : 'No verified individual recording found',
+          ),
+        ),
     ];
   }
 
@@ -271,10 +434,17 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     final resume = c.resume!;
     final total = quran.getVerseCount(resume.item.surah);
     final fraction = total == 0 ? 0.0 : (resume.verse / total).clamp(0.0, 1.0);
+    final position = c.current == resume.item
+        ? c.player.position
+        : Duration(seconds: resume.positionSeconds);
+    final duration = c.current == resume.item
+        ? (c.player.duration ?? Duration.zero)
+        : Duration.zero;
+    final remaining = duration > position ? duration - position : Duration.zero;
     return Container(
       margin: const EdgeInsets.only(top: 6),
       decoration: BoxDecoration(
-        color: _greenDeep,
+        color: ThalabPalette.recitationsNavy,
         borderRadius: BorderRadius.circular(16),
       ),
       child: InkWell(
@@ -287,15 +457,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
           child: Row(
             children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: const BoxDecoration(
-                  color: Colors.white,
-                  shape: BoxShape.circle,
-                ),
-                child: const Icon(Icons.play_arrow_rounded, color: _greenDeep),
-              ),
+              _reciterAvatar(context, resume.item.reciter, size: 46),
               const SizedBox(width: 11),
               Expanded(
                 child: Column(
@@ -322,6 +484,14 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                       ),
                     ),
                     const SizedBox(height: 7),
+                    Text(
+                      '${_clock(position)} · −${duration > Duration.zero ? _clock(remaining) : '--:--'}',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                      ),
+                    ),
+                    const SizedBox(height: 5),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(99),
                       child: LinearProgressIndicator(
@@ -329,7 +499,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                         minHeight: 4,
                         backgroundColor: Colors.white24,
                         valueColor: const AlwaysStoppedAnimation(
-                          Color(0xFFEEBD7D),
+                          ThalabPalette.orange,
                         ),
                       ),
                     ),
@@ -337,13 +507,78 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                 ),
               ),
               const SizedBox(width: 10),
-              Text(
-                '${(fraction * 100).round()}%',
-                style: const TextStyle(color: Colors.white, fontSize: 12),
+              IconButton.filled(
+                tooltip: l10n.recitationsContinue,
+                style: IconButton.styleFrom(
+                  backgroundColor: ThalabPalette.orange,
+                  foregroundColor: ThalabPalette.ink,
+                  minimumSize: const Size(48, 48),
+                ),
+                onPressed: () async {
+                  unawaited(c.playResume());
+                  await _openPlayer(context);
+                },
+                icon: const Icon(Icons.play_arrow_rounded),
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  Widget _catalogResumeStrip(BuildContext context, AudioCatalogItem item) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    return Container(
+      key: const Key('recitations_continue_catalog'),
+      margin: const EdgeInsets.fromLTRB(14, 6, 14, 6),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: ThalabPalette.recitationsNavy,
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          CatalogArtwork(
+            title: item.performer,
+            asset: item.artworkAsset,
+            size: 46,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  arabic ? 'أكمل الاستماع' : 'Continue listening',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  '${arabic ? item.title : item.titleEn ?? item.title} · '
+                  '${arabic ? 'بث حي · لا يتوفر موضع محفوظ' : 'Live stream · no saved position'}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          IconButton.filled(
+            tooltip: arabic ? 'استئناف' : 'Resume',
+            style: IconButton.styleFrom(
+              backgroundColor: ThalabPalette.orange,
+              foregroundColor: ThalabPalette.ink,
+              minimumSize: const Size(48, 48),
+            ),
+            onPressed: () async {
+              await _playCatalogAndOpen(context, item);
+            },
+            icon: const Icon(Icons.play_arrow_rounded),
+          ),
+        ],
       ),
     );
   }
@@ -911,7 +1146,8 @@ Widget _miniPlayer(
   AppLocalizations l10n,
   RecitationsController c,
 ) {
-  final item = c.current!;
+  final item = c.current;
+  final radio = c.radioCurrent;
   return SafeArea(
     top: false,
     child: Container(
@@ -937,7 +1173,7 @@ Widget _miniPlayer(
                 value: fraction,
                 minHeight: 3,
                 backgroundColor: Colors.white24,
-                valueColor: const AlwaysStoppedAnimation(Color(0xFFEEBD7D)),
+                valueColor: const AlwaysStoppedAnimation(ThalabPalette.orange),
               );
             },
           ),
@@ -945,7 +1181,14 @@ Widget _miniPlayer(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-                _reciterAvatar(context, item.reciter, size: 40),
+              if (item != null)
+                _reciterAvatar(context, item.reciter, size: 40)
+              else
+                CatalogArtwork(
+                  title: radio?.performer ?? '',
+                  asset: radio?.artworkAsset,
+                  size: 40,
+                ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: InkWell(
@@ -955,7 +1198,9 @@ Widget _miniPlayer(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          '${_surahName(context, item.surah)} · ${_reciterName(context, item.reciter)}',
+                          item == null
+                              ? radio?.title ?? ''
+                              : '${_surahName(context, item.surah)} · ${_reciterName(context, item.reciter)}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -965,7 +1210,9 @@ Widget _miniPlayer(
                           ),
                         ),
                         Text(
-                          '${l10n.recitationsVerseOf('${c.currentVerse}', '${quran.getVerseCount(item.surah)}')} · ${l10n.recitationsPlayingBackground}',
+                          item == null
+                              ? '${radio?.performer ?? ''} · ${radio?.source ?? ''}'
+                              : '${l10n.recitationsVerseOf('${c.currentVerse}', '${quran.getVerseCount(item.surah)}')} · ${l10n.recitationsPlayingBackground}',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: const TextStyle(
@@ -1631,18 +1878,43 @@ class _LibraryScreenState extends State<_LibraryScreen> {
   }
 }
 
-class _RecitationPlayerScreen extends StatelessWidget {
-  const _RecitationPlayerScreen();
+class RecitationsPlayerScreen extends StatefulWidget {
+  const RecitationsPlayerScreen({super.key});
+
+  @override
+  State<_RecitationPlayerScreen> createState() =>
+      _RecitationPlayerScreenState();
+}
+
+class _RecitationPlayerScreenState extends State<_RecitationPlayerScreen> {
+  bool _textMode = false;
+  bool _autoScroll = false;
+  double _fontSize = 27;
+  final _verseKey = GlobalKey();
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final c = RecitationsController.instance;
     return Scaffold(
-      appBar: AppBar(title: Text(l10n.recitationsTitle)),
+      appBar: AppBar(
+        title: Text(l10n.recitationsTitle),
+        actions: [
+          IconButton(
+            key: const Key('recitations_player_mode_toggle'),
+            tooltip: _textMode ? 'وضع الصورة' : 'وضع النص',
+            onPressed: () => setState(() => _textMode = !_textMode),
+            icon: Icon(
+              _textMode ? Icons.image_outlined : Icons.text_fields_rounded,
+            ),
+          ),
+        ],
+      ),
       body: AnimatedBuilder(
         animation: c,
         builder: (context, _) {
+          final radio = c.radioCurrent;
+          if (radio != null) return _radioPlayer(context, l10n, c, radio);
           final item = c.current ?? c.resume?.item;
           if (item == null) {
             return Center(child: Text(l10n.recitationsEmptyFavorites));
@@ -1656,7 +1928,45 @@ class _RecitationPlayerScreen extends StatelessWidget {
           return ListView(
             padding: const EdgeInsets.all(16),
             children: [
-              _playerCard(context, l10n, c, item, verse, total, ayahMode),
+              _playerCard(
+                context,
+                l10n,
+                c,
+                item,
+                verse,
+                total,
+                textMode: _textMode,
+                fontSize: _fontSize,
+                autoScroll: _autoScroll,
+                verseKey: _verseKey,
+              ),
+              if (_textMode) ...[
+                const SizedBox(height: 8),
+                Card(
+                  child: Column(
+                    children: [
+                      ListTile(
+                        title: const Text('حجم الخط'),
+                        subtitle: Slider(
+                          min: 20,
+                          max: 42,
+                          divisions: 11,
+                          value: _fontSize,
+                          onChanged: (value) =>
+                              setState(() => _fontSize = value),
+                        ),
+                        trailing: Text('${_fontSize.round()}'),
+                      ),
+                      SwitchListTile(
+                        title: const Text('تمرير تلقائي مع التلاوة'),
+                        value: _autoScroll,
+                        onChanged: (value) =>
+                            setState(() => _autoScroll = value),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
               const SizedBox(height: 14),
               // إعدادات التشغيل في بطاقة واحدة هادئة بصفوف
               // مسماة، بدل شرائح مبعثرة بلا عناوين تزحم الشاشة.
@@ -1679,6 +1989,7 @@ class _RecitationPlayerScreen extends StatelessWidget {
                           ),
                           ButtonSegment(
                             value: false,
+                            enabled: item.reciter.mp3QuranCode != null,
                             icon: const Icon(
                               Icons.format_list_numbered_rounded,
                             ),
@@ -1766,6 +2077,46 @@ class _RecitationPlayerScreen extends StatelessWidget {
                             ),
                           ),
                       ]),
+                      const SizedBox(height: 12),
+                      Text(
+                        Localizations.localeOf(context).languageCode == 'ar'
+                            ? 'تكرار التشغيل'
+                            : 'Playback repeat',
+                        style: const TextStyle(fontWeight: FontWeight.w800),
+                      ),
+                      const SizedBox(height: 6),
+                      SegmentedButton<CatalogRepeatMode>(
+                        key: const Key('recitations_repeat_mode'),
+                        segments: [
+                          ButtonSegment(
+                            value: CatalogRepeatMode.off,
+                            label: Text(
+                              Localizations.localeOf(context).languageCode == 'ar'
+                                  ? 'إيقاف'
+                                  : 'Off',
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: CatalogRepeatMode.one,
+                            label: Text(
+                              Localizations.localeOf(context).languageCode == 'ar'
+                                  ? 'واحد'
+                                  : 'One',
+                            ),
+                          ),
+                          ButtonSegment(
+                            value: CatalogRepeatMode.all,
+                            label: Text(
+                              Localizations.localeOf(context).languageCode == 'ar'
+                                  ? 'الكل'
+                                  : 'All',
+                            ),
+                          ),
+                        ],
+                        selected: {c.catalogRepeat},
+                        onSelectionChanged: (value) =>
+                            c.setCatalogRepeat(value.single),
+                      ),
                       const SizedBox(height: 14),
                       Row(
                         children: [
@@ -1920,6 +2271,234 @@ class _RecitationPlayerScreen extends StatelessWidget {
     );
   }
 
+  Widget _radioPlayer(
+    BuildContext context,
+    AppLocalizations l10n,
+    RecitationsController c,
+    AudioCatalogItem item,
+  ) {
+    final arabic = Localizations.localeOf(context).languageCode == 'ar';
+    final duration = c.player.duration ?? Duration.zero;
+    final position = c.player.position;
+    final fraction = duration.inMilliseconds == 0
+        ? 0.0
+        : (position.inMilliseconds / duration.inMilliseconds).clamp(0.0, 1.0);
+    final favorites = c.catalogFavorites.contains(item.id);
+    return ListView(
+      padding: const EdgeInsets.all(16),
+      children: [
+        Card(
+          color: ThalabPalette.recitationsNavy,
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Column(
+              children: [
+                if (!_textMode)
+                  CatalogArtwork(
+                    title: item.performer,
+                    asset: item.artworkAsset,
+                    size: 168,
+                  )
+                else ...[
+                  Text(
+                  arabic ? item.title : item.titleEn ?? item.title,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: ThalabPalette.ivory,
+                      fontSize: _fontSize,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    '${arabic ? item.performer : 'Live radio'} · ${item.source}',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                ],
+                const SizedBox(height: 14),
+                Text(
+                  arabic ? item.title : item.titleEn ?? item.title,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 20,
+                    fontWeight: FontWeight.w900,
+                  ),
+                ),
+                Text(
+                  '${arabic ? item.performer : 'Live radio'} · '
+                  '${arabic ? 'بث مباشر' : 'Live stream'}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70),
+                ),
+                Slider(
+                  value: fraction,
+                  onChanged: duration == Duration.zero
+                      ? null
+                      : (value) => c.seekTo(
+                          Duration(
+                            milliseconds: (duration.inMilliseconds * value)
+                                .round(),
+                          ),
+                        ),
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      _clock(position),
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                    Text(
+                      duration == Duration.zero
+                          ? (arabic ? 'بث حي' : 'Live stream')
+                          : _clock(duration - position),
+                      style: const TextStyle(color: Colors.white70),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      tooltip: l10n.quranAudioBack,
+                      color: Colors.white,
+                      onPressed: c.radioQueueIndex > 0 ? () => c.step(-1) : null,
+                      icon: const Icon(Icons.skip_previous_rounded, size: 30),
+                    ),
+                    IconButton.filled(
+                      tooltip: c.isPlaying
+                          ? l10n.quranAudioPause
+                          : l10n.quranAudioPlay,
+                      style: IconButton.styleFrom(
+                        backgroundColor: ThalabPalette.orange,
+                        foregroundColor: ThalabPalette.ink,
+                        minimumSize: const Size(60, 60),
+                      ),
+                      onPressed: c.togglePlay,
+                      icon: Icon(
+                        c.isPlaying
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        size: 30,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.quranAudioForward,
+                      color: Colors.white,
+                      onPressed:
+                          c.radioQueueIndex + 1 < c.radioQueue.length
+                          ? () => c.step(1)
+                          : null,
+                      icon: const Icon(Icons.skip_next_rounded, size: 30),
+                    ),
+                  ],
+                ),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    IconButton(
+                      tooltip: arabic ? 'مفضلة' : 'Favorite',
+                      color: favorites ? ThalabPalette.orange : Colors.white,
+                      onPressed: () => c.toggleCatalogFavorite(item.id),
+                      icon: Icon(
+                        favorites
+                            ? Icons.favorite_rounded
+                            : Icons.favorite_border_rounded,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: arabic ? 'مؤقت النوم' : 'Sleep timer',
+                      color: Colors.white,
+                      onPressed: () => _sleepSheet(context, l10n, c),
+                      icon: const Icon(Icons.bedtime_rounded),
+                    ),
+                    const Tooltip(
+                      message: arabic
+                          ? 'بث حي؛ لا يتوفر له تنزيل ثابت'
+                          : 'Live stream; no fixed download is available',
+                      child: Padding(
+                        padding: EdgeInsets.all(12),
+                        child: Icon(
+                          Icons.sensors_rounded,
+                          color: Colors.white70,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  '${item.source} · ${arabic ? 'لا كلمات مسجلة موثوقة لهذا البث' : 'No verified lyrics are available'}',
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(color: Colors.white70, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Card(
+          child: Column(
+            children: [
+              ListTile(
+                title: Text(arabic ? 'تكرار' : 'Repeat'),
+                subtitle: SegmentedButton<CatalogRepeatMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: CatalogRepeatMode.off,
+                      label: Text(arabic ? 'إيقاف' : 'Off'),
+                    ),
+                    ButtonSegment(
+                      value: CatalogRepeatMode.one,
+                      label: Text(arabic ? 'واحد' : 'One'),
+                    ),
+                    ButtonSegment(
+                      value: CatalogRepeatMode.all,
+                      label: Text(arabic ? 'الكل' : 'All'),
+                    ),
+                  ],
+                  selected: {c.catalogRepeat},
+                  onSelectionChanged: (value) => c.setCatalogRepeat(value.single),
+                ),
+              ),
+              Wrap(
+                alignment: WrapAlignment.center,
+                spacing: 6,
+                children: [
+                  for (final speed in QuranAudioSettings.speeds)
+                    ChoiceChip(
+                      label: Text('$speed×'),
+                      selected: c.settings.speed == speed,
+                      onSelected: (_) => c.saveSettings(
+                        c.settings.copyWith(speed: speed),
+                      ),
+                    ),
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+          ),
+        ),
+        if (_textMode)
+          Card(
+            child: ListTile(
+              title: Text(arabic ? 'حجم الخط' : 'Font size'),
+              subtitle: Slider(
+                min: 20,
+                max: 42,
+                divisions: 11,
+                value: _fontSize,
+                onChanged: (value) => setState(() => _fontSize = value),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+
   Widget _playerCard(
     BuildContext context,
     AppLocalizations l10n,
@@ -1927,16 +2506,36 @@ class _RecitationPlayerScreen extends StatelessWidget {
     RecitationItem item,
     int verse,
     int total,
-    bool ayahMode,
-  ) {
+    {
+    required bool textMode,
+    required double fontSize,
+    required bool autoScroll,
+    required GlobalKey verseKey,
+  }) {
     final verseText = quran.getVerse(item.surah, verse, verseEndSymbol: false);
+    if (textMode && autoScroll) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final target = verseKey.currentContext;
+        if (target != null) {
+          Scrollable.ensureVisible(
+            target,
+            duration: const Duration(milliseconds: 250),
+            alignment: 0.25,
+          );
+        }
+      });
+    }
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         gradient: const LinearGradient(
           begin: AlignmentDirectional.topStart,
           end: AlignmentDirectional.bottomEnd,
-          colors: [Color(0xFF0E2E1F), _greenDeep, Color(0xFF1D5C3D)],
+          colors: [
+            ThalabPalette.recitationsNavyDark,
+            ThalabPalette.recitationsNavy,
+            ThalabPalette.recitationsNavyDark,
+          ],
           stops: [0, 0.55, 1],
         ),
         borderRadius: BorderRadius.circular(26),
@@ -1977,23 +2576,30 @@ class _RecitationPlayerScreen extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 14),
-          // الآية مكتوبة دائمًا بخط قرآني كبير وتتبدل بهدوء
-          // مع كل آية تصلها التلاوة، كارت واحد منظم: قارئ
-          // وسورة أعلى، آية في المنتصف، تقدم وتحكم أسفل.
-          AnimatedSwitcher(
-            duration: const Duration(milliseconds: 350),
-            child: Text(
-              verseText,
-              key: ValueKey('${item.surah}:$verse'),
-              textAlign: TextAlign.center,
-              textDirection: TextDirection.rtl,
-              style: thalabVerseTextStyle(
-                color: Colors.white,
-                fontSize: 27,
-                height: 2.05,
+          if (!textMode)
+            CatalogArtwork(
+              title: item.reciter.nameAr,
+              asset: item.reciter.photoAsset,
+              size: 176,
+            )
+          else
+            KeyedSubtree(
+              key: verseKey,
+              child: AnimatedSwitcher(
+                duration: const Duration(milliseconds: 350),
+                child: Text(
+                  verseText,
+                  key: ValueKey('${item.surah}:$verse'),
+                  textAlign: TextAlign.center,
+                  textDirection: TextDirection.rtl,
+                  style: thalabVerseTextStyle(
+                    color: ThalabPalette.ivory,
+                    fontSize: fontSize,
+                    height: 2.05,
+                  ),
+                ),
               ),
             ),
-          ),
           const SizedBox(height: 12),
           StreamBuilder<Duration>(
             stream: c.player.positionStream,
@@ -2107,6 +2713,46 @@ class _RecitationPlayerScreen extends StatelessWidget {
                 color: Colors.white,
                 onPressed: () => c.step(1),
                 icon: const Icon(Icons.skip_next_rounded, size: 28),
+              ),
+            ],
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              IconButton(
+                tooltip: l10n.recitationsFavorites,
+                color: c.favItems.contains(item.key)
+                    ? ThalabPalette.orange
+                    : Colors.white,
+                onPressed: () => c.toggleFavItem(item),
+                icon: Icon(
+                  c.favItems.contains(item.key)
+                      ? Icons.favorite_rounded
+                      : Icons.favorite_border_rounded,
+                ),
+              ),
+              FutureBuilder<bool>(
+                future: c.isDownloaded(item),
+                builder: (context, snapshot) => IconButton(
+                  tooltip: snapshot.data == true
+                      ? l10n.recitationsDeleteDownload
+                      : l10n.recitationsDownload,
+                  color: Colors.white,
+                  onPressed: () => snapshot.data == true
+                      ? c.deleteDownload(item)
+                      : c.download(item),
+                  icon: Icon(
+                    snapshot.data == true
+                        ? Icons.download_done_rounded
+                        : Icons.download_rounded,
+                  ),
+                ),
+              ),
+              IconButton(
+                tooltip: l10n.recitationsSleepTimer,
+                color: Colors.white,
+                onPressed: () => _sleepSheet(context, l10n, c),
+                icon: const Icon(Icons.bedtime_rounded),
               ),
             ],
           ),

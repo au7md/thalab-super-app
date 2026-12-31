@@ -21,6 +21,7 @@ import '../../core/error_log.dart';
 import '../../core/locale_controller.dart';
 import '../../l10n/app_localizations.dart';
 import '../music/audio_channel_hub.dart';
+import 'recitations_catalog.dart';
 import 'quran_screen.dart';
 
 /// عنصر تلاوة واحد: قارئ + سورة. مفتاحه ثابت للحفظ والقوائم.
@@ -37,8 +38,19 @@ class RecitationItem {
     if (parts.length != 2) return null;
     final surah = int.tryParse(parts[1]);
     if (surah == null || surah < 1 || surah > 114) return null;
-    if (!kQuranReciters.any((r) => r.edition == parts[0])) return null;
+    if (!kAllQuranReciters.any((r) => r.edition == parts[0])) return null;
     return RecitationItem(parts[0], surah);
+  }
+
+  Future<void> setCatalogRepeat(CatalogRepeatMode mode) async {
+    await ensureLoaded();
+    catalogRepeat = mode;
+    if (mode == CatalogRepeatMode.one) {
+      await player.setLoopMode(LoopMode.one);
+    } else {
+      await player.setLoopMode(LoopMode.off);
+    }
+    await _persist();
   }
 
   @override
@@ -218,6 +230,8 @@ bool recitationsHandleMediaAction(String? owner) => owner == 'recitations';
 /// آمن عند انتهائه إن كان الإيقاف بسببه وحده.
 enum AdhanPauseDecision { none, pause, resume }
 
+enum CatalogRepeatMode { off, one, all }
+
 AdhanPauseDecision adhanPauseDecision({
   required bool adhanActive,
   required bool playing,
@@ -317,14 +331,25 @@ class RecitationsController extends ChangeNotifier {
   static const _kFavItems = 'recitations_fav_items';
   static const _kPlaylists = 'recitations_playlists';
   static const _kResume = 'recitations_resume';
+  static const _kCatalogFavorites = 'recitations_catalog_favorites';
+  static const _kCatalogHistory = 'recitations_catalog_history';
+  static const _kRecitationHistory = 'recitations_history';
+  static const _kCatalogRepeat = 'recitations_catalog_repeat';
 
   bool _loaded = false;
   Future<void>? _loading;
 
   Set<String> favReciters = <String>{};
   Set<String> favItems = <String>{};
+  Set<String> catalogFavorites = <String>{};
+  List<String> catalogHistory = <String>[];
+  List<String> recitationHistory = <String>[];
   Map<String, List<String>> playlists = <String, List<String>>{};
   RecitationResume? resume;
+  AudioCatalogItem? radioCurrent;
+  List<AudioCatalogItem> radioQueue = <AudioCatalogItem>[];
+  int radioQueueIndex = -1;
+  CatalogRepeatMode catalogRepeat = CatalogRepeatMode.off;
 
   QuranAudioSettings settings = const QuranAudioSettings();
   RecitationItem? current;
@@ -399,7 +424,7 @@ class RecitationsController extends ChangeNotifier {
   int _repeatsLeft = 0;
 
   bool get isPlaying => player.playing;
-  bool get hasCurrent => current != null;
+  bool get hasCurrent => current != null || radioCurrent != null;
 
   Future<void> ensureLoaded() {
     if (_loaded) return Future.value();
@@ -413,8 +438,15 @@ class RecitationsController extends ChangeNotifier {
     _loading = null;
     favReciters = <String>{};
     favItems = <String>{};
+    catalogFavorites = <String>{};
+    catalogHistory = <String>[];
+    recitationHistory = <String>[];
     playlists = <String, List<String>>{};
     resume = null;
+    radioCurrent = null;
+    radioQueue = <AudioCatalogItem>[];
+    radioQueueIndex = -1;
+    catalogRepeat = CatalogRepeatMode.off;
     settings = const QuranAudioSettings();
   }
 
@@ -439,6 +471,21 @@ class RecitationsController extends ChangeNotifier {
     if (raw == null || raw is String) return raw as String?;
     CorruptJsonQuarantine.preserve(where: where, raw: raw.toString());
     return null;
+  }
+
+  List<String> _validStringList(
+    SharedPreferences prefs,
+    String key,
+    String where,
+    bool Function(String value) valid,
+  ) {
+    final raw = prefs.get(key);
+    if (raw == null) return <String>[];
+    if (raw is! List) {
+      CorruptJsonQuarantine.preserve(where: where, raw: raw.toString());
+      return <String>[];
+    }
+    return raw.whereType<String>().where(valid).toList();
   }
 
   /// AUD-07: إزاحة التلاوة بمشغّل أحدث (منسق التشغيل، أو
@@ -472,7 +519,7 @@ class RecitationsController extends ChangeNotifier {
       favReciters = _favSetFromRaw(
         prefs.get(_kFavReciters),
         where: 'recitations:fav-reciters-decode',
-        valid: (e) => kQuranReciters.any((r) => r.edition == e),
+        valid: (e) => kAllQuranReciters.any((r) => r.edition == e),
       );
       favItems = _favSetFromRaw(
         prefs.get(_kFavItems),
@@ -484,6 +531,33 @@ class RecitationsController extends ChangeNotifier {
       );
       resume = decodeRecitationResume(
         _rawString(prefs, _kResume, 'recitations:resume-decode'),
+      );
+      catalogFavorites = _validStringList(
+        prefs,
+        _kCatalogFavorites,
+        'recitations:catalog-favorites-decode',
+        (id) => catalogItemById(id) != null,
+      ).toSet();
+      catalogHistory = _validStringList(
+        prefs,
+        _kCatalogHistory,
+        'recitations:catalog-history-decode',
+        (id) => catalogItemById(id) != null,
+      );
+      recitationHistory = _validStringList(
+        prefs,
+        _kRecitationHistory,
+        'recitations:history-decode',
+        (key) => RecitationItem.fromKey(key) != null,
+      );
+      final savedCatalogRepeat = _rawString(
+        prefs,
+        _kCatalogRepeat,
+        'recitations:catalog-repeat-decode',
+      );
+      catalogRepeat = CatalogRepeatMode.values.firstWhere(
+        (mode) => mode.name == savedCatalogRepeat,
+        orElse: () => CatalogRepeatMode.off,
       );
       try {
         settings = await QuranAudioSettings.load();
@@ -577,6 +651,13 @@ class RecitationsController extends ChangeNotifier {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setStringList(_kFavReciters, favReciters.toList()..sort());
     await prefs.setStringList(_kFavItems, favItems.toList()..sort());
+    await prefs.setStringList(
+      _kCatalogFavorites,
+      catalogFavorites.toList()..sort(),
+    );
+    await prefs.setStringList(_kCatalogHistory, catalogHistory);
+    await prefs.setStringList(_kRecitationHistory, recitationHistory);
+    await prefs.setString(_kCatalogRepeat, catalogRepeat.name);
     await prefs.setString(_kPlaylists, jsonEncode(playlists));
     notifyListeners();
   }
@@ -594,6 +675,33 @@ class RecitationsController extends ChangeNotifier {
     favItems.contains(item.key)
         ? favItems.remove(item.key)
         : favItems.add(item.key);
+    await _persist();
+  }
+
+  Future<void> toggleCatalogFavorite(String id) async {
+    await ensureLoaded();
+    if (catalogItemById(id) == null) return;
+    catalogFavorites.contains(id)
+        ? catalogFavorites.remove(id)
+        : catalogFavorites.add(id);
+    await _persist();
+  }
+
+  Future<void> _recordCatalogHistory(String id) async {
+    catalogHistory.remove(id);
+    catalogHistory.insert(0, id);
+    if (catalogHistory.length > 50) {
+      catalogHistory = catalogHistory.take(50).toList();
+    }
+    await _persist();
+  }
+
+  Future<void> _recordRecitationHistory(RecitationItem item) async {
+    recitationHistory.remove(item.key);
+    recitationHistory.insert(0, item.key);
+    if (recitationHistory.length > 50) {
+      recitationHistory = recitationHistory.take(50).toList();
+    }
     await _persist();
   }
 
@@ -705,6 +813,9 @@ class RecitationsController extends ChangeNotifier {
     _hub.announcePlayback('recitations');
     await ensureLoaded();
     if (intent != _playIntent) return;
+    radioCurrent = null;
+    radioQueue = <AudioCatalogItem>[];
+    radioQueueIndex = -1;
     if (fullSurah != null) {
       // اختيار صريح من الواجهة: «السورة كاملة» ملف واحد
       // متصل، و«آية بآية» قائمة متتابعة بلا فجوات.
@@ -725,6 +836,61 @@ class RecitationsController extends ChangeNotifier {
     _resetRepeats();
     _cancelPendingResume();
     await _start(item, verse: verse, positionSeconds: positionSeconds);
+  }
+
+  Future<void> playRadio(
+    AudioCatalogItem item, {
+    List<AudioCatalogItem>? inQueue,
+  }) async {
+    await ensureLoaded();
+    if (!item.live || !item.streamUrl.startsWith('https://')) return;
+    final gen = ++_gen;
+    _playIntent++;
+    _hub.announcePlayback('recitations');
+    current = null;
+    radioCurrent = item;
+    queue = <RecitationItem>[];
+    queueIndex = -1;
+    radioQueue = inQueue ?? [item];
+    radioQueueIndex = radioQueue.indexOf(item);
+    loadingSource = true;
+    _currentSourceReady = false;
+    lastErrorCode = null;
+    _playlistVerses = const [];
+    _surahTimings = const [];
+    notifyListeners();
+    try {
+      await AudioPlaybackCoordinator.instance.claim(
+        AudioPlaybackOwner.recitations,
+      );
+      if (gen != _gen) return;
+      await player.setAudioSource(AudioSource.uri(Uri.parse(item.streamUrl)));
+      if (gen != _gen) return;
+      await player.setLoopMode(
+        catalogRepeat == CatalogRepeatMode.one ? LoopMode.one : LoopMode.off,
+      );
+      await player.setSpeed(settings.speed);
+      if (gen != _gen) return;
+      _currentSourceReady = true;
+      await _recordCatalogHistory(item.id);
+      await player.play();
+    } catch (e) {
+      if (gen == _gen) {
+        lastErrorCode = 'play_failed';
+        ErrorLog.instance.record(
+          'recitations: live stream failed',
+          StackTrace.current,
+          kind: 'recitations',
+          where: 'recitations:radio-play',
+          errorType: '${e.runtimeType}',
+        );
+      }
+    } finally {
+      if (gen == _gen) {
+        loadingSource = false;
+        notifyListeners();
+      }
+    }
   }
 
   /// مزامنة الآية الحالية مع موضع ملف السورة الكاملة
@@ -896,6 +1062,7 @@ class RecitationsController extends ChangeNotifier {
     int positionSeconds = 0,
   }) async {
     final gen = ++_gen;
+    radioCurrent = null;
     _hub.announcePlayback('recitations');
     current = item;
     currentVerse = verse.clamp(1, quran.getVerseCount(item.surah));
@@ -951,9 +1118,13 @@ class RecitationsController extends ChangeNotifier {
       if (gen != _gen) return;
       _currentSourceReady = true;
       await player.setSpeed(settings.speed);
+      await player.setLoopMode(
+        catalogRepeat == CatalogRepeatMode.one ? LoopMode.one : LoopMode.off,
+      );
       if (gen != _gen) return;
       await player.play();
       if (gen != _gen) return;
+      await _recordRecitationHistory(item);
       await _saveResumeNow();
     } catch (e) {
       if (gen == _gen) {
@@ -1061,6 +1232,32 @@ class RecitationsController extends ChangeNotifier {
 
   Future<void> togglePlay() async {
     _playIntent++;
+    if (radioCurrent != null) {
+      if ((_pausedForAdhan || _resumeAfterInterruption) && !player.playing) {
+        _cancelPendingResume();
+        _pushMediaNotification();
+        notifyListeners();
+        return;
+      }
+      if (loadingSource) {
+        _gen++;
+        loadingSource = false;
+        await player.pause();
+      } else if (!_currentSourceReady ||
+          player.processingState == ProcessingState.completed) {
+        await playRadio(radioCurrent!, inQueue: radioQueue);
+      } else if (player.playing) {
+        await player.pause();
+      } else {
+        final stillActive = await AudioPlaybackCoordinator.instance.claim(
+          AudioPlaybackOwner.recitations,
+        );
+        if (stillActive && !player.playing) await player.play();
+      }
+      _pushMediaNotification();
+      notifyListeners();
+      return;
+    }
     if (current == null) {
       await playResume();
       return;
@@ -1134,6 +1331,12 @@ class RecitationsController extends ChangeNotifier {
   /// وسورة كاملة تنتقل لعنصر الطابور المجاور.
   Future<void> step(int delta) async {
     _playIntent++;
+    if (radioCurrent != null) {
+      final nextIndex = radioQueueIndex + delta;
+      if (nextIndex < 0 || nextIndex >= radioQueue.length) return;
+      await playRadio(radioQueue[nextIndex], inQueue: radioQueue);
+      return;
+    }
     final item = current;
     if (item == null) return;
     final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
@@ -1186,6 +1389,16 @@ class RecitationsController extends ChangeNotifier {
   }
 
   Future<void> _onCompleted() async {
+    if (radioCurrent != null) {
+      if (catalogRepeat == CatalogRepeatMode.one) {
+        await playRadio(radioCurrent!, inQueue: radioQueue);
+      } else if (catalogRepeat == CatalogRepeatMode.all &&
+          radioQueue.isNotEmpty) {
+        final next = (radioQueueIndex + 1) % radioQueue.length;
+        await playRadio(radioQueue[next], inQueue: radioQueue);
+      }
+      return;
+    }
     if (_handlingComplete || current == null) return;
     _handlingComplete = true;
     final gen = _gen;
@@ -1258,6 +1471,16 @@ class RecitationsController extends ChangeNotifier {
           return;
         }
       }
+      if (catalogRepeat == CatalogRepeatMode.one) {
+        await _start(item, verse: currentVerse);
+        return;
+      }
+      if (catalogRepeat == CatalogRepeatMode.all && queue.isNotEmpty) {
+        final nextIndex = (queueIndex + 1) % queue.length;
+        queueIndex = nextIndex;
+        await _start(queue[nextIndex]);
+        return;
+      }
       if (settings.repeat == QuranAudioRepeat.surah) {
         await _start(item);
         return;
@@ -1290,6 +1513,29 @@ class RecitationsController extends ChangeNotifier {
   // ---- جلسة وسائط الجهاز (إشعار/قفل/سماعة) ----
 
   void _pushMediaNotification() {
+    final radio = radioCurrent;
+    if (radio != null) {
+      if (player.playing) {
+        _hub.claimMedia('recitations');
+      } else if (_hub.mediaOwner != 'recitations') {
+        return;
+      }
+      _lastMediaPush = DateTime.now();
+      _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
+        'title': radio.title,
+        'subtitle': '${radio.performer} · بث مباشر',
+        'artist': radio.performer,
+        'album': radio.source,
+        'path': '',
+        'uri': '',
+        'artAsset': radio.artworkAsset ?? '',
+        'isPlaying': player.playing,
+        'durationMs': (player.duration ?? Duration.zero).inMilliseconds,
+        'positionMs': player.position.inMilliseconds,
+        'speed': settings.speed,
+      });
+      return;
+    }
     final item = current;
     if (item == null) return;
     if (player.playing) {
@@ -1673,7 +1919,7 @@ class RecitationsController extends ChangeNotifier {
 
   Future<List<RecitationItem>> downloadedItems() async {
     final out = <RecitationItem>[];
-    for (final reciter in kQuranReciters) {
+    for (final reciter in kAllQuranReciters) {
       final surahs = await QuranAudioStore.downloadedSurahs(
         edition: reciter.edition,
       );
