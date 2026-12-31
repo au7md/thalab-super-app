@@ -90,6 +90,7 @@ void main() {
   });
 
   testWidgets('مفتاحا اللغة والوضع متساويان في السطوعين', (t) async {
+    final semantics = t.ensureSemantics();
     await _pump(t, _onboarding());
     final toggleButtons = find.byWidgetPredicate(
       (widget) =>
@@ -99,11 +100,24 @@ void main() {
     expect(t.getSize(toggleButtons.first), const Size(88, 40));
     expect(t.getSize(toggleButtons.last), const Size(88, 40));
 
+    final ar = lookupAppLocalizations(LocaleController.arabic);
+    await t.tap(find.bySemanticsLabel(ar.themeDark));
+    await t.pumpAndSettle();
+    expect(ThemeController.instance.mode.value, ThemeMode.dark);
+
     await t.pumpWidget(_app(_onboarding(), dark: true));
     await t.pumpAndSettle();
     expect(toggleButtons, findsNWidgets(2));
     expect(t.getSize(toggleButtons.first), const Size(88, 40));
     expect(t.getSize(toggleButtons.last), const Size(88, 40));
+
+    await t.tap(find.bySemanticsLabel(ar.settingsLanguageTitle));
+    await t.pumpAndSettle();
+    expect(LocaleController.instance.locale.value, LocaleController.english);
+    expect(toggleButtons, findsNWidgets(2));
+    expect(t.getSize(toggleButtons.first), const Size(88, 40));
+    expect(t.getSize(toggleButtons.last), const Size(88, 40));
+    semantics.dispose();
   });
 
   group('منطق الخطوات والحفظ', () {
