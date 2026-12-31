@@ -2831,6 +2831,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get releaseNote2710Recitations =>
+      'A new corner for Quran recitations.';
+
+  @override
+  String get releaseNote2710Radio =>
+      'A religious radio station for listening to audio content.';
+
+  @override
   String get releaseNote2712Mushaf =>
       'Mushaf reading and the khatma are improved for a calmer, clearer reading path.';
 

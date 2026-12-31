@@ -33,7 +33,7 @@ body:
     id: version
     attributes:
       label: إصدار التطبيق
-      placeholder: 27.1.2 (25700)
+      placeholder: 27.1.0 (29800)
     validations:
       required: true
   - type: input
