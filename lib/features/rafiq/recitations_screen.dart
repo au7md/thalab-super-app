@@ -311,11 +311,6 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
     ],
   );
 
-  void _openLibrary(BuildContext context, int tab) {
-    Navigator.of(context)
-        .push(ThalabPageRoute(builder: (_) => _LibraryScreen(initialTab: tab)));
-  }
-
   List<Widget> _searchResults(BuildContext context, AppLocalizations l10n) {
     final reciters = searchReciters(_query);
     final surahs = searchSurahs(_query);
@@ -1584,9 +1579,6 @@ class _SurahsScreenState extends State<_SurahsScreen> {
 }
 
 class _LibraryScreen extends StatefulWidget {
-  final int initialTab;
-  const _LibraryScreen({required this.initialTab});
-
   @override
   State<_LibraryScreen> createState() => _LibraryScreenState();
 }
@@ -1611,7 +1603,7 @@ class _LibraryScreenState extends State<_LibraryScreen> {
     final c = RecitationsController.instance;
     return DefaultTabController(
       length: 3,
-      initialIndex: widget.initialTab,
+      initialIndex: 0,
       child: Scaffold(
         appBar: AppBar(
           title: Text(l10n.recitationsExplore),

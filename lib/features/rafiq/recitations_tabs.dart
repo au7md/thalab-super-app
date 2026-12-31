@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:quran/quran.dart' as quran;
 
 import '../../core/design/thalab_design.dart';
-import 'quran_screen.dart';
 import 'recitations_catalog.dart';
 import 'recitations_controller.dart';
 
