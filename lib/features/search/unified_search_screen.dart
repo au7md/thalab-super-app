@@ -1,9 +1,9 @@
 // شاشة بحث رفيق — تُفتح من بانر رفيق (`AppRoute.search`).
 //
 // قواعد ظاهرة للمستخدم:
-// - البحث في رفيق فقط: الآيات، الأذكار، وأقسام رفيق التسعة.
+// - البحث في رفيق فقط: الآيات، الأذكار، وأقسام رفيق السبعة.
 //   لا ملاحظات ولا أدوات «المزيد» ولا إعدادات هنا.
-// - شاشة الدخول بطاقات أقسام رفيق التسعة نفسها بوجهاتها الفعلية،
+// - شاشة الدخول بطاقات أقسام رفيق السبعة نفسها بوجهاتها الفعلية،
 //   فلا بطاقة فارغة ولا بوابة لتصنيف لا وجهة له.
 // - «آخر ما بحثت» محلي على الجهاز وبيتمسح بزرار.
 
@@ -26,8 +26,6 @@ import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
 import '../rafiq/quran_screen.dart';
 import '../rafiq/recitations_screen.dart';
-import '../rafiq/religious_radio_screen.dart';
-import '../rafiq/sadaqah_screen.dart';
 import 'unified_search_controller.dart';
 import 'unified_search_feeds.dart';
 import '../../core/transitions.dart';
@@ -235,7 +233,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     await AppRoutes.push(context, AppRoute.adhkar);
   }
 
-  /// معرّفات أقسام رفيق التسعة كما في التغذية — نتيجة قسم خارجها
+  /// معرّفات أقسام رفيق السبعة كما في التغذية — نتيجة قسم خارجها
   /// لا تُفتح ولا تدخل سجل البحث.
   static const Set<String> _sectionIds = {
     '${kRafiqDocPrefix}mushaf',
@@ -245,8 +243,6 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     '${kRafiqDocPrefix}calendar',
     '${kRafiqDocPrefix}ramadan',
     '${kRafiqDocPrefix}recitations',
-    '${kRafiqDocPrefix}radio',
-    '${kRafiqDocPrefix}sadaqah',
   };
 
   /// فتح قسم رفيق بشاشته الفعلية نفسها التي يفتحها رفيق.
@@ -269,16 +265,6 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
           context,
           ThalabPageRoute<void>(builder: (_) => const RecitationsScreen()),
         );
-      case '${kRafiqDocPrefix}radio':
-        await Navigator.push<void>(
-          context,
-          ThalabPageRoute<void>(builder: (_) => const ReligiousRadioScreen()),
-        );
-      case '${kRafiqDocPrefix}sadaqah':
-        await Navigator.push<void>(
-          context,
-          ThalabPageRoute<void>(builder: (_) => const SadaqahScreen()),
-        );
     }
   }
 
@@ -291,8 +277,6 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     '${kRafiqDocPrefix}calendar' => Icons.calendar_month_rounded,
     '${kRafiqDocPrefix}ramadan' => Icons.wb_twilight_rounded,
     '${kRafiqDocPrefix}recitations' => Icons.headphones_rounded,
-    '${kRafiqDocPrefix}radio' => Icons.radio_rounded,
-    '${kRafiqDocPrefix}sadaqah' => Icons.volunteer_activism_rounded,
     _ => Icons.grid_view_rounded,
   };
 
@@ -426,7 +410,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
   };
 
   /// شاشة دخول كاملة حتى من غير سجل بحث: عنوان واضح، بطاقات أقسام
-  /// رفيق التسعة نفسها من التغذية (٣×٣ بلا خلية فارغة) وكل بطاقة
+  /// رفيق السبعة نفسها من التغذية وكل بطاقة
   /// تفتح وجهتها الفعلية، آخر بحث إن وجد، وتذكير خصوصية هادئ.
   Widget _buildHome(AppLocalizations l10n, ThemeData theme) {
     return ListView(

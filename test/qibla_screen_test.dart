@@ -106,6 +106,23 @@ void main() {
     expect(find.textContaining('باتجاه الكعبة المشرفة تماماً'), findsOneWidget);
     expect(find.textContaining('دقة البوصلة'), findsOneWidget);
     expect(find.text('لا توجد بوصلة متاحة'), findsNothing);
+    expect(find.text('الكعبة'), findsOneWidget);
+
+    // الابتعاد عن الاتجاه: تختفي حالة الوصول وتظهر رسالة
+    // باقي الدرجات واتجاه اللف (مغناطيسي 86 + انحراف 10 =
+    // 96 حقيقي، والقبلة ~136 فيبقى ~40 يمينًا). قراءات
+    // متكررة حتى يستقر التنعيم على القيمة الجديدة.
+    for (var i = 0; i < 10; i++) {
+      _compassSink!.success([86.0, 86.0, 10.0]);
+    }
+    await t.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 200)),
+    );
+    for (var i = 0; i < 5; i++) {
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(find.textContaining('باتجاه الكعبة المشرفة تماماً'), findsNothing);
+    expect(find.textContaining('لف يمين شوية — باقي'), findsOneWidget);
   });
 
   testWidgets('بالعربية بلا بوصلة: زاوية واتجاه جنوب شرقي وبطاقة إرشاد', (

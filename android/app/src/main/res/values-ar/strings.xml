@@ -36,8 +36,6 @@
     <string name="widget_single_calendar_desc">اختصار مباشر إلى التقويم في الثعلب</string>
     <string name="widget_single_gallery_label">المعرض</string>
     <string name="widget_single_gallery_desc">اختصار مباشر إلى المعرض في الثعلب</string>
-    <string name="widget_single_sadaqah_label">صدقة جارية</string>
-    <string name="widget_single_sadaqah_desc">اختصار مباشر إلى صدقة جارية في الثعلب</string>
     <string name="widget_single_alarm_label">المنبّه</string>
     <string name="widget_single_alarm_desc">اختصار مباشر إلى المنبّه في الثعلب</string>
 </resources>

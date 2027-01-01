@@ -106,7 +106,6 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
         ? thalabMuted(context)
         : ThalabPalette.readable(context, base);
     return Container(
-      constraints: const BoxConstraints(maxWidth: 240),
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
       decoration: BoxDecoration(
         color: base.withValues(alpha: muted ? 0.05 : 0.10),
@@ -117,14 +116,11 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
         children: [
           Icon(icon, size: 14, color: fg),
           const SizedBox(width: 5),
-          // حدّ عرض صريح لا Flexible: الأخير داخل Row مصغّرة
-          // يمدّ الشريحة لعرضها الأقصى دائمًا.
-          ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 200),
+          // النص يلتفّ داخل الشريحة ولا يُقصّ: اسم مؤذن طويل
+          // أو خط كبير يأخذ سطرًا ثانيًا بدل «…».
+          Flexible(
             child: Text(
               label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
               style: TextStyle(
                 fontSize: 11.5,
                 height: 1.35,
@@ -156,8 +152,8 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
           style: IconButton.styleFrom(
             backgroundColor: base.withValues(alpha: 0.10),
             foregroundColor: ThalabPalette.readable(context, base),
-            fixedSize: const Size(48, 48),
-            minimumSize: const Size(48, 48),
+            fixedSize: const Size(44, 44),
+            minimumSize: const Size(44, 44),
             padding: EdgeInsets.zero,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(13),
@@ -181,28 +177,130 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
   }) {
     // container: حدّ دلالي مستقل، وإلا اندمج المفتاح وتسميته في عقدة
     // البطاقة كلها (نصوصها ومفتاحها عقدة واحدة لقارئ الشاشة).
+    // مفتاح المركز هادئ مدمج بلون رفيق الأخضر المريمي، لا
+    // مفتاح الثيم البرتقالي الضخم الذي كان يبتلع كل سطر:
+    // الحجم البصري أصغر بلا تصغير هدف اللمس (٤٨) ولا الدلالة.
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    const calmOn = Color(0xFF4E7A5A);
     return Semantics(
       container: true,
       label: label,
-      child: Switch(
-        value: notification ? _effectiveNotifValue(value) : value,
-        // null = معطَّل فعلًا (سطر تابع لقناة الوسائط وهي مقفولة).
-        onChanged: onChanged == null
-            ? null
-            : (v) {
-                Haptics.selectionClick();
-                if (!notification || !v || (_permChecked && _permOk)) {
-                  onChanged(v);
-                  return;
-                }
-                // تفعيل وإذن النظام غير ممنوح (أو غير مقروء بعد):
-                // يُطلب/يُوجَّه أولًا، ولا يُطبَّق التفعيل إلا بالمنح.
-                unawaited(() async {
-                  if (await _ensureNotificationPermission() && mounted) {
-                    onChanged(true);
-                  }
-                }());
-              },
+      child: SizedBox(
+        width: 52,
+        height: 48,
+        child: Transform.scale(
+          scale: 0.82,
+          child: Switch(
+            activeThumbColor: Colors.white,
+            activeTrackColor: isDark ? const Color(0xFF7FA98C) : calmOn,
+            inactiveThumbColor: isDark
+                ? const Color(0xFFB8B2A6)
+                : const Color(0xFF8A8578),
+            inactiveTrackColor: thalabMuted(context)
+                .withValues(alpha: isDark ? 0.35 : 0.22),
+            trackOutlineColor: const WidgetStatePropertyAll(Colors.transparent),
+            value: notification ? _effectiveNotifValue(value) : value,
+            // null = معطَّل فعلًا (سطر تابع لقناة الوسائط وهي مقفولة).
+            onChanged: onChanged == null
+                ? null
+                : (v) {
+                    Haptics.selectionClick();
+                    if (!notification || !v || (_permChecked && _permOk)) {
+                      onChanged(v);
+                      return;
+                    }
+                    // تفعيل وإذن النظام غير ممنوح (أو غير مقروء بعد):
+                    // يُطلب/يُوجَّه أولًا، ولا يُطبَّق التفعيل إلا بالمنح.
+                    unawaited(() async {
+                      if (await _ensureNotificationPermission() && mounted) {
+                        onChanged(true);
+                      }
+                    }());
+                  },
+          ),
+        ),
+      ),
+    );
+  }
+
+  /// سطر مفتاح موحّد لكل المركز (تخصيص الصلاة، منبّه قبل
+  /// الفجر، قناة الصوت): شارة أيقونة، عنوان ووصف يلتفّان
+  /// بلا قصّ، والمفتاح الهادئ المدمج نفسه — لا SwitchListTile
+  /// بمفتاح الثيم الضخم في مكان وشكل آخر في مكان ثانٍ.
+  /// [onChanged] فارغ = سطر تابع معطَّل يخفت ولا يُضغط.
+  Widget _switchRow({
+    required String title,
+    String subtitle = '',
+    IconData? icon,
+    Color? accentColor,
+    required bool value,
+    required ValueChanged<bool>? onChanged,
+    bool notification = false,
+  }) {
+    final accent = accentColor ?? ThalabPalette.accent(context);
+    final dim = onChanged == null || !value;
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          if (icon != null) ...[
+            Opacity(
+              opacity: dim ? 0.55 : 1,
+              child: Container(
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: dim ? 0.06 : 0.12),
+                  shape: BoxShape.circle,
+                ),
+                child: Icon(
+                  icon,
+                  size: 18,
+                  color: ThalabPalette.readable(context, accent),
+                ),
+              ),
+            ),
+            const SizedBox(width: 10),
+          ],
+          Expanded(
+            child: Opacity(
+              opacity: dim ? 0.65 : 1,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    title,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      height: 1.35,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  if (subtitle.isNotEmpty) ...[
+                    const SizedBox(height: 2),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        height: 1.5,
+                        color: thalabMuted(context),
+                      ),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+          const SizedBox(width: 4),
+          _labelledSwitch(
+            label: title,
+            value: value,
+            onChanged: onChanged,
+            notification: notification,
+          ),
+        ],
       ),
     );
   }
@@ -424,6 +522,47 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
   }) {
     final accent = ThalabPalette.accent(context);
     final readable = ThalabPalette.readable(context, accent);
+    final badge = icon == null
+        ? null
+        : Container(
+            width: 36,
+            height: 36,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: 0.10),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, size: 18, color: readable),
+          );
+    final valuePill = Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: accent.withValues(alpha: 0.10),
+        borderRadius: BorderRadius.circular(999),
+      ),
+      // القيمة تلتفّ ولا تُقصّ (اسم مؤذن طويل/خط كبير).
+      child: Text(
+        value,
+        style: TextStyle(
+          fontSize: 12,
+          height: 1.35,
+          fontWeight: FontWeight.w900,
+          color: readable,
+        ),
+      ),
+    );
+    final chevron = Icon(
+      thalabForwardChevron(context),
+      size: 20,
+      color: thalabMuted(context),
+    );
+    final labelText = Text(
+      label,
+      style: const TextStyle(
+        fontSize: 13.5,
+        height: 1.35,
+        fontWeight: FontWeight.w800,
+      ),
+    );
     return InkWell(
       borderRadius: BorderRadius.circular(14),
       onTap: onTap,
@@ -431,61 +570,49 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
         constraints: const BoxConstraints(minHeight: 56),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
-          child: Row(
-            children: [
-              if (icon != null) ...[
-                Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.10),
-                    shape: BoxShape.circle,
-                  ),
-                  child: Icon(icon, size: 18, color: readable),
-                ),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    height: 1.35,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: 5,
-                  ),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.10),
-                    borderRadius: BorderRadius.circular(999),
-                  ),
-                  child: Text(
-                    value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.35,
-                      fontWeight: FontWeight.w900,
-                      color: readable,
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              // ضيق أو خط كبير: العنوان في سطر والقيمة تحته
+              // مبدوءة من تحت النص، فلا يتزاحمان ولا يُقصّ أيٌّ.
+              final stacked =
+                  constraints.maxWidth < 330 ||
+                  MediaQuery.textScalerOf(context).scale(1) > 1.15;
+              if (stacked) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        if (badge != null) ...[
+                          badge,
+                          const SizedBox(width: 10),
+                        ],
+                        Expanded(child: labelText),
+                        chevron,
+                      ],
                     ),
-                  ),
-                ),
-              ),
-              const SizedBox(width: 2),
-              Icon(
-                thalabForwardChevron(context),
-                size: 20,
-                color: thalabMuted(context),
-              ),
-            ],
+                    const SizedBox(height: 6),
+                    Padding(
+                      padding: EdgeInsetsDirectional.only(
+                        start: badge == null ? 0 : 46,
+                      ),
+                      child: valuePill,
+                    ),
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  if (badge != null) ...[badge, const SizedBox(width: 10)],
+                  Expanded(child: labelText),
+                  const SizedBox(width: 8),
+                  Flexible(child: valuePill),
+                  const SizedBox(width: 2),
+                  chevron,
+                ],
+              );
+            },
           ),
         ),
       ),

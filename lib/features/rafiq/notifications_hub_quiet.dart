@@ -86,17 +86,14 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                   _save('adhan_volume_pct', v.round(), resync: false),
             ),
           ),
-          // الملاحظة تحت عمود النص لا تحت الشارة، كفواصل
-          // البطاقات المجمّعة، فتقرأ البطاقة كوحدة واحدة.
-          Padding(
-            padding: const EdgeInsetsDirectional.only(start: 52),
-            child: Text(
-              silent ? l10n.notifVolumeZero : l10n.notifVolumeNote,
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.5,
-                color: thalabMuted(context),
-              ),
+          // الملاحظة بعرض البطاقة كله: إزاحتها تحت عمود
+          // النص كانت تضيّقها وتطيلها بلا داعٍ.
+          Text(
+            silent ? l10n.notifVolumeZero : l10n.notifVolumeNote,
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.5,
+              color: thalabMuted(context),
             ),
           ),
         ],
@@ -110,62 +107,9 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
   /// الأذان (يعمل مع قناة الوسائط فقط، فيُعطَّل بدونها).
   /// يقرأهما النظام الأصلي لحظة التشغيل: حفظ بلا إعادة جدولة.
   Widget _mediaChannelCard(AppLocalizations l10n) {
-    Widget row({
-      required IconData icon,
-      required String title,
-      required String subtitle,
-      required bool value,
-      required ValueChanged<bool>? onChanged,
-    }) {
-      final enabled = onChanged != null;
-      // الموقوف أو التابع المعطَّل يخفت بشارته ونصه وحدهما،
-      // كسطور التذكير؛ المفتاح يبقى واضحًا بحالته الفعلية.
-      final dim = !enabled || !value;
-      return Padding(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            _quietBadge(icon, dim: dim),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Opacity(
-                opacity: dim ? 0.6 : 1,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.w900,
-                        fontSize: 14,
-                        height: 1.35,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      subtitle,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        height: 1.5,
-                        color: thalabMuted(context),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            const SizedBox(width: 6),
-            _labelledSwitch(label: title, value: value, onChanged: onChanged),
-          ],
-        ),
-      );
-    }
-
-    // بطاقة مجموعة كأقسام «المزيد»: فاصلها مبدوء من تحت
-    // النص لا من تحت الشارة.
+    // بطاقة مجموعة بسطرَي المفتاح الموحّد نفسه في كل المركز.
     return _groupedCard([
-      row(
+      _switchRow(
         icon: Icons.speaker_rounded,
         title: l10n.notifMediaChannel,
         subtitle: l10n.notifMediaChannelSub,
@@ -175,7 +119,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
           _save('adhan_media_channel', v, resync: false);
         },
       ),
-      row(
+      _switchRow(
         icon: Icons.volume_off_rounded,
         title: l10n.notifVolumeKeyStop,
         subtitle: l10n.notifVolumeKeyStopSub,
@@ -223,7 +167,11 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               icon: const Icon(Icons.timer_rounded),
               label: Text(
                 l10n.notifTestAdhanButton,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -251,7 +199,11 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
               icon: const Icon(Icons.sync_rounded),
               label: Text(
                 l10n.notifResyncButton,
-                style: const TextStyle(fontWeight: FontWeight.w800),
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontWeight: FontWeight.w800,
+                  height: 1.4,
+                ),
               ),
             ),
           ),
@@ -269,6 +221,41 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
         // السبحة في بطاقة واحدة.
         _sectionTitle(l10n.notifOtherSection, ''),
         _groupedCard([
+          // سورة الكهف أول «تنبيهات أخرى»: أسبوعي كل جمعة
+          // صباحًا بوقت قابل للتغيير من حبته، واختيار وقت
+          // جديد يفعّله كما في أذكار اليوم.
+          _reminderTile(
+            l10n: l10n,
+            title: l10n.notifFridayKahfTitle,
+            subtitle: l10n.notifFridayKahfSub,
+            icon: Icons.menu_book_rounded,
+            accentColor: const Color(0xFF4E7A5A),
+            value: _fridayKahf,
+            timeLabel: _timeLabel(l10n, _kahfH, _kahfM),
+            onChanged: (v) {
+              setState(() => _fridayKahf = v);
+              _save(RafiqNotificationsService.fridayKahfEnabledKey, v);
+            },
+            onTimeTap: () async {
+              final picked = await _pickTime(
+                RafiqNotificationsService.fridayKahfHourKey,
+                RafiqNotificationsService.fridayKahfMinuteKey,
+                _kahfH,
+                _kahfM,
+                (h, m) {
+                  _kahfH = h;
+                  _kahfM = m;
+                },
+              );
+              if (picked && await _gateAutoEnable(_fridayKahf)) {
+                setState(() => _fridayKahf = true);
+                await _save(
+                  RafiqNotificationsService.fridayKahfEnabledKey,
+                  true,
+                );
+              }
+            },
+          ),
           _reminderTile(
             l10n: l10n,
             title: l10n.notifHijriTitle,
@@ -406,7 +393,11 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                     : const Icon(Icons.audio_file_rounded),
                 label: Text(
                   l10n.notifUserSoundImport,
-                  style: const TextStyle(fontWeight: FontWeight.w800),
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontWeight: FontWeight.w800,
+                    height: 1.4,
+                  ),
                 ),
               ),
               // بلا قلم تعديل: الضغط على سطر الصوت نفسه يعيد

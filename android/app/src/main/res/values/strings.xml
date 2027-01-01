@@ -36,8 +36,6 @@
     <string name="widget_single_calendar_desc">Direct shortcut to Calendar in Thalab</string>
     <string name="widget_single_gallery_label">Gallery</string>
     <string name="widget_single_gallery_desc">Direct shortcut to Gallery in Thalab</string>
-    <string name="widget_single_sadaqah_label">Sadaqah</string>
-    <string name="widget_single_sadaqah_desc">Direct shortcut to Sadaqah in Thalab</string>
     <string name="widget_single_alarm_label">Alarm</string>
     <string name="widget_single_alarm_desc">Direct shortcut to Alarm in Thalab</string>
 </resources>

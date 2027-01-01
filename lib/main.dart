@@ -43,12 +43,10 @@ import 'features/rafiq/notifications_hub_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
 import 'features/more/backup/backup_screen.dart';
 import 'features/more/more_hub_screen.dart';
-import 'features/rafiq/sadaqah_screen.dart';
 import 'features/more/alarm/alarm_ringing.dart';
 import 'features/more/alarm/alarm_screen.dart';
 import 'features/more/alarm/alarm_service.dart';
 import 'features/rafiq/recitations_screen.dart';
-import 'features/rafiq/religious_radio_screen.dart';
 import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
@@ -619,12 +617,12 @@ class _MainShellScreenState extends State<MainShellScreen>
       return;
     }
     // حمولات الويدجت قائمة مغلقة؛ وحمولات الإشعارات التي ليست
-    // وجهات ويدجت (كبسولة الجيب، صدقة، ميلاد، أذكار بعد
-    // الصلاة) لها وجهاتها هنا — بدونها كانت ضغطة إشعار أذكار
-    // الصلاة تهبط في رفيقي بدل وجهتها.
+    // وجهات ويدجت (كبسولة الجيب، ميلاد، أذكار بعد الصلاة) لها
+    // وجهاتها هنا — بدونها كانت ضغطة إشعار أذكار الصلاة تهبط
+    // في رفيقي بدل وجهتها. حمولتا الإذاعة والصدقة المحذوفتان
+    // تسقطان في مسار الحمولة غير المعروفة أدناه (رئيسية رفيق).
     const notificationOnly = {
       'pocket_capsule',
-      'sadaqah',
       'age',
       'alarm',
       'adhkar:salah',
@@ -634,10 +632,8 @@ class _MainShellScreenState extends State<MainShellScreen>
     // والحمولة القديمة بلا فرض تبقى مقبولة كما هي.
     final isAfterPrayerPayload =
         payload == 'adhkar:salah' || payload.startsWith('adhkar:salah:');
-    final isRadioProgramPayload = payload.startsWith('radio_program:');
     if (!notificationOnly.contains(payload) &&
         !isAfterPrayerPayload &&
-        !isRadioProgramPayload &&
         !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رئيسية رفيق وحدها، بلا شاشة
       // «رفيقي» المحذوفة.
@@ -651,8 +647,6 @@ class _MainShellScreenState extends State<MainShellScreen>
               payload == 'alarm' ||
               payload == 'backup'
           ? 3
-          : payload == 'sadaqah'
-          ? 0
           : widgetPayloadTab(payload),
     );
     final screen = switch (payload) {
@@ -679,11 +673,9 @@ class _MainShellScreenState extends State<MainShellScreen>
       'alarm' => const AlarmScreen(),
       'backup' => const BackupScreen(),
       'recitations' => const RecitationsScreen(),
-      _ when isRadioProgramPayload => const ReligiousRadioScreen(),
       // دفتر الملاحظات محذوف نهائيًا: حمولته القديمة تهبط
       // في «المزيد» بدل شاشة لم تعد موجودة.
       'notes' => const MoreHubScreen(),
-      'sadaqah' => const SadaqahScreen(),
       // حاسبة العمر داخل الملف الشخصي (2026-12-26): حمولة
       // تذكير عيد الميلاد القديمة تفتح الملف حيث عمره.
       'age' => const UserProfileScreen(),

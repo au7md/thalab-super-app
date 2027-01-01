@@ -96,17 +96,13 @@ void main() {
       isTrue,
     );
 
-    // «لا ينهاكم» رسمها العثماني «ينهٰكم»: تظهر في أول
-    // النتائج لا مدفونة تحت مطابقات تتابع ضعيفة
-    // (الممتحنة ٨).
+    // «لا ينهاكم» رسمها العثماني «يَنْهَىٰكُم»: عبارة تامة
+    // أولًا ووحدها (الممتحنة ٨)، لا آيات فيها «لا» وحدها.
     final yanhakum = index.search('لا ينهاكم');
-    final mumtahana8 = yanhakum.hits.indexWhere(
-      (h) => h.surah == 60 && h.verse == 8,
-    );
-    expect(mumtahana8, greaterThanOrEqualTo(0));
-    expect(mumtahana8, lessThan(10));
-    expect(yanhakum.hits[mumtahana8].page, inInclusiveRange(549, 551));
-    expect(yanhakum.hits[mumtahana8].rank, lessThan(3));
+    expect(yanhakum.total, 1);
+    expect((yanhakum.hits.single.surah, yanhakum.hits.single.verse), (60, 8));
+    expect(yanhakum.hits.single.page, inInclusiveRange(549, 551));
+    expect(yanhakum.hits.single.rank, 0);
 
     // بلا سقف: النتائج كاملة. وبسقف وإزاحة: الدفعات
     // مجتمعة تساوي الكل بلا تكرار ولا فقد.

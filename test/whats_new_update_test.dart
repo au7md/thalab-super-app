@@ -317,12 +317,13 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 300));
       expect(find.text("What's new in ${AppInfo.version}"), findsOneWidget);
-      // نصوص الإصدار الحالي 27.1.0 تصف ركن التلاوات والإذاعة الدينية.
+      // نصوص الإصدار الحالي 27.1.0 تصف ركن التلاوات فقط؛
+      // الإذاعة حُذفت نهائيًا فلا تظهر في الجديد.
       expect(
         find.textContaining('A new corner for Quran recitations'),
         findsOneWidget,
       );
-      expect(find.textContaining('religious radio station'), findsOneWidget);
+      expect(find.textContaining('religious radio station'), findsNothing);
       await t.tap(find.text('Got it'));
       await t.pumpAndSettle();
       await shown;

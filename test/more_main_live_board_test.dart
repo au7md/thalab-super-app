@@ -7,7 +7,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/backup_prefs.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/features/more/more_hub_screen.dart';
-import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
+import 'package:thalab_app/features/more/more_registry.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 
 import 'support/screen_harness.dart';
@@ -41,7 +41,7 @@ void main() {
     // بلا AppBar تقليدي.
     expect(find.byType(AppBar), findsNothing);
 
-    // هوية وجيب — وصدقة جارية نُقلت لرفيق فلا بطاقة ولا اسم
+    // هوية وجيب — وصدقة جارية محذوفة نهائيًا فلا بطاقة ولا اسم
     // لها في المزيد، وركن الطلاب وواحة التركيز حُذفتا نهائيًا.
     expect(find.byKey(const ValueKey('more-identity')), findsOneWidget);
     expect(find.byKey(const ValueKey('more-sadaqah-card')), findsNothing);
@@ -107,158 +107,69 @@ void main() {
     await unmountScreen(tester);
   });
 
-  group('صدقة جارية الموحّدة: منطق الاستمرارية وفكرة اليوم', () {
-    final today = DateTime(2026, 12, 17);
-
-    test('إتمام اليوم بعد أمس يزيد، وبعد انقطاع يبدأ من واحد', () {
-      expect(
-        sadaqahNextStreak(
-          storedStreak: 4,
-          lastDoneDate: '2026-12-16',
-          now: today,
-        ),
-        5,
-      );
-      expect(
-        sadaqahNextStreak(
-          storedStreak: 4,
-          lastDoneDate: '2026-12-14',
-          now: today,
-        ),
-        1,
-      );
-    });
-
-    test('السلسلة الفعلية تسقط بعد فوات يوم', () {
-      expect(
-        sadaqahEffectiveStreak(
-          storedStreak: 4,
-          lastDoneDate: '2026-12-16',
-          now: today,
-        ),
-        4,
-      );
-      expect(
-        sadaqahEffectiveStreak(
-          storedStreak: 4,
-          lastDoneDate: '2026-12-15',
-          now: today,
-        ),
-        0,
-      );
-      expect(
-        sadaqahEffectiveStreak(storedStreak: 4, lastDoneDate: null, now: today),
-        0,
-      );
-    });
-
-    test('فكرة اليوم تدور ولا تتكرر يومين متتاليين', () {
-      final ar = lookupAppLocalizations(const Locale('ar'));
-      final ideas = sadaqahIdeas(ar);
-      expect(ideas.length, sadaqahIdeaCount);
-      expect(ideas.toSet().length, ideas.length);
-      expect(
-        sadaqahIdeaOfDay(ar, today),
-        isNot(sadaqahIdeaOfDay(ar, DateTime(2026, 12, 18))),
-      );
-    });
-  });
-
-  testWidgets('شاشة الصدقة الموحّدة: تسجيل اليوم يحفظ بالمفاتيح الموحّدة', (
-    tester,
-  ) async {
-    final yesterday = DateTime.now().subtract(const Duration(days: 1));
-    SharedPreferences.setMockInitialValues(<String, Object>{
-      SadaqahPrefs.lastDoneDate: sadaqahDayKey(yesterday),
-      SadaqahPrefs.streakDays: 2,
-      SadaqahPrefs.totalDays: 7,
-    });
-    await renderScreen(tester, const SadaqahScreen());
-    expect(find.text('فعلت خيرًا اليوم'), findsOneWidget);
-    expect(find.text('2 يوم متتالٍ'), findsOneWidget);
-    expect(find.text('إجمالي أيام الإتمام: 7'), findsOneWidget);
-
-    await tester.ensureVisible(find.text('فعلت خيرًا اليوم'));
-    await tester.pump(const Duration(milliseconds: 700));
-    await tester.tap(find.text('فعلت خيرًا اليوم'));
-    await tester.pump(const Duration(milliseconds: 300));
-    // البطاقة تقصر بعد الإتمام باختفاء البديلين، فيُمرَّر
-    // لزر التراجع قبل التأكد منه.
-    await tester.scrollUntilVisible(
-      find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('أتممت عمل اليوم ✓ — اضغط للتراجع'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('3 يوم متتالٍ'),
-      -300,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.text('3 يوم متتالٍ'), findsOneWidget);
-    expect(find.text('إجمالي أيام الإتمام: 8'), findsOneWidget);
-    final prefs = await SharedPreferences.getInstance();
-    expect(
-      prefs.getString(SadaqahPrefs.lastDoneDate),
-      sadaqahDayKey(DateTime.now()),
-    );
-    expect(prefs.getInt(SadaqahPrefs.streakDays), 3);
-    expect(prefs.getInt(SadaqahPrefs.totalDays), 8);
-    // لا أثر لمفاتيح النسخة البديلة المحذوفة.
-    expect(prefs.getInt('sadaqah_streak'), isNull);
-    expect(prefs.getInt('sadaqah_total'), isNull);
-    expect(prefs.getString('sadaqah_last_done_date'), isNull);
-    await unmountScreen(tester);
-  });
-
-  test(
-    'مفاتيح الصدقة الموحّدة تسافر محصورة، والبديلة والدفتر محجوبان',
-    () async {
-      for (final key in [
-        SadaqahPrefs.intention,
-        SadaqahPrefs.streakDays,
-        SadaqahPrefs.totalDays,
-        SadaqahPrefs.lastDoneDate,
-        SadaqahPrefs.reminderEnabled,
-        SadaqahPrefs.reminderHour,
-        SadaqahPrefs.reminderMinute,
-        SadaqahPrefs.doneLog,
-      ]) {
-        expect(isBackupAllowedKey(key), isTrue, reason: key);
-      }
+  test('مفاتيح الصدقة المحذوفة والبديلة والدفتر محجوبون من النسخة', () async {
+    for (final key in [
+      'more_sadaqah_intention',
+      'more_sadaqah_streak_days',
+      'more_sadaqah_total_days',
+      'more_sadaqah_last_done_date',
+      'more_sadaqah_reminder_enabled',
+      'more_sadaqah_reminder_hour',
+      'more_sadaqah_reminder_minute',
+      'more_sadaqah_done_log',
+      'more_sadaqah_selected_idea',
+      'more_sadaqah_selected_day',
       // مفاتيح النسخة البديلة المحذوفة لا تسافر ولا تُستورد.
-      for (final key in [
-        'sadaqah_streak',
-        'sadaqah_total',
-        'sadaqah_last_done_date',
-        'sadaqah_reminder_enabled',
-        'sadaqah_reminder_hour',
-        'sadaqah_reminder_min',
-        'sadaqah_dua_count',
-        // دفتر الملاحظات محذوف نهائيًا: مفتاحه لا يُستعاد.
-        'more_quick_notes_v1',
-      ]) {
-        expect(isBackupAllowedKey(key), isFalse, reason: key);
-      }
-      SharedPreferences.setMockInitialValues(<String, Object>{});
-      final prefs = await SharedPreferences.getInstance();
-      await applyPlannedPrefs(
-        prefs,
-        planRestoreBackupPrefs(<String, dynamic>{
-          SadaqahPrefs.reminderHour: 25,
-          SadaqahPrefs.reminderMinute: 90,
-          SadaqahPrefs.streakDays: -3,
-          SadaqahPrefs.totalDays: 999999999,
-          'sadaqah_streak': 50,
-        }),
-      );
-      expect(prefs.getInt(SadaqahPrefs.reminderHour), 23);
-      expect(prefs.getInt(SadaqahPrefs.reminderMinute), 59);
-      expect(prefs.getInt(SadaqahPrefs.streakDays), 0);
-      expect(prefs.getInt(SadaqahPrefs.totalDays), 10000000);
-      expect(prefs.getInt('sadaqah_streak'), isNull);
-    },
-  );
+      'sadaqah_streak',
+      'sadaqah_total',
+      'sadaqah_last_done_date',
+      'sadaqah_reminder_enabled',
+      'sadaqah_reminder_hour',
+      'sadaqah_reminder_min',
+      'sadaqah_dua_count',
+      // دفتر الملاحظات محذوف نهائيًا: مفتاحه لا يُستعاد.
+      'more_quick_notes_v1',
+    ]) {
+      expect(isBackupAllowedKey(key), isFalse, reason: key);
+    }
+    // استعادة نسخة عتيقة تحمل مفاتيح الصدقة لا تزرع شيئًا منها.
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final prefs = await SharedPreferences.getInstance();
+    await applyPlannedPrefs(
+      prefs,
+      planRestoreBackupPrefs(<String, dynamic>{
+        'more_sadaqah_reminder_hour': 25,
+        'more_sadaqah_reminder_minute': 90,
+        'more_sadaqah_streak_days': -3,
+        'more_sadaqah_total_days': 999999999,
+        'more_sadaqah_intention': 'نية قديمة',
+        'sadaqah_streak': 50,
+      }),
+    );
+    expect(prefs.getInt('more_sadaqah_reminder_hour'), isNull);
+    expect(prefs.getInt('more_sadaqah_reminder_minute'), isNull);
+    expect(prefs.getInt('more_sadaqah_streak_days'), isNull);
+    expect(prefs.getInt('more_sadaqah_total_days'), isNull);
+    expect(prefs.getString('more_sadaqah_intention'), isNull);
+    expect(prefs.getInt('sadaqah_streak'), isNull);
+  });
+
+  // منقولة من ملف اختبار الصدقة المحذوف: سجل المزيد باقٍ.
+  group('سجل المزيد', () {
+    test('الدفتر والنسبة وفرق التواريخ والصدقة محذوفون من السجل', () {
+      expect(MoreRegistry.byId('sadaqah'), isNull);
+      expect(MoreRegistry.byId('notes'), isNull);
+      expect(MoreRegistry.byId('percent'), isNull);
+      expect(MoreRegistry.byId('date_diff'), isNull);
+      expect(MoreRegistry.byId('text'), isNull);
+    });
+
+    test('عنوان المنبّه ووصفه بالعربية والإنجليزية', () {
+      final ar = lookupAppLocalizations(const Locale('ar'));
+      final en = lookupAppLocalizations(const Locale('en'));
+      expect(MoreRegistry.byId('alarm')!.titleFor(ar), isNotEmpty);
+      expect(MoreRegistry.byId('alarm')!.titleFor(en), isNotEmpty);
+      expect(MoreRegistry.byId('alarm')!.subtitleFor(en), isNotEmpty);
+    });
+  });
 }

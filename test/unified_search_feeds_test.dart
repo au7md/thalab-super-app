@@ -1,4 +1,4 @@
-// تغذية بحث رفيق: الآيات، الأذكار، وأقسام رفيق التسعة — لا غير.
+// تغذية بحث رفيق: الآيات، الأذكار، وأقسام رفيق السبعة — لا غير.
 
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -77,7 +77,7 @@ void main() {
   });
 
   group('أقسام رفيق', () {
-    test('التسعة الحقيقية فقط، بمعرّفات مسبوقة فريدة وبلا نص فارغ', () {
+    test('السبعة الحقيقية فقط، بمعرّفات مسبوقة فريدة وبلا نص فارغ', () {
       final docs = rafiqSectionSearchDocs(l10n);
       expect(docs.map((d) => d.id), [
         '${kRafiqDocPrefix}mushaf',
@@ -87,8 +87,6 @@ void main() {
         '${kRafiqDocPrefix}calendar',
         '${kRafiqDocPrefix}ramadan',
         '${kRafiqDocPrefix}recitations',
-        '${kRafiqDocPrefix}radio',
-        '${kRafiqDocPrefix}sadaqah',
       ]);
       expect(docs.every((d) => d.kind == UnifiedSearchKind.section), isTrue);
       expect(docs.every((d) => d.title.isNotEmpty), isTrue);
@@ -108,13 +106,32 @@ void main() {
       }
       expect(index.search('القبلة').first.doc.id, '${kRafiqDocPrefix}qibla');
       expect(index.search('ramadan').first.doc.id, '${kRafiqDocPrefix}ramadan');
-      expect(index.search('صدقة').first.doc.id, '${kRafiqDocPrefix}sadaqah');
+      // إنجليزي متعدد الكلمات: كل الكلمات معًا في القسم نفسه،
+      // وكلمة غائبة تُخرجه بدل نتيجة بكلمة واحدة.
+      final enDocs = rafiqSectionSearchDocs(
+        lookupAppLocalizations(const Locale('en')),
+      );
+      final enIndex = UnifiedSearchIndex()..addAll(enDocs);
+      expect(
+        enIndex.search('quran recitations', perKind: 10).first.doc.id,
+        '${kRafiqDocPrefix}recitations',
+      );
+      expect(
+        enIndex.search('recitations quran', perKind: 10).first.doc.id,
+        '${kRafiqDocPrefix}recitations',
+      );
+      expect(enIndex.search('recitations zzzqq', perKind: 10), isEmpty);
+      // الإذاعة والصدقة محذوفتان نهائيًا: لا قسم لهما في البحث.
+      expect(index.search('صدقة', perKind: 10), isEmpty);
+      expect(index.search('إذاعة', perKind: 10), isEmpty);
+      expect(enIndex.search('radio', perKind: 10), isEmpty);
+      expect(enIndex.search('sadaqah', perKind: 10), isEmpty);
       expect(
         index.search('تلاوات').first.doc.id,
         '${kRafiqDocPrefix}recitations',
       );
-      // بحث «رفيق» نفسه يجيب الأقسام التسعة كلها.
-      expect(index.search('رفيق', perKind: 10).length, 9);
+      // بحث «رفيق» نفسه يجيب الأقسام السبعة كلها.
+      expect(index.search('رفيق', perKind: 10).length, 7);
     });
 
     test('لا أداة ولا إعداد ولا ملاحظة في تغذية الأقسام', () {
@@ -125,6 +142,8 @@ void main() {
         'الخزنة',
         'المزيد',
         'نسخ احتياطي',
+        'صدقة جارية',
+        'إذاعة القرآن',
       ]) {
         expect(index.search(query, perKind: 10), isEmpty, reason: query);
       }
@@ -145,6 +164,13 @@ void main() {
 
     test('استعلام فاضي مابيرجّعش آيات', () {
       expect(ayahSearchHits('   '), isEmpty);
+    });
+
+    test('عبارة متعددة: العبارة التامة وحدها لا كلمة منها', () {
+      final ayahs = ayahSearch('لا ينهاكم', limit: 3);
+      expect(ayahs.total, 1);
+      expect(ayahs.hits.single.doc.id, '60:8');
+      expect(ayahs.hits.single.score, 100);
     });
   });
 }

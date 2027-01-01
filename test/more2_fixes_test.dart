@@ -1,5 +1,4 @@
-// إصلاحات المزيد/الإعدادات: صدقة افتراضية ٨ صباحًا مع احترام
-// الإطفاء الصريح، ثيم شامل الأسطح، فحص تحديث كل شهر،
+// إصلاحات المزيد/الإعدادات: ثيم شامل الأسطح، فحص تحديث كل شهر،
 // اهتزاز حقيقي بالمفتاح. (واحة التركيز وQR حُذفتا نهائيًا.)
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -10,45 +9,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:thalab_app/core/haptics.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/core/update_checker.dart';
-import 'package:thalab_app/features/rafiq/sadaqah_screen.dart';
 
 import 'support/screen_harness.dart';
 
-Future<void> _pump(WidgetTester tester, Widget screen) async {
-  tester.view.physicalSize = const Size(1080, 6600);
-  tester.view.devicePixelRatio = 2.75;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(appFor(screen));
-  for (var i = 0; i < 6; i++) {
-    await tester.pump(const Duration(milliseconds: 200));
-  }
-}
-
 void main() {
   setUpAll(loadFonts);
-
-  testWidgets('صدقة: التذكير مفعّل ٨ صباحًا لمن لم يغيّره', (tester) async {
-    SharedPreferences.setMockInitialValues({});
-    await _pump(tester, const SadaqahScreen());
-    final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-    expect(switches, hasLength(1));
-    expect(switches.single.value, isTrue);
-    expect(find.textContaining(RegExp('[8٨]')), findsWidgets);
-    expect(tester.takeException(), isNull);
-    await unmountScreen(tester);
-  });
-
-  testWidgets('صدقة: الإطفاء الصريح يُحترم ولا يعود مفعّلًا', (tester) async {
-    SharedPreferences.setMockInitialValues({
-      'more_sadaqah_reminder_enabled': false,
-      'more_sadaqah_reminder_hour': 21,
-    });
-    await _pump(tester, const SadaqahScreen());
-    final switches = tester.widgetList<Switch>(find.byType(Switch)).toList();
-    expect(switches.single.value, isFalse);
-    expect(tester.takeException(), isNull);
-    await unmountScreen(tester);
-  });
 
   test('الثيم: أسطح سماوي فاتحًا وداكن هادئ موحّد ليلًا بلمسة لون', () {
     for (final preset in ThalabAccentPreset.values) {

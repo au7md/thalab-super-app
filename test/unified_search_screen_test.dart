@@ -1,4 +1,4 @@
-// شاشة بحث رفيق: بطاقات الأقسام التسعة، النتائج المجمّعة بتصنيفات
+// شاشة بحث رفيق: بطاقات الأقسام السبعة، النتائج المجمّعة بتصنيفات
 // رفيق الثلاثة، وحالة مفيش نتائج — بلا ملاحظات ولا أدوات ولا إعدادات.
 
 // ignore: deprecated_member_use
@@ -34,7 +34,7 @@ void main() {
     await tester.pump(const Duration(milliseconds: 300));
   }
 
-  testWidgets('الشاشة بتفتح ببحث رفيق وبطاقات أقسامه التسعة', (tester) async {
+  testWidgets('الشاشة بتفتح ببحث رفيق وبطاقات أقسامه السبعة', (tester) async {
     await open(tester);
     final l10n = lookupAppLocalizations(const Locale('ar'));
     expect(find.byType(TextField), findsOneWidget);
@@ -47,6 +47,9 @@ void main() {
     expect(find.text('الملاحظات'), findsNothing);
     expect(find.text('الأدوات والأقسام'), findsNothing);
     expect(find.text('البحث الشامل'), findsNothing);
+    // الإذاعة والصدقة محذوفتان: لا بطاقة لهما في شاشة الدخول.
+    expect(find.text('إذاعة القرآن الكريم'), findsNothing);
+    expect(find.text('صدقة جارية'), findsNothing);
     await unmountScreen(tester);
   });
 

@@ -81,7 +81,6 @@
   "widgetShortcutCalendar": "Calendar",
   "widgetShortcutMusic": "Audio",
   "widgetShortcutRecitations": "Recitations",
-  "widgetShortcutSadaqah": "Sadaqah",
   "widgetShortcutAlarm": "Alarm",
   "widgetPreviewNext": "Fajr in",
   "widgetPreviewLocation": "Cairo, Egypt",
@@ -1048,7 +1047,6 @@
     }
   },
   "releaseNote2710Recitations": "A new corner for Quran recitations.",
-  "releaseNote2710Radio": "A religious radio station for listening to audio content.",
   "releaseNote2712Mushaf": "Mushaf reading and the khatma are improved for a calmer, clearer reading path.",
   "releaseNote2712Defaults": "New adhan and notification defaults, and microphone permission only when recording.",
   "releaseNote2712KhatmaFont": "Fixed the khatma verse font so letters and diacritics render correctly.",
@@ -3422,7 +3420,6 @@
   "rafiqHomeNowTime": "Its time is now",
   "rafiqHomeQuickTasbih": "Quick tasbih",
   "rafiqHomeTileRafiqi": "My companion",
-  "rafiqHomeQuranRadioTitle": "Quran Radio",
   "rafiqHomeUntilAdhan": "Until {name} adhan • {time}",
   "@rafiqHomeUntilAdhan": {
     "placeholders": {
@@ -4276,6 +4273,17 @@
   "notifAfterPrayerMinsTitle": "After-prayer adhkar timing",
   "notifSummaryMuezzinBeforeAfter": "Muezzin • Before • After",
   "notifTapTimeChange": "Tap the time to change it",
+  "notifFridayKahfTitle": "Surah Al-Kahf on Friday",
+  "notifFridayKahfSub": "Weekly Friday-morning reminder • Tap to open Al-Kahf in the Mushaf",
+  "notifFridayKahfNotifTitle": "Surah Al-Kahf{name}",
+  "@notifFridayKahfNotifTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFridayKahfNotifBody": "Blessed Friday — read Surah Al-Kahf in the Mushaf",
   "ramadanGateTitle": "Ramadan",
   "ramadanWelcome": "Welcome, blessed month",
   "ramadanWaitingTitle": "Until Ramadan",
@@ -4593,136 +4601,6 @@
   "profileStepPhotoTitle": "Your photo or your fox",
   "profileYourPhoto": "Your photo",
   "profileBirthdateOptionalHint": "Optional — add it if you like",
-  "moreSadaqahTitle": "Ongoing charity",
-  "moreSadaqahSubtitle": "A good deed whose effect lasts",
-  "moreSadaqahIdea1": "Smile at someone you meet and greet them warmly",
-  "moreSadaqahIdea2": "Water a plant or a tree near you",
-  "moreSadaqahIdea3": "Call a relative or friend you have not checked on in a while",
-  "moreSadaqahIdea4": "Help a neighbour carry something heavy",
-  "moreSadaqahIdea5": "Clear something harmful from the path",
-  "moreSadaqahIdea6": "Teach someone something useful that you know",
-  "moreSadaqahIdea7": "Write a kind word to someone who deserves it",
-  "moreSadaqahIdea8": "Give clothes you no longer need to someone who does",
-  "moreSadaqahIdea9": "Feed a cat or a bird near you",
-  "moreSadaqahIdea10": "Clean a shared place everyone uses",
-  "moreSadaqahIdea11": "Share a useful piece of knowledge with people around you",
-  "moreSadaqahIdea12": "Listen to someone who needs to be heard",
-  "moreSadaqahIdea13": "Care for a seedling in a garden or shared space",
-  "moreSadaqahIdea14": "Forgive someone who wronged you",
-  "moreSadaqahIdea15": "Check in on someone who lives alone",
-  "moreSadaqahIdea16": "Share a meal with a neighbor or colleague",
-  "moreSadaqahIdea17": "Help a student understand a lesson",
-  "moreSadaqahIdea18": "Donate a useful book to a community library",
-  "moreSadaqahIdea19": "Offer a ride to someone without suitable transport",
-  "moreSadaqahIdea20": "Return a lost item to its owner",
-  "moreSadaqahIdea21": "Leave drinking water for someone working outdoors",
-  "moreSadaqahIdea22": "Tidy a shared space for everyone to use",
-  "moreSadaqahIdea23": "Encourage someone going through a hard time",
-  "moreSadaqahIdea24": "Help an older person with an errand",
-  "moreSadaqahIdea25": "Use only the water you need",
-  "moreSadaqahIdea26": "Help reconnect two people who have fallen out",
-  "moreSadaqahIdea27": "Share a practical guide with your community",
-  "moreSadaqahIdea28": "Give usable school supplies to someone who needs them",
-  "moreSadaqahIdea29": "Repair a shared item so everyone can use it",
-  "moreSadaqahIdea30": "Message a relative you have not spoken with recently",
-  "moreSadaqahIdea31": "Help a neighbor carry their groceries",
-  "moreSadaqahIdea32": "Put litter in the proper bin",
-  "moreSadaqahIdea33": "Share a trusted guide to a useful skill",
-  "moreSadaqahIdea34": "Prepare an extra meal and share it with someone in need",
-  "moreSadaqahIdea35": "Thank a service worker for their effort",
-  "moreSadaqahIdea36": "Care for or water a tree in your neighborhood",
-  "moreSadaqahIdea37": "Ask an older relative how you can help",
-  "moreSadaqahIdea38": "Accompany a neighbor to an appointment if they need help",
-  "moreSadaqahIdea39": "Sort recyclable materials properly",
-  "moreSadaqahIdea40": "Help someone learn to use their phone",
-  "moreSadaqahIdea41": "Make clean water available in a shared space",
-  "moreSadaqahIdea42": "Welcome someone new in your community",
-  "moreSadaqahIdea43": "Reuse a useful item instead of throwing it away",
-  "moreSadaqahIdea44": "Check in on an old friend",
-  "moreSadaqahIdea45": "Help someone organize an appointment or errand",
-  "moreSadaqahIdea46": "Report an obstacle on a pedestrian path",
-  "moreSadaqahIdea47": "Share useful learning materials with a student",
-  "moreSadaqahIdea48": "Share good leftover food with someone nearby",
-  "moreSadaqahIdea49": "Give someone sincere praise for their effort",
-  "moreSadaqahIdea50": "Save electricity when you leave a room",
-  "moreSadaqahIdea51": "Visit or call a relative to stay connected",
-  "moreSadaqahIdea52": "Offer practical help to a new neighbor",
-  "moreSadaqahIdea53": "Safely remove a harmful object from a public walkway",
-  "moreSadaqahIdea54": "Teach someone a simple skill you know",
-  "moreSadaqahIdea55": "Leave water for animals in a safe place",
-  "moreSadaqahIdea56": "Send encouragement to someone having a hard time",
-  "moreSadaqahIdea57": "Water a public tree in your neighborhood when needed",
-  "moreSadaqahIdea58": "Share suitable seeds with someone who enjoys gardening",
-  "moreSadaqahIdea59": "Remove weeds without harming nearby plants",
-  "moreSadaqahIdea60": "Care for a shared plant at your workplace",
-  "moreSadaqahIdea61": "Call a relative whose voice you have not heard in a while",
-  "moreSadaqahIdea62": "Share a happy memory with a family member",
-  "moreSadaqahIdea63": "Arrange a short visit with a relative who could use company",
-  "moreSadaqahIdea64": "Ask a relative what would cheer them up",
-  "moreSadaqahIdea65": "Help a family member organize something they need",
-  "moreSadaqahIdea66": "Offer to carry something for a busy person",
-  "moreSadaqahIdea67": "Help a colleague understand a form or process",
-  "moreSadaqahIdea68": "Return a shared chair to its proper place",
-  "moreSadaqahIdea69": "Report a water leak in a public facility",
-  "moreSadaqahIdea70": "Move a small obstacle off a safe walkway",
-  "moreSadaqahIdea71": "Leave a shared space clean after using it",
-  "moreSadaqahIdea72": "Turn off lights in an empty room when it is safe and appropriate",
-  "moreSadaqahIdea73": "Explain one simple step to someone learning a new skill",
-  "moreSadaqahIdea74": "Share a trusted reference instead of an unverified claim",
-  "moreSadaqahIdea75": "Help a student make a short study plan",
-  "moreSadaqahIdea76": "Share a piece of fresh fruit with a colleague",
-  "moreSadaqahIdea77": "Refill a clean water bowl for animals in a safe place",
-  "moreSadaqahIdea78": "Share safe, surplus food before it goes to waste",
-  "moreSadaqahIdea79": "Offer a glass of water to a guest or worker",
-  "moreSadaqahIdea80": "Share basic groceries with a neighbor who needs them",
-  "moreSadaqahIdea81": "Send a specific thank-you to someone who helped you",
-  "moreSadaqahIdea82": "Sincerely praise a child or student for their effort",
-  "moreSadaqahIdea83": "Offer gentle reassurance after someone has had a tiring day",
-  "moreSadaqahIdea84": "Tell someone who supports others that their effort matters",
-  "moreSadaqahDoneButton": "I did a good deed today",
-  "moreSadaqahReminderTime": "Reminder time",
-  "moreSadaqahNotifBody": "A small good-deed idea for today is waiting 🌿",
-  "moreSadaqahChannelName": "Ongoing charity reminder",
-  "moreSadaqahNote": "No donation collection here — just a small daily good-deed habit, with its data on your device.",
-  "moreSadaqahStreakDays": "{count} days in a row",
-  "@moreSadaqahStreakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreSadaqahTotalDays": "Total days completed: {count}",
-  "@moreSadaqahTotalDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreSadaqahDoneUndo": "Done today ✓ — tap to undo",
-  "moreSadaqahDoneSnack": "Done for today — {count}-day streak",
-  "@moreSadaqahDoneSnack": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreSadaqahIntentionTitle": "Your intention",
-  "moreSadaqahIntentionSubtitle": "Write the good deed you want to keep up",
-  "moreSadaqahSuggestionsTitle": "Ideas for good deeds",
-  "moreSadaqahIntentionHint": "e.g. Give what I can every day",
-  "moreSadaqahIntentionSaved": "Your intention is saved ✓",
-  "moreSadaqahSuggestion1": "Help someone in need",
-  "moreSadaqahSuggestion2": "A kind word to someone",
-  "moreSadaqahSuggestion3": "Clear harm from a path",
-  "moreSadaqahSuggestion4": "Teach something useful",
-  "moreSadaqahSuggestion5": "Feed or give water",
-  "moreSadaqahSuggestion6": "Check on a relative",
-  "moreSadaqahReminderDaily": "Remind me daily",
-  "moreSadaqahReminderOptional": "Off — turn it on for a daily reminder",
-  "moreSadaqahReminderNoPermission": "Reminder not enabled: notification permission not granted",
   "developerAboutTitle": "The maker of Thalab 🌿",
   "developerAboutBody": "Ahmed Mohamed Ahmed, developer of Thalab: one home in Arabic and English for your daily companion — Mushaf, adhkar, and prayer times — plus your gallery, audio, and everyday tools. No account, no ads, and your data stays on your device.",
   "developerSectionsTitle": "The four sections of Thalab",
@@ -4844,41 +4722,6 @@
         "type": "int"
       },
       "end": {
-        "type": "int"
-      }
-    }
-  },
-  "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
-  "sadaqahBrowseTitle": "Browse good deeds",
-  "sadaqahBrowseSubtitle": "Pick what fits your day from every idea",
-  "sadaqahBrowseSearchHint": "Search good deeds…",
-  "sadaqahBrowseAll": "All",
-  "sadaqahBrowseEmpty": "No matching deeds. Try another word.",
-  "sadaqahBrowseChosen": "Chosen as today's seed",
-  "sadaqahSeedTitle": "Today's seed",
-  "sadaqahWeekPath": "Your path this week",
-  "sadaqahKindKnowledge": "Beneficial knowledge",
-  "sadaqahKindDua": "A prayer",
-  "sadaqahKindHelp": "Helping",
-  "sadaqahKindHarm": "Removing harm",
-  "sadaqahKindFeed": "Feeding & watering",
-  "sadaqahKindKinship": "Keeping kinship",
-  "sadaqahKindWord": "A kind word",
-  "sadaqahKindPlant": "Planting",
-  "sadaqahLogTitle": "Your impact log",
-  "sadaqahLogEmpty": "Nothing planted here yet; today's seed is the first step.",
-  "sadaqahKindsPlanted": "{count} kinds of good planted",
-  "@sadaqahKindsPlanted": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sadaqahAdherence": "Your consistency over 30 days: {percent}%",
-  "@sadaqahAdherence": {
-    "placeholders": {
-      "percent": {
         "type": "int"
       }
     }
@@ -5171,7 +5014,6 @@
   "recitationsFilterAll": "All",
   "recitationsAdhanNote": "At adhan time the recitation pauses, then resumes where it stopped",
   "rafiqSearchKeywordsRecitations": "recitations reciter listen تلاوات",
-  "rafiqSearchKeywordsRadio": "radio live stations broadcast إذاعة",
   "onboardingTourWelcomeTitle": "Welcome to Thalab",
   "onboardingTourWelcomeSub": "I'm the fox. I'll show you the app in four small steps, then everything is ready your way.",
   "onboardingTourStart": "Let's start",
@@ -5192,16 +5034,7 @@
       }
     }
   },
-  "rafiqHomeRadioLive": "Live",
   "rafiqBannerNotifUpcoming": "Notifications — a prayer is coming soon",
-  "rafiqHomeRamadanKhatmaProgress": "Ramadan khatma · {percent}%",
-  "@rafiqHomeRamadanKhatmaProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "onboardingFontAsil": "Al-Asil",
   "onboardingFontWaraqa": "Al-Waraqa",
   "onboardingTourPermsBubble": "Last step before entering! Tap Next and I will open them with you one by one",
@@ -5296,7 +5129,6 @@
   "backupInsideKhatma": "Khatma and verse bookmarks",
   "backupInsideAppearance": "Appearance and font",
   "backupInsidePlaylists": "Recitation and audio playlists",
-  "backupInsideSadaqah": "Ongoing charity",
   "backupOutsideTitle": "Outside the backup",
   "backupOutsideVault": "Secret Fox Vault",
   "backupOutsideMedia": "Device photos and files",

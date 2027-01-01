@@ -1892,7 +1892,7 @@ class MainActivity : FlutterFragmentActivity() {
             "calendar", "ramadan", "gallery", "music", "more",
             "notifications", "music:play", "music:next", "music:prev",
             "music:ff", "music:rw",
-            "rafiqi", "sadaqah", "alarm",
+            "rafiqi", "alarm",
             "recitations", "notes" /* محذوفة: تهبط في المزيد */
         )
         val adhkarOk = payload.startsWith("adhkar:") &&

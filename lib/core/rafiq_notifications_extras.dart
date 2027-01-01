@@ -4,7 +4,7 @@ part of 'rafiq_notifications_service.dart';
 // RafiqNotificationsService، والنداءات على أعضائه الخاصة مش استخدام خارجي.
 // ignore_for_file: invalid_use_of_protected_member, invalid_use_of_visible_for_testing_member
 
-/// أذكار اليوم، تذكير الصدقة، وإشعار هدف السبحة.
+/// أذكار اليوم، تنبيه الكهف الأسبوعي، وإشعار هدف السبحة.
 /// اتقصّ من rafiq_notifications_service.dart زي ما هو، بلا أي تغيير.
 
 extension RafiqNotificationsExtras on RafiqNotificationsService {
@@ -32,46 +32,42 @@ extension RafiqNotificationsExtras on RafiqNotificationsService {
   }
 
   // ---------------------------------------------------------------------------
-  // تذكير «صدقة جارية» اليومي (معرّف ثابت 508)
+  // تنبيه سورة الكهف الأسبوعي (معرّف ثابت 512)
   // ---------------------------------------------------------------------------
 
-  /// مزامنة فورية لتذكير الصدقة بعد تبديله أو تغيير وقته من
-  /// شاشته، بلا انتظار المزامنة الكاملة. مفتاحه الفردي وحده
-  /// يحكمه؛ ساعات الهدوء لا تُلغيه لأنه وقت اختاره المستخدم
-  /// صراحة لهذا التذكير وحده.
-  Future<void> syncSadaqahReminder() async {
-    await init();
-    if (!_initialized) return;
-    await _configureLocalTimeZone();
-    final prefs = await SharedPreferences.getInstance();
-    await _plugin.cancel(RafiqNotificationsService.sadaqahReminderId);
-    await _scheduleSadaqahReminder(prefs);
-  }
-
-  Future<void> _scheduleSadaqahReminder(SharedPreferences prefs) async {
-    // الافتراضي مفعّل ٨ صباحًا لمن لم يغيّره: غياب المفتاح يعني
-    // «لم يُلمس»، ووجوده false إطفاء صريح يُحترم ولا يُجدول.
-    if (!(prefs.getBool('more_sadaqah_reminder_enabled') ?? true)) return;
-    final hour = (prefs.getInt('more_sadaqah_reminder_hour') ?? 8).clamp(0, 23);
-    final minute = (prefs.getInt('more_sadaqah_reminder_minute') ?? 0).clamp(
-      0,
-      59,
-    );
-    final first = nextDailyOccurrence(
-      tz.local,
-      tz.TZDateTime.now(tz.local),
-      hour,
-      minute,
-    );
+  /// جدولة تنبيه الكهف كل جمعة في وقت المستخدم (الافتراضي
+  /// ٨ صباحًا) بتكرار أسبوعي حقيقي dayOfWeekAndTime، فلا
+  /// ينقطع إن لم يُفتح التطبيق أسابيع. يُستدعى في نهاية
+  /// المزامنة الكاملة بعد cancelAll كتذكير الميلاد. وقته
+  /// اختيار صريح من المركز فلا تُلغيه ساعات الهدوء،
+  /// والضغط يفتح المصحف على أول الكهف (verse:18:1).
+  /// الإطفاء يلغي أي جدولة سابقة صراحة.
+  Future<void> _scheduleFridayKahfReminder(SharedPreferences prefs) async {
+    if (!(prefs.getBool(RafiqNotificationsService.fridayKahfEnabledKey) ??
+        true)) {
+      await _plugin.cancel(RafiqNotificationsService.fridayKahfNotificationId);
+      return;
+    }
+    final hour =
+        (prefs.getInt(RafiqNotificationsService.fridayKahfHourKey) ??
+                RafiqNotificationsService.fridayKahfDefaultHour)
+            .clamp(0, 23);
+    final minute =
+        (prefs.getInt(RafiqNotificationsService.fridayKahfMinuteKey) ??
+                RafiqNotificationsService.fridayKahfDefaultMinute)
+            .clamp(0, 59);
+    final first = nextFridayKahfOccurrence(DateTime.now(), hour, minute);
+    final userName = await _getUserName();
     await _schedule(
-      id: RafiqNotificationsService.sadaqahReminderId,
-      title: _l10n.moreSadaqahTitle,
-      body: _l10n.moreSadaqahNotifBody,
-      when: first,
-      channelId: 'thalab_sadaqah_${RafiqNotificationsService._cv}',
-      channelName: _l10n.moreSadaqahChannelName,
-      repeat: DateTimeComponents.time,
+      id: RafiqNotificationsService.fridayKahfNotificationId,
+      title: _l10n.notifFridayKahfNotifTitle(userName),
+      body: _l10n.notifFridayKahfNotifBody,
+      when: _toTz(first),
+      channelId: 'rafiq_events_${RafiqNotificationsService._cv}',
+      channelName: _l10n.notifChannelEventsName,
+      repeat: DateTimeComponents.dayOfWeekAndTime,
       importance: Importance.high,
+      payloadOverride: RafiqNotificationsService.fridayKahfPayload,
     );
   }
 

@@ -100,8 +100,8 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
       });
     }
     // صفحات منزّلة من إصدار سابق بلا مضلعات: تُستكمل في
-    // الخلفية حتى يعمل ضغط الآية دون اتصال كما يُنتظر من
-    // صفحة منزّلة، بلا تغيير حالة التنزيل المعروضة.
+    // الخلفية حتى يعمل الضغط المطوّل على الآية دون اتصال
+    // كما يُنتظر من صفحة منزّلة، بلا تغيير حالة التنزيل.
     if (pages.isNotEmpty) {
       unawaited(MushafDownloadEngine.repairPolygons(docsPath, pages));
     }

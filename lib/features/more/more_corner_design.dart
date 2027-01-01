@@ -35,7 +35,6 @@ abstract final class MoreCornerColors {
   /// أخضر عن المطوّر.
   static const developer = Color(0xFF4A9A5C);
 
-  static const sadaqah = ThalabPalette.sageDeep;
   static const share = ThalabPalette.peach;
   static const settings = ThalabPalette.ember;
 }

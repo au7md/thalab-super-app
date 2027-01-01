@@ -26,7 +26,10 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
 
   bool _exporting = false;
   bool _userPaused = false;
-  bool _resumeOnForeground = false;
+
+  /// معاينة الاستوديو كمشغل المعرض: مغادرة التطبيق توقفها
+  /// فورًا ولا استئناف عند العودة إلا بضغطة تشغيل.
+  final VideoBackgroundPauseGate _lifecycleGate = VideoBackgroundPauseGate();
   DateTime _lastTrimSeek = DateTime.fromMillisecondsSinceEpoch(0);
   Timer? _trimSeekTimer;
   bool _cancelRequested = false;
@@ -45,6 +48,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null) _lifecycleGate.onLifecycle(lifecycle);
     _videoEditChannel.setMethodCallHandler((call) async {
       if (call.method == 'progress' && mounted && call.arguments is num) {
         setState(
@@ -60,23 +65,15 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.detached) {
-      if (_controllerCreated) {
-        _resumeOnForeground =
-            _controller.value.isPlaying && !_userPaused && !_exporting;
-        _controller.pause();
-      }
-    } else if (state == AppLifecycleState.resumed) {
-      if (_resumeOnForeground && _controllerCreated && !_exporting) {
-        _controller.play();
-      }
-      _resumeOnForeground = false;
+    // inactive/paused/hidden/detached: إيقاف فوري للمعاينة،
+    // وresumed لا تستأنفها؛ التشغيل بضغطة المستخدم فقط.
+    if (_lifecycleGate.onLifecycle(state) && _controllerCreated) {
+      _controller.pause();
     }
   }
 
   Future<void> _retryInit() async {
+    _lifecycleGate.onExplicitUserPlay();
     if (_controllerCreated) {
       await _controller.dispose();
       _controllerCreated = false;
@@ -130,8 +127,11 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       _endSec = secs;
       _ready = true;
     });
-    // التشغيل بعد الإسناد والجاهزية فقط.
-    if (!_userPaused) await _controller.play();
+    // التشغيل بعد الإسناد والجاهزية فقط، ولا تشغيل تلقائي إن
+    // اكتملت التهيئة والتطبيق في الخلفية أو بعد عودته منها.
+    if (!_userPaused && _lifecycleGate.allowsAutoPlay) {
+      await _controller.play();
+    }
   }
 
   @override

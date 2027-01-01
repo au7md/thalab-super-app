@@ -1,5 +1,5 @@
 // تبويب رفيق الرئيسي: المصحف والأذكار والسبحة والقبلة والتقويم،
-// رمضان والتلاوات وإذاعة القرآن وصدقة جارية.
+// فالتلاوات عريضة فرمضان. الإذاعة وصدقة جارية محذوفتان نهائيًا.
 
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -12,7 +12,6 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/rafiq/rafiq_tab.dart';
-import 'package:thalab_app/features/rafiq/religious_radio_screen.dart';
 
 import 'support/screen_harness.dart';
 
@@ -87,13 +86,30 @@ void main() {
       'القبلة',
       'التقويم',
       'رمضان',
-      'إذاعة القرآن الكريم',
+      'التلاوات القرآنية',
     ]) {
       expect(find.text(title), findsWidgets, reason: title);
     }
-    expect(find.byKey(const ValueKey('rafiq-quran-radio')), findsOneWidget);
-    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
+    // الإذاعة وصدقة جارية محذوفتان نهائيًا من الرئيسية.
+    expect(find.byKey(const ValueKey('rafiq-quran-radio')), findsNothing);
+    expect(find.byKey(const ValueKey('rafiq-sadaqah-card')), findsNothing);
+    expect(find.text('إذاعة القرآن الكريم'), findsNothing);
     expect(find.text('الإذاعة الدينية'), findsNothing);
+    expect(find.text('صدقة جارية'), findsNothing);
+    // التلاوات مكان رمضان العريض فوقه، بنفس التصميم وبارتفاعه.
+    final recitationsCard = find.byKey(
+      const ValueKey('rafiq-recitations-card'),
+    );
+    final ramadanCard = find.byKey(const ValueKey('rafiq-ramadan-card'));
+    expect(recitationsCard, findsOneWidget);
+    expect(ramadanCard, findsOneWidget);
+    expect(
+      t.getTopLeft(recitationsCard).dy,
+      lessThan(t.getTopLeft(ramadanCard).dy),
+    );
+    expect(t.getSize(recitationsCard).height, 150);
+    expect(t.getSize(ramadanCard).height, 122);
+    expect(t.getSize(recitationsCard).width, t.getSize(ramadanCard).width);
     expect(find.text('رفيقي'), findsNothing);
     // لا أبواب/بطاقات محذوفة على الرئيسية.
     for (final gone in [
@@ -134,6 +150,23 @@ void main() {
         ),
       );
       expect(t.getSize(target.first), const Size(48, 48));
+      // خيار ٤: دائرة بيضاء ٤٦ بإطار ذهبي رفيع وأيقونة زمردية.
+      expect(t.widget<Icon>(iconFinder).color, const Color(0xFF1F5E5B));
+      final surface = find.ancestor(
+        of: iconFinder,
+        matching: find.byWidgetPredicate(
+          (widget) =>
+              widget is Container &&
+              widget.decoration is BoxDecoration &&
+              (widget.decoration! as BoxDecoration).shape == BoxShape.circle,
+        ),
+      );
+      expect(t.getSize(surface.first), const Size(46, 46));
+      final decoration =
+          t.widget<Container>(surface.first).decoration! as BoxDecoration;
+      expect(decoration.color, Colors.white);
+      expect(decoration.border!.top.color, const Color(0xFFC5A059));
+      expect(decoration.border!.top.width, 2);
     }
     semantics.dispose();
     await unmountScreen(t);
@@ -186,28 +219,24 @@ void main() {
     // نفس الارتفاع، بلا مساحة زيادة فوق الأركان.
     expect((fox.dy - bell.dy).abs(), lessThan(2));
     expect((search.dy - fox.dy).abs(), lessThan(2));
-    // المحتوى أطول من الشاشة عمدًا: إذاعة القرآن وصدقة جارية جنب
-    // بعض تحت، ويظهران بالتمرير بلا قصّ من الجنب، وبطاقة
-    // «وردك اليوم» محذوفة نهائيًا.
-    expect(t.getTopLeft(find.text('صدقة جارية')).dy, greaterThan(800));
+    // المحتوى أطول من الشاشة عمدًا: التلاوات العريضة فوق رمضان
+    // تحت، ويظهران بالتمرير بلا قصّ من الجنب، وبطاقات الإذاعة
+    // وصدقة جارية و«وردك اليوم» محذوفة نهائيًا.
     await t.drag(find.byType(ListView), const Offset(0, -900));
     await t.pump(const Duration(milliseconds: 600));
     expect(t.takeException(), isNull);
-    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
+    expect(find.text('التلاوات القرآنية'), findsOneWidget);
+    expect(find.text('رمضان'), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم'), findsNothing);
     expect(find.text('الإذاعة الدينية'), findsNothing);
-    expect(find.text('صدقة جارية'), findsOneWidget);
+    expect(find.text('صدقة جارية'), findsNothing);
     expect(find.text('وردك اليوم'), findsNothing);
-    // جنب بعض فعلًا: قمتا البطاقتين على نفس الارتفاع.
-    final radioY = t
-        .getTopLeft(find.byKey(const ValueKey('rafiq-quran-radio')))
-        .dy;
-    final sadaqahY = t
-        .getTopLeft(find.byKey(const ValueKey('rafiq-sadaqah-card')))
-        .dy;
-    expect((radioY - sadaqahY).abs(), lessThan(2));
-    // عنوان الإذاعة كامل وشارة مباشر ظاهرة بلا قص.
-    expect(find.text('مباشر'), findsOneWidget);
-    expect(find.text('بث مباشر · القاهرة ومحطات منظمة'), findsOneWidget);
+    expect(
+      t.getTopLeft(find.byKey(const ValueKey('rafiq-recitations-card'))).dy,
+      lessThan(
+        t.getTopLeft(find.byKey(const ValueKey('rafiq-ramadan-card'))).dy,
+      ),
+    );
     await unmountScreen(t);
   });
 
@@ -222,24 +251,9 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('بطاقة إذاعة القرآن تفتح شاشة الإذاعة الدينية الحالية', (
+  testWidgets('بطاقة رمضان: شريط تقدم الختمة بلا تسمية «ختمة رمضان»', (
     t,
   ) async {
-    await _pump(t);
-    final radio = find.byKey(const ValueKey('rafiq-quran-radio'));
-    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
-    await t.ensureVisible(radio);
-    await t.pump(const Duration(milliseconds: 400));
-    await t.tap(find.text('إذاعة القرآن الكريم'));
-    await t.pump();
-    await t.pump(const Duration(milliseconds: 500));
-
-    expect(find.byType(ReligiousRadioScreen), findsOneWidget);
-    expect(t.takeException(), isNull);
-    await unmountScreen(t);
-  });
-
-  testWidgets('بطاقة رمضان تعرض تقدم الختمة الحقيقي', (t) async {
     SharedPreferences.setMockInitialValues(<String, Object>{
       'perm_flow_done_v2': true,
       'quran_last_page': 120,
@@ -248,7 +262,18 @@ void main() {
     await _pump(t);
     await t.ensureVisible(find.byKey(const ValueKey('rafiq-ramadan-card')));
     await t.pump(const Duration(milliseconds: 400));
-    expect(find.text('ختمة رمضان · 50٪'), findsOneWidget);
+    expect(find.textContaining('ختمة رمضان'), findsNothing);
+    final progress = find.byKey(
+      const ValueKey('rafiq-ramadan-khatma-progress'),
+    );
+    expect(progress, findsOneWidget);
+    // الشريط يعكس 302/604 فعلًا: الجزء الممتلئ نصف عرضه.
+    final filled = find.descendant(
+      of: progress,
+      matching: find.byType(FractionallySizedBox),
+    );
+    expect(filled, findsOneWidget);
+    expect(t.widget<FractionallySizedBox>(filled).widthFactor, 0.5);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

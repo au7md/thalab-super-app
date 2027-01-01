@@ -6,7 +6,7 @@ part of 'rafiq_tab.dart';
 extension _RafiqTabDoors on _RafiqTabState {
   /// رئيسية v15 كما اعتُمدت من المحاكي بالظبط: بنتو كبير متوازن
   /// قابل للتمرير، المصحف بلاطة طويلة وجنبه الأذكار والسبحة،
-  /// ثم القبلة والتقويم، فرمضان، فإذاعة القرآن وصدقة جارية جنب بعض.
+  /// ثم القبلة والتقويم، فالتلاوات عريضة، فرمضان مكانها السابق.
   Widget _doorsGrid() {
     final l10n = AppLocalizations.of(context);
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -440,16 +440,13 @@ extension _RafiqTabDoors on _RafiqTabState {
         : (ramadanDays == 0
               ? l10n.ramadanToday
               : l10n.rafiqHomeRamadanRemainingLong(ramadanDays));
-    final khatmaPercent = (_khatmaPagesRead * 100 / 604).round().clamp(0, 100);
     final ramadan = card(
       key: const ValueKey('rafiq-ramadan-card'),
-      index: 5,
-      height: 150,
+      index: 6,
+      height: 122,
       colors: const [Color(0xFFFFF0CF), Color(0xFFFFFDF8)],
       label:
-          '${l10n.moreToolRamadanTitle}${l10n.commonSemanticSeparator}$ramadanText'
-          '${l10n.commonSemanticSeparator}'
-          '${l10n.rafiqHomeRamadanKhatmaProgress(khatmaPercent)}',
+          '${l10n.moreToolRamadanTitle}${l10n.commonSemanticSeparator}$ramadanText',
       onTap: () => _open(const RamadanModeScreen()),
       child: Stack(
         clipBehavior: Clip.none,
@@ -514,33 +511,9 @@ extension _RafiqTabDoors on _RafiqTabState {
                     const SizedBox(height: 3),
                     sub(ramadanText),
                     const SizedBox(height: 10),
-                    Row(
-                      children: [
-                        Icon(
-                          Icons.menu_book_rounded,
-                          size: 15,
-                          color: ThalabPalette.readable(
-                            context,
-                            const Color(0xFFB9821E),
-                          ),
-                        ),
-                        const SizedBox(width: 5),
-                        Expanded(
-                          child: Text(
-                            l10n.rafiqHomeRamadanKhatmaProgress(khatmaPercent),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w800,
-                              color: muted,
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
+                    // شريط تقدم الختمة وحده بلا تسمية «ختمة رمضان».
                     Container(
+                      key: const ValueKey('rafiq-ramadan-khatma-progress'),
                       height: 7,
                       decoration: BoxDecoration(
                         color: ThalabPalette.border(context),
@@ -573,7 +546,7 @@ extension _RafiqTabDoors on _RafiqTabState {
       ),
     );
 
-    // التلاوات تحت رمضان مباشرة وبنفس حجم بطاقتها (122):
+    // التلاوات مكان رمضان العريض (150) بنفس تصميمها:
     // سماعات خضراء وعنوان واستكمال آخر تلاوة وزر تشغيل.
     final recitations = AnimatedBuilder(
       animation: RecitationsController.instance,
@@ -590,8 +563,9 @@ extension _RafiqTabDoors on _RafiqTabState {
                     : resume.item.reciter.nameEn,
               );
         return card(
-          index: 6,
-          height: 122,
+          key: const ValueKey('rafiq-recitations-card'),
+          index: 5,
+          height: 150,
           colors: const [Color(0xFFE2F0E4), Color(0xFFFFF3E2)],
           label:
               '${l10n.recitationsTitle}${l10n.commonSemanticSeparator}$subtitle',
@@ -655,131 +629,6 @@ extension _RafiqTabDoors on _RafiqTabState {
       },
     );
 
-    final quranRadio = card(
-      key: const ValueKey('rafiq-quran-radio'),
-      index: 7,
-      height: 146,
-      colors: const [Color(0xFFFFE8D6), Color(0xFFFFF8EE)],
-      label:
-          '${l10n.rafiqHomeQuranRadioTitle}${l10n.commonSemanticSeparator}'
-          '${l10n.rafiqHomeRadioLive}${l10n.commonSemanticSeparator}'
-          '${religiousRadioHomeSubtitle(context)}',
-      onTap: () => _open(const ReligiousRadioScreen()),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              scene(
-                Icon(
-                  Icons.radio_rounded,
-                  size: 30,
-                  color: ThalabPalette.accentReadable(context),
-                ),
-                ThalabPalette.cream,
-                size: 54,
-              ),
-              const Spacer(),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFD64545).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Container(
-                      width: 7,
-                      height: 7,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFD64545),
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      l10n.rafiqHomeRadioLive,
-                      style: TextStyle(
-                        fontSize: 11.5,
-                        fontWeight: FontWeight.w900,
-                        color: ThalabPalette.readable(
-                          context,
-                          const Color(0xFFB33737),
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 9),
-          // العنوان كاملًا بلا قص: سطران عند الحاجة وبأكبر خط.
-          title(l10n.rafiqHomeQuranRadioTitle, size: 17, maxLines: 2),
-          const SizedBox(height: 3),
-          Expanded(child: sub(religiousRadioHomeSubtitle(context), size: 12.5)),
-        ],
-      ),
-    );
-
-    // صدقة جارية جنب إذاعة القرآن بنفس ارتفاع البطاقة.
-    final sadaqahIdea = sadaqahIdeaOfDay(l10n, DateTime.now());
-    final sadaqah = card(
-      key: const ValueKey('rafiq-sadaqah-card'),
-      index: 8,
-      height: 146,
-      colors: const [Color(0xFFE3EFD8), Color(0xFFFFFDF8)],
-      label:
-          '${l10n.moreSadaqahTitle}${l10n.commonSemanticSeparator}$sadaqahIdea',
-      onTap: () => _open(const SadaqahScreen()),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Expanded(child: title(l10n.moreSadaqahTitle, size: 18)),
-              Icon(
-                _sadaqahDoneToday
-                    ? Icons.check_circle_rounded
-                    : Icons.eco_rounded,
-                size: 21,
-                color: ThalabPalette.readable(context, const Color(0xFF41652F)),
-              ),
-            ],
-          ),
-          const SizedBox(height: 4),
-          sub(sadaqahIdea, size: 12.5),
-          const Spacer(),
-          Row(
-            children: [
-              Icon(
-                Icons.local_fire_department_rounded,
-                size: 16,
-                color: ThalabPalette.readable(
-                  context,
-                  ThalabPalette.accentReadable(context),
-                ),
-              ),
-              const SizedBox(width: 4),
-              Expanded(
-                child: Text(
-                  l10n.moreSadaqahStreakDays(_sadaqahStreak),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    color: muted,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-
     return Column(
       children: [
         Row(
@@ -804,17 +653,9 @@ extension _RafiqTabDoors on _RafiqTabState {
           ],
         ),
         const SizedBox(height: 10),
-        ramadan,
-        const SizedBox(height: 10),
         recitations,
         const SizedBox(height: 10),
-        Row(
-          children: [
-            Expanded(child: quranRadio),
-            const SizedBox(width: 10),
-            Expanded(child: sadaqah),
-          ],
-        ),
+        ramadan,
         const SizedBox(height: 18),
         // نهاية نظيفة: الرسالة وحدها، بلا سطر شرح تحتها.
         FadeSlideIn(

@@ -2,7 +2,7 @@
 // (path_provider_platform_interface يصل عبر path_provider نفسه،
 // ويُستخدم هنا لمحاكاة مجلد المستندات فقط.)
 
-// ضغط الآية، تنزيل السورة/الجزء/الكامل، وختمة القلب اليدوي:
+// الضغط المطوّل على الآية، تنزيل السورة/الجزء/الكامل، وختمة القلب اليدوي:
 // حالات دقيقة كانت تنكسر صامتة (مضلع شامل متداخل، ادعاء
 // اكتمال المصحف عند تنزيل سورة، صح لكل صفحة أو رجوع للبداية).
 
@@ -11,6 +11,7 @@ import 'dart:io';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
@@ -281,9 +282,8 @@ void main() {
     });
   });
 
-  testWidgets('ضغط آية الفاتحة يظلّلها ويظهر شريط الاختصارات فورًا', (
-    tester,
-  ) async {
+  testWidgets('الضغط العادي على آية الفاتحة لا يظلّل ولا يُظهر الشريط، '
+      'والمطوّل ثانية كاملة يظلّل ويُظهره وأزراره تعمل', (tester) async {
     _docsWithPages(const []);
     _seed({'quran_last_page': 1});
     await renderScreen(
@@ -292,13 +292,73 @@ void main() {
     );
     final size = tester.view.physicalSize / tester.view.devicePixelRatio;
     // مركز الآية الأولى في لقطة الجهاز داخل منطقة القراءة.
-    await tester.tapAt(Offset(size.width / 2, size.height * 0.47));
+    final verseAt = Offset(size.width / 2, size.height * 0.47);
+
+    // ضغط عادي: قراءة وتنقل بلا تظليل ولا شريط إجراءات.
+    await tester.tapAt(verseAt);
     await tester.pump();
+    expect(find.byKey(const Key('mushaf_verse_highlight')), findsNothing);
+    expect(find.byKey(const Key('mushaf_verse_toolbar')), findsNothing);
+
+    // إصبع يتحرك قبل الثانية: لا اختيار ولو ثبت بعدها.
+    final moved = await tester.startGesture(verseAt);
+    await moved.moveBy(const Offset(0, 40));
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.byKey(const Key('mushaf_verse_highlight')), findsNothing);
+    expect(find.byKey(const Key('mushaf_verse_toolbar')), findsNothing);
+    await moved.up();
+    await tester.pump();
+
+    // ضغط مطوّل: قبل الثانية الكاملة لا شيء، وعندها يظهر
+    // التظليل والشريط بأزراره الخمسة كما هي.
+    final press = await tester.startGesture(verseAt);
+    await tester.pump(const Duration(milliseconds: 999));
+    expect(find.byKey(const Key('mushaf_verse_highlight')), findsNothing);
+    expect(find.byKey(const Key('mushaf_verse_toolbar')), findsNothing);
+    await tester.pump(const Duration(milliseconds: 1));
     expect(find.byKey(const Key('mushaf_verse_highlight')), findsOneWidget);
     expect(find.byKey(const Key('mushaf_verse_toolbar')), findsOneWidget);
     expect(find.text('مشاركة'), findsOneWidget);
     expect(find.text('نسخ'), findsOneWidget);
+    expect(find.text('تلاوة'), findsOneWidget);
     expect(find.text('تفسير'), findsOneWidget);
+    expect(find.text('علامة'), findsOneWidget);
+    // رفع الإصبع بعد اكتمال الثانية لا يصرف الاختيار.
+    await press.up();
+    await tester.pump();
+    expect(find.byKey(const Key('mushaf_verse_highlight')), findsOneWidget);
+    expect(find.byKey(const Key('mushaf_verse_toolbar')), findsOneWidget);
+
+    // أزرار الشريط تعمل كما هي: النسخ ينسخ الآية بمرجعها.
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await tester.tap(find.text('نسخ'));
+    await tester.pump();
+    expect(copied, isNotNull);
+    expect(copied, startsWith('﴿'));
+    expect(copied, contains('الفاتحة'));
+    expect(find.text('نُسخت الآية'), findsOneWidget);
+
+    // ضغط عادي بعد الاختيار يصرفه ولا يظلّل من جديد،
+    // فتعود الصفحة للقراءة الصافية.
+    await tester.tapAt(verseAt);
+    await tester.pump();
+    expect(find.byKey(const Key('mushaf_verse_highlight')), findsNothing);
+    expect(find.byKey(const Key('mushaf_verse_toolbar')), findsNothing);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

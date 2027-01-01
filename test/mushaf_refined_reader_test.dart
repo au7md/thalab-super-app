@@ -95,6 +95,16 @@ void main() {
     // ينتظر جلبًا: الشورى ٤٨٣ والإسراء ٢٨٢ والإخلاص والفلق
     // والناس ٦٠٤ (لقطات أحمد) وكل بداية سورة بعد البقرة.
     expect(kMushafSurahStartGaps.length, 112);
+    // العدّ الشامل: مسح الصفحات ١–٦٠٤ كلها يجمع إطارًا
+    // واحدًا بالضبط لكل سورة من الـ١١٤، بما فيها الفاتحة
+    // والبقرة اللتان كانتا مستثناتين (لقطتا أحمد ١٨:٣٧).
+    const sweepImage = Rect.fromLTWH(10, 0, 360, 576);
+    final counted = <int>[
+      for (var page = 1; page <= 604; page++)
+        for (final banner in mushafSurahBannersForPage(page, sweepImage))
+          banner.$1,
+    ]..sort();
+    expect(counted, [for (var surah = 1; surah <= 114; surah++) surah]);
     const image = Rect.fromLTWH(10, 0, 360, 576);
     for (final entry in kMushafSurahStartGaps.entries) {
       final banners = mushafSurahBannersForPage(entry.value.$1, image);
@@ -121,6 +131,50 @@ void main() {
       mushafSurahBannersForPage(604, image).map((b) => b.$1),
       containsAll([112, 113, 114]),
     );
+  });
+
+  test('إطارا الفاتحة والبقرة فوق البسملة ويغطيان الاسم المطبوع', () {
+    // قياس حبر الصورتين المنشورتين (١٠٢٤×١٦٣٣): الاسم
+    // المطبوع ٢٥٫٠٪–٢٨٫٤٪ من الارتفاع، والبسملة من ٣٩٫٦٪.
+    // الإطار يبتلع الاسم المطبوع كله فلا يطلّ حرف منه،
+    // وحدّه السفلي قبل ٣٧٫٥٪ بهامش عن البسملة والآيات،
+    // وعرضه كتلة النص الوسطى (١٧٫١٪–٨٣٫٩٪) على مقاسات
+    // صورة واقعية صغيرة وكبيرة.
+    for (final size in [
+      const Size(320, 510),
+      const Size(360, 576),
+      const Size(412, 657),
+      const Size(768, 1225),
+    ]) {
+      final image = Rect.fromLTWH(10, 20, size.width, size.height);
+      for (final page in [1, 2]) {
+        final banners = mushafSurahBannersForPage(page, image);
+        expect(banners, hasLength(1), reason: 'صفحة $page مقاس $size');
+        expect(banners.single.$1, page);
+        final rect = banners.single.$2;
+        expect(
+          rect.top,
+          lessThanOrEqualTo(image.top + image.height * 0.250),
+          reason: 'صفحة $page مقاس $size',
+        );
+        expect(
+          rect.bottom,
+          greaterThanOrEqualTo(image.top + image.height * 0.284),
+          reason: 'صفحة $page مقاس $size',
+        );
+        expect(
+          rect.bottom,
+          lessThan(image.top + image.height * 0.375),
+          reason: 'صفحة $page مقاس $size',
+        );
+        expect(rect.height, greaterThanOrEqualTo(30));
+        expect(rect.left, closeTo(image.left + image.width * 0.171, 0.01));
+        expect(rect.right, closeTo(image.left + image.width * 0.839, 0.01));
+      }
+    }
+    // لا حارس استثناء في الواجهة يعيد إخفاء صفحتي الافتتاح.
+    final page = libSource('lib/features/rafiq/quran_reader_page.dart');
+    expect(page, isNot(contains('widget.pageNum > 2')));
   });
 
   test('أزرار عائمة نفس الحجم وشريط صغير وخلفية مطابقة', () {

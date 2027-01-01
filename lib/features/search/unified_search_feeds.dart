@@ -6,7 +6,7 @@
 //   فهرس آيات تاني.
 // - الأذكار: `AdhkarRepository` كما هي، بأبواب مركز الأذكار نفسها
 //   (بما فيها الأسماء الحسنى) حتى تفتح النتيجة الذكر بعينه.
-// - أقسام رفيق الحقيقية التسعة بعناوين بلاطاتها نفسها.
+// - أقسام رفيق الحقيقية السبعة بعناوين بلاطاتها نفسها.
 //
 // لا ملاحظات (خزنة أو سريعة) ولا أدوات «المزيد» ولا إعدادات هنا:
 // هذا بحث رفيق فقط، وما عداه له بحثه في مكانه.
@@ -75,8 +75,8 @@ List<UnifiedSearchDoc> adhkarSearchDocs({AppLocalizations? l10n}) {
 /// يتصادم معرّف قسم مع معرّف ذكر أو آية. ثابتة لا تتغير باللغة.
 const String kRafiqDocPrefix = 'rafiq:';
 
-/// أقسام رفيق الحقيقية التسعة: الستة (مصحف/أذكار/سبحة/قبلة/
-/// تقويم/رمضان) والتلاوات و«رفيقي» و«صدقة جارية»، بعناوين
+/// أقسام رفيق الحقيقية السبعة: الستة (مصحف/أذكار/سبحة/قبلة/
+/// تقويم/رمضان) والتلاوات، بعناوين
 /// بلاطاتها نفسها في رفيق. لا نص معروض تحت العنوان: اسم القسم
 /// يكفي، وكلمة «رفيق» في كلمات البحث وحدها حتى يجدها بحثها.
 List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
@@ -104,8 +104,6 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
       l10n.recitationsTitle,
       l10n.rafiqSearchKeywordsRecitations,
     ),
-    doc('radio', l10n.rafiqHomeQuranRadioTitle, l10n.rafiqSearchKeywordsRadio),
-    doc('sadaqah', l10n.moreSadaqahTitle, l10n.rafiqSearchKeywordsSadaqah),
   ];
 }
 
@@ -113,7 +111,8 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
 /// (لعرض «شوف الكل»).
 ///
 /// العنوان «اسم السورة • رقم الآية» بلا كلمة عربية مكتوبة في الكود؛
-/// والترتيب من `QuranSearchIndex` نفسه (٠ تامة، ٢ جزئية).
+/// والترتيب من `QuranSearchIndex` نفسه: عبارة تامة مرتبطة أولًا،
+/// ثم كل كلمات الاستعلام معًا في الآية — لا كلمة واحدة منها.
 ({List<UnifiedSearchHit> hits, int total}) ayahSearch(
   String query, {
   int limit = 3,

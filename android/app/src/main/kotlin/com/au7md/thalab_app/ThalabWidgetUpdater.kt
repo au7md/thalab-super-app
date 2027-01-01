@@ -203,12 +203,13 @@ object ThalabWidgetUpdater {
         ThalabQiblaSingleWidgetReceiver::class.java,
         ThalabCalendarWidgetReceiver::class.java,
         ThalabGalleryWidgetReceiver::class.java,
-        ThalabSadaqahSingleWidgetReceiver::class.java,
         ThalabAlarmWidgetReceiver::class.java,
         ThalabFocusSingleWidgetReceiver::class.java,
         ThalabNotesWidgetReceiver::class.java,
         ThalabStudentsSingleWidgetReceiver::class.java,
         ThalabQrWidgetReceiver::class.java,
+        // بلاطة صدقة مفردة محذوفة: tombstone يرسم الاختصارات.
+        ThalabSadaqahSingleWidgetReceiver::class.java,
         // سبحة محذوفة: tombstone يرسم الاختصارات للنسخ القديمة.
         ThalabTasbihRingWidgetReceiver::class.java,
         // tombstones: مزوّدات محذوفة نهائيًا، تُحدَّث مع النبضة

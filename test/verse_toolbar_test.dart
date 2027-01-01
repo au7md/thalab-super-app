@@ -43,14 +43,19 @@ void main() {
     expect(src, contains('verseBookmarkSaved'));
     expect(src, contains('mushaf_more_lines'));
     // المزيد شرطتان مرتبتان لا ثلاث، وبحث المصحف وحده في
-    // رأسه بلا أيقونة بحث شامل، ولمس الآية فوري ويعيد
-    // تحميل مضلعات الصفحة عند انتقالها.
+    // رأسه بلا أيقونة بحث شامل، واختيار الآية بضغط مطوّل
+    // ثانية كاملة وحده لا بضغط عادي، ويعيد تحميل مضلعات
+    // الصفحة عند انتقالها.
     expect(src, contains('Icons.settings_rounded'));
     expect(src, contains("Key('mushaf_dock_bookmark')"));
     expect(src, contains("Key('mushaf_khatma_toast')"));
     expect(src, isNot(contains('manage_search_rounded')));
     expect(src, contains('didUpdateWidget'));
     expect(src, contains('onPointerDown'));
+    expect(src, contains('onVerseLongPress'));
+    expect(src, contains('_longPressTimer'));
+    expect(src, contains('const Duration(seconds: 1)'));
+    expect(src, isNot(contains('onVerseTap')));
     expect(src, contains('kMushafPaperLight'));
     expect(src, isNot(contains('more_horiz_rounded')));
     expect(src, isNot(contains('_ReaderCapsule')));

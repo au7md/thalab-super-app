@@ -83,15 +83,8 @@ const Set<String> _allowedStringKeys = <String>{
   'audio_library_radio_stations_v1',
   'audio_bookmarks',
   'audio_sort',
-  // صدقة جارية الموحّدة: مفاتيح more_sadaqah_* فقط
-  // (عادة شخصية وتقدم، لا سر ولا بيانات جهاز)
   // منبّه قبل الفجر: اسم مورد fajr_pre_* لا مسار جهاز
   'fajr_pre_sound',
-  'more_sadaqah_intention',
-  'more_sadaqah_last_done_date',
-  'more_sadaqah_done_log',
-  'more_sadaqah_selected_idea',
-  'more_sadaqah_selected_day',
   // ركن التلاوات: قوائم وموضع استكمال (أسماء قوائم من المستخدم)
   'recitations_playlists',
   'recitations_resume',
@@ -121,6 +114,7 @@ const Set<String> _allowedBoolKeys = <String>{
   'fajr_pre_vibrate',
   'fajr_pre_respect_silent',
   'notif_hijri_events',
+  'notif_friday_kahf',
   'notif_quran_wird',
   'notif_ramadan',
   'notif_tasbih_goal',
@@ -145,7 +139,6 @@ const Set<String> _allowedBoolKeys = <String>{
   'audio_shuffle',
   'video_player_loop',
   'video_player_fill',
-  'more_sadaqah_reminder_enabled',
   'age_birthday_reminder_enabled',
 };
 
@@ -162,6 +155,8 @@ const Set<String> _allowedIntKeys = <String>{
   'calendar_week_start',
   'notif_after_prayer_mins',
   'notif_daily_dhikr_hour',
+  'notif_friday_kahf_hour',
+  'notif_friday_kahf_min',
   'notif_daily_dhikr_min',
   'notif_evening_hour',
   'notif_evening_min',
@@ -191,10 +186,6 @@ const Set<String> _allowedIntKeys = <String>{
   'gallery_sort_type',
   'audio_repeat_mode',
   'rec_quality_idx',
-  'more_sadaqah_streak_days',
-  'more_sadaqah_total_days',
-  'more_sadaqah_reminder_hour',
-  'more_sadaqah_reminder_minute',
 };
 
 const Set<String> _allowedDoubleKeys = <String>{
@@ -384,10 +375,8 @@ int _clampRestoredInt(String key, int value) {
   if (key == 'notif_after_prayer_mins') return clamp(0, 120);
   if (key.startsWith('notif_') && key.endsWith('_hour')) return clamp(0, 23);
   if (key.startsWith('notif_') && key.endsWith('_min')) return clamp(0, 59);
-  if (key == 'more_sadaqah_reminder_hour') return clamp(0, 23);
   if (key == 'age_birthday_reminder_hour') return clamp(0, 23);
   if (key == 'age_birthday_reminder_min') return clamp(0, 59);
-  if (key == 'more_sadaqah_reminder_minute') return clamp(0, 59);
   if (key == 'quran_last_page') return clamp(1, 604);
   if (key == 'khatmah_goal_days') return clamp(1, 3650);
   if (key == 'khatmah_pages_read') return clamp(0, 604);

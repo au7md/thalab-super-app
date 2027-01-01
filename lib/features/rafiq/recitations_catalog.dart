@@ -293,6 +293,17 @@ const _sayyadSurahs = [
 ];
 
 const kMajlisSessions = <MajlisSession>[
+  // مرتل المنشاوي من كتالوج MP3Quran v3 نفسه (moshaf 112:
+  // «حفص عن عاصم - مرتل»، 114 سورة)؛ تحقق حي 2027-01-01.
+  MajlisSession(
+    id: 'minshawi-murattal',
+    edition: 'mp3quran.majlis.minshawi-murattal',
+    reciterAr: 'محمد صديق المنشاوي',
+    reciterEn: 'Mohamed Siddiq Al-Minshawi',
+    style: 'المصحف المرتل كاملًا',
+    baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/',
+    surahs: _allSurahs,
+  ),
   MajlisSession(
     id: 'minshawi-mujawwad',
     edition: 'mp3quran.majlis.minshawi-mujawwad',
@@ -457,7 +468,9 @@ final List<AudioCatalogItem> kMajlisCatalog = List.unmodifiable([
         titleEn: quran.getSurahName(surah),
         performer: session.reciterAr,
         performerEn: session.reciterEn,
-        type: session.year == null
+        type: session.style.contains('مرتل')
+            ? AudioCatalogType.murattal
+            : session.year == null
             ? AudioCatalogType.mujawwad
             : AudioCatalogType.rare,
         surah: surah,
@@ -553,6 +566,22 @@ Map<String, List<AudioCatalogItem>> groupedAudioSearch(String query) {
         .where((item) => item.type == AudioCatalogType.tawashih)
         .toList(),
   };
+}
+
+/// جلسة كتالوج بإصدارها، أو null لتلاوة مرتل التسعة.
+MajlisSession? majlisSessionForEdition(String edition) {
+  for (final session in kMajlisSessions) {
+    if (session.edition == edition) return session;
+  }
+  return null;
+}
+
+/// كود تلاوة mp3quran الرسمي من قاعدة ملفات الجلسة
+/// (…/audio/الاسم/rN/ ← الاسم/rN) لخدمات clip والتوقيتات.
+String? majlisTimingsCode(MajlisSession session) {
+  final match = RegExp(r'/audio/([^/]+)/(r\d+)/$').firstMatch(session.baseUrl);
+  if (match == null) return null;
+  return '${match.group(1)}/${match.group(2)}';
 }
 
 int get kMajlisCatalogCount => kMajlisCatalog.length;

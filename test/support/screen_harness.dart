@@ -14,6 +14,8 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 /// يحمّل خطوط الريبو تحت الأسماء اللي google_fonts بيسجّلها، عشان الاختبار
 /// مايحاولش يجيب حاجة من الشبكة (اللي مقفولة) فيرجع خط من غير حروف عربي.
 Future<void> loadFonts() async {
+  // rootBundle يحتاج ربطًا مهيأً؛ ملفات بلا testWidgets لا تهيئه وحدها.
+  TestWidgetsFlutterBinding.ensureInitialized();
   Future<void> one(String family, List<String> paths) async {
     final loader = FontLoader(family);
     for (final p in paths) {
