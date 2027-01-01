@@ -38,6 +38,7 @@ import 'notifications_hub_screen.dart';
 import 'sadaqah_screen.dart';
 import 'recitations_controller.dart';
 import 'recitations_screen.dart';
+import 'religious_radio_screen.dart';
 import '../../core/transitions.dart';
 
 part 'rafiq_tab_logic.dart';

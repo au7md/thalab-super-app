@@ -49,6 +49,7 @@ import 'features/more/alarm/alarm_ringing.dart';
 import 'features/more/alarm/alarm_screen.dart';
 import 'features/more/alarm/alarm_service.dart';
 import 'features/rafiq/recitations_screen.dart';
+import 'features/rafiq/religious_radio_screen.dart';
 import 'core/vault_visibility.dart';
 import 'features/more/vault2/vault2_screen.dart';
 import 'features/more/system/profile_and_settings.dart';
@@ -634,8 +635,10 @@ class _MainShellScreenState extends State<MainShellScreen>
     // والحمولة القديمة بلا فرض تبقى مقبولة كما هي.
     final isAfterPrayerPayload =
         payload == 'adhkar:salah' || payload.startsWith('adhkar:salah:');
+    final isRadioProgramPayload = payload.startsWith('radio_program:');
     if (!notificationOnly.contains(payload) &&
         !isAfterPrayerPayload &&
+        !isRadioProgramPayload &&
         !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
       _select(0);
@@ -677,6 +680,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'alarm' => const AlarmScreen(),
       'backup' => const BackupScreen(),
       'recitations' => const RecitationsScreen(),
+      _ when isRadioProgramPayload => const ReligiousRadioScreen(),
       // دفتر الملاحظات محذوف نهائيًا: حمولته القديمة تهبط
       // في «المزيد» بدل شاشة لم تعد موجودة.
       'notes' => const MoreHubScreen(),

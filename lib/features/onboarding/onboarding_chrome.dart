@@ -158,12 +158,35 @@ extension _OnboardingChrome on _OnboardingScreenState {
                 height: 40,
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Center(
-                    child: Icon(
-                      dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                      size: 16,
-                      color: Color(0xFFC96F2E),
-                    ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        dark
+                            ? Icons.wb_sunny_rounded
+                            : Icons.nightlight_round,
+                        size: 16,
+                        color: Color(0xFFC96F2E),
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            dark
+                                ? l10n.moreHubThemeLightTooltip
+                                : l10n.moreHubThemeDarkTooltip,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 12.5,
+                              fontWeight: ThalabType.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),

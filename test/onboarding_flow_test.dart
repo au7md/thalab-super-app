@@ -101,6 +101,7 @@ void main() {
     expect(t.getSize(toggleButtons.last), const Size(88, 40));
 
     final ar = lookupAppLocalizations(LocaleController.arabic);
+    expect(find.text(ar.moreHubThemeDarkTooltip), findsOneWidget);
     await t.tap(find.bySemanticsLabel(ar.themeDark));
     await t.pumpAndSettle();
     expect(ThemeController.instance.mode.value, ThemeMode.dark);
@@ -110,6 +111,7 @@ void main() {
     expect(toggleButtons, findsNWidgets(2));
     expect(t.getSize(toggleButtons.first), const Size(88, 40));
     expect(t.getSize(toggleButtons.last), const Size(88, 40));
+    expect(find.text(ar.moreHubThemeLightTooltip), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel(ar.settingsLanguageTitle));
     await t.pumpAndSettle();

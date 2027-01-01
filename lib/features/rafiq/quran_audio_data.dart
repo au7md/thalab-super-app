@@ -164,10 +164,76 @@ const List<QuranReciter> kQuranReciters = [
   ),
 ];
 
-QuranReciter quranReciterByEdition(String edition) => kQuranReciters.firstWhere(
-  (r) => r.edition == edition,
-  orElse: () => kQuranReciters.first,
-);
+/// تلاوات المجالس من كتالوج MP3Quran v3 المتحقق منه في 2026-12-31.
+/// تبقى منفصلة عن القرّاء التسعة في المرتل حتى لا يتغير هذا القسم.
+const List<QuranReciter> kQuranMajlisReciters = [
+  QuranReciter(
+    'mp3quran.majlis.minshawi-mujawwad',
+    'محمد صديق المنشاوي',
+    'Mohamed Siddiq Al-Minshawi',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.minshawi-1387',
+    'محمد صديق المنشاوي',
+    'Mohamed Siddiq Al-Minshawi',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.husary-mujawwad',
+    'محمود خليل الحصري',
+    'Mahmoud Khalil Al-Husary',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.abdulbasit-mujawwad',
+    'عبد الباسط عبد الصمد',
+    'Abdul Basit Abdul Samad',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.mustafa-ismail-mujawwad',
+    'مصطفى إسماعيل',
+    'Mustafa Ismail',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/mustafa-ismail/r2/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.banna-mujawwad',
+    'محمود علي البنا',
+    'Mahmoud Ali Al-Banna',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-banna/r2/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.tablawi-mujawwad',
+    'محمد محمود الطبلاوي',
+    'Mohamed Mahmoud Al-Tablawi',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.refaat-mujawwad',
+    'محمد رفعت',
+    'Mohamed Refaat',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/',
+  ),
+  QuranReciter(
+    'mp3quran.majlis.sayyad-mujawwad',
+    'شعبان الصياد',
+    'Shaban Al-Sayyad',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/shaban-sayyad/r1/',
+  ),
+];
+
+List<QuranReciter> get kAllQuranReciters => [
+  ...kQuranReciters,
+  ...kQuranMajlisReciters,
+];
+
+QuranReciter quranReciterByEdition(String edition) {
+  for (final reciter in kAllQuranReciters) {
+    if (reciter.edition == edition) return reciter;
+  }
+  return kQuranReciters.first;
+}
 
 /// رابط سورة كاملة بجودة القارئ عند المصدر.
 String quranSurahAudioUrl(int surah, {String edition = kQuranAudioEdition}) {

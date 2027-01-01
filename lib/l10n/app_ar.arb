@@ -1741,6 +1741,8 @@
       }
     }
   },
+  "releaseNote2710Recitations": "ركن جديد للتلاوات القرآنية.",
+  "releaseNote2710Radio": "إذاعة دينية للاستماع إلى المحتوى الصوتي.",
   "releaseNote2712Mushaf": "قراءة المصحف والختمة اتحسّنت لتجربة أهدى وأوضح في مسار القراءة.",
   "releaseNote2712Defaults": "افتراضيات جديدة للأذان والتنبيهات، وإذن الميكروفون عند التسجيل فقط.",
   "releaseNote2712KhatmaFont": "إصلاح خط آيات الختمة حتى تظهر الحروف والتشكيل بشكل سليم.",
@@ -6087,6 +6089,11 @@
   "recitationsEmptyFavorites": "لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة",
   "recitationsEmptyDownloaded": "لا تنزيلات بعد",
   "recitationsDeleteDownload": "حذف التنزيل",
+  "recitationsDownloadFailed": "تعذّر تغيير التنزيل. حاول مرة أخرى.",
+  "recitationsImageMode": "وضع الصورة",
+  "recitationsTextMode": "وضع النص",
+  "recitationsFontSize": "حجم الخط",
+  "recitationsAutoScroll": "تمرير تلقائي مع التلاوة",
   "recitationsPageJuz": "صفحة {page} · جزء {juz}",
   "@recitationsPageJuz": {
     "placeholders": {

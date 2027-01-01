@@ -585,78 +585,88 @@ extension _RafiqTabDoors on _RafiqTabState {
       },
     );
 
-    final quranRadio = AnimatedBuilder(
-      animation: RecitationsController.instance,
-      builder: (context, _) {
-        final resume = RecitationsController.instance.resume;
-        final subtitle = resume == null
-            ? l10n.recitationsCardSubEmpty
-            : l10n.recitationsCardSub(
-                Localizations.localeOf(context).languageCode == 'ar'
-                    ? quran.getSurahNameArabic(resume.item.surah)
-                    : quran.getSurahName(resume.item.surah),
-                Localizations.localeOf(context).languageCode == 'ar'
-                    ? resume.item.reciter.nameAr
-                    : resume.item.reciter.nameEn,
-              );
-        return card(
-          index: 7,
-          height: 146,
-          colors: const [Color(0xFFE2F0E4), Color(0xFFFFF3E2)],
-          label:
-              '${l10n.rafiqHomeQuranRadioTitle}${l10n.commonSemanticSeparator}$subtitle',
-          onTap: () => _open(const RecitationsScreen()),
-          child: Row(
-            children: [
-              Expanded(
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    title(l10n.rafiqHomeQuranRadioTitle, size: 16, maxLines: 2),
-                    const SizedBox(height: 4),
-                    sub(subtitle, size: 12),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 8),
-              Semantics(
-                button: true,
-                label: l10n.commonPlay,
-                child: GestureDetector(
-                  behavior: HitTestBehavior.opaque,
-                  onTap: resume == null
-                      ? () => _open(const RecitationsScreen())
-                      : () => RecitationsController.instance.playResume(),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    decoration: BoxDecoration(
-                      color: isDark
-                          ? ThalabPalette.card(context)
-                          : Colors.white,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Icon(
-                      Icons.play_arrow_rounded,
-                      color: ThalabPalette.readable(
-                        context,
-                        const Color(0xFF14532D),
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
+    final religiousRadio = card(
+      index: 7,
+      height: 100,
+      colors: const [Color(0xFFFFE8D6), Color(0xFFFFF8EE)],
+      label:
+          '${religiousRadioHomeTitle(context)}${l10n.commonSemanticSeparator}${religiousRadioHomeSubtitle(context)}',
+      onTap: () => _open(const ReligiousRadioScreen()),
+      child: Row(
+        children: [
+          scene(
+            Icon(
+              Icons.radio_rounded,
+              size: 34,
+              color: ThalabPalette.accentReadable(context),
+            ),
+            ThalabPalette.cream,
+            size: 62,
           ),
-        );
-      },
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                title(religiousRadioHomeTitle(context), size: 18),
+                const SizedBox(height: 4),
+                sub(religiousRadioHomeSubtitle(context), size: 12.5),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 16,
+            color: ThalabPalette.muted(context),
+          ),
+        ],
+      ),
+    );
+
+    final quranRadio = card(
+      index: 8,
+      height: 146,
+      colors: const [Color(0xFFFFE8D6), Color(0xFFFFF8EE)],
+      label:
+          '${l10n.rafiqHomeQuranRadioTitle}${l10n.commonSemanticSeparator}${religiousRadioHomeSubtitle(context)}',
+      onTap: () => _open(const ReligiousRadioScreen()),
+      child: Row(
+        children: [
+          scene(
+            Icon(
+              Icons.radio_rounded,
+              size: 34,
+              color: ThalabPalette.accentReadable(context),
+            ),
+            ThalabPalette.cream,
+            size: 62,
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                title(l10n.rafiqHomeQuranRadioTitle, size: 18),
+                const SizedBox(height: 4),
+                sub(religiousRadioHomeSubtitle(context), size: 12.5),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 16,
+            color: ThalabPalette.muted(context),
+          ),
+        ],
+      ),
     );
 
     // صدقة جارية جنب إذاعة القرآن بنفس ارتفاع البطاقة.
     final sadaqahIdea = sadaqahIdeaOfDay(l10n, DateTime.now());
     final sadaqah = card(
-      index: 8,
+      index: 9,
       height: 146,
       colors: const [Color(0xFFE3EFD8), Color(0xFFFFFDF8)],
       label:
@@ -736,6 +746,8 @@ extension _RafiqTabDoors on _RafiqTabState {
         ramadan,
         const SizedBox(height: 10),
         recitations,
+        const SizedBox(height: 10),
+        religiousRadio,
         const SizedBox(height: 10),
         Row(
           children: [

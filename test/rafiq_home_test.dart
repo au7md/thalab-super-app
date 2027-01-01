@@ -1,5 +1,5 @@
-// تبويب رفيق الرئيسي: عدّاد الصلاة + ستة أبواب فقط (مصحف، أذكار،
-// بنتو v15: مصحف طويل وجنبه أذكار/سبحة، قبلة/تقويم، رمضان، رفيقي، ملخص.
+// تبويب رفيق الرئيسي: المصحف والأذكار والسبحة والقبلة والتقويم،
+// رمضان والتلاوات وإذاعة القرآن وصدقة جارية.
 
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart';
@@ -12,7 +12,7 @@ import 'package:thalab_app/core/locale_controller.dart';
 import 'package:thalab_app/core/theme.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
 import 'package:thalab_app/features/rafiq/rafiq_tab.dart';
-import 'package:thalab_app/features/rafiq/recitations_screen.dart';
+import 'package:thalab_app/features/rafiq/religious_radio_screen.dart';
 
 import 'support/screen_harness.dart';
 
@@ -88,6 +88,7 @@ void main() {
       'التقويم',
       'رمضان',
       'إذاعة القرآن الكريم',
+      'الإذاعة الدينية',
     ]) {
       expect(find.text(title), findsWidgets, reason: title);
     }
@@ -189,6 +190,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(t.takeException(), isNull);
     expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
+    expect(find.text('الإذاعة الدينية'), findsOneWidget);
     expect(find.text('صدقة جارية'), findsOneWidget);
     expect(find.text('وردك اليوم'), findsNothing);
     // جنب بعض فعلًا: نفس الارتفاع تقريبًا.
@@ -209,15 +211,18 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('بطاقة إذاعة القرآن تفتح مشغل التلاوات الحالي', (t) async {
-    await _pump(t);
-    final radio = find.text('إذاعة القرآن الكريم');
-    await t.ensureVisible(radio);
-    await t.tap(radio);
-    await t.pump(const Duration(milliseconds: 500));
+  testWidgets(
+    'بطاقة إذاعة القرآن تفتح شاشة الإذاعة الدينية الحالية',
+    (t) async {
+      await _pump(t);
+      final radio = find.text('إذاعة القرآن الكريم');
+      await t.ensureVisible(radio);
+      await t.tap(radio);
+      await t.pump(const Duration(milliseconds: 500));
 
-    expect(find.byType(RecitationsScreen), findsOneWidget);
-    expect(t.takeException(), isNull);
-    await unmountScreen(t);
-  });
+      expect(find.byType(ReligiousRadioScreen), findsOneWidget);
+      expect(t.takeException(), isNull);
+      await unmountScreen(t);
+    },
+  );
 }

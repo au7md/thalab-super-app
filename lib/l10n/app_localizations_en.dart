@@ -2831,6 +2831,14 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
+  String get releaseNote2710Recitations =>
+      'A new corner for Quran recitations.';
+
+  @override
+  String get releaseNote2710Radio =>
+      'A religious radio station for listening to audio content.';
+
+  @override
   String get releaseNote2712Mushaf =>
       'Mushaf reading and the khatma are improved for a calmer, clearer reading path.';
 
@@ -9615,6 +9623,22 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get recitationsDeleteDownload => 'Delete download';
+
+  @override
+  String get recitationsDownloadFailed =>
+      'Download change failed. Please try again.';
+
+  @override
+  String get recitationsImageMode => 'Image mode';
+
+  @override
+  String get recitationsTextMode => 'Text mode';
+
+  @override
+  String get recitationsFontSize => 'Font size';
+
+  @override
+  String get recitationsAutoScroll => 'Auto-scroll with recitation';
 
   @override
   String recitationsPageJuz(String page, String juz) {

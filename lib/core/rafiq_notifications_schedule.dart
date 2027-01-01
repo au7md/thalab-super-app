@@ -39,7 +39,7 @@ extension RafiqNotificationsSchedule on RafiqNotificationsService {
   // ---------------------------------------------------------------------------
 
   /// يجدول إشعاراً واحداً (لمرة واحدة) أو متكرراً يومياً إذا مُرِّر [repeat].
-  Future<void> _schedule({
+  Future<bool> _schedule({
     required int id,
     required String title,
     required String body,
@@ -54,8 +54,10 @@ extension RafiqNotificationsSchedule on RafiqNotificationsService {
     bool enableVibration = true,
     String? payloadOverride,
   }) async {
-    if (!_initialized) return;
-    if (repeat == null && !when.isAfter(tz.TZDateTime.now(tz.local))) return;
+    if (!_initialized) return false;
+    if (repeat == null && !when.isAfter(tz.TZDateTime.now(tz.local))) {
+      return false;
+    }
 
     try {
       await _ensureChannel(
@@ -112,9 +114,68 @@ extension RafiqNotificationsSchedule on RafiqNotificationsService {
         matchDateTimeComponents: repeat,
         payload: payloadOverride ?? RafiqNotificationsService.payloadForId(id),
       );
+      return true;
     } catch (e) {
       await _logError('schedule id=$id', e);
+      return false;
     }
+  }
+
+  Future<bool> scheduleRadioProgramReminder({
+    required int id,
+    required String title,
+    required String body,
+    required String channelName,
+    required int weekday,
+    required int hour,
+    required int minute,
+  }) async {
+    if (weekday < 1 ||
+        weekday > 7 ||
+        hour < 0 ||
+        hour > 23 ||
+        minute < 0 ||
+        minute > 59) {
+      return false;
+    }
+    await init();
+    if (!_initialized) return false;
+    final now = DateTime.now();
+    final daysAhead = (weekday - now.weekday + 7) % 7;
+    var occurrence = DateTime(
+      now.year,
+      now.month,
+      now.day + daysAhead,
+      hour,
+      minute,
+    );
+    if (!occurrence.isAfter(now)) {
+      occurrence = DateTime(
+        now.year,
+        now.month,
+        now.day + daysAhead + 7,
+        hour,
+        minute,
+      );
+    }
+    return _schedule(
+      id: id,
+      title: title,
+      body: body,
+      when: _toTz(occurrence),
+      channelId: 'thalab_radio_program_reminder',
+      channelName: channelName,
+      channelDescription: channelName,
+      repeat: DateTimeComponents.dayOfWeekAndTime,
+      importance: Importance.defaultImportance,
+      enableVibration: false,
+      payloadOverride: 'radio_program:$id',
+    );
+  }
+
+  Future<void> cancelRadioProgramReminder(int id) async {
+    await init();
+    if (_initialized) await _plugin.cancel(id);
   }
 
   Future<void> syncBirthdayReminder() async {

@@ -1047,6 +1047,8 @@
       }
     }
   },
+  "releaseNote2710Recitations": "A new corner for Quran recitations.",
+  "releaseNote2710Radio": "A religious radio station for listening to audio content.",
   "releaseNote2712Mushaf": "Mushaf reading and the khatma are improved for a calmer, clearer reading path.",
   "releaseNote2712Defaults": "New adhan and notification defaults, and microphone permission only when recording.",
   "releaseNote2712KhatmaFont": "Fixed the khatma verse font so letters and diacritics render correctly.",
@@ -5040,6 +5042,11 @@
   "recitationsEmptyFavorites": "No favorites yet — tap the heart on a reciter or recitation",
   "recitationsEmptyDownloaded": "No downloads yet",
   "recitationsDeleteDownload": "Delete download",
+  "recitationsDownloadFailed": "Download change failed. Please try again.",
+  "recitationsImageMode": "Image mode",
+  "recitationsTextMode": "Text mode",
+  "recitationsFontSize": "Font size",
+  "recitationsAutoScroll": "Auto-scroll with recitation",
   "recitationsPageJuz": "Page {page} · Juz {juz}",
   "@recitationsPageJuz": {
     "placeholders": {
