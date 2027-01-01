@@ -12,15 +12,6 @@ bool isAllowedRadioStreamUrl(Uri uri) =>
     uri.userInfo.isEmpty &&
     (!uri.hasPort || uri.port == 443);
 
-/// A station may only claim the documented catalog as its source. Cached or
-/// decoded records pointing anywhere else are rejected rather than shown
-/// with an unverified source link.
-bool isAllowedRadioSourceUrl(Uri uri) =>
-    uri.scheme == 'https' &&
-    (uri.host == 'mp3quran.net' || uri.host.endsWith('.mp3quran.net')) &&
-    uri.userInfo.isEmpty &&
-    (!uri.hasPort || uri.port == 443);
-
 class RadioStation {
   const RadioStation({
     required this.id,
@@ -74,7 +65,8 @@ class RadioStation {
         !isAllowedRadioStreamUrl(url) ||
         radioSlugFromUri(url) == null ||
         sourceUrl == null ||
-        !isAllowedRadioSourceUrl(sourceUrl) ||
+        sourceUrl.scheme != 'https' ||
+        sourceUrl.host.isEmpty ||
         category == null) {
       return null;
     }
@@ -82,20 +74,11 @@ class RadioStation {
       id: id,
       name: name,
       category: category,
-      country: switch (value['country']?.toString().trim()) {
-        null || '' => 'غير محدد',
-        final value => value,
-      },
-      language: switch (value['language']?.toString().trim()) {
-        null || '' => 'العربية',
-        final value => value,
-      },
-      description: value['description']?.toString().trim() ?? '',
+      country: value['country']?.toString() ?? 'غير محدد',
+      language: value['language']?.toString() ?? 'العربية',
+      description: value['description']?.toString() ?? '',
       streamUrl: url.toString(),
-      sourceName: switch (value['sourceName']?.toString().trim()) {
-        null || '' => radioCatalogSource,
-        final value => value,
-      },
+      sourceName: value['sourceName']?.toString() ?? radioCatalogSource,
       sourceUrl: sourceUrl.toString(),
     );
   }
@@ -261,33 +244,6 @@ String radioCategoryLabel(RadioCategory category, {required bool arabic}) {
   };
 }
 
-/// Honest, category-level description. The catalog publishes no per-station
-/// programme information, so nothing more specific is claimed.
-String radioStationDescription(RadioStation station, {required bool arabic}) {
-  final own = station.description.trim();
-  if (own.isNotEmpty && own != 'بث مباشر من كتالوج mp3quran الرسمي.') {
-    return own;
-  }
-  if (arabic) {
-    return switch (station.category) {
-      RadioCategory.quran => 'بث قرآني متواصل من كتالوج MP3Quran.',
-      RadioCategory.adhkar => 'بث أذكار ورقية متواصل من كتالوج MP3Quran.',
-      RadioCategory.lessons => 'بث دروس ومحتوى شرعي من كتالوج MP3Quran.',
-      RadioCategory.haramain => 'بث من الحرمين عبر كتالوج MP3Quran.',
-      RadioCategory.official => 'بث إذاعي من كتالوج MP3Quran.',
-    };
-  }
-  return switch (station.category) {
-    RadioCategory.quran => 'Continuous Quran stream from the MP3Quran catalog.',
-    RadioCategory.adhkar =>
-      'Continuous adhkar and ruqya stream from the MP3Quran catalog.',
-    RadioCategory.lessons =>
-      'Lessons and religious content stream from the MP3Quran catalog.',
-    RadioCategory.haramain => 'Haramain stream via the MP3Quran catalog.',
-    RadioCategory.official => 'Radio stream from the MP3Quran catalog.',
-  };
-}
-
 String normalizeRadioSearch(String value) {
   return value
       .toLowerCase()
@@ -319,9 +275,7 @@ List<RadioStation> searchRadioStations(
           '${radioCategoryLabel(station.category, arabic: false)} '
           '${station.country} ${station.language}',
         );
-        return normalized
-            .split(' ')
-            .every((token) => token.isEmpty || searchable.contains(token));
+        return searchable.contains(normalized);
       })
       .toList(growable: false);
 }
@@ -468,78 +422,68 @@ RadioNowNext radioNowNext(Iterable<RadioProgram> programs, DateTime localTime) {
   return RadioNowNext(now: current, next: next);
 }
 
-/// Curated, small bundles picked by catalog slug. Each bundle is a short,
-/// distinct selection from the verified catalog — not a whole category
-/// repeated under several names. Bundles with no catalog members are omitted.
 List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
-  final bySlug = <String, RadioStation>{};
-  for (final station in stations) {
-    final slug = radioStationSlug(station);
-    if (slug != null) bySlug[slug] = station;
-  }
-  final definitions = <(String, String, String, String, String, List<String>)>[
-    (
-      'fajr',
-      'باقة الفجر',
-      'Fajr bundle',
-      'أذكار الصباح وتلاوات هادئة لبداية اليوم.',
-      'Morning adhkar and calm recitations to start the day.',
-      ['athkar_sabah', 'khushu', 'makkah', 'mohammed_siddiq_alminshawi'],
-    ),
-    (
-      'ramadan',
-      'باقة رمضان',
-      'Ramadan bundle',
-      'تلاوات وأذكار وتكبيرات لأيام رمضان ولياليه.',
-      'Recitations, adhkar, and takbir for Ramadan days and nights.',
-      ['mix', 'athkar_masa', 'eid', 'madinah', 'maher_almuaiqly'],
-    ),
-    (
-      'adhkar-ruqya',
-      'باقة الأذكار والرقية',
-      'Adhkar & ruqya bundle',
-      'أذكار الصباح والمساء والرقية الشرعية والتكبيرات.',
-      'Morning and evening adhkar, ruqya, and takbir.',
-      ['athkar_sabah', 'athkar_masa', 'roqiah', 'eid'],
-    ),
-    (
-      'haramain',
-      'باقة الحرمين',
-      'Haramain bundle',
-      'بث الحرم المكي والحرم النبوي من الكتالوج.',
-      'Makkah and Madinah Haram streams from the catalog.',
-      ['makkah', 'madinah'],
-    ),
-    (
-      'lessons',
-      'باقة الدروس',
-      'Lessons bundle',
-      'تفسير وفتاوى وسيرة وكتب حديث من الكتالوج.',
-      'Tafsir, fatwas, seerah, and hadith books from the catalog.',
-      ['tafsir', 'fatwa', 'seera', 'bukhari', 'muslim', 'riyad'],
-    ),
-  ];
-  final bundles = <RadioBundle>[];
-  for (final definition in definitions) {
-    final members = definition.$6
-        .map((slug) => bySlug[slug])
-        .whereType<RadioStation>()
-        .toList(growable: false);
-    if (members.isEmpty) continue;
-    bundles.add(
-      RadioBundle(
-        id: definition.$1,
-        nameAr: definition.$2,
-        nameEn: definition.$3,
-        descriptionAr: definition.$4,
-        descriptionEn: definition.$5,
-        stationIds: members
-            .map((station) => station.id)
-            .toList(growable: false),
-        featuredStationId: members.first.id,
-        artworkKey: 'bundle-${definition.$1}',
-      ),
-    );
-  }
-  return List<RadioBundle>.unmodifiable(bundles);
+  final all = stations.toList(growable: false);
+  final definitions =
+      <(String, String, String, String, String, Set<RadioCategory>)>[
+        (
+          'fajr',
+          'باقة الفجر',
+          'Fajr bundle',
+          'تلاوات قرآنية للبداية الهادئة لليوم.',
+          'Quran recitations for a calm start to the day.',
+          {RadioCategory.quran, RadioCategory.haramain},
+        ),
+        (
+          'ramadan',
+          'باقة رمضان',
+          'Ramadan bundle',
+          'محطات قرآنية وأذكار للاستماع في رمضان.',
+          'Quran and remembrance stations for Ramadan.',
+          {RadioCategory.quran, RadioCategory.adhkar, RadioCategory.haramain},
+        ),
+        (
+          'adhkar-ruqya',
+          'باقة الأذكار والرقية',
+          'Adhkar & ruqya bundle',
+          'محطات الأذكار والرقية المتاحة في الكتالوج.',
+          'Available remembrance and ruqya stations.',
+          {RadioCategory.adhkar},
+        ),
+        (
+          'calm-recitation',
+          'باقة التلاوات الخاشعة',
+          'Reflective recitations bundle',
+          'محطات القرآن المتاحة للاستماع.',
+          'Available Quran stations for listening.',
+          {RadioCategory.quran},
+        ),
+        (
+          'lessons',
+          'باقة الدروس',
+          'Lessons bundle',
+          'الدروس والفتاوى المتاحة في الكتالوج.',
+          'Available lessons and fatwa stations.',
+          {RadioCategory.lessons},
+        ),
+      ];
+  return definitions
+      .map((definition) {
+        final members = all
+            .where((station) => definition.$6.contains(station.category))
+            .toList(growable: false);
+        return RadioBundle(
+          id: definition.$1,
+          nameAr: definition.$2,
+          nameEn: definition.$3,
+          descriptionAr: definition.$4,
+          descriptionEn: definition.$5,
+          stationIds: members
+              .map((station) => station.id)
+              .toList(growable: false),
+          featuredStationId: members.isEmpty ? null : members.first.id,
+          artworkKey: 'bundle-${definition.$1}',
+        );
+      })
+      .toList(growable: false);
 }

@@ -177,41 +177,6 @@ void main() {
         );
       },
     );
-
-    test('search matches every word, not only the whole phrase', () {
-      expect(
-        searchRadioStations(seedRadioStations, 'اذكار الصباح').map((s) => s.id),
-        contains('mp3quran-athkar_sabah'),
-      );
-      expect(
-        searchRadioStations(seedRadioStations, 'منشاوي مجود').length,
-        greaterThanOrEqualTo(1),
-      );
-      expect(searchRadioStations(seedRadioStations, 'منشاوي صباح'), isEmpty);
-    });
-
-    test('cached records with unverified sources are rejected', () {
-      Map<String, Object> record(String sourceUrl, String sourceName) => {
-        'id': 'mp3quran-mix',
-        'name': 'إذاعة متنوعة',
-        'category': 'quran',
-        'country': '',
-        'language': '',
-        'description': '',
-        'streamUrl': 'https://backup.qurango.net/radio/mix',
-        'sourceName': sourceName,
-        'sourceUrl': sourceUrl,
-      };
-      expect(
-        RadioStation.fromJson(record('https://example.com/', 'مصدر مجهول')),
-        isNull,
-      );
-      final ok = RadioStation.fromJson(record('https://www.mp3quran.net/', ''));
-      expect(ok, isNotNull);
-      expect(ok!.sourceName, radioCatalogSource);
-      expect(radioStationDescription(ok, arabic: true), contains('MP3Quran'));
-      expect(radioStationDescription(ok, arabic: false), contains('MP3Quran'));
-    });
   });
 
   group('religious radio schedules and bundles', () {
@@ -272,17 +237,21 @@ void main() {
     });
 
     test('bundle references always point to catalog stations', () {
-      // A station outside the verified catalog belongs to no bundle.
-      expect(radioBundles([station]), isEmpty);
-      final bundles = radioBundles(seedRadioStations);
-      final stationIds = seedRadioStations.map((s) => s.id).toSet();
+      final bundles = radioBundles([station]);
+      final stationIds = {station.id};
+      expect(bundles, hasLength(5));
       for (final bundle in bundles) {
         expect(bundle.stationIds.every(stationIds.contains), isTrue);
-        expect(bundle.stationIds, isNotEmpty);
-        expect(bundle.stationIds.length, lessThanOrEqualTo(6));
-        expect(bundle.featuredStationId, bundle.stationIds.first);
+        expect(
+          bundle.featuredStationId == null ||
+              bundle.stationIds.contains(bundle.featuredStationId),
+          isTrue,
+        );
         expect(bundle.artworkKey, isNotEmpty);
       }
+      expect(bundles.singleWhere((bundle) => bundle.id == 'fajr').stationIds, [
+        station.id,
+      ]);
     });
 
     test('every bundle has offline seed members', () {

@@ -36,10 +36,7 @@ URL was verified:
 
 **Published schedules: 0 verified.** The per-station weekly
 `publishedRadioSchedules` model supports future sourced schedules. Until one
-is published and verified, there is no schedule tab, and the station guide
-truthfully shows “بث متواصل” rather than invented programs or times.
-Bundles are small curated selections by catalog slug (Fajr, Ramadan,
-adhkar/ruqya, Haramain, lessons), not whole categories repeated. Cached
-records whose source URL is not an MP3Quran host are rejected. The MP3Quran source is
+is published and verified, the schedule and station guide truthfully show
+“بث متواصل” rather than invented programs or times. The MP3Quran source is
 `https://www.mp3quran.net/`; its rights statement is
 `https://www.mp3quran.net/ar/privacy`.
