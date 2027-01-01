@@ -174,6 +174,33 @@ void main() {
       expect(pauser, contains('_gen++'));
     });
 
+    test('الإذاعة تلغي التشغيل بعد فقدان الملكية أثناء تحميل المصدر', () {
+      final src = read('lib/features/rafiq/religious_radio_player.dart');
+      final play = segment(
+        src,
+        'static Future<void> _play(',
+        'static Future<void> _setSource(',
+      );
+      final setSource = segment(
+        src,
+        'static Future<void> _setSource(',
+        'static Future<void> _pause()',
+      );
+      expect(play, contains('await _setSource(station, intent)'));
+      expect(play, contains('activeOwner'));
+      expect(play, contains('intent != _playIntent'));
+      expect(setSource, contains('await _player.setUrl(station.streamUrl)'));
+      expect(setSource, contains('activeOwner'));
+    });
+
+    test('تذكير الإذاعة لا يحفظ فشل جدولة الإشعار', () {
+      final schedule = read('lib/core/rafiq_notifications_schedule.dart');
+      final library = read('lib/features/rafiq/religious_radio_library.dart');
+      expect(schedule, contains('Future<bool> scheduleRadioProgramReminder('));
+      expect(library, contains('if (!scheduled)'));
+      expect(library, contains('savedProgramReminders.remove(key)'));
+    });
+
     test('القاصّ يسجل ويطالب قبل التشغيل وحلقته لا تتجاوز أحدث', () {
       final src = read('lib/features/music/audio_trimmer_screen.dart');
       expect(src, contains('register(AudioPlaybackOwner.trimmer'));

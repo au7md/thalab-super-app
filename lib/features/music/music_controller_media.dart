@@ -10,7 +10,9 @@ extension MusicControllerMedia on MusicController {
     // سماع آية يملك التشغيل (R-06).
     if (player.playing) {
       _hub.claimMedia('music');
-    } else if (_hub.mediaOwner == 'recitations' || _hub.mediaOwner == 'verse') {
+    } else if (_hub.mediaOwner == 'recitations' ||
+        _hub.mediaOwner == 'radio' ||
+        _hub.mediaOwner == 'verse') {
       return;
     }
     _lastMediaPush = DateTime.now();
