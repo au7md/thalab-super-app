@@ -108,7 +108,7 @@ void main() {
     expect(find.text('عن المحطة'), findsOneWidget);
     expect(find.text('بث متواصل — لا يتوفر جدول منشور.'), findsOneWidget);
 
-    await tester.tap(find.text('البث الحي'));
+    await tester.tap(find.byTooltip('البث الحي'));
     await _pumpRadio(tester);
     expect(find.text('مباشر'), findsOneWidget);
   });
