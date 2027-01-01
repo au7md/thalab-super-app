@@ -38,10 +38,12 @@ extension _RafiqTabDoors on _RafiqTabState {
       required List<Color> colors,
       required Widget child,
       required String label,
+      Key? key,
       VoidCallback? onTap,
       double? height,
     }) {
       final body = Container(
+        key: key,
         height: height,
         clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.all(14),
@@ -585,45 +587,43 @@ extension _RafiqTabDoors on _RafiqTabState {
       },
     );
 
-    final quranRadio = KeyedSubtree(
+    final quranRadio = card(
       key: const ValueKey('rafiq-quran-radio'),
-      child: card(
-        index: 7,
-        height: 146,
-        colors: const [Color(0xFFFFE8D6), Color(0xFFFFF8EE)],
-        label:
-            '${l10n.rafiqHomeQuranRadioTitle}${l10n.commonSemanticSeparator}${religiousRadioHomeSubtitle(context)}',
-        onTap: () => _open(const ReligiousRadioScreen()),
-        child: Row(
-          children: [
-            scene(
-              Icon(
-                Icons.radio_rounded,
-                size: 34,
-                color: ThalabPalette.accentReadable(context),
-              ),
-              ThalabPalette.cream,
-              size: 62,
-            ),
-            const SizedBox(width: 13),
-            Expanded(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  title(l10n.rafiqHomeQuranRadioTitle, size: 18),
-                  const SizedBox(height: 4),
-                  sub(religiousRadioHomeSubtitle(context), size: 12.5),
-                ],
-              ),
-            ),
+      index: 7,
+      height: 146,
+      colors: const [Color(0xFFFFE8D6), Color(0xFFFFF8EE)],
+      label:
+          '${l10n.rafiqHomeQuranRadioTitle}${l10n.commonSemanticSeparator}${religiousRadioHomeSubtitle(context)}',
+      onTap: () => _open(const ReligiousRadioScreen()),
+      child: Row(
+        children: [
+          scene(
             Icon(
-              Icons.arrow_forward_ios_rounded,
-              size: 16,
-              color: ThalabPalette.muted(context),
+              Icons.radio_rounded,
+              size: 34,
+              color: ThalabPalette.accentReadable(context),
             ),
-          ],
-        ),
+            ThalabPalette.cream,
+            size: 62,
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                title(l10n.rafiqHomeQuranRadioTitle, size: 18),
+                const SizedBox(height: 4),
+                sub(religiousRadioHomeSubtitle(context), size: 12.5),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 16,
+            color: ThalabPalette.muted(context),
+          ),
+        ],
       ),
     );
 

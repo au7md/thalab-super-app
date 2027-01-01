@@ -218,9 +218,11 @@ void main() {
   ) async {
     await _pump(t);
     final radio = find.byKey(const ValueKey('rafiq-quran-radio'));
+    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
     await t.ensureVisible(radio);
     await t.pump(const Duration(milliseconds: 400));
-    await t.tap(radio);
+    await t.tap(find.text('إذاعة القرآن الكريم'));
+    await t.pump();
     await t.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(ReligiousRadioScreen), findsOneWidget);

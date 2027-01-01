@@ -53,9 +53,10 @@ Future<void> _pump(
   WidgetTester t,
   Widget home, {
   double textScale = 1.0,
+  bool compact = false,
 }) async {
-  t.view.physicalSize = const Size(1080, 2340);
-  t.view.devicePixelRatio = 2.75;
+  t.view.physicalSize = compact ? const Size(360, 800) : const Size(1080, 2340);
+  t.view.devicePixelRatio = compact ? 1 : 2.75;
   addTearDown(t.view.reset);
   await t.pumpWidget(_app(home, textScale: textScale));
   for (var i = 0; i < 5; i++) {
@@ -91,7 +92,8 @@ void main() {
 
   testWidgets('مفتاحا اللغة والوضع متساويان في السطوعين', (t) async {
     final semantics = t.ensureSemantics();
-    await _pump(t, _onboarding());
+    await _pump(t, _onboarding(), compact: true);
+    expect(t.takeException(), isNull);
     final toggleButtons = find.byWidgetPredicate(
       (widget) =>
           widget is SizedBox && widget.width == 88 && widget.height == 40,
@@ -101,20 +103,26 @@ void main() {
     expect(t.getSize(toggleButtons.last), const Size(88, 40));
 
     final ar = lookupAppLocalizations(LocaleController.arabic);
+    expect(find.bySemanticsLabel(ar.settingsLanguageTitle), findsOneWidget);
     expect(find.text(ar.moreHubThemeDarkTooltip), findsOneWidget);
+    expect(find.bySemanticsLabel(ar.themeDark), findsOneWidget);
     await t.tap(find.bySemanticsLabel(ar.themeDark));
     await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
     expect(ThemeController.instance.mode.value, ThemeMode.dark);
 
     await t.pumpWidget(_app(_onboarding(), dark: true));
     await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
     expect(toggleButtons, findsNWidgets(2));
     expect(t.getSize(toggleButtons.first), const Size(88, 40));
     expect(t.getSize(toggleButtons.last), const Size(88, 40));
     expect(find.text(ar.moreHubThemeLightTooltip), findsOneWidget);
+    expect(find.bySemanticsLabel(ar.themeLight), findsOneWidget);
 
     await t.tap(find.bySemanticsLabel(ar.settingsLanguageTitle));
     await t.pumpAndSettle();
+    expect(t.takeException(), isNull);
     expect(LocaleController.instance.locale.value, LocaleController.english);
     expect(toggleButtons, findsNWidgets(2));
     expect(t.getSize(toggleButtons.first), const Size(88, 40));
