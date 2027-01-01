@@ -681,10 +681,7 @@ extension _RafiqTabDoors on _RafiqTabState {
               ),
               const Spacer(),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 9,
-                  vertical: 4,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                 decoration: BoxDecoration(
                   color: const Color(0xFFD64545).withValues(alpha: 0.12),
                   borderRadius: BorderRadius.circular(999),

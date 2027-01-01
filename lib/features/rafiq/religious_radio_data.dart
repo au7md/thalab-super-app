@@ -265,8 +265,7 @@ String radioCategoryLabel(RadioCategory category, {required bool arabic}) {
 /// programme information, so nothing more specific is claimed.
 String radioStationDescription(RadioStation station, {required bool arabic}) {
   final own = station.description.trim();
-  if (own.isNotEmpty &&
-      own != 'بث مباشر من كتالوج mp3quran الرسمي.') {
+  if (own.isNotEmpty && own != 'بث مباشر من كتالوج mp3quran الرسمي.') {
     return own;
   }
   if (arabic) {
@@ -478,49 +477,48 @@ List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
     final slug = radioStationSlug(station);
     if (slug != null) bySlug[slug] = station;
   }
-  final definitions =
-      <(String, String, String, String, String, List<String>)>[
-        (
-          'fajr',
-          'باقة الفجر',
-          'Fajr bundle',
-          'أذكار الصباح وتلاوات هادئة لبداية اليوم.',
-          'Morning adhkar and calm recitations to start the day.',
-          ['athkar_sabah', 'khushu', 'makkah', 'mohammed_siddiq_alminshawi'],
-        ),
-        (
-          'ramadan',
-          'باقة رمضان',
-          'Ramadan bundle',
-          'تلاوات وأذكار وتكبيرات لأيام رمضان ولياليه.',
-          'Recitations, adhkar, and takbir for Ramadan days and nights.',
-          ['mix', 'athkar_masa', 'eid', 'madinah', 'maher_almuaiqly'],
-        ),
-        (
-          'adhkar-ruqya',
-          'باقة الأذكار والرقية',
-          'Adhkar & ruqya bundle',
-          'أذكار الصباح والمساء والرقية الشرعية والتكبيرات.',
-          'Morning and evening adhkar, ruqya, and takbir.',
-          ['athkar_sabah', 'athkar_masa', 'roqiah', 'eid'],
-        ),
-        (
-          'haramain',
-          'باقة الحرمين',
-          'Haramain bundle',
-          'بث الحرم المكي والحرم النبوي من الكتالوج.',
-          'Makkah and Madinah Haram streams from the catalog.',
-          ['makkah', 'madinah'],
-        ),
-        (
-          'lessons',
-          'باقة الدروس',
-          'Lessons bundle',
-          'تفسير وفتاوى وسيرة وكتب حديث من الكتالوج.',
-          'Tafsir, fatwas, seerah, and hadith books from the catalog.',
-          ['tafsir', 'fatwa', 'seera', 'bukhari', 'muslim', 'riyad'],
-        ),
-      ];
+  final definitions = <(String, String, String, String, String, List<String>)>[
+    (
+      'fajr',
+      'باقة الفجر',
+      'Fajr bundle',
+      'أذكار الصباح وتلاوات هادئة لبداية اليوم.',
+      'Morning adhkar and calm recitations to start the day.',
+      ['athkar_sabah', 'khushu', 'makkah', 'mohammed_siddiq_alminshawi'],
+    ),
+    (
+      'ramadan',
+      'باقة رمضان',
+      'Ramadan bundle',
+      'تلاوات وأذكار وتكبيرات لأيام رمضان ولياليه.',
+      'Recitations, adhkar, and takbir for Ramadan days and nights.',
+      ['mix', 'athkar_masa', 'eid', 'madinah', 'maher_almuaiqly'],
+    ),
+    (
+      'adhkar-ruqya',
+      'باقة الأذكار والرقية',
+      'Adhkar & ruqya bundle',
+      'أذكار الصباح والمساء والرقية الشرعية والتكبيرات.',
+      'Morning and evening adhkar, ruqya, and takbir.',
+      ['athkar_sabah', 'athkar_masa', 'roqiah', 'eid'],
+    ),
+    (
+      'haramain',
+      'باقة الحرمين',
+      'Haramain bundle',
+      'بث الحرم المكي والحرم النبوي من الكتالوج.',
+      'Makkah and Madinah Haram streams from the catalog.',
+      ['makkah', 'madinah'],
+    ),
+    (
+      'lessons',
+      'باقة الدروس',
+      'Lessons bundle',
+      'تفسير وفتاوى وسيرة وكتب حديث من الكتالوج.',
+      'Tafsir, fatwas, seerah, and hadith books from the catalog.',
+      ['tafsir', 'fatwa', 'seera', 'bukhari', 'muslim', 'riyad'],
+    ),
+  ];
   final bundles = <RadioBundle>[];
   for (final definition in definitions) {
     final members = definition.$6
@@ -535,7 +533,9 @@ List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
         nameEn: definition.$3,
         descriptionAr: definition.$4,
         descriptionEn: definition.$5,
-        stationIds: members.map((station) => station.id).toList(growable: false),
+        stationIds: members
+            .map((station) => station.id)
+            .toList(growable: false),
         featuredStationId: members.first.id,
         artworkKey: 'bundle-${definition.$1}',
       ),

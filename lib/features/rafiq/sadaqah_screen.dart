@@ -974,10 +974,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     );
     final ideas = sadaqahIdeas(l10n);
     return Container(
-      decoration: moreCornerCardDecoration(
-        context,
-        accent: ThalabPalette.sage,
-      ),
+      decoration: moreCornerCardDecoration(context, accent: ThalabPalette.sage),
       padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

@@ -9858,7 +9858,8 @@ class AppLocalizationsAr extends AppLocalizations {
       'تلاوات تلاوة قراء استماع recitations';
 
   @override
-  String get rafiqSearchKeywordsRadio => 'إذاعة راديو بث مباشر محطات radio live';
+  String get rafiqSearchKeywordsRadio =>
+      'إذاعة راديو بث مباشر محطات radio live';
 
   @override
   String get onboardingTourWelcomeTitle => 'أهلاً بيك في الثعلب';

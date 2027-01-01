@@ -151,10 +151,7 @@ extension _OnboardingAbout on _OnboardingScreenState {
                       ),
                       focusedBorder: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
-                        borderSide: const BorderSide(
-                          color: accent,
-                          width: 2.0,
-                        ),
+                        borderSide: const BorderSide(color: accent, width: 2.0),
                       ),
                     ),
                   ),

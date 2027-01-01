@@ -259,10 +259,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                         icon: Icons.search_rounded,
                         label: l10n.rafiqBannerSearch,
                         isDark: isDark,
-                        gradient: const [
-                          Color(0xFFE8930C),
-                          Color(0xFFB45309),
-                        ],
+                        gradient: const [Color(0xFFE8930C), Color(0xFFB45309)],
                         onTap: () => AppRoutes.push(context, AppRoute.search),
                       ),
                       const SizedBox(width: 8),
@@ -273,10 +270,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                             ? l10n.rafiqBannerNotifUpcoming
                             : l10n.notifHubTitle,
                         isDark: isDark,
-                        gradient: const [
-                          Color(0xFF3D7A63),
-                          Color(0xFF23473C),
-                        ],
+                        gradient: const [Color(0xFF3D7A63), Color(0xFF23473C)],
                         showBadge: _prayerSoon(nextTime),
                         onTap: () => _open(const NotificationsHubScreen()),
                       ),

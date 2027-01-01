@@ -115,9 +115,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                       .where((station) => station.id == current?.id)
                       .firstOrNull ??
                   _stations
-                      .where(
-                        (station) => radioStationSlug(station) == 'mix',
-                      )
+                      .where((station) => radioStationSlug(station) == 'mix')
                       .firstOrNull ??
                   _stations.first;
               return _liveCard(context, copy, featured);
@@ -248,7 +246,8 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
     final isPlaying = ReligiousRadioPlayer.isPlayingStation(station);
     return Semantics(
       button: true,
-      label: '${isPlaying ? copy.liveNow : copy.startListening} · ${station.name}',
+      label:
+          '${isPlaying ? copy.liveNow : copy.startListening} · ${station.name}',
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () => _openPlayer(context, station),

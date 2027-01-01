@@ -104,11 +104,7 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
       l10n.recitationsTitle,
       l10n.rafiqSearchKeywordsRecitations,
     ),
-    doc(
-      'radio',
-      l10n.rafiqHomeQuranRadioTitle,
-      l10n.rafiqSearchKeywordsRadio,
-    ),
+    doc('radio', l10n.rafiqHomeQuranRadioTitle, l10n.rafiqSearchKeywordsRadio),
     doc('sadaqah', l10n.moreSadaqahTitle, l10n.rafiqSearchKeywordsSadaqah),
   ];
 }

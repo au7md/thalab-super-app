@@ -206,19 +206,11 @@ void main() {
         RadioStation.fromJson(record('https://example.com/', 'مصدر مجهول')),
         isNull,
       );
-      final ok = RadioStation.fromJson(
-        record('https://www.mp3quran.net/', ''),
-      );
+      final ok = RadioStation.fromJson(record('https://www.mp3quran.net/', ''));
       expect(ok, isNotNull);
       expect(ok!.sourceName, radioCatalogSource);
-      expect(
-        radioStationDescription(ok, arabic: true),
-        contains('MP3Quran'),
-      );
-      expect(
-        radioStationDescription(ok, arabic: false),
-        contains('MP3Quran'),
-      );
+      expect(radioStationDescription(ok, arabic: true), contains('MP3Quran'));
+      expect(radioStationDescription(ok, arabic: false), contains('MP3Quran'));
     });
   });
 

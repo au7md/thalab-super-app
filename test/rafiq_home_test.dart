@@ -115,10 +115,7 @@ void main() {
     // بانر البحث بجوار الإشعارات، بتسميتَي قارئ شاشة واضحتين.
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
     expect(find.byIcon(Icons.notifications_rounded), findsOneWidget);
-    expect(
-      find.byKey(const ValueKey('rafiq-banner-search')),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey('rafiq-banner-search')), findsOneWidget);
     expect(
       find.byKey(const ValueKey('rafiq-banner-notifications')),
       findsOneWidget,

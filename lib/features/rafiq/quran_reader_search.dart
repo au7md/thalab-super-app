@@ -113,10 +113,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
 
   void _runVerseSearch() {
     final index = _index;
-    _verseResults = index?.search(
-      _verseQuery,
-      cap: _showAllVerses ? null : 60,
-    );
+    _verseResults = index?.search(_verseQuery, cap: _showAllVerses ? null : 60);
   }
 
   List<int> _surahMatches(String trimmed) {

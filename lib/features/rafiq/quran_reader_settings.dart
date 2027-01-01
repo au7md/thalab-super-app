@@ -901,12 +901,7 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                           subtitle: _uiDigits(
                             context,
                             '${604 - downloadedCount} • '
-                            '${mushafFormatSize(
-                              l10n,
-                              mushafApproxDownloadBytes(
-                                604 - downloadedCount,
-                              ),
-                            )}',
+                            '${mushafFormatSize(l10n, mushafApproxDownloadBytes(604 - downloadedCount))}',
                           ),
                           onTap: () => unawaited(
                             runDownload(
