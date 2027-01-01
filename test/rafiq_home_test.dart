@@ -218,7 +218,11 @@ void main() {
   ) async {
     await _pump(t);
     final radio = find.byKey(const ValueKey('rafiq-quran-radio'));
-    await t.ensureVisible(radio);
+    await t.dragUntilVisible(
+      radio,
+      find.byType(ListView),
+      const Offset(0, -300),
+    );
     await t.tap(radio);
     await t.pump(const Duration(milliseconds: 500));
 

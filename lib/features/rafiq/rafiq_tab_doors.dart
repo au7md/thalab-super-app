@@ -608,7 +608,7 @@ extension _RafiqTabDoors on _RafiqTabState {
             const SizedBox(width: 13),
             Expanded(
               child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
+                mainAxisAlignment: MainAxisAlignment.start,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   title(l10n.rafiqHomeQuranRadioTitle, size: 18),
