@@ -272,7 +272,9 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
         title: Text(copy.playerTitle),
         actions: [
           IconButton(
-            tooltip: copy.guideMode,
+            tooltip: _mode == RadioPlayerMode.live
+                ? copy.guideMode
+                : copy.liveMode,
             onPressed: () => setState(
               () => _mode = _mode == RadioPlayerMode.live
                   ? RadioPlayerMode.guide
@@ -771,6 +773,7 @@ class _RadioCopy {
       ? 'Live stream from the official MP3Quran catalog.'
       : station.description;
   String get guideMode => arabic ? 'دليل المحطة' : 'Station guide';
+  String get liveMode => arabic ? 'البث الحي' : 'Live stream';
   String get live => arabic ? 'مباشر' : 'LIVE';
   String get streamError => arabic
       ? 'تعذر الاتصال بالبث. تحقق من الشبكة وحاول مجددًا.'
