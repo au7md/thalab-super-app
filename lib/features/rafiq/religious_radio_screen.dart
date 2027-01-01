@@ -29,7 +29,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
     with SingleTickerProviderStateMixin {
   final _library = ReligiousRadioLibrary.instance;
   final _search = TextEditingController();
-  late final TabController _tabs = TabController(length: 4, vsync: this);
+  late final TabController _tabs = TabController(length: 3, vsync: this);
   List<RadioStation> _stations = const [];
   RadioCategory? _category;
   String _query = '';
@@ -64,13 +64,23 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
     final copy = _RadioCopy(Localizations.localeOf(context).languageCode);
     return Scaffold(
       appBar: AppBar(
-        title: Text(copy.title),
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(copy.title),
+            Text(
+              copy.homeSubtitle,
+              style: TextStyle(
+                fontSize: 12,
+                color: ThalabPalette.muted(context),
+              ),
+            ),
+          ],
+        ),
         bottom: TabBar(
           controller: _tabs,
-          isScrollable: true,
           tabs: [
             Tab(text: copy.stations),
-            Tab(text: copy.schedule),
             Tab(text: copy.bundles),
             Tab(text: copy.saved),
           ],
@@ -80,7 +90,6 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
         controller: _tabs,
         children: [
           _stationsTab(context, copy),
-          _scheduleTab(context, copy),
           _bundlesTab(context, copy),
           _savedTab(context, copy),
         ],
@@ -104,6 +113,11 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
               final featured =
                   _stations
                       .where((station) => station.id == current?.id)
+                      .firstOrNull ??
+                  _stations
+                      .where(
+                        (station) => radioStationSlug(station) == 'mix',
+                      )
                       .firstOrNull ??
                   _stations.first;
               return _liveCard(context, copy, featured);
@@ -145,7 +159,10 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                   onSelected: (_) => setState(() => _category = null),
                 ),
               ),
-              for (final category in RadioCategory.values)
+              for (final category in RadioCategory.values.where(
+                (category) =>
+                    _stations.any((station) => station.category == category),
+              ))
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
                   child: ChoiceChip(
@@ -161,7 +178,18 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
             ],
           ),
         ),
-        const SizedBox(height: 6),
+        if (_stations.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 10, bottom: 2),
+            child: Text(
+              copy.stationCount(results.length),
+              style: TextStyle(
+                color: ThalabPalette.muted(context),
+                fontSize: 12.5,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ),
         if (results.isEmpty && _stations.isNotEmpty)
           _emptyMessage(copy.noResults)
         else
@@ -220,7 +248,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
     final isPlaying = ReligiousRadioPlayer.isPlayingStation(station);
     return Semantics(
       button: true,
-      label: '${copy.live} · ${station.name}',
+      label: '${isPlaying ? copy.liveNow : copy.startListening} · ${station.name}',
       child: InkWell(
         borderRadius: BorderRadius.circular(24),
         onTap: () => _openPlayer(context, station),
@@ -250,7 +278,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                         const _LiveDot(),
                         const SizedBox(width: 7),
                         Text(
-                          copy.live,
+                          isPlaying ? copy.liveNow : copy.startListening,
                           style: TextStyle(
                             color: ThalabPalette.accentReadable(context),
                             fontWeight: FontWeight.w900,
@@ -266,7 +294,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                       style: const TextStyle(fontWeight: FontWeight.w900),
                     ),
                     Text(
-                      '${copy.country(station.country)} · ${radioCategoryLabel(station.category, arabic: copy.arabic)}',
+                      copy.stationMeta(station),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -292,65 +320,14 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
     );
   }
 
-  Widget _scheduleTab(BuildContext context, _RadioCopy copy) {
-    final schedules = _stations
-        .map(
-          (station) => (
-            station,
-            (publishedRadioSchedules[station.id] ?? const <RadioProgram>[])
-                .toList()
-              ..sort(
-                (a, b) => a.weekday != b.weekday
-                    ? a.weekday.compareTo(b.weekday)
-                    : a.startMinute.compareTo(b.startMinute),
-              ),
-          ),
-        )
-        .toList(growable: false);
-    return ListView(
-      key: const ValueKey('radio_tab_schedule'),
-      padding: const EdgeInsets.all(16),
-      children: [
-        for (final (station, programs) in schedules)
-          Card(
-            color: ThalabPalette.card(context),
-            child: ExpansionTile(
-              leading: RadioArtwork(station: station, size: 48),
-              title: Text(
-                station.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              subtitle: Text(
-                programs.isEmpty
-                    ? copy.continuousBroadcast
-                    : copy.weeklyPrograms(programs.length),
-              ),
-              children: [
-                if (programs.isEmpty)
-                  Padding(
-                    padding: const EdgeInsets.all(14),
-                    child: Text(copy.noPublishedSchedule),
-                  )
-                else ...[
-                  ..._programTiles(context, station, programs, copy),
-                ],
-              ],
-            ),
-          ),
-        if (_stations.isEmpty) _catalogState(context, copy),
-        const SizedBox(height: 12),
-        _sourceSection(context, copy),
-      ],
-    );
-  }
-
   Widget _bundlesTab(BuildContext context, _RadioCopy copy) {
     final bundles = radioBundles(_stations);
     return ListView(
       key: const ValueKey('radio_tab_bundles'),
       padding: const EdgeInsets.all(16),
       children: [
+        if (bundles.isEmpty && _stations.isNotEmpty)
+          _emptyMessage(copy.bundleEmpty),
         for (final bundle in bundles)
           _BundleCard(
             bundle: bundle,
@@ -373,7 +350,6 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                   },
           ),
         if (_stations.isEmpty) _catalogState(context, copy),
-        _sourceSection(context, copy),
       ],
     );
   }
@@ -411,10 +387,8 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                 onFavorite: () => unawaited(_library.toggleFavorite(station)),
                 onRemove: () => unawaited(_library.removeRecent(station)),
               ),
-          _sectionTitle(context, copy.reminders),
-          if (_library.savedProgramReminders.isEmpty)
-            _emptyMessage(copy.noReminders)
-          else
+          if (_library.savedProgramReminders.isNotEmpty) ...[
+            _sectionTitle(context, copy.reminders),
             for (final key in _library.savedProgramReminders)
               ListTile(
                 title: Text(key.split('|').last),
@@ -425,7 +399,7 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
                   icon: const Icon(Icons.delete_outline_rounded),
                 ),
               ),
-          _sourceSection(context, copy),
+          ],
         ],
       ),
     );
@@ -519,83 +493,6 @@ class _ReligiousRadioScreenState extends State<ReligiousRadioScreen>
         ),
       ),
     );
-  }
-
-  Widget _programTile(
-    BuildContext context,
-    RadioStation station,
-    RadioProgram program,
-    _RadioCopy copy, {
-    required bool isNow,
-    required bool isNext,
-  }) {
-    final key =
-        '${program.stationId}|${program.weekday}|${program.startMinute}|${program.title}';
-    final saved = _library.savedProgramReminders.contains(key);
-    return ListTile(
-      selected: isNow,
-      selectedTileColor: ThalabPalette.accent(context).withValues(alpha: .08),
-      leading: isNow
-          ? Icon(
-              Icons.play_circle_fill_rounded,
-              color: ThalabPalette.accent(context),
-            )
-          : isNext
-          ? Icon(
-              Icons.upcoming_rounded,
-              color: ThalabPalette.accentReadable(context),
-            )
-          : null,
-      title: Text(program.title),
-      subtitle: Text(
-        '${isNow
-            ? '${copy.now} · '
-            : isNext
-            ? '${copy.next} · '
-            : ''}${copy.weekday(program.weekday)} · ${_formatMinute(program.startMinute)}–${_formatMinute(program.endMinute)}',
-      ),
-      onTap: () => _openUrl(context, program.sourceUrl),
-      trailing: IconButton(
-        tooltip: copy.remind,
-        onPressed: () => unawaited(
-          _library.toggleProgramReminder(
-            key: key,
-            program: program,
-            notificationTitle: copy.reminderNotificationTitle,
-            notificationBody: copy.reminderNotificationBody(
-              station.name,
-              program.title,
-            ),
-            notificationChannel: copy.reminderNotificationChannel,
-          ),
-        ),
-        icon: Icon(
-          saved
-              ? Icons.notifications_active_outlined
-              : Icons.notifications_none_rounded,
-        ),
-      ),
-    );
-  }
-
-  List<Widget> _programTiles(
-    BuildContext context,
-    RadioStation station,
-    List<RadioProgram> programs,
-    _RadioCopy copy,
-  ) {
-    final nowNext = radioNowNext(programs, DateTime.now());
-    return [
-      for (final program in programs)
-        _programTile(
-          context,
-          station,
-          program,
-          copy,
-          isNow: identical(nowNext.now, program),
-          isNext: identical(nowNext.next, program),
-        ),
-    ];
   }
 
   Future<void> _openPlayer(
@@ -708,7 +605,7 @@ class _StationCard extends StatelessWidget {
           style: const TextStyle(fontWeight: FontWeight.w800),
         ),
         subtitle: Text(
-          '${radioCategoryLabel(station.category, arabic: copy.arabic)} · ${copy.country(station.country)}',
+          copy.stationMeta(station),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
@@ -770,12 +667,6 @@ class _BundleCard extends StatelessWidget {
   }
 }
 
-String _formatMinute(int minute) {
-  final hour = minute ~/ 60;
-  final minutes = minute % 60;
-  return '${hour.toString().padLeft(2, '0')}:${minutes.toString().padLeft(2, '0')}';
-}
-
 class _RadioCopy {
   _RadioCopy(String language) : arabic = language == 'ar';
   final bool arabic;
@@ -784,14 +675,17 @@ class _RadioCopy {
       ? 'محطات قرآنية وأذكار مباشرة'
       : 'Live Quran and remembrance stations';
   String get stations => arabic ? 'المحطات' : 'Stations';
-  String get schedule => arabic ? 'الجدول' : 'Schedule';
   String get bundles => arabic ? 'الباقات' : 'Bundles';
   String get saved => arabic ? 'المحفوظة' : 'Saved';
-  String get live => arabic ? 'مباشر' : 'LIVE';
+  String get liveNow => arabic ? 'مباشر الآن' : 'Live now';
+  String get startListening => arabic ? 'ابدأ الاستماع' : 'Start listening';
+  String stationMeta(RadioStation station) => [
+    radioCategoryLabel(station.category, arabic: arabic),
+    if (station.country != 'غير محدد') country(station.country),
+    station.sourceName,
+  ].join(' · ');
   String get play => arabic ? 'تشغيل' : 'Play';
   String get pause => arabic ? 'إيقاف مؤقت' : 'Pause';
-  String get now => arabic ? 'الآن' : 'Now';
-  String get next => arabic ? 'التالي' : 'Next';
   String get favorite => arabic ? 'المفضلة' : 'Favorite';
   String get search => arabic
       ? 'ابحث عن محطة أو تصنيف أو بلد'
@@ -810,18 +704,6 @@ class _RadioCopy {
       ? 'تعذر تحديث الكتالوج؛ تعرض المحطات المحفوظة محليًا.'
       : 'Catalog refresh failed; showing stations cached on this device.';
   String get retry => arabic ? 'إعادة المحاولة' : 'Retry';
-  String get continuousBroadcast =>
-      arabic ? 'بث متواصل' : 'Continuous broadcast';
-  String get noPublishedSchedule => arabic
-      ? 'لا يتوفر جدول منشور لهذه المحطة.'
-      : 'No published schedule is available for this station.';
-  String get remind => arabic ? 'تذكير بالبرنامج' : 'Remind me';
-  String get reminderNotificationTitle =>
-      arabic ? 'تذكير ببرنامج إذاعي' : 'Radio program reminder';
-  String get reminderNotificationChannel =>
-      arabic ? 'تذكيرات برامج الإذاعة' : 'Radio program reminders';
-  String reminderNotificationBody(String station, String program) =>
-      arabic ? '$program · $station' : '$program · $station';
   String get favorites => arabic ? 'المفضلة' : 'Favorites';
   String get recent => arabic ? 'استُمعت مؤخرًا' : 'Recently played';
   String get reminders => arabic ? 'تذكيرات البرامج' : 'Program reminders';
@@ -830,8 +712,6 @@ class _RadioCopy {
   String get noRecent => arabic
       ? 'ستظهر هنا المحطات التي تستمع إليها.'
       : 'Stations you play will appear here.';
-  String get noReminders =>
-      arabic ? 'لا توجد تذكيرات محفوظة.' : 'No saved program reminders.';
   String get remove => arabic ? 'إزالة' : 'Remove';
   String get sourcesRights => arabic ? 'المصادر والحقوق' : 'Sources & rights';
   String get rights => arabic ? 'بيان الحقوق' : 'Rights statement';
@@ -839,8 +719,8 @@ class _RadioCopy {
       ? 'محطات مستبعدة حتى التحقق'
       : 'Stations excluded pending verification';
   String get exclusionNote => arabic
-      ? 'إذاعة القرآن الكريم من القاهرة، إذاعة القرآن الكريم (السعودية)، وإذاعة نداء الإسلام: لم يُتح التحقق المباشر من روابط البث في هذه البيئة؛ لم تُضف روابط غير مؤكدة.'
-      : 'Cairo Quran Radio, Saudi Quran Radio, and Nidaa Al Islam: their stream URLs could not be live-verified in this environment, so unverified URLs were not added.';
+      ? 'إذاعة القرآن الكريم من القاهرة، إذاعة القرآن الكريم (السعودية)، وإذاعة نداء الإسلام: لا يوجد رابط بث مباشر موثق لها حتى الآن، فلم تُضف روابط غير مؤكدة ولا تظهر كمحطات قابلة للتشغيل.'
+      : 'Cairo Quran Radio, Saudi Quran Radio, and Nidaa Al Islam: no verified direct stream URL is available for them yet, so unverified URLs were not added and they are not shown as playable stations.';
   String get bundleEmpty => arabic
       ? 'لا توجد محطات من هذه الفئة في الكتالوج.'
       : 'No stations in this category are in the catalog.';
@@ -850,34 +730,6 @@ class _RadioCopy {
   String stationCount(int count) => arabic ? '$count محطة' : '$count stations';
   String country(String value) =>
       value == 'غير محدد' && !arabic ? 'Unspecified' : value;
-  String language(String value) =>
-      value == 'العربية' && !arabic ? 'Arabic' : value;
-  String stationDescription(RadioStation station) =>
-      station.description == 'بث مباشر من كتالوج mp3quran الرسمي.' && !arabic
-      ? 'Live stream from the official MP3Quran catalog.'
-      : station.description;
-  String weeklyPrograms(int count) => arabic
-      ? '$count برنامج أسبوعي منشور'
-      : '$count published weekly programs';
-  String weekday(int value) => (arabic
-      ? const [
-          'الاثنين',
-          'الثلاثاء',
-          'الأربعاء',
-          'الخميس',
-          'الجمعة',
-          'السبت',
-          'الأحد',
-        ]
-      : const [
-          'Monday',
-          'Tuesday',
-          'Wednesday',
-          'Thursday',
-          'Friday',
-          'Saturday',
-          'Sunday',
-        ])[value - 1];
 }
 
 class _LiveDot extends StatefulWidget {

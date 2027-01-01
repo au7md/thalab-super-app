@@ -474,13 +474,20 @@ class MushafDownloadResult {
   bool get isFullMushaf => fromPage == 1 && toPage == 604;
 }
 
-/// حجم تقريبي لصفحة واحدة بصورتها ومضلعاتها: الصفحة الحقيقية
-/// مئات الكيلوبايت (انظر [kMushafPageMaxBytes])، فهذا تقدير
-/// معلن «تقريبًا» قبل البدء وبوابة مساحة، لا وعد بايتات دقيق.
-const int kMushafPageApproxBytes = 300 * 1024;
+/// الحجم الحقيقي لصور صفحات المصحف المستضافة كلها (٦٠٤
+/// صفحات WebP في au7md/thalab): 88,916,808 بايت = 84.8
+/// م.ب تقريبًا، لا التقدير القديم المضخم 300KiB × 604 =
+/// 177 م.ب الذي عرضه التطبيق قبلًا. المضلعات ملفات JSON
+/// صغيرة بجانب الصور، فالحساب تناسبي من الحجم الحقيقي
+/// الكلي ويبقى معلنًا «تقريبًا» وبوابة مساحة لا وعدًا دقيقًا.
+const int kMushafFullDownloadBytes = 88916808;
 
-int mushafApproxDownloadBytes(int pages) =>
-    pages <= 0 ? 0 : pages * kMushafPageApproxBytes;
+/// متوسط الصفحة الواحدة من الحجم الحقيقي الكلي.
+const int kMushafPageApproxBytes = kMushafFullDownloadBytes ~/ 604;
+
+int mushafApproxDownloadBytes(int pages) => pages <= 0
+    ? 0
+    : (kMushafFullDownloadBytes * pages.clamp(0, 604) / 604).round();
 
 /// هل تكفي المساحة الحرة للحجم التقريبي؟ مساحة مجهولة
 /// (منصة بلا قناة) لا تمنع التنزيل: المنع عند اليقين بالنقص
@@ -491,7 +498,10 @@ bool mushafDownloadFits(int? freeBytes, int approxBytes) =>
 /// تنسيق حجم بوحدات التطبيق القائمة (م.ب/ك.ب).
 String mushafFormatSize(AppLocalizations l10n, int bytes) {
   if (bytes >= 1024 * 1024) {
-    return l10n.notifSizeMb((bytes / (1024 * 1024)).toStringAsFixed(0));
+    // منزلة عشرية واحدة: 84.8 م.ب لا 85، فالحجم الحقيقي
+    // يظهر كما هو بلا تضخيم تقريب.
+    final mb = (bytes / (1024 * 1024)).toStringAsFixed(1);
+    return l10n.notifSizeMb(mb.endsWith('.0') ? mb.split('.').first : mb);
   }
   return l10n.notifSizeKb((bytes / 1024).toStringAsFixed(0));
 }

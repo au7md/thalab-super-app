@@ -25,8 +25,8 @@ import '../../l10n/app_localizations.dart';
 import '../rafiq/adhkar_hub_screen.dart';
 import '../rafiq/adhkar_reader_screen.dart';
 import '../rafiq/quran_screen.dart';
-import '../rafiq/rafiqi_screen.dart';
 import '../rafiq/recitations_screen.dart';
+import '../rafiq/religious_radio_screen.dart';
 import '../rafiq/sadaqah_screen.dart';
 import 'unified_search_controller.dart';
 import 'unified_search_feeds.dart';
@@ -245,7 +245,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     '${kRafiqDocPrefix}calendar',
     '${kRafiqDocPrefix}ramadan',
     '${kRafiqDocPrefix}recitations',
-    '${kRafiqDocPrefix}rafiqi',
+    '${kRafiqDocPrefix}radio',
     '${kRafiqDocPrefix}sadaqah',
   };
 
@@ -269,10 +269,10 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
           context,
           ThalabPageRoute<void>(builder: (_) => const RecitationsScreen()),
         );
-      case '${kRafiqDocPrefix}rafiqi':
+      case '${kRafiqDocPrefix}radio':
         await Navigator.push<void>(
           context,
-          ThalabPageRoute<void>(builder: (_) => const RafiqiScreen()),
+          ThalabPageRoute<void>(builder: (_) => const ReligiousRadioScreen()),
         );
       case '${kRafiqDocPrefix}sadaqah':
         await Navigator.push<void>(
@@ -291,7 +291,7 @@ class _UnifiedSearchScreenState extends State<UnifiedSearchScreen> {
     '${kRafiqDocPrefix}calendar' => Icons.calendar_month_rounded,
     '${kRafiqDocPrefix}ramadan' => Icons.wb_twilight_rounded,
     '${kRafiqDocPrefix}recitations' => Icons.headphones_rounded,
-    '${kRafiqDocPrefix}rafiqi' => Icons.favorite_rounded,
+    '${kRafiqDocPrefix}radio' => Icons.radio_rounded,
     '${kRafiqDocPrefix}sadaqah' => Icons.volunteer_activism_rounded,
     _ => Icons.grid_view_rounded,
   };

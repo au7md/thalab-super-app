@@ -90,6 +90,8 @@ const Set<String> _allowedStringKeys = <String>{
   'more_sadaqah_intention',
   'more_sadaqah_last_done_date',
   'more_sadaqah_done_log',
+  'more_sadaqah_selected_idea',
+  'more_sadaqah_selected_day',
   // ركن التلاوات: قوائم وموضع استكمال (أسماء قوائم من المستخدم)
   'recitations_playlists',
   'recitations_resume',

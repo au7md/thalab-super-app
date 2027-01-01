@@ -4518,7 +4518,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String mushafSearchResultsCapped(int count, int cap) {
-    return '$count results • Showing the first $cap verses; narrow the search for more precise results';
+    return '$count results • Showing the first $cap verses; tap See all for the rest';
   }
 
   @override
@@ -4544,6 +4544,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String mushafDownloadApproxSize(String size) {
     return 'Approximate size still needed: $size';
+  }
+
+  @override
+  String mushafDownloadStagedHint(String size) {
+    return 'Lightest first: download one juz or surah ($size approx. per juz) and complete the rest later.';
+  }
+
+  @override
+  String mushafDownloadCurrentJuz(String size) {
+    return 'Download current juz ($size)';
+  }
+
+  @override
+  String mushafDownloadFullOption(String size) {
+    return 'Download the full mushaf ($size)';
   }
 
   @override
@@ -9295,6 +9310,24 @@ class AppLocalizationsEn extends AppLocalizations {
       'sadaqah charity صدقة جارية خير بذرة';
 
   @override
+  String get sadaqahBrowseTitle => 'Browse good deeds';
+
+  @override
+  String get sadaqahBrowseSubtitle => 'Pick what fits your day from every idea';
+
+  @override
+  String get sadaqahBrowseSearchHint => 'Search good deeds…';
+
+  @override
+  String get sadaqahBrowseAll => 'All';
+
+  @override
+  String get sadaqahBrowseEmpty => 'No matching deeds. Try another word.';
+
+  @override
+  String get sadaqahBrowseChosen => 'Chosen as today\'s seed';
+
+  @override
   String get sadaqahSeedTitle => 'Today\'s seed';
 
   @override
@@ -9932,6 +9965,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'recitations reciter listen تلاوات';
 
   @override
+  String get rafiqSearchKeywordsRadio => 'radio live stations broadcast إذاعة';
+
+  @override
   String get onboardingTourWelcomeTitle => 'Welcome to Thalab';
 
   @override
@@ -9964,6 +10000,29 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get onboardingTourNameHint => 'Your name, if you like…';
+
+  @override
+  String get onboardingNameTitle => 'Your name';
+
+  @override
+  String get onboardingNameGreetingEmpty => 'Welcome to Althalab';
+
+  @override
+  String onboardingNameGreeting(String name) {
+    return 'Welcome, $name';
+  }
+
+  @override
+  String get rafiqHomeRadioLive => 'Live';
+
+  @override
+  String get rafiqBannerNotifUpcoming =>
+      'Notifications — a prayer is coming soon';
+
+  @override
+  String rafiqHomeRamadanKhatmaProgress(int percent) {
+    return 'Ramadan khatma · $percent%';
+  }
 
   @override
   String get onboardingFontAsil => 'Al-Asil';

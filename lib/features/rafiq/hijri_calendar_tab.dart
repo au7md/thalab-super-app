@@ -266,21 +266,50 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
             ),
           ],
         ),
-        Align(
-          alignment: AlignmentDirectional.center,
-          child: TextButton.icon(
-            key: const ValueKey('hijri_calendar_back_to_today'),
-            onPressed: () {
-              Haptics.selectionClick();
-              setState(() {
-                _viewHijriYear = todayH.hYear;
-                _viewHijriMonth = todayH.hMonth;
-                _selectedHijriDay = todayH.hDay;
-              });
-            },
-            icon: const Icon(Icons.today_rounded, size: 18),
-            label: Text(l10n.calendarBackToToday),
-          ),
+        // العودة لليوم شريحة مدمجة تحت تنقّل الشهور: هادئة
+        // وأنت في الشهر الحالي، وتبرز بلون التطبيق أول ما
+        // تبتعد عنه حتى تجدها عينك فورًا.
+        Builder(
+          builder: (context) {
+            final awayFromToday =
+                viewYear != todayH.hYear || viewMonth != todayH.hMonth;
+            return Align(
+              alignment: AlignmentDirectional.center,
+              child: Padding(
+                padding: const EdgeInsets.only(top: 2, bottom: 2),
+                child: ActionChip(
+                  key: const ValueKey('hijri_calendar_back_to_today'),
+                  avatar: Icon(
+                    Icons.today_rounded,
+                    size: 17,
+                    color: awayFromToday
+                        ? ThalabPalette.onAccent(context)
+                        : thalabMuted(context),
+                  ),
+                  label: Text(l10n.calendarBackToToday),
+                  labelStyle: TextStyle(
+                    fontWeight: FontWeight.w800,
+                    fontSize: 13,
+                    color: awayFromToday
+                        ? ThalabPalette.onAccent(context)
+                        : thalabMuted(context),
+                  ),
+                  backgroundColor: awayFromToday
+                      ? ThalabPalette.accent(context)
+                      : (_isDark ? _innerBg : const Color(0xFFF3E7D2)),
+                  side: BorderSide.none,
+                  onPressed: () {
+                    Haptics.selectionClick();
+                    setState(() {
+                      _viewHijriYear = todayH.hYear;
+                      _viewHijriMonth = todayH.hMonth;
+                      _selectedHijriDay = todayH.hDay;
+                    });
+                  },
+                ),
+              ),
+            );
+          },
         ),
         const SizedBox(height: 10),
         Container(
@@ -420,11 +449,19 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                                     : thalabMuted(context),
                               ),
                             ),
+                            // نقطة صغيرة متناسقة تحت الرقم:
+                            // لليوم نقطة بلون النص فوق خلفيته،
+                            // وللمناسبة خضراء وللبيض ذهبية كما
+                            // في الدليل أسفل الشبكة بالضبط،
+                            // ونقطتان إن اجتمعت مناسبة وبيض.
                             SizedBox(
                               height: 7,
                               child: Center(
-                                child: isWhite || hasEvent
-                                    ? Container(
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    if (isToday)
+                                      Container(
                                         key: ValueKey(
                                           'hijri_day_marker_${viewYear}_'
                                           '${viewMonth}_$hDay',
@@ -432,14 +469,44 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                                         width: 5,
                                         height: 5,
                                         decoration: BoxDecoration(
-                                          color: ThalabPalette.readable(
+                                          color: ThalabPalette.onAccent(
                                             context,
-                                            ThalabPalette.accent(context),
                                           ),
                                           shape: BoxShape.circle,
                                         ),
-                                      )
-                                    : null,
+                                      ),
+                                    if (!isToday && hasEvent)
+                                      Container(
+                                        key: ValueKey(
+                                          'hijri_day_marker_${viewYear}_'
+                                          '${viewMonth}_$hDay',
+                                        ),
+                                        width: 5,
+                                        height: 5,
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFF4C7A57),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                    if (!isToday && hasEvent && isWhite)
+                                      const SizedBox(width: 3),
+                                    if (!isToday && isWhite)
+                                      Container(
+                                        key: hasEvent
+                                            ? null
+                                            : ValueKey(
+                                                'hijri_day_marker_${viewYear}_'
+                                                '${viewMonth}_$hDay',
+                                              ),
+                                        width: 5,
+                                        height: 5,
+                                        decoration: const BoxDecoration(
+                                          color: Color(0xFFC9A24B),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                               ),
                             ),
                           ],

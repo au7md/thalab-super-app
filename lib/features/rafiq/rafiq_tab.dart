@@ -84,6 +84,8 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
 
   int _sadaqahStreak = 0;
 
+  int _khatmaPagesRead = 0;
+
   bool _sadaqahDoneToday = false;
 
   final ScrollController _homeScroll = ScrollController();
@@ -253,16 +255,29 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                       ),
                       const SizedBox(width: 8),
                       _BannerActionButton(
+                        key: const ValueKey('rafiq-banner-search'),
                         icon: Icons.search_rounded,
                         label: l10n.rafiqBannerSearch,
                         isDark: isDark,
+                        gradient: const [
+                          Color(0xFFE8930C),
+                          Color(0xFFB45309),
+                        ],
                         onTap: () => AppRoutes.push(context, AppRoute.search),
                       ),
                       const SizedBox(width: 8),
                       _BannerActionButton(
-                        icon: Icons.notifications_none_rounded,
-                        label: l10n.notifHubTitle,
+                        key: const ValueKey('rafiq-banner-notifications'),
+                        icon: Icons.notifications_rounded,
+                        label: _prayerSoon(nextTime)
+                            ? l10n.rafiqBannerNotifUpcoming
+                            : l10n.notifHubTitle,
                         isDark: isDark,
+                        gradient: const [
+                          Color(0xFF3D7A63),
+                          Color(0xFF23473C),
+                        ],
+                        showBadge: _prayerSoon(nextTime),
                         onTap: () => _open(const NotificationsHubScreen()),
                       ),
                     ],
@@ -557,15 +572,18 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
   }
 }
 
-/// زر بانر رفيق (بحث/إشعارات): شكل واحد متناسق للزرّين،
-/// عديم الحالة فلا يعيد بناء نفسه إلا مع البانر نفسه،
-/// وهدف لمسه كامل رغم أن سطحه البصري ٤٠.
+/// زر بانر رفيق (بحث/إشعارات): بلاطة ملوّنة متدرجة متناسقة
+/// لكل زر، أيقونة بيضاء واضحة، ومؤشر حقيقي عند وجود جديد
+/// (صلاة قادمة خلال ساعة)، وهدف لمسه كامل رغم سطحه ٤٢.
 class _BannerActionButton extends StatelessWidget {
   const _BannerActionButton({
+    super.key,
     required this.icon,
     required this.label,
     required this.isDark,
+    required this.gradient,
     required this.onTap,
+    this.showBadge = false,
   });
 
   final IconData icon;
@@ -574,7 +592,11 @@ class _BannerActionButton extends StatelessWidget {
 
   final bool isDark;
 
+  final List<Color> gradient;
+
   final VoidCallback onTap;
+
+  final bool showBadge;
 
   @override
   Widget build(BuildContext context) {
@@ -585,29 +607,54 @@ class _BannerActionButton extends StatelessWidget {
         width: ThalabTouch.min,
         height: 48,
         child: Center(
-          child: Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(
-              color: isDark ? ThalabPalette.card(context) : Colors.white,
-              borderRadius: BorderRadius.circular(11),
-              boxShadow: isDark
-                  ? const []
-                  : [
-                      BoxShadow(
-                        color: Colors.black.withValues(alpha: 0.06),
-                        blurRadius: 10,
-                        offset: const Offset(0, 3),
-                      ),
-                    ],
-            ),
-            child: Icon(
-              icon,
-              color: ThemeController.instance.accent.value.primaryOnSurface(
-                isDark,
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: AlignmentDirectional.topStart,
+                    end: AlignmentDirectional.bottomEnd,
+                    colors: gradient,
+                  ),
+                  borderRadius: BorderRadius.circular(14),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: isDark ? 0.22 : 0.5),
+                    width: 1.2,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: gradient.last.withValues(alpha: 0.35),
+                      blurRadius: 12,
+                      offset: const Offset(0, 5),
+                    ),
+                  ],
+                ),
+                child: Icon(icon, color: Colors.white, size: 21),
               ),
-              size: 18,
-            ),
+              if (showBadge)
+                PositionedDirectional(
+                  top: -3,
+                  end: -3,
+                  child: Container(
+                    key: const ValueKey('rafiq-banner-notif-badge'),
+                    width: 13,
+                    height: 13,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFD64545),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: isDark
+                            ? ThalabPalette.card(context)
+                            : const Color(0xFFFAF4E8),
+                        width: 2.2,
+                      ),
+                    ),
+                  ),
+                ),
+            ],
           ),
         ),
       ),

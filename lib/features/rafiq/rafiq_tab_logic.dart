@@ -114,6 +114,10 @@ extension _RafiqTabLogic on _RafiqTabState {
     if (!mounted) return;
     setState(() {
       _lastMushafPage = (prefs.getInt('quran_last_page') ?? 1).clamp(1, 604);
+      _khatmaPagesRead = (prefs.getInt('khatmah_pages_read') ?? 0).clamp(
+        0,
+        604,
+      );
       _tasbihTarget = (prefs.getInt('tasbih_custom_target') ?? 33).clamp(
         1,
         100000,
@@ -340,6 +344,13 @@ extension _RafiqTabLogic on _RafiqTabState {
         .toString()
         .padLeft(2, '0');
     return (next, nextTime, '$h:$m:$sec');
+  }
+
+  /// صلاة قادمة خلال ساعة: مؤشر الإشعارات الحقيقي في البانر.
+  bool _prayerSoon(DateTime? nextTime) {
+    if (nextTime == null) return false;
+    final remaining = nextTime.difference(DateTime.now());
+    return !remaining.isNegative && remaining <= const Duration(minutes: 60);
   }
 
   FoxMood _foxMood() {

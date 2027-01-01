@@ -53,10 +53,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   int? _lastCalibrationMs;
   double? _gpsAccuracyM;
 
-  /// رأس السهم يصل إلى حافة علامة الكعبة (مركزها على بُعد 88)
-  /// دون أن يغطيها عند الوصول.
-  static const double _needleTipRadius = 72;
-  static const double _kaabaRadius = 88;
+  /// الكعبة جالسة على حلقة الشرط نفسها: مركزها على بُعد 118
+  /// (شرط الحلقة بين 112 و124 من المركز في بوصلة 288)،
+  /// ورأس السهم الطويل يصل إلى حافتها الداخلية عند 101 دون
+  /// أن يغطيها عند الوصول.
+  static const double _needleTipRadius = 101;
+  static const double _kaabaRadius = 118;
   static const double _compassSize = 288;
 
   /// Smoothed compass heading in true north; raw magnetometer
@@ -601,51 +603,37 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               left:
                                   (_compassSize + 12) / 2 +
                                   _kaabaRadius * math.sin(angleDiff) -
-                                  22,
+                                  15,
                               top:
                                   (_compassSize + 26) / 2 -
                                   _kaabaRadius * math.cos(angleDiff) -
-                                  17,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 34,
-                                    height: 34,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF2B2118),
-                                      borderRadius: BorderRadius.circular(7),
-                                      border: Border.all(
-                                        color: const Color(0xFF171310),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.28,
-                                          ),
-                                          blurRadius: 14,
-                                          offset: const Offset(0, 6),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Align(
-                                      alignment: const Alignment(0, 0.35),
-                                      child: Container(
-                                        height: 4,
-                                        color: const Color(0xFFC9A24B),
-                                      ),
-                                    ),
+                                  15,
+                              child: Container(
+                                width: 30,
+                                height: 30,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF2B2118),
+                                  borderRadius: BorderRadius.circular(7),
+                                  border: Border.all(
+                                    color: const Color(0xFF171310),
                                   ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    l10n.qiblaKaabaMark,
-                                    style: TextStyle(
-                                      fontSize: 10,
-                                      fontWeight: FontWeight.w800,
-                                      color: _textColor,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: Colors.black.withValues(
+                                        alpha: 0.28,
+                                      ),
+                                      blurRadius: 14,
+                                      offset: const Offset(0, 6),
                                     ),
+                                  ],
+                                ),
+                                child: Align(
+                                  alignment: const Alignment(0, 0.35),
+                                  child: Container(
+                                    height: 4,
+                                    color: const Color(0xFFC9A24B),
                                   ),
-                                ],
+                                ),
                               ),
                             ),
                             Container(
@@ -1047,8 +1035,9 @@ class _AccuracyBadge extends StatelessWidget {
   }
 }
 
-/// سهم القبلة الأصغر (v2): رأس مثلث يقف على بُعد [tipRadius] من
-/// المركز وساق قصيرة للمركز، فلا يغطي علامة الكعبة عند الوصول.
+/// سهم القبلة الطويل: رأس مثلث يقف على بُعد [tipRadius] من
+/// المركز عند حافة علامة الكعبة على حلقة الشرط، وساقه
+/// ممتدة للمركز، فلا يغطي العلامة عند الوصول.
 class _QiblaNeedlePainter extends CustomPainter {
   final double angleRad;
   final double tipRadius;

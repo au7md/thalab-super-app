@@ -327,7 +327,13 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
               children: [
                 const _LiveDot(),
                 const SizedBox(width: 8),
-                Text(copy.live),
+                Text(
+                  _playing
+                      ? copy.liveNow
+                      : _loading
+                      ? copy.buffering
+                      : copy.liveStream,
+                ),
               ],
             ),
           ),
@@ -341,7 +347,7 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
         ),
         const SizedBox(height: 6),
         Text(
-          '${copy.country(station.country)} · ${radioCategoryLabel(station.category, arabic: copy.arabic)} · ${copy.language(station.language)}',
+          copy.stationMeta(station),
           textAlign: TextAlign.center,
           style: TextStyle(color: ThalabPalette.muted(context)),
         ),
@@ -489,8 +495,7 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
         _GuideTile(
           icon: Icons.category_outlined,
           title: copy.details,
-          body:
-              '${radioCategoryLabel(station.category, arabic: copy.arabic)} · ${copy.country(station.country)} · ${copy.language(station.language)}',
+          body: copy.stationMeta(station),
         ),
         _GuideTile(
           icon: Icons.schedule_rounded,
@@ -769,12 +774,18 @@ class _RadioCopy {
   String language(String value) =>
       value == 'العربية' && !arabic ? 'Arabic' : value;
   String stationDescription(RadioStation station) =>
-      station.description == 'بث مباشر من كتالوج mp3quran الرسمي.' && !arabic
-      ? 'Live stream from the official MP3Quran catalog.'
-      : station.description;
+      radioStationDescription(station, arabic: arabic);
+  String stationMeta(RadioStation station) => [
+    radioCategoryLabel(station.category, arabic: arabic),
+    if (station.country != 'غير محدد') country(station.country),
+    language(station.language),
+    station.sourceName,
+  ].join(' · ');
   String get guideMode => arabic ? 'دليل المحطة' : 'Station guide';
   String get liveMode => arabic ? 'البث الحي' : 'Live stream';
   String get live => arabic ? 'مباشر' : 'LIVE';
+  String get liveNow => arabic ? 'مباشر الآن' : 'Live now';
+  String get liveStream => arabic ? 'بث مباشر' : 'Live stream';
   String get streamError => arabic
       ? 'تعذر الاتصال بالبث. تحقق من الشبكة وحاول مجددًا.'
       : 'The stream could not be reached. Check your connection and retry.';

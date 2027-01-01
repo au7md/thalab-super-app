@@ -96,10 +96,31 @@ void main() {
       isTrue,
     );
 
-    // سقف العرض مع بقاء العدد الكلي.
-    final capped = index.search('الله');
+    // «لا ينهاكم» رسمها العثماني «ينهٰكم»: تظهر في أول
+    // النتائج لا مدفونة تحت مطابقات تتابع ضعيفة
+    // (الممتحنة ٨).
+    final yanhakum = index.search('لا ينهاكم');
+    final mumtahana8 = yanhakum.hits.indexWhere(
+      (h) => h.surah == 60 && h.verse == 8,
+    );
+    expect(mumtahana8, greaterThanOrEqualTo(0));
+    expect(mumtahana8, lessThan(10));
+    expect(yanhakum.hits[mumtahana8].page, inInclusiveRange(549, 551));
+    expect(yanhakum.hits[mumtahana8].rank, lessThan(3));
+
+    // بلا سقف: النتائج كاملة. وبسقف وإزاحة: الدفعات
+    // مجتمعة تساوي الكل بلا تكرار ولا فقد.
+    final capped = index.search('الله', cap: 60);
     expect(capped.hits.length, 60);
     expect(capped.total, greaterThan(60));
+    final all = index.search('الله');
+    expect(all.hits.length, all.total);
+    final paged = <String>{
+      for (var offset = 0; offset < capped.total; offset += 60)
+        for (final hit in index.search('الله', cap: 60, offset: offset).hits)
+          '${hit.surah}:${hit.verse}',
+    };
+    expect(paged.length, capped.total);
     expect(index.search('').total, 0);
     expect(index.search('xyz').total, 0);
   });

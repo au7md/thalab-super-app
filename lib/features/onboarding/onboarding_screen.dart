@@ -64,6 +64,7 @@ class _OnboardingScreenState extends State<OnboardingScreen>
   /// لمس المستخدم الاسم فعلًا: التخطي بعدها يحفظه، والتخطي قبلها
   /// لا يمسح اسمًا موجودًا (بيانات مستعادة مثلًا).
   bool _nameTouched = false;
+  bool _nameFocused = false;
 
   // حالة الأذونات
   bool _notifOk = false;

@@ -323,6 +323,23 @@ void main() {
     await unmountScreen(t);
   });
 
+  testWidgets('بطاقة الاسم تعاين الترحيب حيًا أثناء الكتابة', (t) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    await _pump(t, _onboarding());
+    await _next(t);
+    await _next(t);
+    expect(find.text('اسمك'), findsWidgets);
+    expect(find.text('أهلًا بك في الثعلب'), findsOneWidget);
+    await t.enterText(
+      find.byKey(const ValueKey('onboarding-name-field')),
+      'ليلى',
+    );
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('أهلًا بك يا ليلى'), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
   testWidgets('الافتتاحية بالإنجليزية وتقليل الحركة يقصّر الانتظار', (t) async {
     LocaleController.instance.locale.value = LocaleController.english;
     t.platformDispatcher.accessibilityFeaturesTestValue =

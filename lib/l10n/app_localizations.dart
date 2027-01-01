@@ -7838,7 +7838,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafSearchResultsCapped.
   ///
   /// In ar, this message translates to:
-  /// **'{count} نتيجة • تم عرض أول {cap} آية، ضيّق البحث لنتائج أدق'**
+  /// **'{count} نتيجة • تم عرض أول {cap} آية، اضغط «شوف الكل» لعرض الباقي'**
   String mushafSearchResultsCapped(int count, int cap);
 
   /// No description provided for @mushafSearchNoResults.
@@ -7876,6 +7876,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'الحجم التقريبي للناقص: {size}'**
   String mushafDownloadApproxSize(String size);
+
+  String mushafDownloadStagedHint(String size);
+
+  String mushafDownloadCurrentJuz(String size);
+
+  String mushafDownloadFullOption(String size);
 
   /// No description provided for @mushafDownloadCancelled.
   ///
@@ -15911,6 +15917,18 @@ abstract class AppLocalizations {
   /// **'sadaqah charity صدقة جارية خير بذرة'**
   String get rafiqSearchKeywordsSadaqah;
 
+  String get sadaqahBrowseTitle;
+
+  String get sadaqahBrowseSubtitle;
+
+  String get sadaqahBrowseSearchHint;
+
+  String get sadaqahBrowseAll;
+
+  String get sadaqahBrowseEmpty;
+
+  String get sadaqahBrowseChosen;
+
   /// No description provided for @sadaqahSeedTitle.
   ///
   /// In ar, this message translates to:
@@ -17063,6 +17081,12 @@ abstract class AppLocalizations {
   /// **'تلاوات تلاوة قراء استماع recitations'**
   String get rafiqSearchKeywordsRecitations;
 
+  /// No description provided for @rafiqSearchKeywordsRadio.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذاعة راديو بث مباشر محطات radio live'**
+  String get rafiqSearchKeywordsRadio;
+
   /// No description provided for @onboardingTourWelcomeTitle.
   ///
   /// In ar, this message translates to:
@@ -17122,6 +17146,42 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'اسمك لو حابب…'**
   String get onboardingTourNameHint;
+
+  /// No description provided for @onboardingNameTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اسمك'**
+  String get onboardingNameTitle;
+
+  /// No description provided for @onboardingNameGreetingEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا بك في الثعلب'**
+  String get onboardingNameGreetingEmpty;
+
+  /// No description provided for @onboardingNameGreeting.
+  ///
+  /// In ar, this message translates to:
+  /// **'أهلًا بك يا {name}'**
+  String onboardingNameGreeting(String name);
+
+  /// No description provided for @rafiqHomeRadioLive.
+  ///
+  /// In ar, this message translates to:
+  /// **'مباشر'**
+  String get rafiqHomeRadioLive;
+
+  /// No description provided for @rafiqBannerNotifUpcoming.
+  ///
+  /// In ar, this message translates to:
+  /// **'الإشعارات — صلاة قادمة قريبًا'**
+  String get rafiqBannerNotifUpcoming;
+
+  /// No description provided for @rafiqHomeRamadanKhatmaProgress.
+  ///
+  /// In ar, this message translates to:
+  /// **'ختمة رمضان · {percent}٪'**
+  String rafiqHomeRamadanKhatmaProgress(int percent);
 
   /// No description provided for @onboardingFontAsil.
   ///

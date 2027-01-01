@@ -113,7 +113,9 @@ class QuranVerseHit {
   final String snippet;
   final List<(int, int)> snippetHighlights;
 
-  /// ٠ عبارة/كلمة تامة، ١ كل الكلمات تامة، ٢ مطابقة جزئية/بادئة.
+  /// ٠ عبارة/كلمة تامة، ١ كل الكلمات تامة الجوهر، ٢ مطابقة
+  /// جزئية قوية (الكلمة داخل النص)، ٣ تتابع حروف ضعيف
+  /// (اختلاف الرسم العثماني) — الأخير لا يزاحم ما قبله أبدًا.
   final int rank;
 
   const QuranVerseHit({
@@ -231,9 +233,15 @@ class QuranSearchIndex {
   }
 
   /// بحث فوري محلي: عبارة تامة أولًا، ثم كلمات تامة الجوهر، ثم
-  /// مطابقة جزئية — وداخل كل مجموعة بترتيب المصحف. يرجع أول
-  /// [cap] نتيجة وعدد الكل.
-  ({List<QuranVerseHit> hits, int total}) search(String query, {int cap = 60}) {
+  /// مطابقة جزئية قوية، ثم تتابع حروف ضعيف — وداخل كل مجموعة
+  /// بترتيب المصحف. بلا [cap] ترجع النتائج كاملة؛ وبـ[cap]
+  /// و[offset] تُتصفح النتائج كلها على دفعات دون قطع صامت:
+  /// مجموع الدفعات يساوي [total] دائمًا.
+  ({List<QuranVerseHit> hits, int total}) search(
+    String query, {
+    int? cap,
+    int offset = 0,
+  }) {
     final normalizedQuery = normalizeQuranSearchText(query);
     if (normalizedQuery.isEmpty) return (hits: const [], total: 0);
     final tokens = normalizedQuery.split(' ');
@@ -263,7 +271,7 @@ class QuranSearchIndex {
         scored.add((0, i, [phraseRanges[i]!]));
         continue;
       }
-      var allExact = true;
+      var weakest = 0;
       final ranges = <(int, int)>[];
       var matched = true;
       for (final candidates in perToken) {
@@ -272,19 +280,24 @@ class QuranSearchIndex {
           matched = false;
           break;
         }
-        if (!hit.$2) allExact = false;
+        if (hit.$2 > weakest) weakest = hit.$2;
         ranges.add(hit.$1);
       }
-      if (matched) scored.add((allExact ? 1 : 2, i, ranges));
+      // رتبة النتيجة بأضعف كلماتها: كلمة واحدة بتتابع ضعيف
+      // تنزل بالنتيجة كلها تحت المطابقات القوية، فلا تدفن
+      // آية مقصودة كـ«لا ينهاكم» (٦٠:٨، رسمها «ينهٰكم»)
+      // تحت عشرات المطابقات الضعيفة الأسبق في المصحف.
+      if (matched) scored.add((weakest + 1, i, ranges));
     }
     scored.sort((a, b) {
       final byRank = a.$1.compareTo(b.$1);
       return byRank != 0 ? byRank : a.$2.compareTo(b.$2);
     });
+    final page = cap == null
+        ? scored.skip(offset)
+        : scored.skip(offset).take(cap);
     return (
-      hits: [
-        for (final s in scored.take(cap)) _hit(_entries[s.$2], s.$1, s.$3),
-      ],
+      hits: [for (final s in page) _hit(_entries[s.$2], s.$1, s.$3)],
       total: scored.length,
     );
   }
@@ -294,13 +307,15 @@ class QuranSearchIndex {
   /// و«بالصبر» و«الصٰبرين» بالرسم العثماني). الكلمات القصيرة
   /// (أقل من ٣ حروف مثل «مع») لا تطابق إلا تامة، حتى لا تغرق
   /// النتائج بمطابقات داخل كلمات أخرى.
-  Map<int, ((int, int), bool)> _tokenCandidates(String token) {
-    final result = <int, ((int, int), bool)>{};
+  /// قوة مطابقة الكلمة: ٠ جوهر تام، ١ جزئية داخل النص،
+  /// ٢ تتابع حروف الجوهر (رسم عثماني مختلف).
+  Map<int, ((int, int), int)> _tokenCandidates(String token) {
+    final result = <int, ((int, int), int)>{};
     final (core, _) = _wordCore(token);
     // جوهر تام من الفهرس المعكوس.
     for (final (entry, start, length)
         in _corePostings[core] ?? const <(int, int, int)>[]) {
-      result.putIfAbsent(entry, () => ((start, start + length), true));
+      result.putIfAbsent(entry, () => ((start, start + length), 0));
     }
     if (core.length < 3) return result;
     // جزئي داخل النص بأي صيغة من صيغ الكلمة.
@@ -308,7 +323,7 @@ class QuranSearchIndex {
     for (var i = 0; i < _entries.length; i++) {
       if (result.containsKey(i)) continue;
       final range = _substringRange(_entries[i].normalized, variants);
-      if (range != null) result[i] = (range, false);
+      if (range != null) result[i] = (range, 1);
     }
     // تتابع حروف الجوهر داخل جوهر كلمة أو العكس بفارق حرفين
     // على الأكثر (اختلاف الرسم العثماني: «الصابرين» بحثًا
@@ -316,13 +331,23 @@ class QuranSearchIndex {
     for (final posting in _corePostings.entries) {
       final wordCore = posting.key;
       if (wordCore.length < 3 || wordCore == core) continue;
-      if (!_isSubsequence(core, wordCore) &&
-          !(core.length - wordCore.length <= 2 &&
-              _isSubsequence(wordCore, core))) {
+      // جوهر النص أقصر من جوهر البحث بحرفين على الأكثر وهو
+      // تتابع داخله = نفس الكلمة برسم عثماني («ينهٰكم» نصًّا
+      // و«ينهاكم» بحثًا): مطابقة قوية. أما جوهر البحث تتابع
+      // داخل كلمة أطول فمطابقة ضعيفة لا تزاحم القوية.
+      final uthmaniSpelling =
+          core.length - wordCore.length <= 2 &&
+          core.length >= wordCore.length &&
+          _isSubsequence(wordCore, core);
+      if (!uthmaniSpelling && !_isSubsequence(core, wordCore)) {
         continue;
       }
+      final strength = uthmaniSpelling ? 1 : 2;
       for (final (entry, start, length) in posting.value) {
-        result.putIfAbsent(entry, () => ((start, start + length), false));
+        final existing = result[entry];
+        if (existing == null || existing.$2 > strength) {
+          result[entry] = ((start, start + length), strength);
+        }
       }
     }
     return result;

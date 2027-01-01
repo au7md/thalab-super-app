@@ -119,6 +119,18 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
   /// مرتبان، فاتحًا وداكنًا وبخط التطبيق.
   void _showOfflineDownloadDialog() {
     final l10n = AppLocalizations.of(context);
+    // المسار الافتراضي مرحلي: جزء الصفحة الحالية أولًا بحجمه
+    // الحقيقي الصغير، والكامل خيار ثانٍ بحجمه الحقيقي.
+    final pageData = quran.getPageData(_currentPage);
+    final juz = quran.getJuzNumber(
+      pageData.first['surah'] as int,
+      pageData.first['start'] as int,
+    );
+    final juzRange = mushafJuzPageRange(juz);
+    final juzMissing =
+        (juzRange.$2 - juzRange.$1 + 1) -
+        mushafDownloadedInRange(_localPages, juzRange.$1, juzRange.$2);
+    final canStage = widget.onDownloadRangeRequested != null && juzMissing > 0;
     showDialog(
       context: context,
       builder: (ctx) => Theme(
@@ -183,6 +195,26 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                 ),
                 const SizedBox(height: 8),
                 Text(
+                  key: const Key('mushaf_download_dialog_staged'),
+                  _uiDigits(
+                    context,
+                    l10n.mushafDownloadStagedHint(
+                      mushafFormatSize(
+                        l10n,
+                        mushafApproxDownloadBytes(juzMissing),
+                      ),
+                    ),
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    color: _readerMuted,
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    height: 1.6,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Text(
                   key: const Key('mushaf_download_dialog_size'),
                   _uiDigits(
                     context,
@@ -222,11 +254,77 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                     messenger.showSnackBar(
                       SnackBar(content: Text(l10n.mushafDownloadStartedBg)),
                     );
-                    unawaited(_downloadFullAndReport(messenger));
+                    unawaited(
+                      canStage
+                          ? _downloadRangeAndReport(
+                              messenger,
+                              juzRange.$1,
+                              juzRange.$2,
+                            )
+                          : _downloadFullAndReport(messenger),
+                    );
                   },
                   icon: const Icon(Icons.download_rounded, size: 20),
-                  label: Text(l10n.mushafDownloadNow),
+                  label: Text(
+                    _uiDigits(
+                      context,
+                      canStage
+                          ? l10n.mushafDownloadCurrentJuz(
+                              mushafFormatSize(
+                                l10n,
+                                mushafApproxDownloadBytes(juzMissing),
+                              ),
+                            )
+                          : l10n.mushafDownloadFullOption(
+                              mushafFormatSize(
+                                l10n,
+                                mushafApproxDownloadBytes(
+                                  604 - _localPages.length.clamp(0, 604),
+                                ),
+                              ),
+                            ),
+                    ),
+                  ),
                 ),
+                if (canStage) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const Key('mushaf_download_dialog_full'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: _readerInk,
+                      minimumSize: const Size.fromHeight(50),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w900,
+                      ),
+                    ),
+                    onPressed: () {
+                      final messenger = ScaffoldMessenger.of(context);
+                      Navigator.pop(ctx);
+                      messenger.showSnackBar(
+                        SnackBar(content: Text(l10n.mushafDownloadStartedBg)),
+                      );
+                      unawaited(_downloadFullAndReport(messenger));
+                    },
+                    icon: const Icon(Icons.auto_stories_rounded, size: 20),
+                    label: Text(
+                      _uiDigits(
+                        context,
+                        l10n.mushafDownloadFullOption(
+                          mushafFormatSize(
+                            l10n,
+                            mushafApproxDownloadBytes(
+                              604 - _localPages.length.clamp(0, 604),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 6),
                 TextButton(
                   style: TextButton.styleFrom(
@@ -250,6 +348,37 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
 
   /// تنزيل كامل من حوار أول مرة مع رسالة نتيجة صادقة،
   /// وإعادة المحاولة تعرض نتيجتها هي الأخرى.
+  Future<void> _downloadRangeAndReport(
+    ScaffoldMessengerState messenger,
+    int fromPage,
+    int toPage,
+  ) async {
+    final request = widget.onDownloadRangeRequested;
+    if (request == null) return _downloadFullAndReport(messenger);
+    final l10n = AppLocalizations.of(context);
+    final result = await request(fromPage, toPage);
+    await _refreshLocalPages();
+    if (!mounted) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: result.complete
+              ? const Duration(seconds: 4)
+              : const Duration(seconds: 10),
+          content: Text(_downloadResultMessage(result)),
+          action: result.complete
+              ? null
+              : SnackBarAction(
+                  label: l10n.commonRetry,
+                  onPressed: () => unawaited(
+                    _downloadRangeAndReport(messenger, fromPage, toPage),
+                  ),
+                ),
+        ),
+      );
+  }
+
   Future<void> _downloadFullAndReport(ScaffoldMessengerState messenger) async {
     final l10n = AppLocalizations.of(context);
     final result = await widget.onDownloadAllRequested();

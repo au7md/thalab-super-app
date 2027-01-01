@@ -114,16 +114,21 @@ void main() {
     expect(find.bySemanticsLabel(RegExp(r'الصلاة القادمة:')), findsOneWidget);
     // بانر البحث بجوار الإشعارات، بتسميتَي قارئ شاشة واضحتين.
     expect(find.byIcon(Icons.search_rounded), findsOneWidget);
-    expect(find.byIcon(Icons.notifications_none_rounded), findsOneWidget);
+    expect(find.byIcon(Icons.notifications_rounded), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('rafiq-banner-search')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('rafiq-banner-notifications')),
+      findsOneWidget,
+    );
     expect(find.bySemanticsLabel('ابحث في رفيق'), findsOneWidget);
     expect(find.bySemanticsLabel('مركز الإشعارات'), findsOneWidget);
     expect(find.bySemanticsLabel('الإشعارات والأذان'), findsNothing);
-    for (final icon in [
-      Icons.search_rounded,
-      Icons.notifications_none_rounded,
-    ]) {
+    for (final icon in [Icons.search_rounded, Icons.notifications_rounded]) {
       final iconFinder = find.byIcon(icon);
-      expect(t.widget<Icon>(iconFinder).size, 18);
+      expect(t.widget<Icon>(iconFinder).size, 21);
       final target = find.ancestor(
         of: iconFinder,
         matching: find.byWidgetPredicate(
@@ -172,7 +177,7 @@ void main() {
     // الثعلب يمين بخلفية شفافة مندمجًا مع الخلفية، والبحث
     // بجوار الإشعارات يسارًا في سطر البانر نفسه.
     final fox = t.getCenter(find.byType(FoxMascot));
-    final bell = t.getCenter(find.byIcon(Icons.notifications_none_rounded));
+    final bell = t.getCenter(find.byIcon(Icons.notifications_rounded));
     final search = t.getCenter(find.byIcon(Icons.search_rounded));
     expect(fox.dx, greaterThan(bell.dx));
     expect(find.byKey(const ValueKey('fox-white-background')), findsNothing);
@@ -195,10 +200,17 @@ void main() {
     expect(find.text('الإذاعة الدينية'), findsNothing);
     expect(find.text('صدقة جارية'), findsOneWidget);
     expect(find.text('وردك اليوم'), findsNothing);
-    // جنب بعض فعلًا: نفس الارتفاع تقريبًا.
-    final radioY = t.getTopLeft(find.text('إذاعة القرآن الكريم')).dy;
-    final sadaqahY = t.getTopLeft(find.text('صدقة جارية')).dy;
+    // جنب بعض فعلًا: قمتا البطاقتين على نفس الارتفاع.
+    final radioY = t
+        .getTopLeft(find.byKey(const ValueKey('rafiq-quran-radio')))
+        .dy;
+    final sadaqahY = t
+        .getTopLeft(find.byKey(const ValueKey('rafiq-sadaqah-card')))
+        .dy;
     expect((radioY - sadaqahY).abs(), lessThan(2));
+    // عنوان الإذاعة كامل وشارة مباشر ظاهرة بلا قص.
+    expect(find.text('مباشر'), findsOneWidget);
+    expect(find.text('محطات قرآنية وأذكار مباشرة'), findsOneWidget);
     await unmountScreen(t);
   });
 
@@ -226,6 +238,20 @@ void main() {
     await t.pump(const Duration(milliseconds: 500));
 
     expect(find.byType(ReligiousRadioScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
+
+  testWidgets('بطاقة رمضان تعرض تقدم الختمة الحقيقي', (t) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{
+      'perm_flow_done_v2': true,
+      'quran_last_page': 120,
+      'khatmah_pages_read': 302,
+    });
+    await _pump(t);
+    await t.ensureVisible(find.byKey(const ValueKey('rafiq-ramadan-card')));
+    await t.pump(const Duration(milliseconds: 400));
+    expect(find.text('ختمة رمضان · 50٪'), findsOneWidget);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

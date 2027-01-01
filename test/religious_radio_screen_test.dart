@@ -37,7 +37,7 @@ Future<void> _pumpRadio(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows the four required tabs in order and live card', (
+  testWidgets('shows three tabs in order and an honest start-listening card', (
     tester,
   ) async {
     await tester.pumpWidget(
@@ -51,8 +51,9 @@ void main() {
         )
         .map((text) => text.data)
         .toList();
-    expect(tabTexts, ['المحطات', 'الجدول', 'الباقات', 'المحفوظة']);
-    expect(find.text('مباشر'), findsOneWidget);
+    expect(tabTexts, ['المحطات', 'الباقات', 'المحفوظة']);
+    expect(find.text('ابدأ الاستماع'), findsOneWidget);
+    expect(find.text('مباشر الآن'), findsNothing);
     expect(find.text(_station.name), findsWidgets);
     expect(find.byTooltip('تشغيل'), findsOneWidget);
   });
@@ -67,16 +68,13 @@ void main() {
     expect(find.text('مشغل الإذاعة'), findsOneWidget);
   });
 
-  testWidgets('schedule tab shows honest continuous-broadcast state', (
-    tester,
-  ) async {
+  testWidgets('no invented schedule tab is shown', (tester) async {
     await tester.pumpWidget(
       _app(const ReligiousRadioScreen(initialStations: [_station])),
     );
     await _pumpRadio(tester);
-    await tester.tap(find.text('الجدول'));
-    await _pumpRadio(tester);
-    expect(find.text('بث متواصل'), findsOneWidget);
+    expect(find.text('الجدول'), findsNothing);
+    expect(find.text('بث متواصل'), findsNothing);
   });
 
   testWidgets('bundle and saved tabs render their content', (tester) async {
@@ -87,7 +85,7 @@ void main() {
 
     await tester.tap(find.text('الباقات'));
     await _pumpRadio(tester);
-    expect(find.text('باقة الفجر'), findsOneWidget);
+    expect(find.text('باقة الفجر'), findsNothing);
 
     await tester.tap(find.text('المحفوظة'));
     await _pumpRadio(tester);
@@ -101,7 +99,7 @@ void main() {
       _app(const ReligiousRadioPlayer(station: _station, stations: [_station])),
     );
     await _pumpRadio(tester);
-    expect(find.text('مباشر'), findsOneWidget);
+    expect(find.text('بث مباشر'), findsOneWidget);
 
     await tester.tap(find.byTooltip('دليل المحطة'));
     await _pumpRadio(tester);
@@ -110,6 +108,6 @@ void main() {
 
     await tester.tap(find.byIcon(Icons.graphic_eq_rounded));
     await _pumpRadio(tester);
-    expect(find.text('مباشر'), findsOneWidget);
+    expect(find.text('بث مباشر'), findsOneWidget);
   });
 }

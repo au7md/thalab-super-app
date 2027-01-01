@@ -1854,7 +1854,7 @@
       }
     }
   },
-  "mushafSearchResultsCapped": "{count} results • Showing the first {cap} verses; narrow the search for more precise results",
+  "mushafSearchResultsCapped": "{count} results • Showing the first {cap} verses; tap See all for the rest",
   "@mushafSearchResultsCapped": {
     "placeholders": {
       "count": {
@@ -1892,6 +1892,12 @@
       }
     }
   },
+  "mushafDownloadStagedHint": "Lightest first: download one juz or surah ({size} approx. per juz) and complete the rest later.",
+  "@mushafDownloadStagedHint": {"placeholders": {"size": {"type": "String"}}},
+  "mushafDownloadCurrentJuz": "Download current juz ({size})",
+  "@mushafDownloadCurrentJuz": {"placeholders": {"size": {"type": "String"}}},
+  "mushafDownloadFullOption": "Download the full mushaf ({size})",
+  "@mushafDownloadFullOption": {"placeholders": {"size": {"type": "String"}}},
   "mushafDownloadCancelled": "Download cancelled. What finished stays saved, and you can resume anytime.",
   "mushafDownloadNoSpace": "Not enough free space: what's missing needs about {size}. Free up space and try again.",
   "@mushafDownloadNoSpace": {
@@ -4843,6 +4849,12 @@
     }
   },
   "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
+  "sadaqahBrowseTitle": "Browse good deeds",
+  "sadaqahBrowseSubtitle": "Pick what fits your day from every idea",
+  "sadaqahBrowseSearchHint": "Search good deeds…",
+  "sadaqahBrowseAll": "All",
+  "sadaqahBrowseEmpty": "No matching deeds. Try another word.",
+  "sadaqahBrowseChosen": "Chosen as today's seed",
   "sadaqahSeedTitle": "Today's seed",
   "sadaqahWeekPath": "Your path this week",
   "sadaqahKindKnowledge": "Beneficial knowledge",
@@ -5159,6 +5171,7 @@
   "recitationsFilterAll": "All",
   "recitationsAdhanNote": "At adhan time the recitation pauses, then resumes where it stopped",
   "rafiqSearchKeywordsRecitations": "recitations reciter listen تلاوات",
+  "rafiqSearchKeywordsRadio": "radio live stations broadcast إذاعة",
   "onboardingTourWelcomeTitle": "Welcome to Thalab",
   "onboardingTourWelcomeSub": "I'm the fox. I'll show you the app in four small steps, then everything is ready your way.",
   "onboardingTourStart": "Let's start",
@@ -5169,6 +5182,26 @@
   "onboardingTourMoreDesc": "All your little tools",
   "onboardingTourSectionsHint": "Every section is calm and organized — you'll feel at home fast 🐾",
   "onboardingTourNameHint": "Your name, if you like…",
+  "onboardingNameTitle": "Your name",
+  "onboardingNameGreetingEmpty": "Welcome to Althalab",
+  "onboardingNameGreeting": "Welcome, {name}",
+  "@onboardingNameGreeting": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rafiqHomeRadioLive": "Live",
+  "rafiqBannerNotifUpcoming": "Notifications — a prayer is coming soon",
+  "rafiqHomeRamadanKhatmaProgress": "Ramadan khatma · {percent}%",
+  "@rafiqHomeRamadanKhatmaProgress": {
+    "placeholders": {
+      "percent": {
+        "type": "int"
+      }
+    }
+  },
   "onboardingFontAsil": "Al-Asil",
   "onboardingFontWaraqa": "Al-Waraqa",
   "onboardingTourPermsBubble": "Last step before entering! Tap Next and I will open them with you one by one",

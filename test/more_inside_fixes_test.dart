@@ -65,7 +65,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('ازرع من داخل رفيق'), findsNothing);
-      expect(find.byType(TextField), findsOneWidget);
+      // حقلا بحث الصدقات ونية اليوم.
+      expect(find.byType(TextField), findsNWidgets(2));
       expect(sadaqahIdeas(l10n), hasLength(sadaqahIdeaCount));
       expect(sadaqahIdeas(l10n).toSet(), hasLength(sadaqahIdeaCount));
       await tester.scrollUntilVisible(

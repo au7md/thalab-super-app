@@ -635,8 +635,15 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                 range.$2,
               );
               final count = range.$2 - range.$1 + 1;
-              if (have == 0 || have == count) return name;
-              return _uiDigits(context, '$name • $have/$count');
+              // حجم المرحلة الحقيقي للناقص منها ظاهر قبل الضغط،
+              // فالتنزيل المرحلي هو المسار الافتراضي المعلن.
+              final size = mushafFormatSize(
+                l10n,
+                mushafApproxDownloadBytes(count - have),
+              );
+              if (have == count) return name;
+              if (have == 0) return _uiDigits(context, '$name • $size');
+              return _uiDigits(context, '$name • $have/$count • $size');
             }
 
             return Container(
@@ -714,6 +721,25 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                                   color: _readerMuted,
                                   fontSize: 11,
                                   fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            if (!full)
+                              Text(
+                                key: const Key('mushaf_download_staged_hint'),
+                                _uiDigits(
+                                  context,
+                                  l10n.mushafDownloadStagedHint(
+                                    mushafFormatSize(
+                                      l10n,
+                                      mushafApproxDownloadBytes(20),
+                                    ),
+                                  ),
+                                ),
+                                style: TextStyle(
+                                  color: _readerMuted,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w700,
+                                  height: 1.5,
                                 ),
                               ),
                           ],
@@ -874,7 +900,13 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                               .trim(),
                           subtitle: _uiDigits(
                             context,
-                            '${604 - downloadedCount}',
+                            '${604 - downloadedCount} • '
+                            '${mushafFormatSize(
+                              l10n,
+                              mushafApproxDownloadBytes(
+                                604 - downloadedCount,
+                              ),
+                            )}',
                           ),
                           onTap: () => unawaited(
                             runDownload(
