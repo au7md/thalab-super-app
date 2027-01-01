@@ -16,22 +16,25 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 void main() {
-  test('٥٦ فكرة متنوعة محلية بلا تكرار وتغطي الفئات السبع', () {
+  test('٨٤ فكرة متنوعة محلية بلا تكرار ومتوازنة على الفئات السبع', () {
     final ar = sadaqahIdeas(lookupAppLocalizations(const Locale('ar')));
     final en = sadaqahIdeas(lookupAppLocalizations(const Locale('en')));
     expect(ar, hasLength(sadaqahIdeaCount));
     expect(en, hasLength(sadaqahIdeaCount));
     expect(ar.toSet(), hasLength(sadaqahIdeaCount));
     expect(en.toSet(), hasLength(sadaqahIdeaCount));
-    expect(
-      {
-        for (var index = 0; index < sadaqahIdeaCount; index++)
-          sadaqahIdeaKind(index),
-      },
-      {0, 1, 2, 3, 4, 5, 6},
-    );
+    for (var kind = 0; kind < 7; kind++) {
+      expect(
+        [
+          for (var index = 0; index < sadaqahIdeaCount; index++)
+            if (sadaqahIdeaKind(index) == kind) index,
+        ],
+        hasLength(12),
+      );
+    }
     expect(sadaqahParseLog('{"2026-12-17":27}'), {'2026-12-17': 27});
     expect(sadaqahParseLog('{"2026-12-17":55}'), {'2026-12-17': 55});
+    expect(sadaqahParseLog('{"2026-12-17":83}'), {'2026-12-17': 83});
   });
 
   group('استمرارية صدقة جارية', () {

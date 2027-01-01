@@ -159,9 +159,37 @@ List<String> sadaqahIdeas(AppLocalizations l10n) => [
   l10n.moreSadaqahIdea54,
   l10n.moreSadaqahIdea55,
   l10n.moreSadaqahIdea56,
+  l10n.moreSadaqahIdea57,
+  l10n.moreSadaqahIdea58,
+  l10n.moreSadaqahIdea59,
+  l10n.moreSadaqahIdea60,
+  l10n.moreSadaqahIdea61,
+  l10n.moreSadaqahIdea62,
+  l10n.moreSadaqahIdea63,
+  l10n.moreSadaqahIdea64,
+  l10n.moreSadaqahIdea65,
+  l10n.moreSadaqahIdea66,
+  l10n.moreSadaqahIdea67,
+  l10n.moreSadaqahIdea68,
+  l10n.moreSadaqahIdea69,
+  l10n.moreSadaqahIdea70,
+  l10n.moreSadaqahIdea71,
+  l10n.moreSadaqahIdea72,
+  l10n.moreSadaqahIdea73,
+  l10n.moreSadaqahIdea74,
+  l10n.moreSadaqahIdea75,
+  l10n.moreSadaqahIdea76,
+  l10n.moreSadaqahIdea77,
+  l10n.moreSadaqahIdea78,
+  l10n.moreSadaqahIdea79,
+  l10n.moreSadaqahIdea80,
+  l10n.moreSadaqahIdea81,
+  l10n.moreSadaqahIdea82,
+  l10n.moreSadaqahIdea83,
+  l10n.moreSadaqahIdea84,
 ];
 
-const int sadaqahIdeaCount = 56;
+const int sadaqahIdeaCount = 84;
 
 int sadaqahIdeaIndexOfDay(DateTime day) {
   final dayOfYear = _calendarDaysBetween(DateTime(day.year), day);
@@ -176,12 +204,79 @@ String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) =>
 /// ٥ إطعام وسقي، ٦ كلمة طيبة — محاور الخير المترابطة بباقي
 /// رفيق. الرقم يربط الاسم واللون والأيقونة وعدّ الأثر المصنف.
 int sadaqahIdeaKind(int index) => switch (index % sadaqahIdeaCount) {
-  1 || 12 || 25 || 29 || 36 || 43 || 50 => 0,
-  2 || 14 || 23 || 30 || 37 || 44 || 51 => 1,
-  3 || 7 || 9 || 18 || 19 || 24 || 31 || 38 || 45 || 52 => 2,
-  4 || 21 || 26 || 32 || 39 || 46 || 53 => 3,
-  5 || 10 || 16 || 17 || 27 || 33 || 40 || 47 || 54 => 4,
-  8 || 15 || 20 || 34 || 41 || 48 || 55 => 5,
+  1 ||
+  12 ||
+  25 ||
+  29 ||
+  36 ||
+  43 ||
+  50 ||
+  56 ||
+  57 ||
+  58 ||
+  59 ||
+  60 => 0,
+  2 ||
+  14 ||
+  23 ||
+  30 ||
+  37 ||
+  44 ||
+  51 ||
+  61 ||
+  62 ||
+  63 ||
+  64 ||
+  65 => 1,
+  66 ||
+  67 ||
+  3 ||
+  7 ||
+  9 ||
+  18 ||
+  19 ||
+  24 ||
+  31 ||
+  38 ||
+  45 ||
+  52 => 2,
+  4 ||
+  21 ||
+  26 ||
+  32 ||
+  39 ||
+  46 ||
+  53 ||
+  68 ||
+  69 ||
+  70 ||
+  71 ||
+  72 => 3,
+  5 ||
+  10 ||
+  16 ||
+  17 ||
+  27 ||
+  33 ||
+  40 ||
+  47 ||
+  54 ||
+  73 ||
+  74 ||
+  75 => 4,
+  8 ||
+  15 ||
+  20 ||
+  34 ||
+  41 ||
+  48 ||
+  55 ||
+  76 ||
+  77 ||
+  78 ||
+  79 ||
+  80 => 5,
+  81 || 82 || 83 => 6,
   _ => 6,
 };
 

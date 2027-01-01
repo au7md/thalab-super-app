@@ -8939,6 +8939,113 @@ class AppLocalizationsEn extends AppLocalizations {
       'Send encouragement to someone having a hard time';
 
   @override
+  String get moreSadaqahIdea57 =>
+      'Water a public tree in your neighborhood when needed';
+
+  @override
+  String get moreSadaqahIdea58 =>
+      'Share suitable seeds with someone who enjoys gardening';
+
+  @override
+  String get moreSadaqahIdea59 =>
+      'Remove weeds without harming nearby plants';
+
+  @override
+  String get moreSadaqahIdea60 => 'Care for a shared plant at your workplace';
+
+  @override
+  String get moreSadaqahIdea61 =>
+      'Call a relative whose voice you have not heard in a while';
+
+  @override
+  String get moreSadaqahIdea62 =>
+      'Share a happy memory with a family member';
+
+  @override
+  String get moreSadaqahIdea63 =>
+      'Arrange a short visit with a relative who could use company';
+
+  @override
+  String get moreSadaqahIdea64 => 'Ask a relative what would cheer them up';
+
+  @override
+  String get moreSadaqahIdea65 =>
+      'Help a family member organize something they need';
+
+  @override
+  String get moreSadaqahIdea66 =>
+      'Offer to carry something for a busy person';
+
+  @override
+  String get moreSadaqahIdea67 =>
+      'Help a colleague understand a form or process';
+
+  @override
+  String get moreSadaqahIdea68 => 'Return a shared chair to its proper place';
+
+  @override
+  String get moreSadaqahIdea69 =>
+      'Report a water leak in a public facility';
+
+  @override
+  String get moreSadaqahIdea70 =>
+      'Move a small obstacle off a safe walkway';
+
+  @override
+  String get moreSadaqahIdea71 =>
+      'Leave a shared space clean after using it';
+
+  @override
+  String get moreSadaqahIdea72 =>
+      'Turn off lights in an empty room when it is safe and appropriate';
+
+  @override
+  String get moreSadaqahIdea73 =>
+      'Explain one simple step to someone learning a new skill';
+
+  @override
+  String get moreSadaqahIdea74 =>
+      'Share a trusted reference instead of an unverified claim';
+
+  @override
+  String get moreSadaqahIdea75 => 'Help a student make a short study plan';
+
+  @override
+  String get moreSadaqahIdea76 =>
+      'Share a piece of fresh fruit with a colleague';
+
+  @override
+  String get moreSadaqahIdea77 =>
+      'Refill a clean water bowl for animals in a safe place';
+
+  @override
+  String get moreSadaqahIdea78 =>
+      'Share safe, surplus food before it goes to waste';
+
+  @override
+  String get moreSadaqahIdea79 => 'Offer a glass of water to a guest or worker';
+
+  @override
+  String get moreSadaqahIdea80 =>
+      'Share basic groceries with a neighbor who needs them';
+
+  @override
+  String get moreSadaqahIdea81 =>
+      'Send a specific thank-you to someone who helped you';
+
+  @override
+  String get moreSadaqahIdea82 =>
+      'Sincerely praise a child or student for their effort';
+
+  @override
+  String get moreSadaqahIdea83 =>
+      'Offer gentle reassurance after someone has had a tiring day';
+
+  @override
+  String get moreSadaqahIdea84 =>
+      'Tell someone who supports others that their effort matters';
+
+  @override
   String get moreSadaqahDoneButton => 'I did a good deed today';
 
   @override

@@ -8857,6 +8857,91 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSadaqahIdea56 => 'أرسل رسالة تشجيع لشخص يمر بوقت صعب';
 
   @override
+  String get moreSadaqahIdea57 => 'اسقِ شجرة عامة في الحي عند الحاجة';
+
+  @override
+  String get moreSadaqahIdea58 => 'شارك بذورًا مناسبة مع من يهتم بالحدائق';
+
+  @override
+  String get moreSadaqahIdea59 => 'أزل الأعشاب الضارة دون إيذاء النباتات';
+
+  @override
+  String get moreSadaqahIdea60 => 'اعتنِ بنبتة مشتركة في مكان العمل';
+
+  @override
+  String get moreSadaqahIdea61 => 'تواصل مع قريب لم تسمع صوته منذ فترة';
+
+  @override
+  String get moreSadaqahIdea62 => 'شارك ذكرى طيبة مع أحد أفراد أسرتك';
+
+  @override
+  String get moreSadaqahIdea63 => 'رتّب زيارة قصيرة لقريب يحتاج الصحبة';
+
+  @override
+  String get moreSadaqahIdea64 => 'اسأل قريبًا عمّا يفرحه أو يريحه';
+
+  @override
+  String get moreSadaqahIdea65 => 'ساعد فردًا من عائلتك في ترتيب أمر يحتاجه';
+
+  @override
+  String get moreSadaqahIdea66 => 'اعرض حمل شيء عن شخص منشغل';
+
+  @override
+  String get moreSadaqahIdea67 => 'ساعد زميلًا على فهم إجراء أو نموذج';
+
+  @override
+  String get moreSadaqahIdea68 => 'أعد كرسيًا مشتركًا إلى مكانه';
+
+  @override
+  String get moreSadaqahIdea69 => 'أبلغ عن تسرب ماء في مرفق عام';
+
+  @override
+  String get moreSadaqahIdea70 => 'أزل عائقًا صغيرًا من ممر آمن';
+
+  @override
+  String get moreSadaqahIdea71 => 'اترك المكان المشترك نظيفًا بعد استخدامه';
+
+  @override
+  String get moreSadaqahIdea72 =>
+      'أطفئ إنارة مكان فارغ إن كان ذلك آمنًا ومناسبًا';
+
+  @override
+  String get moreSadaqahIdea73 => 'اشرح خطوة بسيطة لشخص يتعلم مهارة جديدة';
+
+  @override
+  String get moreSadaqahIdea74 => 'شارك مرجعًا موثوقًا بدل معلومة غير متحققة';
+
+  @override
+  String get moreSadaqahIdea75 => 'ساعد طالبًا في وضع خطة مذاكرة قصيرة';
+
+  @override
+  String get moreSadaqahIdea76 => 'شارك فاكهة سليمة مع زميل';
+
+  @override
+  String get moreSadaqahIdea77 => 'املأ وعاء ماء للحيوانات بمكان آمن ونظيف';
+
+  @override
+  String get moreSadaqahIdea78 => 'احتفظ بطعام سليم فائضًا وشاركه';
+
+  @override
+  String get moreSadaqahIdea79 => 'قدّم كوب ماء لضيف أو عامل';
+
+  @override
+  String get moreSadaqahIdea80 => 'شارك مستلزمات غذائية أساسية مع جار يحتاجها';
+
+  @override
+  String get moreSadaqahIdea81 => 'أرسل شكرًا محددًا لمن ساعدك';
+
+  @override
+  String get moreSadaqahIdea82 => 'امدح جهد طفل أو طالب بصدق';
+
+  @override
+  String get moreSadaqahIdea83 => 'طمئن شخصًا بكلمة رقيقة بعد يوم متعب';
+
+  @override
+  String get moreSadaqahIdea84 => 'أخبر من يساند الآخرين أن جهده محل تقدير';
+
+  @override
   String get moreSadaqahDoneButton => 'فعلت خيرًا اليوم';
 
   @override
