@@ -136,6 +136,35 @@ class CumulativeSeek {
   }
 }
 
+/// سرعات تشغيل فيديو المعرض المعروضة في زر السرعة وورقة
+/// الإعدادات معًا — مصدر واحد حتى لا تختلف القائمتان.
+const List<double> kVideoPlaybackSpeeds = [0.5, 0.75, 1.0, 1.25, 1.5, 2.0];
+
+/// نص زر السرعة: 1x و2x بلا كسر، و0.75x و1.25x كما هي.
+String formatPlaybackSpeed(double speed) {
+  if (speed == speed.roundToDouble()) return '${speed.toInt()}x';
+  return '${speed}x';
+}
+
+/// هل تجاوز تكبير الفيديو حدّ اعتبار الصفحة مكبّرة (قفل تمرير
+/// الصفحات وإظهار زر إعادة الحجم)؟ نفس عتبة الصور.
+bool isVideoZoomedScale(double scale) => scale > 1.02;
+
+/// فعل النقرة المزدوجة على الفيديو بحسب التكبير وموضعها الأفقي.
+enum VideoDoubleTapAction { seekBack, seekForward, zoomIn, resetZoom }
+
+/// مكبّر: أي نقرة مزدوجة تعيد الحجم الطبيعي. غير مكبّر: الطرفان
+/// بحث ±10 كما كان، والوسط تكبير عند نقطة النقر كالصور.
+VideoDoubleTapAction videoDoubleTapAction({
+  required bool zoomed,
+  required double dxFraction,
+}) {
+  if (zoomed) return VideoDoubleTapAction.resetZoom;
+  if (dxFraction < 0.4) return VideoDoubleTapAction.seekBack;
+  if (dxFraction > 0.6) return VideoDoubleTapAction.seekForward;
+  return VideoDoubleTapAction.zoomIn;
+}
+
 /// زمن فيديو: m:ss، وh:mm:ss عند ساعة فأكثر.
 String formatVideoClock(Duration d) {
   final total = d.inSeconds < 0 ? 0 : d.inSeconds;

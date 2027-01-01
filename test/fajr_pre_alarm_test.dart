@@ -269,7 +269,8 @@ void main() {
     // واجهة التحرير: حالة فارغة صادقة، ولا سطر «مدمج» تحت مؤذن.
     expect(hub, contains('notifFajrPreEmpty'));
     expect(hub, contains("ValueKey('fajr_pre_advanced_options')"));
-    expect(hub, contains('ExpansionTile('));
+    expect(hub, contains('fajr_pre_advanced_options'));
+    expect(hub, isNot(contains('ExpansionTile(')));
     expect(hub, isNot(contains('notifBundledNote')));
     expect(service, isNot(contains('notifBundledNote')));
     for (final arb in ['lib/l10n/app_ar.arb', 'lib/l10n/app_en.arb']) {

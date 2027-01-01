@@ -20,7 +20,10 @@ void main() {
     expect(settings, isNot(contains('_toggleBookmark()')));
     expect(reader, contains("Key('mushaf_more_share_page')"));
     expect(reader, contains("Key('mushaf_more_tafsir_page')"));
-    expect(reader, contains("Key('mushaf_more_save_page_bookmark')"));
+    // دائرة حفظ الصفحة كعلامة حُذفت من «المزيد» بطلب
+    // أحمد ٢٢:٣٧؛ العلامة باقية في قاعدة القارئ.
+    expect(reader, isNot(contains("Key('mushaf_more_save_page_bookmark')")));
+    expect(reader, contains("Key('mushaf_dock_bookmark')"));
     expect(settings, contains('_shareCurrentPageImage()'));
     expect(settings, contains('_toggleCurrentPageBookmark()'));
     expect(settings, contains('_openPageTafsirSheet()'));
@@ -82,7 +85,14 @@ void main() {
     expect(share, contains('_includeTafsir && _tafsirText != null'));
     expect(share, contains('mushafCardShowApp'));
     expect(share, contains('mushafCardShowRef'));
-    expect(share, contains('mushafCardGoldFrame'));
+    // الإطار لم يعد ذهبيًا دائمًا: لونه لون الزخرفة الذي
+    // يختاره المستخدم، فالتسمية بمفتاح التوطين
+    // mushafCardFrameAround («إطار حول الكارت») بلا ذهبي،
+    // ولا يستخدم المحرر مفتاح الإطار الذهبي القديم.
+    expect(share, contains('mushafCardFrameAround'));
+    expect(share, isNot(contains('mushafCardGoldFrame')));
+    expect(share, contains('Border.all(color: accent, width: 2)'));
+    expect(share, contains('_accentChoice'));
     expect(share, contains('mushafCardMedallion'));
     expect(share, contains('mushafCardFontSize'));
     expect(share, contains('mushafCardLineHeight'));

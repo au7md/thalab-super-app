@@ -191,7 +191,8 @@ void main() {
     await _pump(tester);
     expect(find.text('تلاوة'), findsNothing);
     expect(find.text('تفسير الصفحة'), findsOneWidget);
-    expect(find.text('حفظ الصفحة كعلامة'), findsOneWidget);
+    // دائرة حفظ الصفحة حُذفت من المزيد بأمر أحمد.
+    expect(find.text('حفظ الصفحة كعلامة'), findsNothing);
     expect(find.text('إعدادات المصحف'), findsOneWidget);
     expect(find.text('بحث'), findsOneWidget);
     expect(tester.takeException(), isNull);

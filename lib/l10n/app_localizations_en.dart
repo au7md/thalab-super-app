@@ -5379,6 +5379,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerMuted => 'Muted';
 
   @override
+  String get galleryViewerResetZoom => 'Reset zoom';
+
+  @override
   String get musicRadioTitle => 'My library radio';
 
   @override
@@ -8956,10 +8959,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTextSizeTitle => 'Text size';
 
   @override
-  String get settingsTextSizeSub => 'Smaller or larger only, applied instantly';
+  String get settingsTextSizeSub =>
+      'Smaller, normal or larger, applied instantly';
 
   @override
   String get settingsTextSizeSmall => 'Smaller';
+
+  @override
+  String get settingsTextSizeNormal => 'Normal';
 
   @override
   String get settingsTextSizeLarge => 'Larger';
@@ -10091,4 +10098,76 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get galleryDupReasonSize =>
       'Same size, dimensions and sample fingerprint — most likely identical copies';
+
+  @override
+  String get mushafReciterChoose => 'Choose sheikh and recitation';
+
+  @override
+  String mushafReciterCount(String sheikhs, String recitations) {
+    return '$sheikhs sheikhs · $recitations recitations';
+  }
+
+  @override
+  String get mushafReciterSearch => 'Search a sheikh or recitation…';
+
+  @override
+  String get mushafReciterNone => 'No sheikh with this name';
+
+  @override
+  String mushafReciterSheikhName(String name) {
+    return 'Sheikh $name';
+  }
+
+  @override
+  String mushafReciterDisabledSurah(String surah) {
+    return 'The disabled recitation does not include surah $surah';
+  }
+
+  @override
+  String get mushafCardTemplateGoldenIvory => 'Golden ivory';
+
+  @override
+  String get mushafCardTemplateCalmGreen => 'Calm green';
+
+  @override
+  String get mushafCardTemplateVioletNight => 'Violet night';
+
+  @override
+  String get mushafCardTemplatePureWhite => 'Pure white';
+
+  @override
+  String get mushafCardTemplateCalmRose => 'Calm rose';
+
+  @override
+  String get mushafCardTemplateMint => 'Mint';
+
+  @override
+  String get mushafCardAuto => 'Auto';
+
+  @override
+  String get mushafCardTemplateSizeGroup => 'Template and size';
+
+  @override
+  String get mushafCardCornerRadius => 'Card corner radius';
+
+  @override
+  String get mushafCardVerseColor => 'Verse text color';
+
+  @override
+  String get mushafCardFrameColor => 'Frame and ornament color';
+
+  @override
+  String get mushafCardTafsirUnavailable =>
+      'Tafsir is not available for this verse yet';
+
+  @override
+  String get mushafCardShowSurahTitle => 'Surah title at the top';
+
+  @override
+  String get mushafCardFrameAround => 'Frame around the card';
+
+  @override
+  String mushafReciterNotCovering(String name, String surah) {
+    return '$name\'s recitation does not include surah $surah; choose another sheikh for it';
+  }
 }

@@ -153,12 +153,13 @@ void main() {
     expect(prefs.getString('recitations_playlists'), contains('تلاواتي'));
   });
 
-  testWidgets('قسم التلاوات: تبويبان وبطاقات شيوخ وبحث', (tester) async {
+  testWidgets('قسم التلاوات: ثلاثة تبويبات وبطاقات شيوخ وبحث', (tester) async {
     seedPreferences();
     await renderScreen(tester, const RecitationsScreen());
     expect(find.text('قسم تلاوات'), findsOneWidget);
     expect(find.text('القرآن'), findsOneWidget);
     expect(find.textContaining('ركن'), findsNothing);
+    expect(find.text('بثوث هادئة'), findsOneWidget);
     expect(find.text('المزيد'), findsOneWidget);
     expect(find.textContaining('العفاسي'), findsWidgets);
     expect(tester.takeException(), isNull);

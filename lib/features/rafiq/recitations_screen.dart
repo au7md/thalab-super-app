@@ -1,5 +1,5 @@
-// قسم التلاوات كما اعتمده أحمد في محاكاته v4: تبويبان فقط
-// (القرآن / المزيد) بلا كلمة ركن، صورة الشيخ دائرة مظبوطة
+// قسم التلاوات كما اعتمده أحمد في محاكاته v4: ثلاثة تبويبات
+// (القرآن / بثوث هادئة / المزيد) بلا كلمة ركن، صورة الشيخ دائرة مظبوطة
 // داخلها في البطاقات والفهرس والمشغلين، خلفية التطبيق في
 // الفاتح والليلي، ولا تبويب نوادر: تلاوات الشيخ الواحد
 // المكررة (مرتل/مجوّد/1387هـ وغيرها) باختيار تلاوة فوق
@@ -193,7 +193,7 @@ class RecitationsScreen extends StatefulWidget {
 }
 
 class _RecitationsScreenState extends State<RecitationsScreen> {
-  int _tab = 0; // القرآن / المزيد
+  int _tab = 0; // القرآن / بثوث هادئة / المزيد
   String _sheikhQuery = '';
 
   @override
@@ -206,7 +206,9 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
   Widget build(BuildContext context) {
     final arabic = _arabic(context);
     final c = RecitationsController.instance;
-    final tabs = arabic ? ['القرآن', 'المزيد'] : ['Quran', 'More'];
+    final tabs = arabic
+        ? ['القرآن', 'بثوث هادئة', 'المزيد']
+        : ['Quran', 'Calm streams', 'More'];
     return Scaffold(
       backgroundColor: RecitationsPalette.bg(context),
       body: SafeArea(
@@ -297,16 +299,24 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                 ),
               ),
               Expanded(
-                child: _tab == 0
-                    ? _quranTab(context)
-                    : RecitationsLibraryTab(
-                        onPlayRecitation: (item) => _playAndOpen(context, item),
-                        onPlayCatalog: (item) => _playCatalogAndOpen(
-                          context,
-                          item,
-                          queue: item.live ? kTawashihRadios : null,
-                        ),
-                      ),
+                child: switch (_tab) {
+                  0 => _quranTab(context),
+                  1 => RecitationsStreamsTab(
+                    onPlayCatalog: (item) => _playCatalogAndOpen(
+                      context,
+                      item,
+                      queue: kTawashihRadios,
+                    ),
+                  ),
+                  _ => RecitationsLibraryTab(
+                    onPlayRecitation: (item) => _playAndOpen(context, item),
+                    onPlayCatalog: (item) => _playCatalogAndOpen(
+                      context,
+                      item,
+                      queue: item.live ? kTawashihRadios : null,
+                    ),
+                  ),
+                },
               ),
               if (c.hasCurrent ||
                   c.resume != null ||
@@ -820,8 +830,12 @@ class _RoundButton extends StatelessWidget {
   );
 }
 
+/// ورقة مؤقت النوم: شبكة منظمة 4×2 (5–90 دقيقة + إيقاف)،
+/// الاختيار الحالي مميز بزمردي ممتلئ وعلامة، وكل خيار
+/// يعمل فعليًا عبر [RecitationsController.setSleepTimer].
 Future<void> _sleepSheet(BuildContext context, RecitationsController c) async {
   final arabic = _arabic(context);
+  final current = c.sleepTimerMinutes;
   final minutes = await showModalBottomSheet<int>(
     context: context,
     showDragHandle: true,
@@ -829,68 +843,150 @@ Future<void> _sleepSheet(BuildContext context, RecitationsController c) async {
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
     ),
-    builder: (context) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 4, 20, 16),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text(
-              arabic ? 'مؤقت النوم' : 'Sleep timer',
-              style: TextStyle(
-                fontSize: 16,
-                fontWeight: FontWeight.w900,
-                color: RecitationsPalette.text(context),
+    builder: (context) {
+      Widget cell({
+        required int value,
+        required String big,
+        required String small,
+        IconData? icon,
+      }) {
+        final selected = current == value;
+        final fg = selected ? Colors.white : RecitationsPalette.text(context);
+        return Semantics(
+          button: true,
+          selected: selected,
+          label: '$big $small',
+          child: InkWell(
+            key: Key('recitations_sleep_option_$value'),
+            borderRadius: BorderRadius.circular(18),
+            onTap: () => Navigator.pop(context, value),
+            child: Container(
+              constraints: const BoxConstraints(minHeight: 64),
+              decoration: BoxDecoration(
+                color: selected
+                    ? RecitationsPalette.emerald
+                    : RecitationsPalette.soft(context),
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(
+                  color: selected
+                      ? RecitationsPalette.emerald
+                      : RecitationsPalette.border(context),
+                  width: selected ? 1.6 : 1,
+                ),
               ),
-            ),
-            const SizedBox(height: 4),
-            Text(
-              arabic
-                  ? 'يتوقف الصوت تلقائياً بعد المدة المختارة'
-                  : 'Playback stops automatically after the chosen time',
-              style: TextStyle(
-                fontSize: 12,
-                color: RecitationsPalette.muted(context),
-              ),
-            ),
-            const SizedBox(height: 16),
-            GridView.count(
-              crossAxisCount: 2,
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              mainAxisSpacing: 10,
-              crossAxisSpacing: 10,
-              childAspectRatio: 3.4,
-              children: [
-                for (final m in [15, 30, 60])
-                  FilledButton.tonal(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: RecitationsPalette.soft(context),
-                      foregroundColor: RecitationsPalette.text(context),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(16),
+              child: Stack(
+                children: [
+                  Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        if (icon != null)
+                          Icon(icon, size: 22, color: fg)
+                        else
+                          Text(
+                            big,
+                            style: TextStyle(
+                              fontSize: 19,
+                              fontWeight: FontWeight.w900,
+                              color: fg,
+                              height: 1.1,
+                            ),
+                          ),
+                        const SizedBox(height: 2),
+                        Text(
+                          small,
+                          style: TextStyle(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w700,
+                            color: selected
+                                ? Colors.white.withValues(alpha: 0.85)
+                                : RecitationsPalette.muted(context),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (selected)
+                    const PositionedDirectional(
+                      top: 6,
+                      end: 6,
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        size: 16,
+                        color: Colors.white,
                       ),
                     ),
-                    onPressed: () => Navigator.pop(context, m),
-                    child: Text(arabic ? '$m دقيقة' : '$m min'),
+                ],
+              ),
+            ),
+          ),
+        );
+      }
+
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 4, 20, 18),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(
+                    Icons.bedtime_rounded,
+                    size: 20,
+                    color: RecitationsPalette.emerald,
                   ),
-                FilledButton.tonal(
-                  style: FilledButton.styleFrom(
-                    backgroundColor: RecitationsPalette.goldSoftOf(context),
-                    foregroundColor: const Color(0xFFA8842F),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
+                  const SizedBox(width: 8),
+                  Text(
+                    arabic ? 'مؤقت النوم' : 'Sleep timer',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w900,
+                      color: RecitationsPalette.text(context),
                     ),
                   ),
-                  onPressed: () => Navigator.pop(context, 0),
-                  child: Text(arabic ? 'إيقاف المؤقت' : 'Turn off timer'),
+                ],
+              ),
+              const SizedBox(height: 4),
+              Text(
+                current > 0
+                    ? (arabic
+                          ? 'يعمل الآن: يتوقف الصوت بعد ${c.sleepMinutesLeft} دقيقة تقريبًا'
+                          : 'On now: playback stops in about ${c.sleepMinutesLeft} min')
+                    : (arabic
+                          ? 'يتوقف الصوت تلقائيًا بعد المدة المختارة'
+                          : 'Playback stops automatically after the chosen time'),
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: RecitationsPalette.muted(context),
                 ),
-              ],
-            ),
-          ],
+              ),
+              const SizedBox(height: 16),
+              GridView.count(
+                crossAxisCount: 4,
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                mainAxisSpacing: 10,
+                crossAxisSpacing: 10,
+                childAspectRatio: 1.05,
+                children: [
+                  for (final m in RecitationsController.sleepTimerOptions)
+                    cell(value: m, big: '$m', small: arabic ? 'دقيقة' : 'min'),
+                  cell(
+                    value: 0,
+                    big: arabic ? 'إيقاف' : 'Off',
+                    small: arabic ? 'المؤقت' : 'timer',
+                    icon: Icons.bedtime_off_rounded,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
-      ),
-    ),
+      );
+    },
   );
   if (minutes != null) c.setSleepTimer(minutes);
 }
@@ -1120,44 +1216,36 @@ class _DownloadIconButtonState extends State<_DownloadIconButton> {
     future: _future,
     builder: (context, snapshot) {
       final downloaded = snapshot.data == true;
-      final icon = Icon(
-        downloaded ? Icons.download_done_rounded : Icons.download_rounded,
-        size: widget.circleStyle ? 19 : 20,
-        color: downloaded
-            ? RecitationsPalette.emerald
-            : widget.circleStyle
-            ? RecitationsPalette.emerald
-            : RecitationsPalette.muted(context),
-      );
+      final arabic = _arabic(context);
       if (!widget.circleStyle) {
         return IconButton(
-          tooltip: _arabic(context) ? 'تحميل' : 'Download',
+          tooltip: arabic ? 'تحميل' : 'Download',
           onPressed: _pending || !snapshot.hasData
               ? null
               : () => _toggle(downloaded),
-          icon: icon,
+          icon: Icon(
+            downloaded ? Icons.download_done_rounded : Icons.download_rounded,
+            size: 20,
+            color: downloaded
+                ? RecitationsPalette.emerald
+                : RecitationsPalette.muted(context),
+          ),
         );
       }
-      return InkWell(
-        customBorder: const CircleBorder(),
+      // داخل المشغل: نفس هيكل بقية الاختصارات حرفيًا
+      // (دائرة 52 وتسمية محاذاة وحالة مفعّلة عند التنزيل).
+      return _PlayerAction(
+        actionKey: const Key('recitations_player_download'),
+        icon: _pending
+            ? Icons.hourglass_top_rounded
+            : downloaded
+            ? Icons.download_done_rounded
+            : Icons.download_rounded,
+        label: downloaded
+            ? (arabic ? 'تم التنزيل' : 'Downloaded')
+            : (arabic ? 'تنزيل' : 'Download'),
+        active: downloaded,
         onTap: _pending || !snapshot.hasData ? null : () => _toggle(downloaded),
-        child: Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(
-            color: RecitationsPalette.card(context),
-            shape: BoxShape.circle,
-            border: Border.all(color: RecitationsPalette.border(context)),
-          ),
-          alignment: Alignment.center,
-          child: _pending
-              ? const SizedBox(
-                  width: 18,
-                  height: 18,
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                )
-              : icon,
-        ),
       );
     },
   );
@@ -1232,9 +1320,10 @@ class _PlayerHaloState extends State<_PlayerHalo>
   );
 }
 
-/// شاشة مشغل التلاوة كما في المحاكاة: صورة الشيخ دائرة
-/// كبيرة بهالة نور هادئة، كارت الآية الحالية، شريط تقدم،
-/// تحكم، ومفضلة/تنزيل/تكرار/سرعة/مؤقت نوم.
+/// شاشة مشغل التلاوة: صورة شيخ دائرية صغيرة متكيفة مع
+/// طول الآية بهالة نور هادئة، كارت آية كاملة قابلة
+/// للتمرير داخله، شريط تقدم، تحكم واختصارات بهيكل موحد
+/// (مفضلة/تنزيل/تكرار/سرعة/مؤقت نوم).
 class RecitationsPlayerScreen extends StatelessWidget {
   const RecitationsPlayerScreen({super.key});
 
@@ -1269,6 +1358,32 @@ class RecitationsPlayerScreen extends StatelessWidget {
                 : catalogItem == null
                 ? c.favItems.contains(item!.key)
                 : c.catalogFavorites.contains(catalogItem.id);
+            // صورة الشيخ صغيرة متكيفة: كلما طالت الآية صغُرت
+            // الصورة وخط الآية، فتأخذ الشاشة وضعها بلا ازدحام
+            // ولا قصّ، والآية الطويلة كاملة بتمرير داخل كارتها.
+            final verseText = item == null
+                ? ''
+                : quran.getVerse(item.surah, verse, verseEndSymbol: false);
+            final verseLength = verseText.length;
+            final screenHeight = MediaQuery.sizeOf(context).height;
+            final artworkSize =
+                (radio != null
+                        ? 148.0
+                        : verseLength > 320
+                        ? 96.0
+                        : verseLength > 160
+                        ? 112.0
+                        : verseLength > 80
+                        ? 124.0
+                        : 136.0)
+                    .clamp(88.0, screenHeight * 0.2);
+            final verseFontSize = verseLength > 320
+                ? 16.5
+                : verseLength > 160
+                ? 18.0
+                : verseLength > 80
+                ? 19.5
+                : 21.0;
             return ListView(
               padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
               children: [
@@ -1293,15 +1408,19 @@ class RecitationsPlayerScreen extends StatelessWidget {
                     const SizedBox(width: 40),
                   ],
                 ),
-                const SizedBox(height: 24),
+                const SizedBox(height: 14),
                 Center(
                   child: SizedBox(
-                    width: 228,
-                    height: 228,
+                    key: const Key('recitations_player_artwork'),
+                    width: artworkSize + 28,
+                    height: artworkSize + 28,
                     child: Stack(
                       alignment: Alignment.center,
                       children: [
-                        _PlayerHalo(playing: c.isPlaying, size: 228),
+                        _PlayerHalo(
+                          playing: c.isPlaying,
+                          size: artworkSize + 28,
+                        ),
                         CircleArtwork(
                           title: radio != null
                               ? catalogTitle(context, radio)
@@ -1310,7 +1429,7 @@ class RecitationsPlayerScreen extends StatelessWidget {
                               : item!.reciter.nameEn,
                           asset:
                               radio?.artworkAsset ?? item?.reciter.photoAsset,
-                          size: 196,
+                          size: artworkSize,
                           color: radio != null
                               ? RecitationsPalette.gold
                               : RecitationsPalette.emerald,
@@ -1319,7 +1438,7 @@ class RecitationsPlayerScreen extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(height: 8),
+                const SizedBox(height: 4),
                 Text(
                   radio != null
                       ? catalogTitle(context, radio)
@@ -1349,9 +1468,9 @@ class RecitationsPlayerScreen extends StatelessWidget {
                   ),
                 ),
                 if (item != null) ...[
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                   Container(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.fromLTRB(18, 14, 18, 14),
                     decoration: BoxDecoration(
                       color: RecitationsPalette.card(context),
                       borderRadius: BorderRadius.circular(24),
@@ -1381,21 +1500,28 @@ class RecitationsPlayerScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 9),
-                        AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 350),
-                          child: Text(
-                            quran.getVerse(
-                              item.surah,
-                              verse,
-                              verseEndSymbol: false,
-                            ),
-                            key: ValueKey('${item.surah}:$verse'),
-                            textAlign: TextAlign.center,
-                            textDirection: TextDirection.rtl,
-                            style: thalabVerseTextStyle(
-                              color: RecitationsPalette.text(context),
-                              fontSize: 21,
-                              height: 2,
+                        // الآية كاملة دائمًا: خط متكيف مع طولها،
+                        // وإن زادت عن حد الكارت تمرّ داخله بدل
+                        // القصّ أو دفع بقية المشغل خارج الشاشة.
+                        ConstrainedBox(
+                          constraints: BoxConstraints(
+                            maxHeight: screenHeight * 0.34,
+                          ),
+                          child: SingleChildScrollView(
+                            key: const Key('recitations_player_verse_scroll'),
+                            child: AnimatedSwitcher(
+                              duration: const Duration(milliseconds: 350),
+                              child: Text(
+                                verseText,
+                                key: ValueKey('${item.surah}:$verse'),
+                                textAlign: TextAlign.center,
+                                textDirection: TextDirection.rtl,
+                                style: thalabVerseTextStyle(
+                                  color: RecitationsPalette.text(context),
+                                  fontSize: verseFontSize,
+                                  height: 1.95,
+                                ),
+                              ),
                             ),
                           ),
                         ),
@@ -1472,164 +1598,172 @@ class RecitationsPlayerScreen extends StatelessWidget {
                     );
                   },
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 14),
+                // تحكم واختصارات بهيكل واحد متناسق: دوائر
+                // متساوية من عائلة أيقونات rounded واحدة،
+                // تسميات محاذاة تحتها، أهداف لمس ≥48، وحالة
+                // مفعّلة ممتلئة واضحة فاتحًا وليليًا.
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    _StepButton(
-                      tooltip: arabic ? 'السورة السابقة' : 'Previous surah',
-                      icon: Icons.skip_previous_rounded,
-                      onTap: () => c.step(-1),
-                    ),
-                    const SizedBox(width: 16),
-                    _StepButton(
-                      tooltip: arabic ? 'ترجيع 10 ثوانٍ' : 'Back 10 seconds',
-                      icon: Icons.replay_10_rounded,
-                      onTap: () => c.seekBy(-10),
-                    ),
-                    const SizedBox(width: 16),
-                    InkWell(
-                      customBorder: const CircleBorder(),
-                      onTap: c.togglePlay,
-                      child: Container(
-                        width: 76,
-                        height: 76,
-                        decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            begin: Alignment.topLeft,
-                            end: Alignment.bottomRight,
-                            colors: [Color(0xFF2A8A7D), Color(0xFF123F3C)],
-                          ),
-                          shape: BoxShape.circle,
-                          boxShadow: [
-                            BoxShadow(
-                              color: RecitationsPalette.emerald.withValues(
-                                alpha: 0.4,
-                              ),
-                              blurRadius: 30,
-                              offset: const Offset(0, 14),
-                            ),
-                          ],
-                        ),
-                        alignment: Alignment.center,
-                        child: Icon(
-                          c.loadingSource
-                              ? Icons.hourglass_top_rounded
-                              : c.isPlaying
-                              ? Icons.pause_rounded
-                              : Icons.play_arrow_rounded,
-                          size: 32,
-                          color: Colors.white,
-                          semanticLabel: c.isPlaying
-                              ? (arabic ? 'إيقاف' : 'Pause')
-                              : (arabic ? 'تشغيل' : 'Play'),
-                        ),
+                    Expanded(
+                      child: _PlayerAction(
+                        actionKey: const Key('recitations_player_previous'),
+                        icon: Icons.skip_previous_rounded,
+                        label: arabic ? 'السابق' : 'Previous',
+                        active: false,
+                        diameter: 54,
+                        iconSize: 26,
+                        slotHeight: 72,
+                        onTap: () => c.step(-1),
                       ),
                     ),
-                    const SizedBox(width: 16),
-                    _StepButton(
-                      tooltip: arabic ? 'تقديم 10 ثوانٍ' : 'Forward 10 seconds',
-                      icon: Icons.forward_10_rounded,
-                      onTap: () => c.seekBy(10),
+                    Expanded(
+                      child: _PlayerAction(
+                        actionKey: const Key('recitations_player_back10'),
+                        icon: Icons.replay_10_rounded,
+                        label: arabic ? 'ترجيع ١٠' : '-10s',
+                        active: false,
+                        diameter: 54,
+                        iconSize: 25,
+                        slotHeight: 72,
+                        onTap: () => c.seekBy(-10),
+                      ),
                     ),
-                    const SizedBox(width: 16),
-                    _StepButton(
-                      tooltip: arabic ? 'السورة التالية' : 'Next surah',
-                      icon: Icons.skip_next_rounded,
-                      onTap: () => c.step(1),
+                    Expanded(
+                      child: _PlayerAction(
+                        actionKey: const Key('recitations_player_play_pause'),
+                        icon: c.loadingSource
+                            ? Icons.hourglass_top_rounded
+                            : c.isPlaying
+                            ? Icons.pause_rounded
+                            : Icons.play_arrow_rounded,
+                        label: c.isPlaying
+                            ? (arabic ? 'إيقاف' : 'Pause')
+                            : (arabic ? 'تشغيل' : 'Play'),
+                        active: false,
+                        filled: true,
+                        diameter: 68,
+                        iconSize: 32,
+                        slotHeight: 72,
+                        onTap: c.togglePlay,
+                      ),
+                    ),
+                    Expanded(
+                      child: _PlayerAction(
+                        actionKey: const Key('recitations_player_forward10'),
+                        icon: Icons.forward_10_rounded,
+                        label: arabic ? 'تقديم ١٠' : '+10s',
+                        active: false,
+                        diameter: 54,
+                        iconSize: 25,
+                        slotHeight: 72,
+                        onTap: () => c.seekBy(10),
+                      ),
+                    ),
+                    Expanded(
+                      child: _PlayerAction(
+                        actionKey: const Key('recitations_player_next'),
+                        icon: Icons.skip_next_rounded,
+                        label: arabic ? 'التالي' : 'Next',
+                        active: false,
+                        diameter: 54,
+                        iconSize: 26,
+                        slotHeight: 72,
+                        onTap: () => c.step(1),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 24),
-                Row(
-                  children: [
-                    Expanded(
-                      child: _PlayerAction(
-                        actionKey: const Key(
-                          'recitations_player_favorite_toggle',
+                const SizedBox(height: 14),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 4,
+                    vertical: 8,
+                  ),
+                  decoration: BoxDecoration(
+                    color: RecitationsPalette.card(context),
+                    borderRadius: BorderRadius.circular(24),
+                    border: Border.all(
+                      color: RecitationsPalette.border(context),
+                    ),
+                  ),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _PlayerAction(
+                          actionKey: const Key(
+                            'recitations_player_favorite_toggle',
+                          ),
+                          icon: isFavorite
+                              ? Icons.favorite_rounded
+                              : Icons.favorite_border_rounded,
+                          label: arabic ? 'المفضلة' : 'Favorite',
+                          active: isFavorite,
+                          activeColor: const Color(0xFFE11D48),
+                          onTap: () {
+                            if (radio != null) {
+                              c.toggleCatalogFavorite(radio.id);
+                            } else if (catalogItem != null) {
+                              c.toggleCatalogFavorite(catalogItem.id);
+                            } else if (item != null) {
+                              c.toggleFavItem(item);
+                            }
+                          },
                         ),
-                        icon: isFavorite
-                            ? Icons.favorite_rounded
-                            : Icons.favorite_border_rounded,
-                        label: arabic ? 'المفضلة' : 'Favorite',
-                        active: isFavorite,
-                        activeColor: const Color(0xFFE11D48),
-                        onTap: () {
-                          if (radio != null) {
-                            c.toggleCatalogFavorite(radio.id);
-                          } else if (catalogItem != null) {
-                            c.toggleCatalogFavorite(catalogItem.id);
-                          } else if (item != null) {
-                            c.toggleFavItem(item);
-                          }
-                        },
                       ),
-                    ),
-                    Expanded(
-                      child: item != null
-                          ? Column(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                _DownloadIconButton(
-                                  item: item,
-                                  circleStyle: true,
-                                ),
-                                const SizedBox(height: 5),
-                                Text(
-                                  arabic ? 'تنزيل' : 'Download',
-                                  style: TextStyle(
-                                    fontSize: 11.5,
-                                    fontWeight: FontWeight.w700,
-                                    color: RecitationsPalette.muted(context),
-                                  ),
-                                ),
-                              ],
-                            )
-                          : _PlayerAction(
-                              icon: Icons.sensors_rounded,
-                              label: arabic ? 'بث حي' : 'Live',
-                              active: false,
-                              onTap: () {},
-                            ),
-                    ),
-                    Expanded(
-                      child: _PlayerAction(
-                        icon: c.catalogRepeat == CatalogRepeatMode.one
-                            ? Icons.repeat_one_rounded
-                            : Icons.repeat_rounded,
-                        label: arabic ? 'تكرار' : 'Repeat',
-                        active: c.catalogRepeat != CatalogRepeatMode.off,
-                        onTap: () {
-                          final next = switch (c.catalogRepeat) {
-                            CatalogRepeatMode.off => CatalogRepeatMode.one,
-                            CatalogRepeatMode.one => CatalogRepeatMode.all,
-                            CatalogRepeatMode.all => CatalogRepeatMode.off,
-                          };
-                          c.setCatalogRepeat(next);
-                        },
+                      Expanded(
+                        child: item != null
+                            ? _DownloadIconButton(item: item, circleStyle: true)
+                            : _PlayerAction(
+                                icon: Icons.sensors_rounded,
+                                label: arabic ? 'بث حي' : 'Live',
+                                active: true,
+                                activeColor: RecitationsPalette.gold,
+                                onTap: null,
+                              ),
                       ),
-                    ),
-                    Expanded(
-                      child: _PlayerAction(
-                        iconText: _speedLabel(c.settings.speed),
-                        label: arabic ? 'السرعة' : 'Speed',
-                        active: c.settings.speed != 1.0,
-                        onTap: () => _cycleSpeed(c),
+                      Expanded(
+                        child: _PlayerAction(
+                          actionKey: const Key('recitations_player_repeat'),
+                          icon: c.catalogRepeat == CatalogRepeatMode.one
+                              ? Icons.repeat_one_rounded
+                              : Icons.repeat_rounded,
+                          label: arabic ? 'تكرار' : 'Repeat',
+                          active: c.catalogRepeat != CatalogRepeatMode.off,
+                          onTap: () {
+                            final next = switch (c.catalogRepeat) {
+                              CatalogRepeatMode.off => CatalogRepeatMode.one,
+                              CatalogRepeatMode.one => CatalogRepeatMode.all,
+                              CatalogRepeatMode.all => CatalogRepeatMode.off,
+                            };
+                            c.setCatalogRepeat(next);
+                          },
+                        ),
                       ),
-                    ),
-                    Expanded(
-                      child: _PlayerAction(
-                        icon: Icons.bedtime_outlined,
-                        label: c.sleepMinutesLeft > 0
-                            ? (arabic
-                                  ? '${c.sleepMinutesLeft} دقيقة'
-                                  : '${c.sleepMinutesLeft} min')
-                            : (arabic ? 'مؤقت النوم' : 'Sleep timer'),
-                        active: c.sleepMinutesLeft > 0,
-                        onTap: () => _sleepSheet(context, c),
+                      Expanded(
+                        child: _PlayerAction(
+                          actionKey: const Key('recitations_player_speed'),
+                          iconText: _speedLabel(c.settings.speed),
+                          label: arabic ? 'السرعة' : 'Speed',
+                          active: c.settings.speed != 1.0,
+                          onTap: () => _cycleSpeed(c),
+                        ),
                       ),
-                    ),
-                  ],
+                      Expanded(
+                        child: _PlayerAction(
+                          actionKey: const Key('recitations_player_sleep'),
+                          icon: Icons.bedtime_rounded,
+                          label: c.sleepMinutesLeft > 0
+                              ? (arabic
+                                    ? '${c.sleepMinutesLeft} دقيقة'
+                                    : '${c.sleepMinutesLeft} min')
+                              : (arabic ? 'مؤقت النوم' : 'Sleep timer'),
+                          active: c.sleepMinutesLeft > 0,
+                          onTap: () => _sleepSheet(context, c),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
                 if (c.lastErrorCode != null) ...[
                   const SizedBox(height: 16),
@@ -1651,35 +1785,11 @@ class RecitationsPlayerScreen extends StatelessWidget {
   }
 }
 
-/// زر خطوة دائري أبيض في تحكم المشغل كما في المحاكاة.
-class _StepButton extends StatelessWidget {
-  final String tooltip;
-  final IconData icon;
-  final VoidCallback onTap;
-
-  const _StepButton({
-    required this.tooltip,
-    required this.icon,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) => IconButton(
-    tooltip: tooltip,
-    style: IconButton.styleFrom(
-      backgroundColor: RecitationsPalette.card(context),
-      foregroundColor: RecitationsPalette.text(context),
-      minimumSize: const Size(50, 50),
-      shape: const CircleBorder(),
-      shadowColor: Colors.black.withValues(alpha: 0.12),
-      elevation: 2,
-    ),
-    onPressed: onTap,
-    icon: Icon(icon, size: 24),
-  );
-}
-
-/// فعل مشغل: دائرة أيقونة واسم تحتها كما في المحاكاة.
+/// فعل مشغل موحد للتحكم والاختصارات معًا: دائرة واحدة
+/// المقاس والأسلوب، أيقونة rounded، تسمية محاذاة تحتها
+/// على خط واحد مع جيرانها، هدف لمس لا يقل عن 48، وحالة
+/// مفعّلة بخلفية ممتلئة خفيفة وإطار وحبر بلون الحالة.
+/// [filled] لزر التشغيل الرئيسي وحده (زمردي ممتلئ).
 class _PlayerAction extends StatelessWidget {
   final IconData? icon;
   final String? iconText;
@@ -1687,7 +1797,11 @@ class _PlayerAction extends StatelessWidget {
   final String label;
   final bool active;
   final Color? activeColor;
-  final VoidCallback onTap;
+  final bool filled;
+  final double diameter;
+  final double iconSize;
+  final double slotHeight;
+  final VoidCallback? onTap;
 
   const _PlayerAction({
     this.icon,
@@ -1696,57 +1810,112 @@ class _PlayerAction extends StatelessWidget {
     required this.label,
     required this.active,
     this.activeColor,
+    this.filled = false,
+    this.diameter = 52,
+    this.iconSize = 22,
+    this.slotHeight = 56,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final color = active
-        ? (activeColor ?? RecitationsPalette.emerald)
-        : RecitationsPalette.emerald;
-    return InkWell(
-      key: actionKey,
-      borderRadius: BorderRadius.circular(14),
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 2),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: active && activeColor != null
-                    ? activeColor!.withValues(alpha: 0.08)
-                    : RecitationsPalette.card(context),
-                shape: BoxShape.circle,
-                border: Border.all(color: RecitationsPalette.border(context)),
-              ),
-              alignment: Alignment.center,
-              child: iconText != null
-                  ? Text(
-                      iconText!,
-                      style: TextStyle(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w800,
-                        color: color,
+    final accent = activeColor ?? RecitationsPalette.emerald;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final circleColor = filled
+        ? null
+        : active
+        ? accent.withValues(alpha: dark ? 0.22 : 0.12)
+        : RecitationsPalette.soft(context);
+    final iconColor = filled
+        ? Colors.white
+        : active
+        ? accent
+        : RecitationsPalette.text(context);
+    final labelColor = filled || active
+        ? (filled ? RecitationsPalette.emerald : accent)
+        : RecitationsPalette.muted(context);
+    return Semantics(
+      button: onTap != null,
+      selected: active,
+      label: label,
+      child: InkWell(
+        key: actionKey,
+        borderRadius: BorderRadius.circular(18),
+        onTap: onTap,
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 2),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                SizedBox(
+                  height: slotHeight,
+                  child: Center(
+                    child: Container(
+                      width: diameter,
+                      height: diameter,
+                      decoration: BoxDecoration(
+                        color: circleColor,
+                        gradient: filled
+                            ? const LinearGradient(
+                                begin: Alignment.topLeft,
+                                end: Alignment.bottomRight,
+                                colors: [Color(0xFF2A8A7D), Color(0xFF123F3C)],
+                              )
+                            : null,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: filled
+                              ? Colors.transparent
+                              : active
+                              ? accent
+                              : RecitationsPalette.border(context),
+                          width: active && !filled ? 1.6 : 1,
+                        ),
+                        boxShadow: filled
+                            ? [
+                                BoxShadow(
+                                  color: RecitationsPalette.emerald.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 22,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ]
+                            : null,
                       ),
-                    )
-                  : Icon(icon, size: 19, color: color),
+                      alignment: Alignment.center,
+                      child: iconText != null
+                          ? Text(
+                              iconText!,
+                              style: TextStyle(
+                                fontSize: 14.5,
+                                fontWeight: FontWeight.w900,
+                                color: iconColor,
+                              ),
+                            )
+                          : Icon(icon, size: iconSize, color: iconColor),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: active || filled
+                        ? FontWeight.w900
+                        : FontWeight.w700,
+                    color: labelColor,
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: 5),
-            Text(
-              label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                color: RecitationsPalette.muted(context),
-              ),
-            ),
-          ],
+          ),
         ),
       ),
     );

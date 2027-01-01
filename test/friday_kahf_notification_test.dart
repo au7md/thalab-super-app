@@ -195,8 +195,8 @@ void main() {
         find.textContaining('الضغط يفتح المصحف على الكهف'),
         findsOneWidget,
       );
-      // الوقت الافتراضي ٨ صباحًا في حبته.
-      expect(find.textContaining('8:00'), findsOneWidget);
+      // الوقت الافتراضي ٢ مساءً في حبته (قرار أحمد).
+      expect(find.textContaining('2:00'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
       // أول مفتاح في التبويب هو الكهف: مفعّل افتراضيًا،

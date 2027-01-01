@@ -9233,6 +9233,12 @@ abstract class AppLocalizations {
   /// **'كتم'**
   String get galleryViewerMuted;
 
+  /// No description provided for @galleryViewerResetZoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الحجم الطبيعي'**
+  String get galleryViewerResetZoom;
+
   /// No description provided for @musicRadioTitle.
   ///
   /// In ar, this message translates to:
@@ -15314,7 +15320,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizeSub.
   ///
   /// In ar, this message translates to:
-  /// **'أصغر أو أكبر فقط، ويتطبق فورًا'**
+  /// **'أصغر أو عادي أو أكبر، ويتطبق فورًا'**
   String get settingsTextSizeSub;
 
   /// No description provided for @settingsTextSizeSmall.
@@ -15322,6 +15328,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أصغر'**
   String get settingsTextSizeSmall;
+
+  /// No description provided for @settingsTextSizeNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get settingsTextSizeNormal;
 
   /// No description provided for @settingsTextSizeLarge.
   ///
@@ -17380,6 +17392,132 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح'**
   String get galleryDupReasonSize;
+
+  /// No description provided for @mushafReciterChoose.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر الشيخ والتلاوة'**
+  String get mushafReciterChoose;
+
+  /// No description provided for @mushafReciterCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'{sheikhs} شيخًا · {recitations} تلاوة من قسم التلاوات'**
+  String mushafReciterCount(String sheikhs, String recitations);
+
+  /// No description provided for @mushafReciterSearch.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث عن شيخ أو تلاوة…'**
+  String get mushafReciterSearch;
+
+  /// No description provided for @mushafReciterNone.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا يوجد شيخ بهذا الاسم'**
+  String get mushafReciterNone;
+
+  /// No description provided for @mushafReciterSheikhName.
+  ///
+  /// In ar, this message translates to:
+  /// **'الشيخ {name}'**
+  String mushafReciterSheikhName(String name);
+
+  /// No description provided for @mushafReciterDisabledSurah.
+  ///
+  /// In ar, this message translates to:
+  /// **'التلاوة المعطّلة لا تشمل سورة {surah}'**
+  String mushafReciterDisabledSurah(String surah);
+
+  /// No description provided for @mushafCardTemplateGoldenIvory.
+  ///
+  /// In ar, this message translates to:
+  /// **'عاجي ذهبي'**
+  String get mushafCardTemplateGoldenIvory;
+
+  /// No description provided for @mushafCardTemplateCalmGreen.
+  ///
+  /// In ar, this message translates to:
+  /// **'أخضر هادئ'**
+  String get mushafCardTemplateCalmGreen;
+
+  /// No description provided for @mushafCardTemplateVioletNight.
+  ///
+  /// In ar, this message translates to:
+  /// **'ليلي بنفسجي'**
+  String get mushafCardTemplateVioletNight;
+
+  /// No description provided for @mushafCardTemplatePureWhite.
+  ///
+  /// In ar, this message translates to:
+  /// **'أبيض نقي'**
+  String get mushafCardTemplatePureWhite;
+
+  /// No description provided for @mushafCardTemplateCalmRose.
+  ///
+  /// In ar, this message translates to:
+  /// **'وردي هادئ'**
+  String get mushafCardTemplateCalmRose;
+
+  /// No description provided for @mushafCardTemplateMint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نعناعي'**
+  String get mushafCardTemplateMint;
+
+  /// No description provided for @mushafCardAuto.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلقائي'**
+  String get mushafCardAuto;
+
+  /// No description provided for @mushafCardTemplateSizeGroup.
+  ///
+  /// In ar, this message translates to:
+  /// **'القالب والمقاس'**
+  String get mushafCardTemplateSizeGroup;
+
+  /// No description provided for @mushafCardCornerRadius.
+  ///
+  /// In ar, this message translates to:
+  /// **'استدارة زوايا الكارت'**
+  String get mushafCardCornerRadius;
+
+  /// No description provided for @mushafCardVerseColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون خط الآية'**
+  String get mushafCardVerseColor;
+
+  /// No description provided for @mushafCardFrameColor.
+  ///
+  /// In ar, this message translates to:
+  /// **'لون الإطار والزخرفة'**
+  String get mushafCardFrameColor;
+
+  /// No description provided for @mushafCardTafsirUnavailable.
+  ///
+  /// In ar, this message translates to:
+  /// **'التفسير غير متاح لهذه الآية الآن'**
+  String get mushafCardTafsirUnavailable;
+
+  /// No description provided for @mushafCardShowSurahTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'عنوان السورة أعلى الكارت'**
+  String get mushafCardShowSurahTitle;
+
+  /// No description provided for @mushafCardFrameAround.
+  ///
+  /// In ar, this message translates to:
+  /// **'إطار حول الكارت'**
+  String get mushafCardFrameAround;
+
+  /// No description provided for @mushafReciterNotCovering.
+  ///
+  /// In ar, this message translates to:
+  /// **'تلاوة {name} لا تشمل سورة {surah}، اختر شيخًا آخر لهذه السورة'**
+  String mushafReciterNotCovering(String name, String surah);
 }
 
 class _AppLocalizationsDelegate

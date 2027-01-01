@@ -130,9 +130,14 @@ void main() {
       expect(chrome, isNot(contains('galleryViewerMenu')));
       expect(chrome, isNot(contains('enabled: isImage')));
       expect(chrome, isNot(contains('reason:')));
-      // خيارات التشغيل باقية باختصارها داخل المشغل نفسه.
+      // خيارات التشغيل باقية باختصارها داخل المشغل نفسه: ترس
+      // الإعدادات في التحكم يفتح ورقتها المعنونة خيارات التشغيل.
       expect(video, contains('_showPlayerOptions'));
-      expect(video, contains('galleryViewerPlaybackOptions'));
+      expect(video, contains('Icons.settings_rounded'));
+      final options = File(
+        'lib/features/media/media_viewer_video_options_part.dart',
+      ).readAsStringSync();
+      expect(options, contains('galleryViewerPlaybackOptions'));
       expect(video, isNot(contains('playbackOptionsRequest')));
     });
 

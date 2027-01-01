@@ -2846,11 +2846,29 @@
     }
   },
   "mushafDownloadStagedHint": "الأخف: نزّل جزءًا أو سورة أولًا ({size} تقريبًا للجزء الواحد) وأكمل الباقي لاحقًا.",
-  "@mushafDownloadStagedHint": {"placeholders": {"size": {"type": "String"}}},
+  "@mushafDownloadStagedHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafDownloadCurrentJuz": "تنزيل الجزء الحالي ({size})",
-  "@mushafDownloadCurrentJuz": {"placeholders": {"size": {"type": "String"}}},
+  "@mushafDownloadCurrentJuz": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafDownloadFullOption": "تنزيل المصحف كاملًا ({size})",
-  "@mushafDownloadFullOption": {"placeholders": {"size": {"type": "String"}}},
+  "@mushafDownloadFullOption": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafDownloadCancelled": "أُلغي التنزيل. ما اكتمل يبقى محفوظًا، ويمكنك الاستكمال في أي وقت.",
   "mushafDownloadNoSpace": "المساحة الحرة لا تكفي: يحتاج الناقص تقريبًا {size}. حرّر مساحة ثم أعد المحاولة.",
   "@mushafDownloadNoSpace": {
@@ -3386,6 +3404,7 @@
   "galleryViewerDeviceVolume": "صوت الجهاز",
   "galleryViewerDeviceVolumeSub": "نفس صوت أزرار الجهاز",
   "galleryViewerMuted": "كتم",
+  "galleryViewerResetZoom": "إعادة الحجم الطبيعي",
   "musicRadioTitle": "محطة مكتبتي",
   "musicRadioEntrySub": "طابور مولّد بقواعد معلنة من مكتبتك",
   "musicRadioIntro": "قواعد صريحة من مكتبتك وإحصاء استماعك على جهازك فقط — لا توصيات سحابية ولا «ذكاء» مخفي. اختر وضعًا وسترى قاعدته وطابوره قبل التشغيل.",
@@ -3534,7 +3553,13 @@
     }
   },
   "notifNameSuffix": " يا {name}",
-  "@notifNameSuffix": {"placeholders": {"name": {"type": "String"}}},
+  "@notifNameSuffix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifMuezzinDefaultName": "تنبيه النظام الافتراضي",
   "notifMuezzinDefaultNote": "نغمة إشعار قياسية",
   "notifHijriTasuaaAshura": "تاسوعاء وعاشوراء",
@@ -4830,7 +4855,13 @@
   "adhkarContinueNow": "أكمل الآن",
   "adhkarSectionsTitle": "أقسام الأذكار",
   "notifFajrPreAlarmBodyNoName": "اقترب أذان الفجر (بعد {minutes} دقيقة)",
-  "@notifFajrPreAlarmBodyNoName": {"placeholders": {"minutes": {"type": "String"}}},
+  "@notifFajrPreAlarmBodyNoName": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifAfterPrayerTitle": "أذكار بعد صلاة {prayer}",
   "@notifAfterPrayerTitle": {
     "placeholders": {
@@ -5779,8 +5810,9 @@
   "settingsResetConfirmBody": "يرجع المظهر واللون والخط وحجمه والتنبيهات والاهتزاز وتقليل الحركة وفحص التحديثات وحماية الخزنة لقيمها الافتراضية. بياناتك ولغتك وملفاتك لا تُمس.",
   "settingsResetDone": "رجعت الإعدادات للافتراضي",
   "settingsTextSizeTitle": "حجم الخط",
-  "settingsTextSizeSub": "أصغر أو أكبر فقط، ويتطبق فورًا",
+  "settingsTextSizeSub": "أصغر أو عادي أو أكبر، ويتطبق فورًا",
   "settingsTextSizeSmall": "أصغر",
+  "settingsTextSizeNormal": "عادي",
   "settingsTextSizeLarge": "أكبر",
   "settingsReduceMotion": "تقليل الحركة",
   "vaultOpenSubtitleMinutes": "{minutes, plural, =1{مفتوحة الآن — تُقفل بعد دقيقة خمول} other{مفتوحة الآن — تُقفل بعد {minutes} دقائق خمول}}",
@@ -6275,5 +6307,60 @@
   "moreHubAlarmNext": "القادم",
   "moreHubAlarmVibrationOn": "الاهتزاز شغال",
   "backupSummaryAlarms": "المنبّهات",
-  "galleryDupReasonSize": "نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح"
+  "galleryDupReasonSize": "نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح",
+  "mushafReciterChoose": "اختر الشيخ والتلاوة",
+  "mushafReciterCount": "{sheikhs} شيخًا · {recitations} تلاوة من قسم التلاوات",
+  "@mushafReciterCount": {
+    "placeholders": {
+      "sheikhs": {
+        "type": "String"
+      },
+      "recitations": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafReciterSearch": "ابحث عن شيخ أو تلاوة…",
+  "mushafReciterNone": "لا يوجد شيخ بهذا الاسم",
+  "mushafReciterSheikhName": "الشيخ {name}",
+  "@mushafReciterSheikhName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafReciterDisabledSurah": "التلاوة المعطّلة لا تشمل سورة {surah}",
+  "@mushafReciterDisabledSurah": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafCardTemplateGoldenIvory": "عاجي ذهبي",
+  "mushafCardTemplateCalmGreen": "أخضر هادئ",
+  "mushafCardTemplateVioletNight": "ليلي بنفسجي",
+  "mushafCardTemplatePureWhite": "أبيض نقي",
+  "mushafCardTemplateCalmRose": "وردي هادئ",
+  "mushafCardTemplateMint": "نعناعي",
+  "mushafCardAuto": "تلقائي",
+  "mushafCardTemplateSizeGroup": "القالب والمقاس",
+  "mushafCardCornerRadius": "استدارة زوايا الكارت",
+  "mushafCardVerseColor": "لون خط الآية",
+  "mushafCardFrameColor": "لون الإطار والزخرفة",
+  "mushafCardTafsirUnavailable": "التفسير غير متاح لهذه الآية الآن",
+  "mushafCardShowSurahTitle": "عنوان السورة أعلى الكارت",
+  "mushafCardFrameAround": "إطار حول الكارت",
+  "mushafReciterNotCovering": "تلاوة {name} لا تشمل سورة {surah}، اختر شيخًا آخر لهذه السورة",
+  "@mushafReciterNotCovering": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "surah": {
+        "type": "String"
+      }
+    }
+  }
 }

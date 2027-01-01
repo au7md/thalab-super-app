@@ -5367,6 +5367,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryViewerMuted => 'كتم';
 
   @override
+  String get galleryViewerResetZoom => 'إعادة الحجم الطبيعي';
+
+  @override
   String get musicRadioTitle => 'محطة مكتبتي';
 
   @override
@@ -8895,10 +8898,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTextSizeTitle => 'حجم الخط';
 
   @override
-  String get settingsTextSizeSub => 'أصغر أو أكبر فقط، ويتطبق فورًا';
+  String get settingsTextSizeSub => 'أصغر أو عادي أو أكبر، ويتطبق فورًا';
 
   @override
   String get settingsTextSizeSmall => 'أصغر';
+
+  @override
+  String get settingsTextSizeNormal => 'عادي';
 
   @override
   String get settingsTextSizeLarge => 'أكبر';
@@ -10011,4 +10017,75 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get galleryDupReasonSize =>
       'نفس الحجم والأبعاد وبصمة العينة — نسخ متطابقة على الأرجح';
+
+  @override
+  String get mushafReciterChoose => 'اختر الشيخ والتلاوة';
+
+  @override
+  String mushafReciterCount(String sheikhs, String recitations) {
+    return '$sheikhs شيخًا · $recitations تلاوة من قسم التلاوات';
+  }
+
+  @override
+  String get mushafReciterSearch => 'ابحث عن شيخ أو تلاوة…';
+
+  @override
+  String get mushafReciterNone => 'لا يوجد شيخ بهذا الاسم';
+
+  @override
+  String mushafReciterSheikhName(String name) {
+    return 'الشيخ $name';
+  }
+
+  @override
+  String mushafReciterDisabledSurah(String surah) {
+    return 'التلاوة المعطّلة لا تشمل سورة $surah';
+  }
+
+  @override
+  String get mushafCardTemplateGoldenIvory => 'عاجي ذهبي';
+
+  @override
+  String get mushafCardTemplateCalmGreen => 'أخضر هادئ';
+
+  @override
+  String get mushafCardTemplateVioletNight => 'ليلي بنفسجي';
+
+  @override
+  String get mushafCardTemplatePureWhite => 'أبيض نقي';
+
+  @override
+  String get mushafCardTemplateCalmRose => 'وردي هادئ';
+
+  @override
+  String get mushafCardTemplateMint => 'نعناعي';
+
+  @override
+  String get mushafCardAuto => 'تلقائي';
+
+  @override
+  String get mushafCardTemplateSizeGroup => 'القالب والمقاس';
+
+  @override
+  String get mushafCardCornerRadius => 'استدارة زوايا الكارت';
+
+  @override
+  String get mushafCardVerseColor => 'لون خط الآية';
+
+  @override
+  String get mushafCardFrameColor => 'لون الإطار والزخرفة';
+
+  @override
+  String get mushafCardTafsirUnavailable => 'التفسير غير متاح لهذه الآية الآن';
+
+  @override
+  String get mushafCardShowSurahTitle => 'عنوان السورة أعلى الكارت';
+
+  @override
+  String get mushafCardFrameAround => 'إطار حول الكارت';
+
+  @override
+  String mushafReciterNotCovering(String name, String surah) {
+    return 'تلاوة $name لا تشمل سورة $surah، اختر شيخًا آخر لهذه السورة';
+  }
 }

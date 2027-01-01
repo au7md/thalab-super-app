@@ -404,8 +404,18 @@ class RecitationsController extends ChangeNotifier {
   bool shuffle = false;
   bool loadingSource = false;
   String? lastErrorCode;
+
+  /// خيارات مؤقت النوم المعروضة في ورقته (بالدقائق).
+  static const List<int> sleepTimerOptions = [5, 10, 15, 30, 45, 60, 90];
+
+  /// المدة المختارة أصلًا (لتمييز الاختيار الحالي في الورقة).
+  int sleepTimerMinutes = 0;
+
+  /// الدقائق المتبقية فعليًا (سقف)، تتحدث أثناء العدّ.
   int sleepMinutesLeft = 0;
   Timer? _sleepTimer;
+  Timer? _sleepTick;
+  DateTime? _sleepDeadline;
   int _gen = 0;
 
   /// نية آخر ضغطة تشغيل عنصر: ضغطتان متتابعتان تفوز فيهما
@@ -500,6 +510,13 @@ class RecitationsController extends ChangeNotifier {
     radioQueueIndex = -1;
     catalogRepeat = CatalogRepeatMode.off;
     settings = const QuranAudioSettings();
+    _sleepTimer?.cancel();
+    _sleepTick?.cancel();
+    _sleepTimer = null;
+    _sleepTick = null;
+    _sleepDeadline = null;
+    sleepTimerMinutes = 0;
+    sleepMinutesLeft = 0;
     _downloadRevision = 0;
   }
 
@@ -843,11 +860,36 @@ class RecitationsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// مؤقت النوم: أي مدة موجبة تعمل فعليًا (الخيارات المعروضة
+  /// [sleepTimerOptions])، والصفر أو أقل إيقاف. المتبقي يتناقص
+  /// أثناء العدّ حتى لحظة الإيقاف.
   void setSleepTimer(int minutes) {
     _sleepTimer?.cancel();
-    sleepMinutesLeft = minutes;
+    _sleepTick?.cancel();
+    _sleepTimer = null;
+    _sleepTick = null;
+    _sleepDeadline = null;
+    sleepTimerMinutes = minutes > 0 ? minutes : 0;
+    sleepMinutesLeft = sleepTimerMinutes;
     if (minutes > 0) {
+      _sleepDeadline = DateTime.now().add(Duration(minutes: minutes));
+      _sleepTick = Timer.periodic(const Duration(seconds: 20), (_) {
+        final deadline = _sleepDeadline;
+        if (deadline == null) return;
+        final left = deadline.difference(DateTime.now());
+        final shown = left.isNegative
+            ? 0
+            : (left.inSeconds / 60).ceil().clamp(1, minutes);
+        if (shown != sleepMinutesLeft) {
+          sleepMinutesLeft = shown;
+          notifyListeners();
+        }
+      });
       _sleepTimer = Timer(Duration(minutes: minutes), () async {
+        _sleepTick?.cancel();
+        _sleepTick = null;
+        _sleepDeadline = null;
+        sleepTimerMinutes = 0;
         sleepMinutesLeft = 0;
         // إبطال بدء أو وقفة آيات معلّقة فلا يرجع الصوت بعد المؤقّت.
         _gen++;
