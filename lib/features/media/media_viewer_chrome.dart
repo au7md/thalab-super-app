@@ -154,6 +154,25 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
               ],
             ),
           ),
+          // ترس إعدادات المشغل بجانب الثلاث شرط بنفس الحجم
+          // والمحاذاة (طلب أحمد بعد #104)، للفيديو الحالي فقط؛
+          // الصور بلا ترس لأن لا مشغل لها.
+          if (!isImage &&
+              _videoSettingsOpener != null &&
+              _videoSettingsAssetId == a.id) ...[
+            _circleBtn(
+              Icons.settings_rounded,
+              _busy
+                  ? null
+                  : () {
+                      _showChrome();
+                      _videoSettingsOpener!();
+                    },
+              label: l10n.commonSettings,
+              size: 48,
+            ),
+            const SizedBox(width: 10),
+          ],
           PopupMenuButton<String>(
             tooltip: l10n.galleryViewerMore,
             offset: const Offset(0, 52),
@@ -177,7 +196,7 @@ extension _MediaViewerChrome on _MediaViewerScreenState {
             ),
             // خيارات متصلة بلا عناوين تقسيم ولا فواصل: الكارت أقصر
             // وأوضح. «تحويل إلى PDF» و«عرض الشرائح» للصور فقط؛
-            // خيارات تشغيل الفيديو اختصارها داخل المشغل نفسه.
+            // خيارات تشغيل الفيديو من ترس الشريط العلوي بجانبها.
             itemBuilder: (_) => [
               _menuItem(
                 'copyAlbum',

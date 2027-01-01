@@ -78,6 +78,35 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
   bool _chromeVisible = true;
   Timer? _chromeTimer;
   bool _videoPlaying = false;
+
+  /// فاتح ورقة إعدادات الفيديو الحالي لترس الشريط العلوي:
+  /// تسجّله صفحة الفيديو النشطة وحدها وتسحبه عند مغادرتها،
+  /// فلا يفتح الترس خيارات فيديو غير المعروض.
+  VoidCallback? _videoSettingsOpener;
+  String? _videoSettingsAssetId;
+
+  void _registerVideoSettings(String assetId, VoidCallback? opener) {
+    // التسجيل يصل أثناء بناء/تفكيك الصفحات: يُرحَّل لما بعد
+    // الإطار حتى لا يقع setState وسط البناء، وحارس الرقم يمنع
+    // سحبًا متأخرًا من صفحة سابقة من مسح تسجيل الحالية.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      if (opener == null) {
+        if (_videoSettingsAssetId != assetId) return;
+        setState(() {
+          _videoSettingsOpener = null;
+          _videoSettingsAssetId = null;
+        });
+      } else if (_videoSettingsAssetId != assetId ||
+          _videoSettingsOpener == null) {
+        setState(() {
+          _videoSettingsOpener = opener;
+          _videoSettingsAssetId = assetId;
+        });
+      }
+    });
+  }
+
   bool _menuSuspendingVideo = false;
   bool _isScreenLocked = false;
 
@@ -312,6 +341,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
                   onZoomChanged: _onPageZoomChanged,
+                  onRegisterSettingsOpener: _registerVideoSettings,
                 );
               }
               return _ZoomablePhotoPage(

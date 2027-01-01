@@ -1,6 +1,8 @@
-// بند أحمد 2027-01-01 22:28: تحكم فيديو المعرض كمحاكاة v3 —
-// شريط واسع بزرّي ±10 أصغر على طرفيه، وتحت الشريط تدوير وسرعة
-// وترس إعدادات أيقونات فقط تعمل فعليًا، وتكبير بإصبعين وهو يعمل
+// بند أحمد 2027-01-01 22:28 ثم تعديله 2027-01-02 بعد تجريبي
+// #104: شريط واسع بزرّي ±10 أصغر بصريًا على طرفيه، وصف تنقل
+// واحد فيه السرعة يسارًا والتدوير يمينًا بجانب السابق/التالي،
+// وترس الإعدادات في الشريط العلوي بجانب الثلاث شرط، بلا صف
+// سفلي كبير. وتكبير بإصبعين وهو يعمل
 // كأنه صورة بلا كسر سحب الصفحات/الصوت ولا إظهار/إخفاء التحكم
 // بإيماءة الإصبعين. المنطق النقي يُختبر سلوكيًا، والتوصيل
 // بالواجهة بعقد مصدري (المشغل نفسه يحتاج ملفًا وجهازًا).
@@ -83,6 +85,7 @@ void main() {
       'lib/features/media/media_viewer_video_options_part.dart',
     );
     final screen = read('lib/features/media/media_viewer_screen.dart');
+    final chrome = read('lib/features/media/media_viewer_chrome.dart');
     final controls = page.substring(
       page.indexOf('Widget _buildVideoControls'),
       page.indexOf('@override\n  Widget build'),
@@ -96,28 +99,62 @@ void main() {
       expect(back, greaterThanOrEqualTo(0));
       expect(slider, greaterThan(back));
       expect(forward, greaterThan(slider));
-      // أصغر من المحاكاة (48/27) حتى يكبر الشريط: لمس 44 ودائرة 38.
-      expect('touchWidth: 44'.allMatches(controls).length, 2);
-      expect('visualSize: 38'.allMatches(controls).length, 2);
+      // أصغر بصريًا بطلب أحمد بعد #104 (دائرة 32 وأيقونة 20)
+      // حتى يكبر الشريط، ولمسهما 48 كاملة لا تنقص.
+      expect('touchWidth: 48'.allMatches(controls).length, 2);
+      expect('visualSize: 32'.allMatches(controls).length, 2);
       expect(controls, contains('trackHeight: 5'));
     });
 
-    test('تحت الشريط: تدوير وسرعة وترس أيقونات فقط بلا أسماء', () {
-      final rotate = controls.indexOf('Icons.screen_rotation_rounded');
+    test('صف التنقل: سرعة يسارًا وتدوير يمينًا بلا صف سفلي', () {
+      // الاتجاه LTR ثابت: أول الصف يسار الشاشة وآخره يمينها.
       final speed = controls.indexOf('formatPlaybackSpeed(_playbackSpeed)');
-      final gear = controls.indexOf('Icons.settings_rounded');
-      expect(rotate, greaterThanOrEqualTo(0));
-      expect(speed, greaterThan(rotate));
-      expect(gear, greaterThan(speed));
+      final previous = controls.indexOf('Icons.skip_previous_rounded');
+      final next = controls.indexOf('Icons.skip_next_rounded');
+      final rotate = controls.indexOf('Icons.screen_rotation_rounded');
+      expect(speed, greaterThanOrEqualTo(0));
+      expect(previous, greaterThan(speed));
+      expect(next, greaterThan(previous));
+      expect(rotate, greaterThan(next));
+      // الصف السفلي الكبير والترس غادرا التحكم نهائيًا.
+      expect(controls, isNot(contains('Icons.settings_rounded')));
+      expect(controls, isNot(contains('commonSettings')));
+      expect(controls, isNot(contains('MainAxisAlignment.spaceBetween')));
       // النص الوحيد في التحكم كله هو قيمة السرعة نفسها (1x).
       expect('child: Text('.allMatches(controls).length, 1);
-      // أهداف لمس الصف السفلي 48 كاملة (الافتراضي في الدائرة).
+      // أهداف لمس 48 كاملة رغم صغر الدوائر البصرية.
       expect(page, contains('double touchWidth = 48'));
       expect(page, contains('height: 48'));
+      expect('visualSize: 44'.allMatches(controls).length, 2);
       // كلها تعمل فعليًا لا زخرفة.
       expect(controls, contains('onPressed: _toggleOrientation'));
       expect(controls, contains('onPressed: _showSpeedSheet'));
-      expect(controls, contains('onPressed: _showPlayerOptions'));
+    });
+
+    test('ترس الإعدادات أعلى بجانب الثلاث شرط للفيديو الحالي', () {
+      final topBar = chrome.substring(
+        chrome.indexOf('Widget _topBar'),
+        chrome.indexOf('Widget _bottomBar'),
+      );
+      final gear = topBar.indexOf('Icons.settings_rounded');
+      final more = topBar.indexOf('Icons.more_vert_rounded');
+      expect(gear, greaterThanOrEqualTo(0));
+      expect(more, greaterThan(gear));
+      // نفس حجم دائرة الثلاث شرط (48) ومحاذاتها، وللفيديو فقط
+      // وبفاتح مسجل من صفحته النشطة لا من فيديو مجاور.
+      expect(topBar, contains('size: 48'));
+      expect(topBar, contains('!isImage'));
+      expect(topBar, contains('_videoSettingsAssetId == a.id'));
+      expect(topBar, contains('_videoSettingsOpener!()'));
+      expect(
+        screen,
+        contains('onRegisterSettingsOpener: _registerVideoSettings'),
+      );
+      expect(
+        page,
+        contains('widget.onRegisterSettingsOpener(widget.asset.id, null)'),
+      );
+      expect(page, contains('_openSettingsFromTopBar'));
     });
 
     test('ورقة السرعة تطبّق وتحفظ بلا إيقاف الفيديو', () {
