@@ -9643,6 +9643,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recitationsDeleteDownload => 'Delete download';
 
   @override
+  String get recitationsDownloadFailed =>
+      'Download change failed. Please try again.';
+
+  @override
+  String get recitationsImageMode => 'Image mode';
+
+  @override
+  String get recitationsTextMode => 'Text mode';
+
+  @override
+  String get recitationsFontSize => 'Font size';
+
+  @override
+  String get recitationsAutoScroll => 'Auto-scroll with recitation';
+
+  @override
   String recitationsPageJuz(String page, String juz) {
     return 'Page $page · Juz $juz';
   }

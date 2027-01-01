@@ -416,6 +416,10 @@ class RecitationsController extends ChangeNotifier {
   bool get hasCurrent => current != null || radioCurrent != null;
   int _downloadRevision = 0;
   int get downloadRevision => _downloadRevision;
+  int _activeDownloads = 0;
+  Completer<void>? _downloadsIdle;
+  bool _cacheMutationPending = false;
+  Completer<void>? _cacheMutationDone;
 
   Future<void> ensureLoaded() {
     if (_loaded) return Future.value();
@@ -820,9 +824,12 @@ class RecitationsController extends ChangeNotifier {
     if (fullSurah != null) {
       // اختيار صريح من الواجهة: «السورة كاملة» ملف واحد
       // متصل، و«آية بآية» قائمة متتابعة بلا فجوات.
+      final isMajlis = kMajlisSessions.any(
+        (session) => session.edition == item.edition,
+      );
       settings = settings.copyWith(
         ayahMode: !fullSurah,
-        reciterEdition: item.edition,
+        reciterEdition: isMajlis ? settings.reciterEdition : item.edition,
       );
       await settings.save();
       if (intent != _playIntent) return;
@@ -874,6 +881,7 @@ class RecitationsController extends ChangeNotifier {
       if (gen != _gen) return;
       _currentSourceReady = true;
       await _recordCatalogHistory(item.id);
+      if (gen != _gen) return;
       await player.play();
     } catch (e) {
       if (gen == _gen) {
@@ -1046,9 +1054,12 @@ class RecitationsController extends ChangeNotifier {
     await ensureLoaded();
     final r = resume;
     if (r == null) return;
+    final isMajlis = kMajlisSessions.any(
+      (session) => session.edition == r.item.edition,
+    );
     settings = settings.copyWith(
       ayahMode: r.ayahMode,
-      reciterEdition: r.item.edition,
+      reciterEdition: isMajlis ? settings.reciterEdition : r.item.edition,
     );
     await playItem(
       r.item,
@@ -1715,7 +1726,7 @@ class RecitationsController extends ChangeNotifier {
         unawaited(_checkAdhan());
       case RecitationInterruptionDecision.resume:
         _resumeAfterInterruption = false;
-        if (current == null || _hub.mediaOwner != 'recitations') {
+        if (!hasCurrent || _hub.mediaOwner != 'recitations') {
           notifyListeners();
           return;
         }
@@ -1813,7 +1824,7 @@ class RecitationsController extends ChangeNotifier {
         // يبقى معلّقًا حتى ينتهي الانقطاع فيسلّم للمسح.
         if (_resumeAfterInterruption) return;
         _pausedForAdhan = false;
-        if (current != null && _hub.mediaOwner == 'recitations') {
+        if (hasCurrent && _hub.mediaOwner == 'recitations') {
           // AUD-07: استئناف الأذان مطالبة؛ إزاحة أثناء
           // الانتظار كانت ستلغي المعلّق أصلًا فلا نصل هنا،
           // وإزاحة أثناء المطالبة تمنع التشغيل فوق الأحدث.
@@ -1886,44 +1897,89 @@ class RecitationsController extends ChangeNotifier {
     RecitationItem item, {
     void Function(double fraction)? onProgress,
   }) async {
-    if (item.reciter.hasFullSurahFile) {
-      await QuranAudioStore.downloadSurah(
-        item.surah,
-        edition: item.edition,
-        onProgress: (received, total) =>
-            onProgress?.call(total > 0 ? received / total : 0),
-      );
-    } else {
-      final total = quran.getVerseCount(item.surah);
-      final cached = await QuranAudioStore.cachedAyahsOfSurah(
-        item.surah,
-        edition: item.edition,
-      );
-      var done = cached.length;
-      onProgress?.call(total == 0 ? 1 : done / total);
-      for (var verse = 1; verse <= total; verse++) {
-        final global = quranGlobalAyahNumber(item.surah, verse);
-        if (cached.contains(global)) continue;
-        await QuranAudioStore.downloadAyah(global, edition: item.edition);
-        done++;
-        onProgress?.call(done / total);
+    while (_cacheMutationPending) {
+      await _cacheMutationDone!.future;
+    }
+    _activeDownloads++;
+    try {
+      if (item.reciter.hasFullSurahFile) {
+        await QuranAudioStore.downloadSurah(
+          item.surah,
+          edition: item.edition,
+          onProgress: (received, total) =>
+              onProgress?.call(total > 0 ? received / total : 0),
+        );
+      } else {
+        final total = quran.getVerseCount(item.surah);
+        final cached = await QuranAudioStore.cachedAyahsOfSurah(
+          item.surah,
+          edition: item.edition,
+        );
+        var done = cached.length;
+        onProgress?.call(total == 0 ? 1 : done / total);
+        for (var verse = 1; verse <= total; verse++) {
+          final global = quranGlobalAyahNumber(item.surah, verse);
+          if (cached.contains(global)) continue;
+          await QuranAudioStore.downloadAyah(global, edition: item.edition);
+          done++;
+          onProgress?.call(done / total);
+        }
+      }
+      _downloadRevision++;
+      notifyListeners();
+    } finally {
+      _activeDownloads--;
+      if (_activeDownloads == 0) {
+        final idle = _downloadsIdle;
+        _downloadsIdle = null;
+        if (idle != null && !idle.isCompleted) idle.complete();
       }
     }
-    _downloadRevision++;
-    notifyListeners();
   }
 
   Future<void> deleteDownload(RecitationItem item) async {
-    await QuranAudioStore.deleteSurah(item.surah, edition: item.edition);
-    await QuranAudioStore.deleteAyahsOfSurah(item.surah, edition: item.edition);
-    _downloadRevision++;
-    notifyListeners();
+    await _beginCacheMutation();
+    try {
+      await QuranAudioStore.deleteSurah(item.surah, edition: item.edition);
+      await QuranAudioStore.deleteAyahsOfSurah(
+        item.surah,
+        edition: item.edition,
+      );
+      _downloadRevision++;
+      notifyListeners();
+    } finally {
+      _endCacheMutation();
+    }
   }
 
   Future<void> deleteAllDownloads() async {
-    await QuranAudioStore.deleteAll();
-    _downloadRevision++;
-    notifyListeners();
+    await _beginCacheMutation();
+    try {
+      await QuranAudioStore.deleteAll();
+      _downloadRevision++;
+      notifyListeners();
+    } finally {
+      _endCacheMutation();
+    }
+  }
+
+  Future<void> _beginCacheMutation() async {
+    while (_cacheMutationPending) {
+      await _cacheMutationDone!.future;
+    }
+    _cacheMutationPending = true;
+    _cacheMutationDone = Completer<void>();
+    if (_activeDownloads > 0) {
+      _downloadsIdle = Completer<void>();
+      await _downloadsIdle!.future;
+    }
+  }
+
+  void _endCacheMutation() {
+    _cacheMutationPending = false;
+    final done = _cacheMutationDone;
+    _cacheMutationDone = null;
+    if (done != null && !done.isCompleted) done.complete();
   }
 
   Future<List<RecitationItem>> downloadedItems() async {

@@ -115,7 +115,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('continue card is shown only when a saved position exists', (
+  testWidgets('resume card is shown when a saved position exists', (
     tester,
   ) async {
     SharedPreferences.setMockInitialValues({
@@ -131,6 +131,37 @@ void main() {
     );
     expect(find.textContaining(quran.getSurahNameArabic(18)), findsWidgets);
     expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('continue strips are absent without resume or catalog history', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = RecitationsController.instance;
+    c.debugResetForTest();
+    await c.ensureLoaded();
+    await renderScreen(tester, const RecitationsScreen());
+    expect(find.byKey(const Key('recitations_continue_resume')), findsNothing);
+    expect(find.byKey(const Key('recitations_continue_catalog')), findsNothing);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('catalog history shows its own continue strip without resume', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({
+      'recitations_catalog_history': ['radio-athkar-sabah'],
+    });
+    final c = RecitationsController.instance;
+    c.debugResetForTest();
+    await c.ensureLoaded();
+    await renderScreen(tester, const RecitationsScreen());
+    expect(find.byKey(const Key('recitations_continue_resume')), findsNothing);
+    expect(
+      find.byKey(const Key('recitations_continue_catalog')),
+      findsOneWidget,
+    );
     await unmountScreen(tester);
   });
 
@@ -152,6 +183,31 @@ void main() {
       find.textContaining(quran.getVerse(18, 1, verseEndSymbol: false)),
       findsOneWidget,
     );
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('majlis player favorites use the catalog favorite identity', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = RecitationsController.instance;
+    c.debugResetForTest();
+    await c.ensureLoaded();
+    final item = kMajlisCatalog.first;
+    c.current = RecitationItem(item.edition!, item.surah!);
+    c.currentVerse = 1;
+    await renderScreen(tester, const RecitationsPlayerScreen());
+
+    final favoriteButton = find.byKey(
+      const Key('recitations_player_favorite_toggle'),
+    );
+    await tester.ensureVisible(favoriteButton);
+    await tester.tap(favoriteButton);
+    await tester.pumpAndSettle();
+
+    expect(c.catalogFavorites, contains(item.id));
+    expect(c.favItems, isEmpty);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

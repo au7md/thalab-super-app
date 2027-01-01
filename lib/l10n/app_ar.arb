@@ -6101,6 +6101,11 @@
   "recitationsEmptyFavorites": "لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة",
   "recitationsEmptyDownloaded": "لا تنزيلات بعد",
   "recitationsDeleteDownload": "حذف التنزيل",
+  "recitationsDownloadFailed": "تعذّر تغيير التنزيل. حاول مرة أخرى.",
+  "recitationsImageMode": "وضع الصورة",
+  "recitationsTextMode": "وضع النص",
+  "recitationsFontSize": "حجم الخط",
+  "recitationsAutoScroll": "تمرير تلقائي مع التلاوة",
   "recitationsPageJuz": "صفحة {page} · جزء {juz}",
   "@recitationsPageJuz": {
     "placeholders": {

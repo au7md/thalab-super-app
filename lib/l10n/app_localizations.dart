@@ -16571,6 +16571,36 @@ abstract class AppLocalizations {
   /// **'حذف التنزيل'**
   String get recitationsDeleteDownload;
 
+  /// No description provided for @recitationsDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تغيير التنزيل. حاول مرة أخرى.'**
+  String get recitationsDownloadFailed;
+
+  /// No description provided for @recitationsImageMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الصورة'**
+  String get recitationsImageMode;
+
+  /// No description provided for @recitationsTextMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع النص'**
+  String get recitationsTextMode;
+
+  /// No description provided for @recitationsFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get recitationsFontSize;
+
+  /// No description provided for @recitationsAutoScroll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمرير تلقائي مع التلاوة'**
+  String get recitationsAutoScroll;
+
   /// No description provided for @recitationsPageJuz.
   ///
   /// In ar, this message translates to:

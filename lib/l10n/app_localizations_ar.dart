@@ -9569,6 +9569,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get recitationsDeleteDownload => 'حذف التنزيل';
 
   @override
+  String get recitationsDownloadFailed => 'تعذّر تغيير التنزيل. حاول مرة أخرى.';
+
+  @override
+  String get recitationsImageMode => 'وضع الصورة';
+
+  @override
+  String get recitationsTextMode => 'وضع النص';
+
+  @override
+  String get recitationsFontSize => 'حجم الخط';
+
+  @override
+  String get recitationsAutoScroll => 'تمرير تلقائي مع التلاوة';
+
+  @override
   String recitationsPageJuz(String page, String juz) {
     return 'صفحة $page · جزء $juz';
   }

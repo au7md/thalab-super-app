@@ -1850,7 +1850,9 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
         actions: [
           IconButton(
             key: const Key('recitations_player_mode_toggle'),
-            tooltip: _textMode ? 'وضع الصورة' : 'وضع النص',
+            tooltip: _textMode
+                ? l10n.recitationsImageMode
+                : l10n.recitationsTextMode,
             onPressed: () => setState(() => _textMode = !_textMode),
             icon: Icon(
               _textMode ? Icons.image_outlined : Icons.text_fields_rounded,
@@ -1894,7 +1896,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                   child: Column(
                     children: [
                       ListTile(
-                        title: const Text('حجم الخط'),
+                        title: Text(l10n.recitationsFontSize),
                         subtitle: Slider(
                           min: 20,
                           max: 42,
@@ -1906,7 +1908,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                         trailing: Text('${_fontSize.round()}'),
                       ),
                       SwitchListTile(
-                        title: const Text('تمرير تلقائي مع التلاوة'),
+                        title: Text(l10n.recitationsAutoScroll),
                         value: _autoScroll,
                         onChanged: (value) =>
                             setState(() => _autoScroll = value),
@@ -2464,6 +2466,10 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
     required GlobalKey verseKey,
   }) {
     final verseText = quran.getVerse(item.surah, verse, verseEndSymbol: false);
+    final catalogItem = majlisItemFor(item.edition, item.surah);
+    final isFavorite = catalogItem == null
+        ? c.favItems.contains(item.key)
+        : c.catalogFavorites.contains(catalogItem.id);
     if (textMode && autoScroll) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         final target = verseKey.currentContext;
@@ -2671,13 +2677,14 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               IconButton(
+                key: const Key('recitations_player_favorite_toggle'),
                 tooltip: l10n.recitationsFavorites,
-                color: c.favItems.contains(item.key)
-                    ? ThalabPalette.orange
-                    : Colors.white,
-                onPressed: () => c.toggleFavItem(item),
+                color: isFavorite ? ThalabPalette.orange : Colors.white,
+                onPressed: () => catalogItem == null
+                    ? c.toggleFavItem(item)
+                    : c.toggleCatalogFavorite(catalogItem.id),
                 icon: Icon(
-                  c.favItems.contains(item.key)
+                  isFavorite
                       ? Icons.favorite_rounded
                       : Icons.favorite_border_rounded,
                 ),
@@ -2780,6 +2787,7 @@ class _RecitationDownloadButton extends StatefulWidget {
 
 class _RecitationDownloadButtonState extends State<_RecitationDownloadButton> {
   late Future<bool> _downloadFuture;
+  bool _pending = false;
 
   @override
   void initState() {
@@ -2796,15 +2804,31 @@ class _RecitationDownloadButtonState extends State<_RecitationDownloadButton> {
   }
 
   Future<void> _toggleDownload(bool downloaded) async {
-    if (downloaded) {
-      await widget.controller.deleteDownload(widget.item);
-    } else {
-      await widget.controller.download(widget.item);
-    }
-    if (mounted) {
-      setState(() {
-        _downloadFuture = widget.controller.isDownloaded(widget.item);
-      });
+    if (_pending) return;
+    setState(() => _pending = true);
+    try {
+      if (downloaded) {
+        await widget.controller.deleteDownload(widget.item);
+      } else {
+        await widget.controller.download(widget.item);
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(widget.l10n.recitationsDownloadFailed)),
+        );
+      }
+    } finally {
+      if (mounted) {
+        final refreshed = widget.controller.isDownloaded(widget.item);
+        setState(() {
+          _downloadFuture = refreshed;
+        });
+        try {
+          await refreshed;
+        } catch (_) {}
+        if (mounted) setState(() => _pending = false);
+      }
     }
   }
 
@@ -2816,7 +2840,9 @@ class _RecitationDownloadButtonState extends State<_RecitationDownloadButton> {
           ? widget.l10n.recitationsDeleteDownload
           : widget.l10n.recitationsDownload,
       color: Colors.white,
-      onPressed: () => _toggleDownload(snapshot.data == true),
+      onPressed: _pending || !snapshot.hasData
+          ? null
+          : () => _toggleDownload(snapshot.data == true),
       icon: Icon(
         snapshot.data == true
             ? Icons.download_done_rounded
