@@ -5054,6 +5054,11 @@
   "recitationsEmptyFavorites": "No favorites yet — tap the heart on a reciter or recitation",
   "recitationsEmptyDownloaded": "No downloads yet",
   "recitationsDeleteDownload": "Delete download",
+  "recitationsDownloadFailed": "Download change failed. Please try again.",
+  "recitationsImageMode": "Image mode",
+  "recitationsTextMode": "Text mode",
+  "recitationsFontSize": "Font size",
+  "recitationsAutoScroll": "Auto-scroll with recitation",
   "recitationsPageJuz": "Page {page} · Juz {juz}",
   "@recitationsPageJuz": {
     "placeholders": {

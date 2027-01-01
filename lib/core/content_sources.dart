@@ -42,6 +42,11 @@ const String kQuranAudioSourceUrl = 'https://alquran.cloud/api';
 const String kQuranAudioTermsUrl = 'https://alquran.cloud/terms-and-conditions';
 const String kMp3QuranSourceUrl = 'https://www.mp3quran.net/';
 const String kMp3QuranRightsUrl = 'https://www.mp3quran.net/ar/privacy';
+const String kMp3QuranRecitersApiUrl =
+    'https://www.mp3quran.net/api/v3/reciters?language=ar';
+const String kMp3QuranRadiosApiUrl =
+    'https://www.mp3quran.net/api/v3/radios?language=ar';
+const String kQuranGoRadioSourceUrl = 'https://qurango.net/radio';
 
 /// استضافة صور صفحات المصحف: تُنزَّل عند الطلب من GitHub Pages
 /// وتُحفظ على الجهاز. لازم يطابق kMushafPagesBaseUrl في
