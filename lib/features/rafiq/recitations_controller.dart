@@ -416,6 +416,7 @@ class RecitationsController extends ChangeNotifier {
   bool get hasCurrent => current != null || radioCurrent != null;
   int _downloadRevision = 0;
   int get downloadRevision => _downloadRevision;
+  final Map<String, Future<void>> _downloadsInFlight = <String, Future<void>>{};
   int _activeDownloads = 0;
   Completer<void>? _downloadsIdle;
   bool _cacheMutationPending = false;
@@ -850,11 +851,12 @@ class RecitationsController extends ChangeNotifier {
     AudioCatalogItem item, {
     List<AudioCatalogItem>? inQueue,
   }) async {
-    await ensureLoaded();
     if (!item.live || !item.streamUrl.startsWith('https://')) return;
-    final gen = ++_gen;
-    _playIntent++;
+    final intent = ++_playIntent;
     _hub.announcePlayback('recitations');
+    await ensureLoaded();
+    if (intent != _playIntent) return;
+    final gen = ++_gen;
     current = null;
     radioCurrent = item;
     queue = <RecitationItem>[];
@@ -881,7 +883,7 @@ class RecitationsController extends ChangeNotifier {
       if (gen != _gen) return;
       _currentSourceReady = true;
       await _recordCatalogHistory(item.id);
-      if (gen != _gen) return;
+      if (gen != _gen || intent != _playIntent) return;
       await player.play();
     } catch (e) {
       if (gen == _gen) {
@@ -1894,6 +1896,28 @@ class RecitationsController extends ChangeNotifier {
   }
 
   Future<void> download(
+    RecitationItem item, {
+    void Function(double fraction)? onProgress,
+  }) {
+    final existing = _downloadsInFlight[item.key];
+    if (existing != null) return existing;
+
+    final completer = Completer<void>();
+    _downloadsInFlight[item.key] = completer.future;
+    _downloadItem(item, onProgress: onProgress).then(
+      (_) {
+        _downloadsInFlight.remove(item.key);
+        completer.complete();
+      },
+      onError: (Object error, StackTrace stackTrace) {
+        _downloadsInFlight.remove(item.key);
+        completer.completeError(error, stackTrace);
+      },
+    );
+    return completer.future;
+  }
+
+  Future<void> _downloadItem(
     RecitationItem item, {
     void Function(double fraction)? onProgress,
   }) async {
