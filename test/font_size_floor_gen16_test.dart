@@ -11,7 +11,7 @@
 // - gallery_grid: مدة فيديو فوق مصغّرة (تراكب على وسائط).
 // «المفضلة» كانت 8.5 داخل مربع 47px؛ بقرار أحمد وُسّع
 // الصندوق إلى 62 ورُفعت إلى 11 فخرجت من قائمة السماح.
-// - adhkar_hub 10.5 ×3: نسبة % فوق مشهد، شارة «جديد»، عدّاد
+// - adhkar_hub 10.5 ×2: نسبة % فوق مشهد وعدّاد
 //   أذكار — شارات/عدّادات لا نص يُقرأ.
 // - notifications_hub_prayers 9.5: شارة «التالي».
 // - qibla 10: علامة الكعبة على رسم البوصلة.
@@ -25,7 +25,7 @@ import 'package:thalab_app/core/design/thalab_design.dart';
 /// المواضع المسموحة أقل من 11: مسار -> الأحجام المتوقعة مرتبة.
 const _allowedUnder11 = <String, List<double>>{
   'lib/features/media/gallery_grid.dart': [10],
-  'lib/features/rafiq/adhkar_hub_screen.dart': [10.5, 10.5, 10.5],
+  'lib/features/rafiq/adhkar_hub_screen.dart': [10.5, 10.5],
   'lib/features/rafiq/notifications_hub_prayers.dart': [9.5],
   'lib/features/rafiq/qibla_screen.dart': [10],
   'lib/features/rafiq/quran_screen.dart': [10.5],
