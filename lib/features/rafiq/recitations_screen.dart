@@ -2812,7 +2812,8 @@ class _RecitationDownloadButtonState extends State<_RecitationDownloadButton> {
       } else {
         await widget.controller.download(widget.item);
       }
-    } catch (_) {
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'recitations:download-action');
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text(widget.l10n.recitationsDownloadFailed)),
@@ -2826,7 +2827,9 @@ class _RecitationDownloadButtonState extends State<_RecitationDownloadButton> {
         });
         try {
           await refreshed;
-        } catch (_) {}
+        } catch (e) {
+          ErrorLog.recordSwallowed(e, where: 'recitations:download-state');
+        }
         if (mounted) setState(() => _pending = false);
       }
     }
