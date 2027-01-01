@@ -84,260 +84,6 @@ ThemeData _mushafReaderThemeData(BuildContext context, bool isNight) {
   );
 }
 
-/// تلاوة واحدة قابلة للاختيار من المصحف نفسه: إصدارها
-/// المحفوظ، واسمها المعروض، وسورها المتاحة فعلًا، وقاعدة
-/// ملفات سورتها الكاملة إن كانت جلسة كتالوج (مجوّد/نادر/
-/// مرتل المنشاوي) لا مرتل التسعة.
-class MushafRecitationOption {
-  final String edition;
-  final String labelAr;
-  final String labelEn;
-
-  /// السور المتاحة في هذه التلاوة؛ null يعني المصحف كله.
-  final List<int>? surahs;
-
-  /// قاعدة ملف السورة الكاملة الموثقة في كتالوج التلاوات
-  /// لجلسات المجالس، وnull لمرتل التسعة (رابط آية مباشر).
-  final String? surahBaseUrl;
-
-  const MushafRecitationOption({
-    required this.edition,
-    required this.labelAr,
-    required this.labelEn,
-    this.surahs,
-    this.surahBaseUrl,
-  });
-
-  bool get isMajlisSession => surahBaseUrl != null;
-
-  bool coversSurah(int surah) => surahs == null || surahs!.contains(surah);
-
-  /// كود التلاوة الرسمي عند mp3quran من قاعدة ملفات
-  /// الجلسة (…/audio/الاسم/rN/ ← الاسم/rN) لخدمة
-  /// توقيتات الآيات، كما في كتالوج التلاوات نفسه.
-  String? get timingsCode {
-    final base = surahBaseUrl;
-    if (base == null) return null;
-    final match = RegExp(r'/audio/([^/]+)/(r\d+)/$').firstMatch(base);
-    if (match == null) return null;
-    return '${match.group(1)}/${match.group(2)}';
-  }
-
-  String surahUrl(int surah) =>
-      '$surahBaseUrl${surah.toString().padLeft(3, '0')}.mp3';
-}
-
-/// شيخ واحد بكل تلاواته كما في قسم التلاوات: صورة دائرية
-/// موثقة إن وُجدت، وإلا بديل حرفي، وتلاواته للاختيار.
-class MushafSheikhOption {
-  final String nameAr;
-  final String nameEn;
-  final String? photoAsset;
-  final List<MushafRecitationOption> recitations;
-
-  const MushafSheikhOption({
-    required this.nameAr,
-    required this.nameEn,
-    required this.photoAsset,
-    required this.recitations,
-  });
-}
-
-/// جلسات كتالوج التلاوات العشر (recitations_catalog.dart)
-/// بنفس الإصدارات والقواعد والتغطية، مكررة هنا لأن ملف
-/// القارئ جزء من مكتبة quran_screen التي لا تستورد
-/// الكتالوج، واختبار التكافؤ يمنع انحراف النسختين.
-const List<
-  ({
-    String edition,
-    String nameAr,
-    String nameEn,
-    String styleAr,
-    String labelEn,
-    String baseUrl,
-    List<int>? surahs,
-  })
->
-_mushafMajlisSessions = [
-  (
-    edition: 'mp3quran.majlis.minshawi-murattal',
-    nameAr: 'محمد صديق المنشاوي',
-    nameEn: 'Mohamed Siddiq Al-Minshawi',
-    styleAr: 'المصحف المرتل كاملًا',
-    labelEn: 'Complete murattal mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.minshawi-mujawwad',
-    nameAr: 'محمد صديق المنشاوي',
-    nameEn: 'Mohamed Siddiq Al-Minshawi',
-    styleAr: 'المصحف المجوّد',
-    labelEn: 'Mujawwad mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.minshawi-1387',
-    nameAr: 'محمد صديق المنشاوي',
-    nameEn: 'Mohamed Siddiq Al-Minshawi',
-    styleAr: 'تسجيل عام 1387هـ/1967م',
-    labelEn: '1387 AH recording',
-    baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.husary-mujawwad',
-    nameAr: 'محمود خليل الحصري',
-    nameEn: 'Mahmoud Khalil Al-Husary',
-    styleAr: 'المصحف المجوّد',
-    labelEn: 'Mujawwad mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-husary/r2/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.abdulbasit-mujawwad',
-    nameAr: 'عبد الباسط عبد الصمد',
-    nameEn: 'Abdul Basit Abdul Samad',
-    styleAr: 'المصحف المجوّد',
-    labelEn: 'Mujawwad mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.mustafa-ismail-mujawwad',
-    nameAr: 'مصطفى إسماعيل',
-    nameEn: 'Mustafa Ismail',
-    styleAr: 'المصحف المجوّد',
-    labelEn: 'Mujawwad mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/mustafa-ismail/r2/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.banna-mujawwad',
-    nameAr: 'محمود علي البنا',
-    nameEn: 'Mahmoud Ali Al-Banna',
-    styleAr: 'المصحف المجوّد',
-    labelEn: 'Mujawwad mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/mahmoud-banna/r2/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.tablawi-mujawwad',
-    nameAr: 'محمد محمود الطبلاوي',
-    nameEn: 'Mohamed Mahmoud Al-Tablawi',
-    styleAr: 'المصحف المجوّد',
-    labelEn: 'Mujawwad mushaf',
-    baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/',
-    surahs: null,
-  ),
-  (
-    edition: 'mp3quran.majlis.refaat-mujawwad',
-    nameAr: 'محمد رفعت',
-    nameEn: 'Mohamed Refaat',
-    styleAr: 'تلاوات مجوّدة · 30 سورة',
-    labelEn: 'Mujawwad recitations · 30 surahs',
-    baseUrl: 'https://cdn.mp3quran.net/audio/muhammad-refaat/r1/',
-    surahs: [
-      1, 10, 11, 12, 17, 18, 19, 20, 48, 54, 55, 56, 69, 72, 73, //
-      75, 76, 77, 78, 79, 81, 82, 83, 85, 86, 87, 88, 89, 96, 98, 100,
-    ],
-  ),
-  (
-    edition: 'mp3quran.majlis.sayyad-mujawwad',
-    nameAr: 'شعبان الصياد',
-    nameEn: 'Shaban Al-Sayyad',
-    styleAr: 'تلاوات مجوّدة · 65 سورة',
-    labelEn: 'Mujawwad recitations · 65 surahs',
-    baseUrl: 'https://cdn.mp3quran.net/audio/shaban-sayyad/r1/',
-    surahs: [
-      1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, //
-      18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32,
-      33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47,
-      48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62,
-      63, 64, 65,
-    ],
-  ),
-];
-
-MushafRecitationOption _mushafSessionOption(
-  ({
-    String edition,
-    String nameAr,
-    String nameEn,
-    String styleAr,
-    String labelEn,
-    String baseUrl,
-    List<int>? surahs,
-  })
-  session,
-) => MushafRecitationOption(
-  edition: session.edition,
-  labelAr: session.styleAr,
-  labelEn: session.labelEn,
-  surahs: session.surahs,
-  surahBaseUrl: session.baseUrl,
-);
-
-/// كل شيوخ قسم التلاوات للاختيار من المصحف: مرتل التسعة
-/// أولًا بتلاواتهم المكررة من الكتالوج، ثم شيوخ المجالس
-/// وحدهم — ١٥ شيخًا و١٩ تلاوة، بنفس ترتيب القسم نفسه.
-List<MushafSheikhOption> get kMushafSheikhOptions {
-  final out = <MushafSheikhOption>[];
-  for (final reciter in kQuranReciters) {
-    out.add(
-      MushafSheikhOption(
-        nameAr: reciter.nameAr,
-        nameEn: reciter.nameEn,
-        photoAsset: reciter.photoAsset,
-        recitations: [
-          MushafRecitationOption(
-            edition: reciter.edition,
-            labelAr: 'المصحف المرتل كاملًا',
-            labelEn: 'Complete murattal mushaf',
-          ),
-          for (final session in _mushafMajlisSessions.where(
-            (s) => s.nameAr == reciter.nameAr,
-          ))
-            _mushafSessionOption(session),
-        ],
-      ),
-    );
-  }
-  final seen = out.map((s) => s.nameAr).toSet();
-  for (final session in _mushafMajlisSessions) {
-    if (!seen.add(session.nameAr)) continue;
-    out.add(
-      MushafSheikhOption(
-        nameAr: session.nameAr,
-        nameEn: session.nameEn,
-        // لا صورة موثقة لشيوخ المجالس وحدهم في أصول
-        // التطبيق، فيُعرض البديل الحرفي كما في القسم.
-        photoAsset: null,
-        recitations: [
-          for (final s in _mushafMajlisSessions.where(
-            (s) => s.nameAr == session.nameAr,
-          ))
-            _mushafSessionOption(s),
-        ],
-      ),
-    );
-  }
-  return out;
-}
-
-/// تلاوة إصدار محفوظ وشيخها، أو null لإصدار غير معروف.
-(MushafSheikhOption, MushafRecitationOption)? mushafSheikhRecitationForEdition(
-  String edition,
-) {
-  for (final sheikh in kMushafSheikhOptions) {
-    for (final recitation in sheikh.recitations) {
-      if (recitation.edition == edition) return (sheikh, recitation);
-    }
-  }
-  return null;
-}
-
 class QuranPageReaderScreen extends StatefulWidget {
   final int initialPage;
   final bool isKhatmahMode;
@@ -1761,11 +1507,12 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
           ..showSnackBar(
             SnackBar(
               content: Text(
-                arabic
-                    ? 'تلاوة ${found!.$1.nameAr} لا تشمل سورة '
-                          '${quran.getSurahNameArabic(surah)}، اختر شيخًا آخر لهذه السورة'
-                    : "${found!.$1.nameEn}'s recitation does not include "
-                          'surah ${quran.getSurahName(surah)}; choose another sheikh for it',
+                AppLocalizations.of(context).mushafReciterNotCovering(
+                  arabic ? found!.$1.nameAr : found!.$1.nameEn,
+                  arabic
+                      ? quran.getSurahNameArabic(surah)
+                      : quran.getSurahName(surah),
+                ),
               ),
             ),
           );
@@ -2054,7 +1801,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
         .replaceAll('ى', 'ي')
         .replaceAll('ؤ', 'و')
         .replaceAll('ئ', 'ي')
-        .replaceAll('ـ', '')
+        .replaceAll('\u0640', '')
         .toLowerCase()
         .trim();
     final chosen = await showModalBottomSheet<String>(
@@ -2092,9 +1839,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                       children: [
                         Expanded(
                           child: Text(
-                            arabic
-                                ? 'اختر الشيخ والتلاوة'
-                                : 'Choose sheikh and recitation',
+                            AppLocalizations.of(context).mushafReciterChoose,
                             style: TextStyle(
                               color: _readerInk,
                               fontSize: 18,
@@ -2110,9 +1855,10 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                       ],
                     ),
                     Text(
-                      arabic
-                          ? '${sheikhs.length} شيخًا · $recitationCount تلاوة من قسم التلاوات'
-                          : '${sheikhs.length} sheikhs · $recitationCount recitations',
+                      AppLocalizations.of(context).mushafReciterCount(
+                        '${sheikhs.length}',
+                        '$recitationCount',
+                      ),
                       style: TextStyle(
                         color: _readerMuted,
                         fontSize: 12.5,
@@ -2125,9 +1871,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                       onChanged: (value) => setSheetState(() => query = value),
                       style: TextStyle(color: _readerInk),
                       decoration: InputDecoration(
-                        hintText: arabic
-                            ? 'ابحث عن شيخ أو تلاوة…'
-                            : 'Search a sheikh or recitation…',
+                        hintText: AppLocalizations.of(context)
+                            .mushafReciterSearch,
                         hintStyle: TextStyle(color: _readerMuted),
                         prefixIcon: Icon(
                           Icons.search_rounded,
@@ -2160,9 +1905,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                       child: visible.isEmpty
                           ? Center(
                               child: Text(
-                                arabic
-                                    ? 'لا يوجد شيخ بهذا الاسم'
-                                    : 'No sheikh with this name',
+                                AppLocalizations.of(context).mushafReciterNone,
                                 style: TextStyle(
                                   color: _readerMuted,
                                   fontWeight: FontWeight.w800,
@@ -2205,9 +1948,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                                           const SizedBox(width: 12),
                                           Expanded(
                                             child: Text(
-                                              arabic
-                                                  ? 'الشيخ $name'
-                                                  : 'Sheikh $name',
+                                              AppLocalizations.of(
+                                                context,
+                                              ).mushafReciterSheikhName(name),
                                               style: TextStyle(
                                                 color: _readerInk,
                                                 fontSize: 15.5,
@@ -2251,9 +1994,16 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                                           )) ...[
                                         const SizedBox(height: 8),
                                         Text(
-                                          arabic
-                                              ? 'التلاوة المعطّلة لا تشمل سورة ${quran.getSurahNameArabic(currentSurah)}'
-                                              : 'The disabled recitation does not include surah ${quran.getSurahName(currentSurah)}',
+                                          AppLocalizations.of(context)
+                                              .mushafReciterDisabledSurah(
+                                                arabic
+                                                    ? quran.getSurahNameArabic(
+                                                        currentSurah,
+                                                      )
+                                                    : quran.getSurahName(
+                                                        currentSurah,
+                                                      ),
+                                              ),
                                           style: TextStyle(
                                             color: _readerMuted,
                                             fontSize: 11.5,
@@ -2306,7 +2056,7 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
         border: Border.all(color: _accent.withValues(alpha: 0.45)),
       ),
       child: Text(
-        name.trim().isEmpty ? '؟' : name.trim().substring(0, 1),
+        name.trim().isEmpty ? '?' : name.trim().substring(0, 1),
         style: TextStyle(
           color: _accent,
           fontSize: 20,

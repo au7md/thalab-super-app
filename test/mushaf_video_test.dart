@@ -250,13 +250,24 @@ void main() {
     // حفظ ومشاركة — بلا مجموعات مطوية ولا مقاس عريض.
     expect(find.text('مربع ١:١'), findsOneWidget);
     expect(find.text('عريض ١٦:٩'), findsOneWidget);
+    // قسم العناصر أسفل التمرير: مرّر إليه كما يفعل المستخدم.
+    await tester.scrollUntilVisible(
+      find.byKey(const Key('mushaf_share_include_tafsir')),
+      300,
+      scrollable: find.descendant(
+        of: find.byKey(const Key('mushaf_share_controls')),
+        matching: find.byType(Scrollable),
+      ),
+    );
+    await _pump(tester, 4);
     expect(
       find.byKey(const Key('mushaf_share_include_tafsir')),
       findsOneWidget,
     );
     expect(find.text('إضافة تفسير الآية'), findsOneWidget);
     expect(find.text('حفظ كصورة'), findsOneWidget);
-    expect(find.byTooltip('إعادة ضبط التحرير'), findsOneWidget);
+    // إعادة الضبط زر نصي موسوم أعلى المحرر، لا أيقونة صامتة.
+    expect(find.text('إعادة ضبط التحرير'), findsOneWidget);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

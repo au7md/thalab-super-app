@@ -136,7 +136,7 @@ void main() {
 
     test('قوالب بأسماء ومقاسات ومحاذاة بعرض كامل بلا كسر', () {
       expect(share, contains('mushaf_share_template_'));
-      expect(share, contains('_templateNamesAr'));
+      expect(share, contains('mushafCardTemplateGoldenIvory'));
       expect(share, contains('mushaf_share_size_'));
       expect(share, contains("Key('mushaf_share_align')"));
       expect(share, contains('mushaf_share_align_'));
@@ -177,7 +177,7 @@ void main() {
         expect(share, contains(key), reason: key);
       }
       // سبب تعطّل التفسير ظاهر بدل مفتاح شكلي.
-      expect(share, contains('التفسير غير متاح لهذه الآية الآن'));
+      expect(share, contains('mushafCardTafsirUnavailable'));
     });
   });
 

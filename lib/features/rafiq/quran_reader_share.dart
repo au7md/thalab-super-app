@@ -224,21 +224,13 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
 
   /// أسماء القوالب الستة كما تظهر للمستخدم، فلا دوائر
   /// ملوّنة بلا كلام يعرف به ما يختاره.
-  static const _templateNamesAr = [
-    'عاجي ذهبي',
-    'أخضر هادئ',
-    'ليلي بنفسجي',
-    'أبيض نقي',
-    'وردي هادئ',
-    'نعناعي',
-  ];
-  static const _templateNamesEn = [
-    'Golden ivory',
-    'Calm green',
-    'Violet night',
-    'Pure white',
-    'Calm rose',
-    'Mint',
+  static List<String> _templateNames(AppLocalizations l10n) => [
+    l10n.mushafCardTemplateGoldenIvory,
+    l10n.mushafCardTemplateCalmGreen,
+    l10n.mushafCardTemplateVioletNight,
+    l10n.mushafCardTemplatePureWhite,
+    l10n.mushafCardTemplateCalmRose,
+    l10n.mushafCardTemplateMint,
   ];
 
   /// لوحتا لون خط الآية ولون الزخرفة؛ الاختيار الأول
@@ -717,15 +709,15 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   /// شبكة القوالب الستة بأسمائها: كل قالب عيّنة ملوّنة
   /// باسمه تحتها وعلامة صح على المختار، فلا دوائر شكل
   /// فقط لا يعرف المستخدم ما تعنيه.
-  Widget _templateGrid(bool arabic) {
+  Widget _templateGrid(AppLocalizations l10n) {
     Widget tile(int i) {
       final selected = _template == i;
-      final name = arabic ? _templateNamesAr[i] : _templateNamesEn[i];
+      final name = _templateNames(l10n)[i];
       return Expanded(
         child: Semantics(
           button: true,
           selected: selected,
-          label: name,
+          label: '${l10n.mushafCardTemplate}: $name',
           child: InkWell(
             key: Key('mushaf_share_template_$i'),
             borderRadius: BorderRadius.circular(16),
@@ -832,7 +824,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
     required int choice,
     required List<Color> palette,
     required ValueChanged<int> onChanged,
-    required bool arabic,
   }) => Padding(
     padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
     child: Column(
@@ -854,7 +845,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
           children: [
             ChoiceChip(
               key: Key('${keyPrefix}_auto'),
-              label: Text(arabic ? 'تلقائي' : 'Auto'),
+              label: Text(AppLocalizations.of(context).mushafCardAuto),
               labelStyle: TextStyle(
                 color: _editorInk,
                 fontSize: 12.5,
@@ -1100,7 +1091,6 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
     // تنظيم ثابت: العنوان والكارت وشريط الإجراءات ظاهرون
     // دائمًا، وأدوات التخصيص وحدها تمرّ أسفل الكارت في
     // ثلاث مجموعات موسومة (القالب والمقاس/النص/العناصر) —
@@ -1160,11 +1150,9 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                   key: const Key('mushaf_share_controls'),
                   padding: const EdgeInsets.only(top: 2, bottom: 4),
                   children: [
-                    _groupTitle(
-                      arabic ? 'القالب والمقاس' : 'Template and size',
-                    ),
+                    _groupTitle(l10n.mushafCardTemplateSizeGroup),
                     _controlsCard([
-                      _templateGrid(arabic),
+                      _templateGrid(l10n),
                       Divider(
                         height: 1,
                         color: _editorMuted.withValues(alpha: 0.25),
@@ -1205,9 +1193,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                       ),
                       _sliderRow(
                         key: const Key('mushaf_share_radius_slider'),
-                        label: arabic
-                            ? 'استدارة زوايا الكارت'
-                            : 'Card corner radius',
+                        label: l10n.mushafCardCornerRadius,
                         valueText: '${_cornerRadius.round()}',
                         value: _cornerRadius,
                         min: 0,
@@ -1222,21 +1208,17 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                       ),
                       _colorRow(
                         keyPrefix: 'mushaf_share_ink',
-                        label: arabic ? 'لون خط الآية' : 'Verse text color',
+                        label: l10n.mushafCardVerseColor,
                         choice: _inkChoice,
                         palette: _inkPalette,
                         onChanged: (v) => setState(() => _inkChoice = v),
-                        arabic: arabic,
                       ),
                       _colorRow(
                         keyPrefix: 'mushaf_share_accent',
-                        label: arabic
-                            ? 'لون الإطار والزخرفة'
-                            : 'Frame and ornament color',
+                        label: l10n.mushafCardFrameColor,
                         choice: _accentChoice,
                         palette: _accentPalette,
                         onChanged: (v) => setState(() => _accentChoice = v),
-                        arabic: arabic,
                       ),
                       const SizedBox(height: 10),
                     ]),
@@ -1248,9 +1230,7 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                         // غير متاح لهذه الآية الآن: السبب ظاهر
                         // بدل مفتاح معطّل بلا تفسير يبدو شكليًا.
                         subtitle: _tafsirText == null
-                            ? (arabic
-                                  ? 'التفسير غير متاح لهذه الآية الآن'
-                                  : 'Tafsir is not available for this verse yet')
+                            ? l10n.mushafCardTafsirUnavailable
                             : l10n.mushafCardAddTafsirSub,
                         value: _includeTafsir && _tafsirText != null,
                         onChanged: _tafsirText == null
@@ -1268,16 +1248,12 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
                         onChanged: (v) => setState(() => _showRef = v),
                       ),
                       _switchRow(
-                        title: arabic
-                            ? 'عنوان السورة أعلى الكارت'
-                            : 'Surah title at the top',
+                        title: l10n.mushafCardShowSurahTitle,
                         value: _showSurahTitle,
                         onChanged: (v) => setState(() => _showSurahTitle = v),
                       ),
                       _switchRow(
-                        title: arabic
-                            ? 'إطار حول الكارت'
-                            : 'Frame around the card',
+                        title: l10n.mushafCardFrameAround,
                         value: _frame,
                         onChanged: (v) => setState(() => _frame = v),
                       ),

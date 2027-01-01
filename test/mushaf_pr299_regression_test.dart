@@ -194,10 +194,15 @@ void main() {
       expect(reader, contains('autoplay: _instantPlaying'));
     });
 
-    test('أيقونة حفظ الصفحة لها حالة ممتلئة عند الحفظ', () {
+    test('حفظ الصفحة من قاعدة القارئ وحالته ظاهرة بلا دائرة المزيد', () {
       final reader = libSource('lib/features/rafiq/quran_reader.dart');
+      // دائرة «حفظ الصفحة كعلامة» حُذفت من المزيد بأمر أحمد؛
+      // الحفظ نفسه باقٍ من نجمة القاعدة بحالة محفوظة ظاهرة.
+      expect(reader, contains("Key('mushaf_dock_bookmark')"));
       expect(reader, contains('_savedPageBookmarks.contains(_currentPage)'));
-      expect(reader, contains('Icons.bookmark_rounded'));
+      // تسمية الحفظ تظهر مرة واحدة فقط: نجمة القاعدة،
+      // لا دائرة ثانية في ورقة المزيد.
+      expect('mushafSavePageBookmark'.allMatches(reader).length, 1);
     });
 
     test('قالب/مقاس مشاركة محفوظان قديمان يُقصّان لاختيار ظاهر', () {

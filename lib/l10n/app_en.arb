@@ -1891,11 +1891,29 @@
     }
   },
   "mushafDownloadStagedHint": "Lightest first: download one juz or surah ({size} approx. per juz) and complete the rest later.",
-  "@mushafDownloadStagedHint": {"placeholders": {"size": {"type": "String"}}},
+  "@mushafDownloadStagedHint": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafDownloadCurrentJuz": "Download current juz ({size})",
-  "@mushafDownloadCurrentJuz": {"placeholders": {"size": {"type": "String"}}},
+  "@mushafDownloadCurrentJuz": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafDownloadFullOption": "Download the full mushaf ({size})",
-  "@mushafDownloadFullOption": {"placeholders": {"size": {"type": "String"}}},
+  "@mushafDownloadFullOption": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
   "mushafDownloadCancelled": "Download cancelled. What finished stays saved, and you can resume anytime.",
   "mushafDownloadNoSpace": "Not enough free space: what's missing needs about {size}. Free up space and try again.",
   "@mushafDownloadNoSpace": {
@@ -2580,7 +2598,13 @@
     }
   },
   "notifNameSuffix": ", {name}",
-  "@notifNameSuffix": {"placeholders": {"name": {"type": "String"}}},
+  "@notifNameSuffix": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
   "notifMuezzinDefaultName": "Default system alert",
   "notifMuezzinDefaultNote": "Standard notification tone",
   "notifHijriTasuaaAshura": "Tasuaa and Ashura",
@@ -3863,7 +3887,13 @@
   "adhkarContinueNow": "Continue now",
   "adhkarSectionsTitle": "Adhkar sections",
   "notifFajrPreAlarmBodyNoName": "The Fajr adhan is near (in {minutes} min)",
-  "@notifFajrPreAlarmBodyNoName": {"placeholders": {"minutes": {"type": "String"}}},
+  "@notifFajrPreAlarmBodyNoName": {
+    "placeholders": {
+      "minutes": {
+        "type": "String"
+      }
+    }
+  },
   "notifAfterPrayerTitle": "Adhkar after {prayer}",
   "@notifAfterPrayerTitle": {
     "placeholders": {
@@ -5230,5 +5260,60 @@
   "moreHubAlarmNext": "Next",
   "moreHubAlarmVibrationOn": "Vibration on",
   "backupSummaryAlarms": "Alarms",
-  "galleryDupReasonSize": "Same size, dimensions and sample fingerprint — most likely identical copies"
+  "galleryDupReasonSize": "Same size, dimensions and sample fingerprint — most likely identical copies",
+  "mushafReciterChoose": "Choose sheikh and recitation",
+  "mushafReciterCount": "{sheikhs} sheikhs · {recitations} recitations",
+  "@mushafReciterCount": {
+    "placeholders": {
+      "sheikhs": {
+        "type": "String"
+      },
+      "recitations": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafReciterSearch": "Search a sheikh or recitation…",
+  "mushafReciterNone": "No sheikh with this name",
+  "mushafReciterSheikhName": "Sheikh {name}",
+  "@mushafReciterSheikhName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafReciterDisabledSurah": "The disabled recitation does not include surah {surah}",
+  "@mushafReciterDisabledSurah": {
+    "placeholders": {
+      "surah": {
+        "type": "String"
+      }
+    }
+  },
+  "mushafCardTemplateGoldenIvory": "Golden ivory",
+  "mushafCardTemplateCalmGreen": "Calm green",
+  "mushafCardTemplateVioletNight": "Violet night",
+  "mushafCardTemplatePureWhite": "Pure white",
+  "mushafCardTemplateCalmRose": "Calm rose",
+  "mushafCardTemplateMint": "Mint",
+  "mushafCardAuto": "Auto",
+  "mushafCardTemplateSizeGroup": "Template and size",
+  "mushafCardCornerRadius": "Card corner radius",
+  "mushafCardVerseColor": "Verse text color",
+  "mushafCardFrameColor": "Frame and ornament color",
+  "mushafCardTafsirUnavailable": "Tafsir is not available for this verse yet",
+  "mushafCardShowSurahTitle": "Surah title at the top",
+  "mushafCardFrameAround": "Frame around the card",
+  "mushafReciterNotCovering": "{name}'s recitation does not include surah {surah}; choose another sheikh for it",
+  "@mushafReciterNotCovering": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "surah": {
+        "type": "String"
+      }
+    }
+  }
 }

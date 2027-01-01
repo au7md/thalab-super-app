@@ -50,10 +50,10 @@ void main() {
     final controller = libSource(
       'lib/features/rafiq/recitations_controller.dart',
     );
-    // بنية أحمد المعتمدة v4: تبويبان (القرآن/المزيد) بلا ركن
-    // ولا نوادر، وبطاقات شيوخ بدائرة صورة تفتح الفهرس،
-    // وكارت مشغل مصغر يفتح شاشة التشغيل الكاملة.
-    expect(screen, contains("'القرآن', 'المزيد'"));
+    // بنية أحمد المعتمدة: ثلاثة تبويبات (القرآن/بثوث هادئة/
+    // المزيد) بلا ركن ولا نوادر، وبطاقات شيوخ بدائرة صورة
+    // تفتح الفهرس، وكارت مشغل مصغر يفتح شاشة التشغيل الكاملة.
+    expect(screen, contains("'القرآن', 'بثوث هادئة', 'المزيد'"));
     expect(screen, isNot(contains('ركن النوادر')));
     expect(screen, contains('CircleArtwork'));
     expect(screen, contains('_SheikhCard'));
