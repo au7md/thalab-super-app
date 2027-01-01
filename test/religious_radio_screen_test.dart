@@ -47,10 +47,7 @@ void main() {
 
     final tabTexts = tester
         .widgetList<Text>(
-          find.descendant(
-            of: find.byType(TabBar),
-            matching: find.byType(Text),
-          ),
+          find.descendant(of: find.byType(TabBar), matching: find.byType(Text)),
         )
         .map((text) => text.data)
         .toList();
@@ -101,9 +98,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(
-        const ReligiousRadioPlayer(station: _station, stations: [_station]),
-      ),
+      _app(const ReligiousRadioPlayer(station: _station, stations: [_station])),
     );
     await _pumpRadio(tester);
     expect(find.text('مباشر'), findsOneWidget);
