@@ -7877,10 +7877,22 @@ abstract class AppLocalizations {
   /// **'الحجم التقريبي للناقص: {size}'**
   String mushafDownloadApproxSize(String size);
 
+  /// No description provided for @mushafDownloadStagedHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'الأخف: نزّل جزءًا أو سورة أولًا ({size} تقريبًا للجزء الواحد) وأكمل الباقي لاحقًا.'**
   String mushafDownloadStagedHint(String size);
 
+  /// No description provided for @mushafDownloadCurrentJuz.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل الجزء الحالي ({size})'**
   String mushafDownloadCurrentJuz(String size);
 
+  /// No description provided for @mushafDownloadFullOption.
+  ///
+  /// In ar, this message translates to:
+  /// **'تنزيل المصحف كاملًا ({size})'**
   String mushafDownloadFullOption(String size);
 
   /// No description provided for @mushafDownloadCancelled.
@@ -15917,16 +15929,40 @@ abstract class AppLocalizations {
   /// **'sadaqah charity صدقة جارية خير بذرة'**
   String get rafiqSearchKeywordsSadaqah;
 
+  /// No description provided for @sadaqahBrowseTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'تصفح الصدقات'**
   String get sadaqahBrowseTitle;
 
+  /// No description provided for @sadaqahBrowseSubtitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختر ما يناسب يومك من كل الأفكار'**
   String get sadaqahBrowseSubtitle;
 
+  /// No description provided for @sadaqahBrowseSearchHint.
+  ///
+  /// In ar, this message translates to:
+  /// **'ابحث في الصدقات…'**
   String get sadaqahBrowseSearchHint;
 
+  /// No description provided for @sadaqahBrowseAll.
+  ///
+  /// In ar, this message translates to:
+  /// **'الكل'**
   String get sadaqahBrowseAll;
 
+  /// No description provided for @sadaqahBrowseEmpty.
+  ///
+  /// In ar, this message translates to:
+  /// **'لا نتائج مطابقة، جرّب كلمة أخرى.'**
   String get sadaqahBrowseEmpty;
 
+  /// No description provided for @sadaqahBrowseChosen.
+  ///
+  /// In ar, this message translates to:
+  /// **'اخترتها لبذرة اليوم'**
   String get sadaqahBrowseChosen;
 
   /// No description provided for @sadaqahSeedTitle.

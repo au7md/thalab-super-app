@@ -30,6 +30,7 @@ import '../../core/design/thalab_design.dart';
 import '../../core/error_log.dart';
 import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
+import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/more_corner_design.dart';
@@ -251,9 +252,9 @@ List<int> sadaqahAlternativeIdeas(DateTime day) {
 /// وألف مقصورة، حتى يجد «سقي» و«سقيا» الفكرة نفسها.
 String sadaqahNormalizeSearch(String text) => text
     .replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), '')
-    .replaceAll(RegExp('[إأآ]'), 'ا')
-    .replaceAll('ة', 'ه')
-    .replaceAll('ى', 'ي')
+    .replaceAll(RegExp(r'[\u0625\u0623\u0622]'), '\u0627')
+    .replaceAll('\u0629', '\u0647')
+    .replaceAll('\u0649', '\u064a')
     .toLowerCase()
     .trim();
 
@@ -572,8 +573,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           // كل معلومة تظهر مرة واحدة في مكانها.
           _ideaCard(l10n),
           moreCornerGap,
-          _browseCard(l10n),
-          moreCornerGap,
           _summaryCard(l10n),
           moreCornerGap,
           _intentionCard(l10n),
@@ -581,6 +580,8 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           _impactCard(l10n),
           moreCornerGap,
           _reminderCard(l10n),
+          moreCornerGap,
+          _browseCard(l10n),
         ],
       ],
     );
@@ -1040,6 +1041,15 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                   if (kind > -1) const SizedBox(width: 7),
                   ChoiceChip(
                     key: Key('sadaqah_browse_kind_$kind'),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    selectedColor: ThalabPalette.sage,
+                    checkmarkColor: ThalabTheme.onAccent,
+                    labelStyle: TextStyle(
+                      color: _browseKind == kind
+                          ? ThalabTheme.onAccent
+                          : ThalabPalette.text(context),
+                      fontWeight: ThalabType.heavy,
+                    ),
                     label: Text(
                       kind < 0
                           ? l10n.sadaqahBrowseAll

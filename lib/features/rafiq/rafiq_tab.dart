@@ -266,9 +266,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                       _BannerActionButton(
                         key: const ValueKey('rafiq-banner-notifications'),
                         icon: Icons.notifications_rounded,
-                        label: _prayerSoon(nextTime)
-                            ? l10n.rafiqBannerNotifUpcoming
-                            : l10n.notifHubTitle,
+                        label: l10n.notifHubTitle,
                         isDark: isDark,
                         gradient: const [Color(0xFF3D7A63), Color(0xFF23473C)],
                         showBadge: _prayerSoon(nextTime),
@@ -615,7 +613,9 @@ class _BannerActionButton extends StatelessWidget {
                   ),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(
-                    color: Colors.white.withValues(alpha: isDark ? 0.22 : 0.5),
+                    color: ThemeController.instance.accent.value
+                        .primaryOnSurface(isDark)
+                        .withValues(alpha: 0.55),
                     width: 1.2,
                   ),
                   boxShadow: [

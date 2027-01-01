@@ -90,6 +90,39 @@ void main() {
     expect(tawba.bottom, lessThan(384));
   });
 
+  test('زخرفة اسم السورة حاضرة لكل البدايات بلا مضلعات منزّلة', () {
+    // مواضع البدايات مضمّنة من مضلعات المصدر، فالإطار لا
+    // ينتظر جلبًا: الشورى ٤٨٣ والإسراء ٢٨٢ والإخلاص والفلق
+    // والناس ٦٠٤ (لقطات أحمد) وكل بداية سورة بعد البقرة.
+    expect(kMushafSurahStartGaps.length, 112);
+    const image = Rect.fromLTWH(10, 0, 360, 576);
+    for (final entry in kMushafSurahStartGaps.entries) {
+      final banners = mushafSurahBannersForPage(entry.value.$1, image);
+      final banner = banners.where((b) => b.$1 == entry.key).toList();
+      expect(banner, hasLength(1), reason: 'سورة ${entry.key}');
+      final rect = banner.single.$2;
+      expect(
+        rect.height,
+        greaterThanOrEqualTo(26),
+        reason: 'سورة ${entry.key}',
+      );
+      expect(rect.left, greaterThanOrEqualTo(image.left));
+      expect(rect.right, lessThanOrEqualTo(image.right));
+    }
+    expect(
+      mushafSurahBannersForPage(483, image).map((b) => b.$1),
+      contains(42),
+    );
+    expect(
+      mushafSurahBannersForPage(282, image).map((b) => b.$1),
+      contains(17),
+    );
+    expect(
+      mushafSurahBannersForPage(604, image).map((b) => b.$1),
+      containsAll([112, 113, 114]),
+    );
+  });
+
   test('أزرار عائمة نفس الحجم وشريط صغير وخلفية مطابقة', () {
     final reader = libSource('lib/features/rafiq/quran_reader.dart');
     final page = libSource('lib/features/rafiq/quran_reader_page.dart');
@@ -105,7 +138,7 @@ void main() {
     // كله داخله مهما كبر خط النظام.
     expect(page, contains('offset: const Offset(0, -1)'));
     expect(page, contains('fit: BoxFit.scaleDown'));
-    expect(page, contains('_hasRealPolygons && widget.pageNum > 2'));
+    expect(page, contains('mushafSurahBannersForPage('));
     expect(page, contains('0.972'));
     expect(reader, contains('Color(0xFF171512)'));
     expect(page, contains('Color(0xFF171512)'));

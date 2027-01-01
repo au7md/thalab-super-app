@@ -207,7 +207,7 @@ void main() {
     expect((radioY - sadaqahY).abs(), lessThan(2));
     // عنوان الإذاعة كامل وشارة مباشر ظاهرة بلا قص.
     expect(find.text('مباشر'), findsOneWidget);
-    expect(find.text('محطات قرآنية وأذكار مباشرة'), findsOneWidget);
+    expect(find.text('بث مباشر · القاهرة ومحطات منظمة'), findsOneWidget);
     await unmountScreen(t);
   });
 

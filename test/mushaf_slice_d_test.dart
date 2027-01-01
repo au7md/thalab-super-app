@@ -96,7 +96,7 @@ void main() {
     expect(find.text('مظهر الصفحة'), findsOneWidget);
     expect(find.text('بحث'), findsOneWidget);
     await tester.tapAt(const Offset(20, 20));
-    await _pump(tester);
+    await tester.pumpAndSettle();
 
     // وحبة الصفحة تفتح كارت الانتقال.
     await tester.tap(find.text('٢٠'));

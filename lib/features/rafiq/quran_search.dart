@@ -335,10 +335,24 @@ class QuranSearchIndex {
       // تتابع داخله = نفس الكلمة برسم عثماني («ينهٰكم» نصًّا
       // و«ينهاكم» بحثًا): مطابقة قوية. أما جوهر البحث تتابع
       // داخل كلمة أطول فمطابقة ضعيفة لا تزاحم القوية.
+      var commonPrefix = 0;
+      while (commonPrefix < core.length &&
+          commonPrefix < wordCore.length &&
+          core[commonPrefix] == wordCore[commonPrefix]) {
+        commonPrefix++;
+      }
+      // اختلاف رسم عثماني: بادئة مشتركة طويلة وذيل قصير
+      // مختلف («ينها» بحثًا و«ينهي» نصًّا من «ينهٰكم»).
       final uthmaniSpelling =
-          core.length - wordCore.length <= 2 &&
-          core.length >= wordCore.length &&
-          _isSubsequence(wordCore, core);
+          (commonPrefix >= 3 &&
+              core.length - commonPrefix <= 2 &&
+              wordCore.length - commonPrefix <= 2) ||
+          // حذف ألف داخلية واحدة بالرسم العثماني
+          // («صابر» بحثًا و«صبر» نصًّا من «الصٰبرين»).
+          ((core.length - wordCore.length).abs() == 1 &&
+              core[0] == wordCore[0] &&
+              (_isSubsequence(wordCore, core) ||
+                  _isSubsequence(core, wordCore)));
       if (!uthmaniSpelling && !_isSubsequence(core, wordCore)) {
         continue;
       }

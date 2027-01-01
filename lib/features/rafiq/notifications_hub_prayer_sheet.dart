@@ -231,7 +231,6 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   IconButton(
                     key: const ValueKey('fajr_pre_minutes_down'),
                     tooltip: l10n.notifFajrPreMinutes,
-                    visualDensity: VisualDensity.compact,
                     onPressed: minuteOptions.indexOf(draft.minutesBefore) <= 0
                         ? null
                         : () {
@@ -271,7 +270,6 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   IconButton(
                     key: const ValueKey('fajr_pre_minutes_up'),
                     tooltip: l10n.notifFajrPreMinutes,
-                    visualDensity: VisualDensity.compact,
                     onPressed:
                         minuteOptions.indexOf(draft.minutesBefore) >=
                             minuteOptions.length - 1

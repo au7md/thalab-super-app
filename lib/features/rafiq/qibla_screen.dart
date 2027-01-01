@@ -603,37 +603,51 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               left:
                                   (_compassSize + 12) / 2 +
                                   _kaabaRadius * math.sin(angleDiff) -
-                                  15,
+                                  22,
                               top:
                                   (_compassSize + 26) / 2 -
                                   _kaabaRadius * math.cos(angleDiff) -
                                   15,
-                              child: Container(
-                                width: 30,
-                                height: 30,
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFF2B2118),
-                                  borderRadius: BorderRadius.circular(7),
-                                  border: Border.all(
-                                    color: const Color(0xFF171310),
-                                  ),
-                                  boxShadow: [
-                                    BoxShadow(
-                                      color: Colors.black.withValues(
-                                        alpha: 0.28,
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Container(
+                                    width: 30,
+                                    height: 30,
+                                    decoration: BoxDecoration(
+                                      color: const Color(0xFF2B2118),
+                                      borderRadius: BorderRadius.circular(7),
+                                      border: Border.all(
+                                        color: const Color(0xFF171310),
                                       ),
-                                      blurRadius: 14,
-                                      offset: const Offset(0, 6),
+                                      boxShadow: [
+                                        BoxShadow(
+                                          color: Colors.black.withValues(
+                                            alpha: 0.28,
+                                          ),
+                                          blurRadius: 14,
+                                          offset: const Offset(0, 6),
+                                        ),
+                                      ],
                                     ),
-                                  ],
-                                ),
-                                child: Align(
-                                  alignment: const Alignment(0, 0.35),
-                                  child: Container(
-                                    height: 4,
-                                    color: const Color(0xFFC9A24B),
+                                    child: Align(
+                                      alignment: const Alignment(0, 0.35),
+                                      child: Container(
+                                        height: 4,
+                                        color: const Color(0xFFC9A24B),
+                                      ),
+                                    ),
                                   ),
-                                ),
+                                  const SizedBox(height: 3),
+                                  Text(
+                                    l10n.qiblaKaabaMark,
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      fontWeight: FontWeight.w800,
+                                      color: _textColor,
+                                    ),
+                                  ),
+                                ],
                               ),
                             ),
                             Container(

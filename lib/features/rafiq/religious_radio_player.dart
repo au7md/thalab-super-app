@@ -15,8 +15,6 @@ import '../music/audio_channel_hub.dart';
 import 'religious_radio_data.dart';
 import 'religious_radio_library.dart';
 
-enum RadioPlayerMode { live, guide }
-
 class ReligiousRadioPlayer extends StatefulWidget {
   const ReligiousRadioPlayer({
     required this.station,
@@ -33,10 +31,25 @@ class ReligiousRadioPlayer extends StatefulWidget {
       _ReligiousRadioPlayerState.playbackRevision;
   static RadioStation? get currentStation =>
       _ReligiousRadioPlayerState.currentStation;
+
+  @visibleForTesting
+  static void resetForTest() => _ReligiousRadioPlayerState.resetForTest();
   static bool isPlayingStation(RadioStation station) =>
       _ReligiousRadioPlayerState.isPlayingStation(station);
   static Future<void> toggleStation(RadioStation station) =>
       _ReligiousRadioPlayerState.toggleStation(station);
+  static Future<void> playStation(RadioStation station) =>
+      _ReligiousRadioPlayerState.playStation(station);
+  static Future<void> pause() => _ReligiousRadioPlayerState.pausePlayback();
+  static Future<void> step(int delta) =>
+      _ReligiousRadioPlayerState.stepStation(delta);
+  static bool get isLoading => _ReligiousRadioPlayerState.isLoading;
+  static bool get isPlaying => _ReligiousRadioPlayerState.isPlaying;
+  static String? get error => _ReligiousRadioPlayerState.error;
+  static ValueListenable<int> get sleepRemaining =>
+      _ReligiousRadioPlayerState.sleepRemaining;
+  static void setSleepMinutes(int minutes) =>
+      _ReligiousRadioPlayerState.setSleepMinutes(minutes);
 
   @override
   State<ReligiousRadioPlayer> createState() => _ReligiousRadioPlayerState();
@@ -58,17 +71,63 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
   static int _playIntent = 0;
   static Future<void> _sourceQueue = Future<void>.value();
 
-  RadioPlayerMode _mode = RadioPlayerMode.live;
-  double _volume = _player.volume;
   final _library = ReligiousRadioLibrary.instance;
 
-  static bool get _playing => _player.playing;
   static RadioStation? get currentStation => _current;
+
+  @visibleForTesting
+  static void resetForTest() {
+    _current = null;
+    _stations = const [];
+    _error = null;
+    _loading = false;
+  }
 
   static bool isPlayingStation(RadioStation station) =>
       _current?.id == station.id && _player.playing;
 
   static Future<void> toggleStation(RadioStation station) => _play(station);
+
+  static bool get isLoading => _loading;
+  static bool get isPlaying => _player.playing;
+  static String? get error => _error;
+  static ValueListenable<int> get sleepRemaining => _remainingSleep;
+
+  static Future<void> playStation(RadioStation station) async {
+    if (_current?.id == station.id && _player.playing) return;
+    await _play(station);
+  }
+
+  static Future<void> pausePlayback() => _pause();
+
+  static Future<void> stepStation(int delta) async {
+    if (_stations.isEmpty) _stations = curatedRadioStations;
+    if (_current == null) {
+      await _play(_stations.first);
+      return;
+    }
+    await _next(delta);
+  }
+
+  static void setSleepMinutes(int minutes) {
+    _sleepTimer?.cancel();
+    if (minutes <= 0) {
+      _remainingSleep.value = 0;
+      playbackRevision.value++;
+      return;
+    }
+    var left = minutes * 60;
+    _remainingSleep.value = left;
+    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      left--;
+      _remainingSleep.value = left;
+      if (left <= 0) {
+        timer.cancel();
+        unawaited(_pause());
+      }
+    });
+    playbackRevision.value++;
+  }
 
   static Future<void> _ensureBound() async {
     if (_registered) return;
@@ -203,9 +262,9 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
     unawaited(
       _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
         'title': station.name,
-        'subtitle': station.country,
+        'subtitle': station.metaAr,
         'artist': station.name,
-        'album': radioCategoryLabel(station.category, arabic: true),
+        'album': radioGroupLabel(station.group, arabic: true),
         'path': '',
         'uri': '',
         'isPlaying': _player.playing,
@@ -264,331 +323,207 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
 
   @override
   Widget build(BuildContext context) {
-    final copy = _RadioCopy(Localizations.localeOf(context).languageCode);
-    final current = _current ?? widget.station;
+    final copy = RadioCopy.of(context);
     final dark = ThalabPalette.isDark(context);
+    final bg = dark ? const Color(0xFF101613) : const Color(0xFFF7F9F7);
+    final ink = dark ? const Color(0xFFF2F5F2) : const Color(0xFF1E2A2A);
+    final muted = dark ? const Color(0xFFB9C4BC) : const Color(0xFF647474);
     return Scaffold(
-      appBar: AppBar(
-        title: Text(copy.playerTitle),
-        actions: [
-          IconButton(
-            tooltip: _mode == RadioPlayerMode.live
-                ? copy.guideMode
-                : copy.liveMode,
-            onPressed: () => setState(
-              () => _mode = _mode == RadioPlayerMode.live
-                  ? RadioPlayerMode.guide
-                  : RadioPlayerMode.live,
-            ),
-            icon: Icon(
-              _mode == RadioPlayerMode.live
-                  ? Icons.menu_book_rounded
-                  : Icons.graphic_eq_rounded,
-            ),
-          ),
-        ],
-      ),
+      backgroundColor: bg,
       body: SafeArea(
-        child: StreamBuilder<PlayerState>(
-          stream: _player.playerStateStream,
-          initialData: _player.playerState,
-          builder: (context, _) => AnimatedBuilder(
-            animation: Listenable.merge([_library, _remainingSleep]),
-            builder: (context, _) => _mode == RadioPlayerMode.live
-                ? _liveView(context, copy, current, dark)
-                : _guideView(context, copy, current),
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _liveView(
-    BuildContext context,
-    _RadioCopy copy,
-    RadioStation station,
-    bool dark,
-  ) {
-    final isFavorite = _library.favoriteIds.contains(station.id);
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: [
-        Center(child: RadioArtwork(station: station, size: 248)),
-        const SizedBox(height: 22),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-            decoration: BoxDecoration(
-              color: ThalabPalette.ember.withValues(alpha: dark ? .22 : .12),
-              borderRadius: BorderRadius.circular(99),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
+        child: AnimatedBuilder(
+          animation: Listenable.merge([playbackRevision, _library]),
+          builder: (context, _) {
+            final station = _current ?? widget.station;
+            final playing = _player.playing;
+            final favorite = _library.isFavorite(station);
+            return ListView(
+              padding: const EdgeInsets.fromLTRB(22, 12, 22, 26),
               children: [
-                const _LiveDot(),
-                const SizedBox(width: 8),
-                Text(copy.live),
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(height: 14),
-        Text(
-          station.name,
-          textAlign: TextAlign.center,
-          style: Theme.of(context).textTheme.headlineSmall
-              ?.copyWith(fontWeight: FontWeight.w900),
-        ),
-        const SizedBox(height: 6),
-        Text(
-          '${copy.country(station.country)} · ${radioCategoryLabel(station.category, arabic: copy.arabic)} · ${copy.language(station.language)}',
-          textAlign: TextAlign.center,
-          style: TextStyle(color: ThalabPalette.muted(context)),
-        ),
-        if (_error != null) ...[
-          const SizedBox(height: 14),
-          Text(copy.streamError, textAlign: TextAlign.center),
-          Center(
-            child: TextButton.icon(
-              onPressed: () => unawaited(_play(station)),
-              icon: const Icon(Icons.refresh_rounded),
-              label: Text(copy.retry),
-            ),
-          ),
-        ],
-        if (_loading) ...[
-          const SizedBox(height: 12),
-          const Center(child: CircularProgressIndicator()),
-          Center(child: Text(copy.buffering)),
-        ],
-        const SizedBox(height: 20),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            IconButton.filledTonal(
-              tooltip: copy.previous,
-              onPressed: () => unawaited(_next(-1)),
-              icon: const Icon(Icons.skip_previous_rounded),
-            ),
-            const SizedBox(width: 18),
-            SizedBox(
-              width: 72,
-              height: 72,
-              child: IconButton.filled(
-                tooltip: _playing ? copy.pause : copy.play,
-                onPressed: () =>
-                    unawaited(_playing ? _pause() : _play(station)),
-                icon: _loading
-                    ? const SizedBox(
-                        width: 26,
-                        height: 26,
-                        child: CircularProgressIndicator(strokeWidth: 2),
-                      )
-                    : Icon(
-                        _playing
-                            ? Icons.pause_rounded
-                            : Icons.play_arrow_rounded,
-                        size: 36,
+                Row(
+                  children: [
+                    _RoundButton(
+                      icon: Icons.arrow_back_rounded,
+                      tooltip: copy.back,
+                      dark: dark,
+                      onTap: () => Navigator.maybePop(context),
+                    ),
+                    Expanded(
+                      child: Text(
+                        copy.playerTitle,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          fontSize: 13,
+                          fontWeight: FontWeight.w700,
+                          color: muted,
+                        ),
                       ),
-              ),
-            ),
-            const SizedBox(width: 18),
-            IconButton.filledTonal(
-              tooltip: copy.next,
-              onPressed: () => unawaited(_next(1)),
-              icon: const Icon(Icons.skip_next_rounded),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        Row(
-          children: [
-            const Icon(Icons.volume_down_rounded),
-            Expanded(
-              child: Slider(
-                value: _volume,
-                onChanged: (value) {
-                  setState(() => _volume = value);
-                  unawaited(_player.setVolume(value));
-                },
-              ),
-            ),
-            const Icon(Icons.volume_up_rounded),
-          ],
-        ),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            IconButton(
-              tooltip: copy.favorite,
-              onPressed: () => unawaited(_library.toggleFavorite(station)),
-              icon: Icon(
-                isFavorite ? Icons.favorite_rounded : Icons.favorite_border,
-                color: isFavorite ? ThalabPalette.ember : null,
-              ),
-            ),
-            IconButton(
-              tooltip: copy.sleepTimer,
-              onPressed: () => _showSleepTimer(context, copy),
-              icon: const Icon(Icons.bedtime_outlined),
-            ),
-            IconButton(
-              tooltip: copy.share,
-              onPressed: () =>
-                  Share.share('${station.name}\n${station.streamUrl}'),
-              icon: const Icon(Icons.share_outlined),
-            ),
-          ],
-        ),
-        ValueListenableBuilder<int>(
-          valueListenable: _remainingSleep,
-          builder: (context, seconds, _) => seconds == 0
-              ? const SizedBox.shrink()
-              : Center(child: Text(copy.sleepRemaining(seconds))),
-        ),
-      ],
-    );
-  }
-
-  Widget _guideView(
-    BuildContext context,
-    _RadioCopy copy,
-    RadioStation station,
-  ) {
-    final similar = widget.stations
-        .where(
-          (other) =>
-              other.id != station.id && other.category == station.category,
-        )
-        .take(5);
-    final programs =
-        publishedRadioSchedules[station.id] ?? const <RadioProgram>[];
-    final schedule = radioNowNext(programs, DateTime.now());
-    return ListView(
-      padding: const EdgeInsets.all(18),
-      children: [
-        Row(
-          children: [
-            RadioArtwork(station: station, size: 92),
-            const SizedBox(width: 14),
-            Expanded(
-              child: Text(
-                station.name,
-                style: Theme.of(context).textTheme.titleLarge
-                    ?.copyWith(fontWeight: FontWeight.w900),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        _GuideTile(
-          icon: Icons.info_outline_rounded,
-          title: copy.about,
-          body: copy.stationDescription(station),
-        ),
-        _GuideTile(
-          icon: Icons.category_outlined,
-          title: copy.details,
-          body:
-              '${radioCategoryLabel(station.category, arabic: copy.arabic)} · ${copy.country(station.country)} · ${copy.language(station.language)}',
-        ),
-        _GuideTile(
-          icon: Icons.schedule_rounded,
-          title: copy.today,
-          body: schedule.now == null && schedule.next == null
-              ? copy.continuousBroadcast
-              : _programSummary(schedule, copy),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.link_rounded),
-          title: Text(copy.source),
-          subtitle: Text(station.sourceName),
-          trailing: const Icon(Icons.open_in_new_rounded),
-          onTap: () => _openSource(context, station.sourceUrl),
-        ),
-        ListTile(
-          contentPadding: EdgeInsets.zero,
-          leading: const Icon(Icons.policy_outlined),
-          title: Text(copy.rights),
-          subtitle: Text(radioCatalogRightsUrl),
-          trailing: const Icon(Icons.open_in_new_rounded),
-          onTap: () => _openSource(context, radioCatalogRightsUrl),
-        ),
-        if (similar.isNotEmpty) ...[
-          const SizedBox(height: 10),
-          Text(
-            copy.similarStations,
-            style: Theme.of(context).textTheme.titleMedium
-                ?.copyWith(fontWeight: FontWeight.w800),
-          ),
-          for (final other in similar)
-            ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: RadioArtwork(station: other, size: 48),
-              title: Text(
-                other.name,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              trailing: const Icon(Icons.play_arrow_rounded),
-              onTap: () {
-                setState(() {
-                  _current = other;
-                  _mode = RadioPlayerMode.live;
-                });
-                unawaited(_play(other));
-              },
-            ),
-        ],
-      ],
-    );
-  }
-
-  String _programSummary(RadioNowNext schedule, _RadioCopy copy) {
-    if (schedule.now != null) {
-      return '${copy.now}: ${schedule.now!.title}'
-          '${schedule.next == null ? '' : '\n${copy.next}: ${schedule.next!.title}'}';
-    }
-    return '${copy.next}: ${schedule.next!.title}';
-  }
-
-  Future<void> _showSleepTimer(BuildContext context, _RadioCopy copy) async {
-    final minutes = await showModalBottomSheet<int>(
-      context: context,
-      builder: (context) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            for (final value in [15, 30, 45, 60, 90])
-              ListTile(
-                title: Text(copy.sleepMinutes(value)),
-                onTap: () => Navigator.pop(context, value),
-              ),
-            ListTile(
-              title: Text(copy.cancelTimer),
-              onTap: () => Navigator.pop(context, 0),
-            ),
-          ],
+                    ),
+                    _RoundButton(
+                      icon: Icons.bedtime_rounded,
+                      tooltip: copy.sleepTimer,
+                      dark: dark,
+                      onTap: () => showRadioSleepSheet(context),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 26),
+                Center(child: RadioArtwork(station: station, size: 210)),
+                const SizedBox(height: 22),
+                Text(
+                  station.title(arabic: copy.arabic),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 22,
+                    height: 1.5,
+                    fontWeight: FontWeight.w800,
+                    color: ink,
+                  ),
+                ),
+                const SizedBox(height: 5),
+                Text(
+                  station.meta(arabic: copy.arabic),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 13, height: 1.7, color: muted),
+                ),
+                const SizedBox(height: 12),
+                Center(child: RadioLiveBadge(label: copy.liveNow)),
+                if (_error != null) ...[
+                  const SizedBox(height: 14),
+                  Text(
+                    copy.streamError,
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w700,
+                      color: Color(0xFFB91C1C),
+                    ),
+                  ),
+                ],
+                const SizedBox(height: 18),
+                Center(child: RadioWave(playing: playing, bars: 24)),
+                const SizedBox(height: 18),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    _StepButton(
+                      icon: Icons.skip_previous_rounded,
+                      tooltip: copy.previous,
+                      dark: dark,
+                      onTap: () => unawaited(_next(-1)),
+                    ),
+                    const SizedBox(width: 20),
+                    Semantics(
+                      button: true,
+                      label: playing ? copy.pause : copy.play,
+                      child: GestureDetector(
+                        onTap: () => unawaited(_play(station)),
+                        child: Container(
+                          width: 72,
+                          height: 72,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1F5E5B),
+                            shape: BoxShape.circle,
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFF1F5E5B)
+                                    .withValues(alpha: 0.4),
+                                blurRadius: 28,
+                                offset: const Offset(0, 12),
+                              ),
+                            ],
+                          ),
+                          child: _loading
+                              ? const Padding(
+                                  padding: EdgeInsets.all(22),
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 3,
+                                    color: Colors.white,
+                                  ),
+                                )
+                              : Icon(
+                                  playing
+                                      ? Icons.pause_rounded
+                                      : Icons.play_arrow_rounded,
+                                  size: 34,
+                                  color: Colors.white,
+                                ),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 20),
+                    _StepButton(
+                      icon: Icons.skip_next_rounded,
+                      tooltip: copy.next,
+                      dark: dark,
+                      onTap: () => unawaited(_next(1)),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 24),
+                Wrap(
+                  alignment: WrapAlignment.center,
+                  spacing: 10,
+                  runSpacing: 10,
+                  children: [
+                    _ActionChip(
+                      icon: favorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      label: copy.favorite,
+                      active: favorite,
+                      dark: dark,
+                      onTap: () => unawaited(_library.toggleFavorite(station)),
+                    ),
+                    ValueListenableBuilder<int>(
+                      valueListenable: _remainingSleep,
+                      builder: (context, seconds, _) => _ActionChip(
+                        icon: Icons.timer_rounded,
+                        label: seconds > 0
+                            ? copy.sleepRemaining(seconds)
+                            : copy.sleepTimer,
+                        active: seconds > 0,
+                        dark: dark,
+                        onTap: () => showRadioSleepSheet(context),
+                      ),
+                    ),
+                    _ActionChip(
+                      icon: Icons.share_rounded,
+                      label: copy.share,
+                      active: false,
+                      dark: dark,
+                      onTap: () => unawaited(
+                        Share.share(
+                          '${station.title(arabic: copy.arabic)}\n'
+                          '${station.streamUrl}',
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 28),
+                Text(
+                  '${copy.source}: ${station.sourceName}',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(fontSize: 11.5, height: 1.8, color: muted),
+                ),
+                TextButton(
+                  onPressed: () => _openSource(context, station.sourceUrl),
+                  child: Text(
+                    copy.openSource,
+                    style: const TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w800,
+                      color: Color(0xFF1F5E5B),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         ),
       ),
     );
-    if (minutes == null) return;
-    _sleepTimer?.cancel();
-    if (minutes == 0) {
-      _remainingSleep.value = 0;
-      return;
-    }
-    var left = minutes * 60;
-    _remainingSleep.value = left;
-    _sleepTimer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      left--;
-      _remainingSleep.value = left;
-      if (left <= 0) {
-        timer.cancel();
-        unawaited(_pause());
-      }
-    });
   }
 
   Future<void> _openSource(BuildContext context, String url) async {
@@ -608,92 +543,258 @@ class _ReligiousRadioPlayerState extends State<ReligiousRadioPlayer> {
     if (opened || !context.mounted) return;
     await Clipboard.setData(ClipboardData(text: uri.toString()));
     if (!context.mounted) return;
-    final arabic = Localizations.localeOf(context).languageCode == 'ar';
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          arabic
-              ? 'تعذر فتح الرابط؛ نُسخ إلى الحافظة.'
-              : 'Could not open the link; it was copied to the clipboard.',
+    final copy = RadioCopy.of(context);
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(copy.linkCopied)));
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.icon,
+    required this.tooltip,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF1B2420) : Colors.white,
+            borderRadius: BorderRadius.circular(16),
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF1F5E5B).withValues(alpha: 0.1),
+                blurRadius: 8,
+                offset: const Offset(0, 2),
+              ),
+            ],
+          ),
+          child: Icon(icon, size: 20, color: const Color(0xFF1F5E5B)),
         ),
       ),
     );
   }
 }
 
-class RadioArtwork extends StatelessWidget {
-  const RadioArtwork({
-    this.station,
-    this.artworkKey,
-    required this.size,
-    super.key,
-  }) : assert(station != null || artworkKey != null);
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.dark,
+    required this.onTap,
+  });
 
-  final RadioStation? station;
-  final String? artworkKey;
+  final IconData icon;
+  final String tooltip;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      button: true,
+      label: tooltip,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 48,
+          height: 48,
+          decoration: BoxDecoration(
+            color: dark ? const Color(0xFF1B2420) : Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [
+              BoxShadow(
+                color: const Color(0xFF1F5E5B).withValues(alpha: 0.12),
+                blurRadius: 12,
+                offset: const Offset(0, 3),
+              ),
+            ],
+          ),
+          child: Icon(
+            icon,
+            size: 24,
+            color: dark ? const Color(0xFFF2F5F2) : const Color(0xFF1E2A2A),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ActionChip extends StatelessWidget {
+  const _ActionChip({
+    required this.icon,
+    required this.label,
+    required this.active,
+    required this.dark,
+    required this.onTap,
+  });
+
+  final IconData icon;
+  final String label;
+  final bool active;
+  final bool dark;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = active
+        ? const Color(0xFFE11D48)
+        : (dark ? const Color(0xFFB9C4BC) : const Color(0xFF647474));
+    return Semantics(
+      button: true,
+      label: label,
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          height: 42,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: active
+                ? const Color(0xFFFFF1F2)
+                : (dark ? const Color(0xFF1B2420) : Colors.white),
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(
+              color: dark
+                  ? Colors.white.withValues(alpha: 0.08)
+                  : Colors.black.withValues(alpha: 0.05),
+            ),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 17, color: color),
+              const SizedBox(width: 7),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  fontWeight: FontWeight.w700,
+                  color: color,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Cylindrical arch artwork with the station letter, as in the approved
+/// simulation.
+class RadioArtwork extends StatelessWidget {
+  const RadioArtwork({required this.station, required this.size, super.key});
+
+  final RadioStation station;
   final double size;
 
   @override
   Widget build(BuildContext context) {
-    final slug = station == null ? null : radioStationSlug(station!);
-    final asset = slug == null ? null : _radioArtworkAssets[slug];
-    if (asset != null) {
-      return ClipRRect(
-        borderRadius: BorderRadius.circular(size * .24),
-        child: Image.asset(
-          asset,
-          width: size,
-          height: size,
-          fit: BoxFit.cover,
-          errorBuilder: (context, error, stackTrace) =>
-              _ornament(context, size),
-        ),
-      );
-    }
-    return _ornament(context, size);
-  }
-
-  Widget _ornament(BuildContext context, double dimension) {
-    final seed = (station?.id ?? artworkKey!).hashCode;
-    final accent = ThalabPalette.accent(context);
+    final height = size * 1.25;
     return Container(
-      width: dimension,
-      height: dimension,
+      width: size,
+      height: height,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(dimension * .24),
         gradient: LinearGradient(
-          begin: AlignmentDirectional.topStart,
-          end: AlignmentDirectional.bottomEnd,
-          colors: [
-            ThalabPalette.navy,
-            accent.withValues(alpha: .88),
-            ThalabPalette.cream,
-          ],
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(station.colorA), Color(station.colorB)],
+        ),
+        borderRadius: BorderRadius.vertical(
+          top: Radius.circular(size / 2),
+          bottom: Radius.circular(size * 0.13),
+        ),
+        border: Border.all(color: Colors.white, width: size > 100 ? 4 : 2),
+        boxShadow: [
+          BoxShadow(
+            color: Color(station.colorB).withValues(alpha: 0.35),
+            blurRadius: size * 0.18,
+            offset: Offset(0, size * 0.07),
+          ),
+        ],
+      ),
+      alignment: Alignment.bottomCenter,
+      padding: EdgeInsets.only(bottom: height * 0.16),
+      child: Text(
+        station.letter,
+        style: TextStyle(
+          fontSize: size * 0.46,
+          fontWeight: FontWeight.w800,
+          color: Colors.white,
+          height: 1,
         ),
       ),
-      child: Stack(
-        alignment: Alignment.center,
+    );
+  }
+}
+
+class RadioLiveBadge extends StatefulWidget {
+  const RadioLiveBadge({required this.label, super.key});
+
+  final String label;
+
+  @override
+  State<RadioLiveBadge> createState() => _RadioLiveBadgeState();
+}
+
+class _RadioLiveBadgeState extends State<RadioLiveBadge>
+    with SingleTickerProviderStateMixin {
+  late final _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 1400),
+  )..repeat(reverse: true);
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFEF2F2),
+        borderRadius: BorderRadius.circular(99),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
         children: [
-          for (var index = 0; index < 3; index++)
-            Container(
-              width: dimension * (.44 + index * .2),
-              height: dimension * (.44 + index * .2),
-              decoration: BoxDecoration(
+          FadeTransition(
+            opacity: Tween<double>(begin: 1, end: 0.35).animate(_controller),
+            child: Container(
+              width: 6,
+              height: 6,
+              decoration: const BoxDecoration(
+                color: Color(0xFFDC2626),
                 shape: BoxShape.circle,
-                border: Border.all(
-                  color: ThalabPalette.cream.withValues(alpha: .35),
-                  width: 1.2,
-                ),
               ),
             ),
-          Icon(
-            switch (seed.abs() % 3) {
-              0 => Icons.radio_rounded,
-              1 => Icons.menu_book_rounded,
-              _ => Icons.graphic_eq_rounded,
-            },
-            size: dimension * .36,
-            color: ThalabPalette.cream,
+          ),
+          const SizedBox(width: 5),
+          Text(
+            widget.label,
+            style: const TextStyle(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: Color(0xFFB91C1C),
+            ),
           ),
         ],
       ),
@@ -701,108 +802,260 @@ class RadioArtwork extends StatelessWidget {
   }
 }
 
-const _radioArtworkAssets = <String, String>{
-  'mishary_alafasi': 'assets/images/reciters/alafasy.jpg',
-  'maher_almuaiqly': 'assets/images/reciters/muaiqly.jpg',
-  'mahmoud_khalil_alhussary': 'assets/images/reciters/husary.jpg',
-  'abdulbasit_abdulsamad': 'assets/images/reciters/abdulbasit.jpg',
-  'abdulrahman_alsudaes': 'assets/images/reciters/sudais.jpg',
-  'yasser_aldosari': 'assets/images/reciters/dosari.jpg',
-  'nasser_alqatami': 'assets/images/reciters/qatami.jpg',
-  'saad_alghamdi': 'assets/images/reciters/ghamdi.jpg',
-};
+/// Animated sound wave shown while a station is playing.
+class RadioWave extends StatefulWidget {
+  const RadioWave({required this.playing, this.bars = 4, super.key});
 
-class _LiveDot extends StatefulWidget {
-  const _LiveDot();
+  final bool playing;
+  final int bars;
 
   @override
-  State<_LiveDot> createState() => _LiveDotState();
+  State<RadioWave> createState() => _RadioWaveState();
 }
 
-class _LiveDotState extends State<_LiveDot>
+class _RadioWaveState extends State<RadioWave>
     with SingleTickerProviderStateMixin {
-  late final AnimationController _pulse = AnimationController(
+  late final _controller = AnimationController(
     vsync: this,
     duration: const Duration(milliseconds: 900),
-  )..repeat(reverse: true);
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.playing) _controller.repeat(reverse: true);
+  }
+
+  @override
+  void didUpdateWidget(RadioWave oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.playing && !_controller.isAnimating) {
+      _controller.repeat(reverse: true);
+    } else if (!widget.playing) {
+      _controller.stop();
+      _controller.value = 0;
+    }
+  }
 
   @override
   void dispose() {
-    _pulse.dispose();
+    _controller.dispose();
     super.dispose();
   }
 
   @override
-  Widget build(BuildContext context) => FadeTransition(
-    opacity: Tween<double>(begin: .35, end: 1).animate(_pulse),
-    child: const Icon(Icons.circle, size: 10, color: ThalabPalette.ember),
-  );
+  Widget build(BuildContext context) {
+    final big = widget.bars > 8;
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, _) {
+        return SizedBox(
+          height: big ? 34 : 16,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              for (var i = 0; i < widget.bars; i++) ...[
+                if (i > 0) SizedBox(width: big ? 4 : 2.5),
+                Container(
+                  width: big ? 4 : 3,
+                  height: widget.playing
+                      ? (big ? 7 : 4) +
+                            (big ? 24 : 10) *
+                                (0.5 +
+                                    0.5 *
+                                        ((_controller.value + i * 0.17) % 1)
+                                            .abs())
+                      : (big ? 7 : 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF1F5E5B),
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        );
+      },
+    );
+  }
 }
 
-class _GuideTile extends StatelessWidget {
-  const _GuideTile({
-    required this.icon,
-    required this.title,
-    required this.body,
-  });
+Future<void> showRadioSleepSheet(BuildContext context) async {
+  final copy = RadioCopy.of(context);
+  final dark = ThalabPalette.isDark(context);
+  final minutes = await showModalBottomSheet<int>(
+    context: context,
+    backgroundColor: dark ? const Color(0xFF1B2420) : Colors.white,
+    shape: const RoundedRectangleBorder(
+      borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+    ),
+    builder: (context) {
+      Widget option(int value, String label, {bool off = false}) {
+        return Semantics(
+          button: true,
+          label: label,
+          child: GestureDetector(
+            onTap: () => Navigator.pop(context, value),
+            child: Container(
+              padding: const EdgeInsets.symmetric(vertical: 13),
+              decoration: BoxDecoration(
+                color: off
+                    ? const Color(0xFFF8F3E8)
+                    : (dark
+                          ? const Color(0xFF232E29)
+                          : const Color(0xFFF7F9F7)),
+                borderRadius: BorderRadius.circular(16),
+              ),
+              alignment: Alignment.center,
+              child: Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: off
+                      ? const Color(0xFFC5A059)
+                      : (dark
+                            ? const Color(0xFFF2F5F2)
+                            : const Color(0xFF1E2A2A)),
+                ),
+              ),
+            ),
+          ),
+        );
+      }
 
-  final IconData icon;
-  final String title;
-  final String body;
-
-  @override
-  Widget build(BuildContext context) => ListTile(
-    contentPadding: EdgeInsets.zero,
-    leading: Icon(icon, color: ThalabPalette.accentReadable(context)),
-    title: Text(title),
-    subtitle: Text(body),
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 14, 20, 20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: Colors.black.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                copy.sleepTimer,
+                style: TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w800,
+                  color: dark
+                      ? const Color(0xFFF2F5F2)
+                      : const Color(0xFF1E2A2A),
+                ),
+              ),
+              const SizedBox(height: 5),
+              Text(
+                copy.sleepHint,
+                style: TextStyle(
+                  fontSize: 12.5,
+                  color: dark
+                      ? const Color(0xFFB9C4BC)
+                      : const Color(0xFF647474),
+                ),
+              ),
+              const SizedBox(height: 16),
+              Row(
+                children: [
+                  Expanded(child: option(15, copy.sleepMinutes(15))),
+                  const SizedBox(width: 10),
+                  Expanded(child: option(30, copy.sleepMinutes(30))),
+                ],
+              ),
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Expanded(child: option(60, copy.sleepMinutes(60))),
+                  const SizedBox(width: 10),
+                  Expanded(child: option(0, copy.cancelTimer, off: true)),
+                ],
+              ),
+              const SizedBox(height: 8),
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text(
+                  copy.close,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    fontWeight: FontWeight.w800,
+                    color: Color(0xFF647474),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      );
+    },
   );
+  if (minutes == null) return;
+  ReligiousRadioPlayer.setSleepMinutes(minutes);
 }
 
-class _RadioCopy {
-  _RadioCopy(String language) : arabic = language == 'ar';
+/// Bilingual copy for the radio section, kept beside the section like the
+/// rest of Rafiq's calm corners.
+class RadioCopy {
+  const RadioCopy(this.arabic);
+
+  factory RadioCopy.of(BuildContext context) =>
+      RadioCopy(Localizations.localeOf(context).languageCode == 'ar');
 
   final bool arabic;
+
+  String get title => arabic ? 'إذاعة القرآن الكريم' : 'Quran Radio';
+  String get subtitle => arabic
+      ? 'بث مباشر هادئ، محطات شغالة ومنظمة'
+      : 'Calm live broadcasts, working and organized';
+  String get homeSubtitle => arabic
+      ? 'بث مباشر · القاهرة ومحطات منظمة'
+      : 'Live · Cairo and organized stations';
+  String get searchHint =>
+      arabic ? 'ابحث عن محطة أو شيخ…' : 'Search a station or sheikh…';
+  String get saved => arabic ? 'محفوظة عندك' : 'Saved for you';
+  String stationCount(int count) => arabic ? '$count محطة' : '$count stations';
+  String get live => arabic ? 'مباشر' : 'Live';
+  String get liveNow => arabic ? 'بث مباشر الآن' : 'Live now';
+  String get tapToOpenPlayer =>
+      arabic ? 'اضغط لفتح المشغل' : 'Tap to open the player';
   String get playerTitle => arabic ? 'مشغل الإذاعة' : 'Radio player';
-  String country(String value) =>
-      value == 'غير محدد' && !arabic ? 'Unspecified' : value;
-  String language(String value) =>
-      value == 'العربية' && !arabic ? 'Arabic' : value;
-  String stationDescription(RadioStation station) =>
-      station.description == 'بث مباشر من كتالوج mp3quran الرسمي.' && !arabic
-      ? 'Live stream from the official MP3Quran catalog.'
-      : station.description;
-  String get guideMode => arabic ? 'دليل المحطة' : 'Station guide';
-  String get liveMode => arabic ? 'البث الحي' : 'Live stream';
-  String get live => arabic ? 'مباشر' : 'LIVE';
-  String get streamError => arabic
-      ? 'تعذر الاتصال بالبث. تحقق من الشبكة وحاول مجددًا.'
-      : 'The stream could not be reached. Check your connection and retry.';
-  String get retry => arabic ? 'إعادة المحاولة' : 'Retry';
-  String get buffering =>
-      arabic ? 'جارٍ الاتصال بالبث…' : 'Connecting to the stream…';
+  String get back => arabic ? 'رجوع' : 'Back';
+  String get play => arabic ? 'تشغيل' : 'Play';
+  String get pause => arabic ? 'إيقاف' : 'Pause';
   String get previous => arabic ? 'المحطة السابقة' : 'Previous station';
   String get next => arabic ? 'المحطة التالية' : 'Next station';
-  String get pause => arabic ? 'إيقاف مؤقت' : 'Pause';
-  String get play => arabic ? 'تشغيل' : 'Play';
   String get favorite => arabic ? 'المفضلة' : 'Favorite';
-  String get sleepTimer => arabic ? 'مؤقت النوم' : 'Sleep timer';
   String get share => arabic ? 'مشاركة' : 'Share';
-  String get about => arabic ? 'عن المحطة' : 'About';
-  String get details =>
-      arabic ? 'التصنيف والبلد واللغة' : 'Category, country & language';
-  String get today => arabic ? 'جدول اليوم' : "Today's schedule";
-  String get continuousBroadcast => arabic
-      ? 'بث متواصل — لا يتوفر جدول منشور.'
-      : 'Continuous broadcast — no published schedule is available.';
-  String get sourceRights => arabic ? 'المصدر والحقوق' : 'Source & rights';
+  String get sleepTimer => arabic ? 'مؤقت النوم' : 'Sleep timer';
+  String get sleepHint => arabic
+      ? 'يتوقف البث تلقائياً بعد المدة المختارة'
+      : 'The broadcast stops automatically after the chosen time';
+  String sleepMinutes(int minutes) =>
+      arabic ? '$minutes دقيقة' : '$minutes minutes';
+  String sleepRemaining(int seconds) {
+    final minutes = (seconds / 60).ceil();
+    return arabic ? 'يتوقف بعد $minutes د' : 'Stops in $minutes min';
+  }
+
+  String get cancelTimer => arabic ? 'إيقاف المؤقت' : 'Turn timer off';
+  String get close => arabic ? 'إغلاق' : 'Close';
   String get source => arabic ? 'المصدر' : 'Source';
-  String get rights => arabic ? 'بيان الحقوق' : 'Rights statement';
-  String get similarStations => arabic ? 'محطات مشابهة' : 'Similar stations';
-  String get now => arabic ? 'الآن' : 'Now';
-  String get cancelTimer => arabic ? 'إلغاء المؤقت' : 'Cancel timer';
-  String sleepMinutes(int value) => arabic ? '$value دقيقة' : '$value minutes';
-  String sleepRemaining(int seconds) => arabic
-      ? 'يتوقف التشغيل بعد ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}'
-      : 'Playback stops in ${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
+  String get openSource => arabic ? 'فتح المصدر' : 'Open source';
+  String get linkCopied => arabic
+      ? 'تعذر فتح الرابط؛ نُسخ إلى الحافظة.'
+      : 'Could not open the link; it was copied to the clipboard.';
+  String get streamError => arabic
+      ? 'تعذر تشغيل البث الآن، جرّب مرة أخرى.'
+      : 'Could not play this broadcast now, try again.';
+  String get noResults =>
+      arabic ? 'لا توجد محطة بهذا الاسم' : 'No station with that name';
+  String get verifiedNote => arabic
+      ? 'كل محطة هنا بثها شغال ومتحقق منه،\nومفيش محطات وهمية أو واقفة.'
+      : 'Every station here has a verified working broadcast,\n'
+            'with no fake or dead stations.';
 }

@@ -2008,6 +2008,24 @@ class RecitationsController extends ChangeNotifier {
 
   Future<List<RecitationItem>> downloadedItems() async {
     final out = <RecitationItem>[];
+    try {
+      return await _downloadedItems();
+    } catch (e) {
+      // مسار المستندات غير متاح (اختبار/منصة): لا تنزيلات
+      // معروضة بدل انهيار القسم كله.
+      ErrorLog.instance.record(
+        'recitations: downloaded items unavailable',
+        StackTrace.current,
+        kind: 'quran',
+        where: 'recitations:downloaded-items',
+        errorType: '${e.runtimeType}',
+      );
+      return out;
+    }
+  }
+
+  Future<List<RecitationItem>> _downloadedItems() async {
+    final out = <RecitationItem>[];
     for (final reciter in kAllQuranReciters) {
       final surahs = await QuranAudioStore.downloadedSurahs(
         edition: reciter.edition,
