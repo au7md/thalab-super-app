@@ -64,9 +64,7 @@ void main() {
           .color,
     );
 
-    final monthTitle = find.byKey(
-      const ValueKey('hijri_calendar_month_title'),
-    );
+    final monthTitle = find.byKey(const ValueKey('hijri_calendar_month_title'));
     final todayTitle = t.widget<Text>(monthTitle).data;
     await t.tap(find.byTooltip('الشهر السابق'));
     await t.pump(const Duration(milliseconds: 300));

@@ -498,6 +498,18 @@ void main() {
     await tester.tap(find.byKey(const Key('mushaf_more_lines')));
     await _pump(tester, 8);
     expect(find.textContaining('٠ / ٦٠٤'), findsOneWidget);
+    final surahChoice = tester.getCenter(
+      find.byKey(const Key('mushaf_download_surah')),
+    );
+    final fullChoice = tester.getCenter(
+      find.byKey(const Key('mushaf_download_full')),
+    );
+    expect(
+      surahChoice.dx,
+      greaterThan(fullChoice.dx),
+      reason:
+          'In RTL, surah range is the first visible primary download choice.',
+    );
     await tester.tap(find.byKey(const Key('mushaf_download_surah')));
     await _pump(tester, 8);
     await tester.scrollUntilVisible(

@@ -841,25 +841,16 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         choice(
-                          key: const Key('mushaf_download_full'),
-                          icon: Icons.auto_stories_rounded,
-                          title: l10n.mushafDownloadAllPages
-                              .split('(')
-                              .first
-                              .trim(),
-                          subtitle: _uiDigits(
-                            context,
-                            '${604 - downloadedCount}',
+                          key: const Key('mushaf_download_surah'),
+                          icon: Icons.bookmark_rounded,
+                          title: l10n.mushafSurahTab,
+                          subtitle: rangeSubtitle(
+                            surahRange,
+                            quran.getSurahNameArabic(firstSurah),
                           ),
+                          downloaded: surahDownloaded,
                           primary: true,
-                          onTap: () => unawaited(
-                            runDownload(
-                              (onProgress) => widget.onDownloadAllRequested(
-                                onProgress: onProgress,
-                              ),
-                              604,
-                            ),
-                          ),
+                          onTap: () => _openDownloadRangeSheet(bySurah: true),
                         ),
                         const SizedBox(width: 8),
                         choice(
@@ -875,15 +866,24 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                         ),
                         const SizedBox(width: 8),
                         choice(
-                          key: const Key('mushaf_download_surah'),
-                          icon: Icons.bookmark_rounded,
-                          title: l10n.mushafSurahTab,
-                          subtitle: rangeSubtitle(
-                            surahRange,
-                            quran.getSurahNameArabic(firstSurah),
+                          key: const Key('mushaf_download_full'),
+                          icon: Icons.auto_stories_rounded,
+                          title: l10n.mushafDownloadAllPages
+                              .split('(')
+                              .first
+                              .trim(),
+                          subtitle: _uiDigits(
+                            context,
+                            '${604 - downloadedCount}',
                           ),
-                          downloaded: surahDownloaded,
-                          onTap: () => _openDownloadRangeSheet(bySurah: true),
+                          onTap: () => unawaited(
+                            runDownload(
+                              (onProgress) => widget.onDownloadAllRequested(
+                                onProgress: onProgress,
+                              ),
+                              604,
+                            ),
+                          ),
                         ),
                       ],
                     ),

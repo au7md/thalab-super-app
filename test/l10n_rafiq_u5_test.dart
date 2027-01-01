@@ -224,9 +224,9 @@ void main() {
       }
       expect(find.text('التقويم'), findsWidgets);
       expect(find.text('التاريخ الهجري اليوم'), findsOneWidget);
-      // الشهري بلا قسم مناسبات مكرر وبلا «العودة لليوم» (محاكاة معتمدة).
+      // الشهري بلا قسم مناسبات مكرر، وزر العودة ظاهر بالعربية.
       expect(find.text('المناسبات الإسلامية القادمة'), findsNothing);
-      expect(find.text('العودة لليوم'), findsNothing);
+      expect(find.text('العودة لليوم'), findsOneWidget);
       expect(t.takeException(), isNull);
 
       await t.pumpWidget(_app(const HijriEventsScreen(), const Locale('en')));
@@ -235,6 +235,7 @@ void main() {
       }
       expect(find.text('Calendar'), findsWidgets);
       expect(find.text("Today's Hijri date"), findsOneWidget);
+      expect(find.text('Back to today'), findsOneWidget);
       for (var i = 0; i < 4; i++) {
         await t.drag(
           find.byType(ListView).hitTestable().first,

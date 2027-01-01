@@ -131,9 +131,37 @@ List<String> sadaqahIdeas(AppLocalizations l10n) => [
   l10n.moreSadaqahIdea26,
   l10n.moreSadaqahIdea27,
   l10n.moreSadaqahIdea28,
+  l10n.moreSadaqahIdea29,
+  l10n.moreSadaqahIdea30,
+  l10n.moreSadaqahIdea31,
+  l10n.moreSadaqahIdea32,
+  l10n.moreSadaqahIdea33,
+  l10n.moreSadaqahIdea34,
+  l10n.moreSadaqahIdea35,
+  l10n.moreSadaqahIdea36,
+  l10n.moreSadaqahIdea37,
+  l10n.moreSadaqahIdea38,
+  l10n.moreSadaqahIdea39,
+  l10n.moreSadaqahIdea40,
+  l10n.moreSadaqahIdea41,
+  l10n.moreSadaqahIdea42,
+  l10n.moreSadaqahIdea43,
+  l10n.moreSadaqahIdea44,
+  l10n.moreSadaqahIdea45,
+  l10n.moreSadaqahIdea46,
+  l10n.moreSadaqahIdea47,
+  l10n.moreSadaqahIdea48,
+  l10n.moreSadaqahIdea49,
+  l10n.moreSadaqahIdea50,
+  l10n.moreSadaqahIdea51,
+  l10n.moreSadaqahIdea52,
+  l10n.moreSadaqahIdea53,
+  l10n.moreSadaqahIdea54,
+  l10n.moreSadaqahIdea55,
+  l10n.moreSadaqahIdea56,
 ];
 
-const int sadaqahIdeaCount = 28;
+const int sadaqahIdeaCount = 56;
 
 int sadaqahIdeaIndexOfDay(DateTime day) {
   final dayOfYear = _calendarDaysBetween(DateTime(day.year), day);
@@ -148,12 +176,12 @@ String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) =>
 /// ٥ إطعام وسقي، ٦ كلمة طيبة — محاور الخير المترابطة بباقي
 /// رفيق. الرقم يربط الاسم واللون والأيقونة وعدّ الأثر المصنف.
 int sadaqahIdeaKind(int index) => switch (index % sadaqahIdeaCount) {
-  1 || 12 || 25 => 0,
-  2 || 14 || 23 => 1,
-  3 || 7 || 9 || 18 || 19 || 24 => 2,
-  4 || 21 || 26 => 3,
-  5 || 10 || 16 || 17 || 27 => 4,
-  8 || 15 || 20 => 5,
+  1 || 12 || 25 || 29 || 36 || 43 || 50 => 0,
+  2 || 14 || 23 || 30 || 37 || 44 || 51 => 1,
+  3 || 7 || 9 || 18 || 19 || 24 || 31 || 38 || 45 || 52 => 2,
+  4 || 21 || 26 || 32 || 39 || 46 || 53 => 3,
+  5 || 10 || 16 || 17 || 27 || 33 || 40 || 47 || 54 => 4,
+  8 || 15 || 20 || 34 || 41 || 48 || 55 => 5,
   _ => 6,
 };
 
@@ -948,6 +976,15 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             ),
           ),
           const SizedBox(height: 10),
+          Text(
+            l10n.moreSadaqahSuggestionsTitle,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.muted(context),
+            ),
+          ),
+          const SizedBox(height: 7),
           Wrap(
             spacing: 8,
             runSpacing: 8,

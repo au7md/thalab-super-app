@@ -16,15 +16,22 @@ import 'package:thalab_app/l10n/app_localizations.dart';
 import 'support/screen_harness.dart';
 
 void main() {
-  test('٢٨ فكرة متنوعة محلية بلا تكرار عربي أو إنجليزي', () {
+  test('٥٦ فكرة متنوعة محلية بلا تكرار وتغطي الفئات السبع', () {
     final ar = sadaqahIdeas(lookupAppLocalizations(const Locale('ar')));
     final en = sadaqahIdeas(lookupAppLocalizations(const Locale('en')));
     expect(ar, hasLength(sadaqahIdeaCount));
     expect(en, hasLength(sadaqahIdeaCount));
     expect(ar.toSet(), hasLength(sadaqahIdeaCount));
     expect(en.toSet(), hasLength(sadaqahIdeaCount));
-    expect(sadaqahIdeaKind(27), inInclusiveRange(0, 6));
+    expect(
+      {
+        for (var index = 0; index < sadaqahIdeaCount; index++)
+          sadaqahIdeaKind(index),
+      },
+      {0, 1, 2, 3, 4, 5, 6},
+    );
     expect(sadaqahParseLog('{"2026-12-17":27}'), {'2026-12-17': 27});
+    expect(sadaqahParseLog('{"2026-12-17":55}'), {'2026-12-17': 55});
   });
 
   group('استمرارية صدقة جارية', () {
@@ -239,12 +246,12 @@ void main() {
       expect(find.text("Today's seed"), findsOneWidget);
       expect(find.text('Your path this week'), findsOneWidget);
       await tester.scrollUntilVisible(
-        find.text('Plant from within Rafiq'),
+        find.text('Your intention'),
         300,
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Share a verse'), findsOneWidget);
+      expect(find.byType(TextField), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Your impact log'),
         300,

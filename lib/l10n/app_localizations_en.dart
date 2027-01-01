@@ -7003,6 +7003,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get notifFajrPreTitle => 'Pre-Fajr alarm';
 
   @override
+  String get notifFajrPreAdvanced => 'Additional options';
+
+  @override
   String get notifFajrPreSub =>
       'A sound that wakes you minutes before the Fajr adhan';
 
@@ -8820,8 +8823,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSadaqahIdea22 => 'Tidy a shared space for everyone to use';
 
   @override
-  String get moreSadaqahIdea23 =>
-      'Encourage someone going through a hard time';
+  String get moreSadaqahIdea23 => 'Encourage someone going through a hard time';
 
   @override
   String get moreSadaqahIdea24 => 'Help an older person with an errand';
@@ -8839,6 +8841,102 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moreSadaqahIdea28 =>
       'Give usable school supplies to someone who needs them';
+
+  @override
+  String get moreSadaqahIdea29 => 'Repair a shared item so everyone can use it';
+
+  @override
+  String get moreSadaqahIdea30 =>
+      'Message a relative you have not spoken with recently';
+
+  @override
+  String get moreSadaqahIdea31 => 'Help a neighbor carry their groceries';
+
+  @override
+  String get moreSadaqahIdea32 => 'Put litter in the proper bin';
+
+  @override
+  String get moreSadaqahIdea33 => 'Share a trusted guide to a useful skill';
+
+  @override
+  String get moreSadaqahIdea34 =>
+      'Prepare an extra meal and share it with someone in need';
+
+  @override
+  String get moreSadaqahIdea35 => 'Thank a service worker for their effort';
+
+  @override
+  String get moreSadaqahIdea36 =>
+      'Care for or water a tree in your neighborhood';
+
+  @override
+  String get moreSadaqahIdea37 => 'Ask an older relative how you can help';
+
+  @override
+  String get moreSadaqahIdea38 =>
+      'Accompany a neighbor to an appointment if they need help';
+
+  @override
+  String get moreSadaqahIdea39 => 'Sort recyclable materials properly';
+
+  @override
+  String get moreSadaqahIdea40 => 'Help someone learn to use their phone';
+
+  @override
+  String get moreSadaqahIdea41 =>
+      'Make clean water available in a shared space';
+
+  @override
+  String get moreSadaqahIdea42 => 'Welcome someone new in your community';
+
+  @override
+  String get moreSadaqahIdea43 =>
+      'Reuse a useful item instead of throwing it away';
+
+  @override
+  String get moreSadaqahIdea44 => 'Check in on an old friend';
+
+  @override
+  String get moreSadaqahIdea45 =>
+      'Help someone organize an appointment or errand';
+
+  @override
+  String get moreSadaqahIdea46 => 'Report an obstacle on a pedestrian path';
+
+  @override
+  String get moreSadaqahIdea47 =>
+      'Share useful learning materials with a student';
+
+  @override
+  String get moreSadaqahIdea48 =>
+      'Share good leftover food with someone nearby';
+
+  @override
+  String get moreSadaqahIdea49 =>
+      'Give someone sincere praise for their effort';
+
+  @override
+  String get moreSadaqahIdea50 => 'Save electricity when you leave a room';
+
+  @override
+  String get moreSadaqahIdea51 => 'Visit or call a relative to stay connected';
+
+  @override
+  String get moreSadaqahIdea52 => 'Offer practical help to a new neighbor';
+
+  @override
+  String get moreSadaqahIdea53 =>
+      'Safely remove a harmful object from a public walkway';
+
+  @override
+  String get moreSadaqahIdea54 => 'Teach someone a simple skill you know';
+
+  @override
+  String get moreSadaqahIdea55 => 'Leave water for animals in a safe place';
+
+  @override
+  String get moreSadaqahIdea56 =>
+      'Send encouragement to someone having a hard time';
 
   @override
   String get moreSadaqahDoneButton => 'I did a good deed today';
@@ -8881,6 +8979,9 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get moreSadaqahIntentionSubtitle =>
       'Write the good deed you want to keep up';
+
+  @override
+  String get moreSadaqahSuggestionsTitle => 'Ideas for good deeds';
 
   @override
   String get moreSadaqahIntentionHint => 'e.g. Give what I can every day';

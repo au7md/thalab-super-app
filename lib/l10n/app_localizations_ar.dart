@@ -6970,6 +6970,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifFajrPreTitle => 'منبه قبل الفجر';
 
   @override
+  String get notifFajrPreAdvanced => 'خيارات إضافية';
+
+  @override
   String get notifFajrPreSub => 'صوت يوقظك قبل أذان الفجر بدقائق تختارها';
 
   @override
@@ -8721,8 +8724,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSadaqahIdea12 => 'استمع لشخص يحتاج من يسمعه';
 
   @override
-  String get moreSadaqahIdea13 =>
-      'اعتنِ بشتلة في حديقة أو مساحة مشتركة';
+  String get moreSadaqahIdea13 => 'اعتنِ بشتلة في حديقة أو مساحة مشتركة';
 
   @override
   String get moreSadaqahIdea14 => 'سامح شخصًا أخطأ في حقك';
@@ -8770,6 +8772,91 @@ class AppLocalizationsAr extends AppLocalizations {
   String get moreSadaqahIdea28 => 'قدّم مستلزمات مدرسية جيدة لمن يحتاجها';
 
   @override
+  String get moreSadaqahIdea29 => 'أصلح غرضًا مشتركًا ليستفيد منه الجميع';
+
+  @override
+  String get moreSadaqahIdea30 => 'أرسل رسالة إلى قريب لم تتواصل معه منذ مدة';
+
+  @override
+  String get moreSadaqahIdea31 => 'ساعد جارًا في حمل مشترياته';
+
+  @override
+  String get moreSadaqahIdea32 => 'ضع النفايات في مكانها المخصص';
+
+  @override
+  String get moreSadaqahIdea33 =>
+      'شارك دليلًا موثوقًا عن مهارة يحتاجها من حولك';
+
+  @override
+  String get moreSadaqahIdea34 => 'جهّز وجبة إضافية وشاركها مع محتاج';
+
+  @override
+  String get moreSadaqahIdea35 => 'اشكر عاملًا على جهده بكلمة طيبة';
+
+  @override
+  String get moreSadaqahIdea36 => 'اعتنِ بشجرة في الحي أو اسقِها';
+
+  @override
+  String get moreSadaqahIdea37 => 'اسأل قريبًا كبيرًا في السن عن احتياجه';
+
+  @override
+  String get moreSadaqahIdea38 => 'رافق جارًا إلى موعد إذا احتاج المساعدة';
+
+  @override
+  String get moreSadaqahIdea39 => 'فرز المواد القابلة لإعادة التدوير';
+
+  @override
+  String get moreSadaqahIdea40 => 'ساعد شخصًا على تعلّم استخدام هاتفه';
+
+  @override
+  String get moreSadaqahIdea41 => 'وفّر ماءً نظيفًا في مكان مشترك';
+
+  @override
+  String get moreSadaqahIdea42 => 'رحّب بشخص جديد في محيطك';
+
+  @override
+  String get moreSadaqahIdea43 => 'أعد استخدام غرض صالح بدل التخلص منه';
+
+  @override
+  String get moreSadaqahIdea44 => 'تواصل مع صديق قديم للاطمئنان عليه';
+
+  @override
+  String get moreSadaqahIdea45 => 'ساعد شخصًا في ترتيب موعد أو مشوار';
+
+  @override
+  String get moreSadaqahIdea46 => 'أبلغ عن عائق في طريق يستخدمه المشاة';
+
+  @override
+  String get moreSadaqahIdea47 => 'شارك موادًا تعليمية نافعة مع طالب';
+
+  @override
+  String get moreSadaqahIdea48 => 'شارك فائض طعام جيد مع من حولك';
+
+  @override
+  String get moreSadaqahIdea49 => 'أثنِ على جهد شخص بصدق';
+
+  @override
+  String get moreSadaqahIdea50 => 'خفف استهلاك الكهرباء عند مغادرة المكان';
+
+  @override
+  String get moreSadaqahIdea51 => 'زر قريبًا أو اتصل به لتقوية الصلة';
+
+  @override
+  String get moreSadaqahIdea52 => 'اعرض مساعدة عملية على جار جديد';
+
+  @override
+  String get moreSadaqahIdea53 => 'أزل غرضًا مؤذيًا من ممر عام بأمان';
+
+  @override
+  String get moreSadaqahIdea54 => 'علّم شخصًا مهارة بسيطة تتقنها';
+
+  @override
+  String get moreSadaqahIdea55 => 'ضع ماءً للحيوانات في مكان آمن';
+
+  @override
+  String get moreSadaqahIdea56 => 'أرسل رسالة تشجيع لشخص يمر بوقت صعب';
+
+  @override
   String get moreSadaqahDoneButton => 'فعلت خيرًا اليوم';
 
   @override
@@ -8809,6 +8896,9 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get moreSadaqahIntentionSubtitle =>
       'اكتب عمل الخير الذي تريد المداومة عليه';
+
+  @override
+  String get moreSadaqahSuggestionsTitle => 'اقتراحات لأعمال الخير';
 
   @override
   String get moreSadaqahIntentionHint => 'مثال: أتصدق بما أستطيع كل يوم';
