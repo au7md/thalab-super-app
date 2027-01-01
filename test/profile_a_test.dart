@@ -90,6 +90,36 @@ void main() {
     expect(ThalabHubService.instance.userGender, UserGender.female);
   });
 
+  testWidgets('الاسم العربي الطويل يلتف في بطاقة الملف وحقل التحرير', (
+    tester,
+  ) async {
+    final longName = List.filled(7, 'عبد الرحمن').join(' ');
+    SharedPreferences.setMockInitialValues({
+      'user_name': longName,
+      'profile_bio': '',
+    });
+    await ThalabHubService.instance.init(force: true);
+    tester.view.physicalSize = const Size(390, 1600);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(_app());
+    await tester.pumpAndSettle();
+
+    expect(tester.takeException(), isNull);
+    final cardNameFinder = find.byWidgetPredicate(
+      (widget) => widget is Text && widget.data == longName,
+    );
+    expect(cardNameFinder, findsOneWidget);
+    final cardName = tester.widget<Text>(cardNameFinder);
+    expect(cardName.maxLines, 2);
+    final nameField = tester.widget<TextField>(
+      find.byWidgetPredicate(
+        (widget) => widget is TextField && widget.controller?.text == longName,
+      ),
+    );
+    expect(nameField.maxLines, 2);
+  });
+
   test('يوم الميلاد والتعبير يسافران في النسخة ويُستعادان', () async {
     final hub = ThalabHubService.instance;
     await hub.updateProfileBasic(

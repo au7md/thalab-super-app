@@ -55,11 +55,12 @@ void main() {
     expect(mainActivity, contains('clearFlags'));
   });
 
-  test('بطاقة رفيقي تفتح شاشة اليوم لا مركز الإشعارات', () {
+  test('الرئيسية تستبدل بطاقة رفيقي ببطاقة إذاعة القرآن', () {
     final home = File('lib/features/rafiq/rafiq_tab_doors.dart')
         .readAsStringSync();
-    final card = home.substring(home.indexOf('index: 5,'));
-    expect(card, contains('_open(const RafiqiScreen())'));
+    expect(home, isNot(contains('RafiqiScreen')));
+    expect(home, contains("ValueKey('rafiq-quran-radio')"));
+    expect(home, contains('_open(const ReligiousRadioScreen())'));
   });
 
   testWidgets('شاشة رفيقي تعرض رفيق اليوم ببيانات حقيقية محفوظة', (

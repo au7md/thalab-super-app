@@ -113,10 +113,6 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   bool _tasbihGoalNotif = true;
 
-  bool _rafiqiDaily = false;
-
-  int _rafiqiH = 7, _rafiqiM = 30;
-
   bool _quietHours = false;
 
   int _quietH = 23, _quietM = 0;

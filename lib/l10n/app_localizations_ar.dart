@@ -4953,9 +4953,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get adhkarDiverseTitle => 'أذكار متنوعة';
 
   @override
-  String get adhkarDiverseNewBadge => 'جديد';
-
-  @override
   String get adhkarDiverseSubtitle =>
       'أبواب من روح «حصن المسلم» بأسلوب التطبيق، وكل ذكر موثّق بمصدره';
 
@@ -6795,7 +6792,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomeTileRafiqi => 'رفيقي';
 
   @override
-  String get rafiqHomeRafiqiValue => 'يومك في مكان واحد';
+  String get rafiqHomeQuranRadioTitle => 'إذاعة القرآن الكريم';
 
   @override
   String rafiqHomeUntilAdhan(String name, String time) {
@@ -6943,12 +6940,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String notifTasbihGoalSub(String count) {
     return 'عند إكمال $count تسبيحة في اليوم';
   }
-
-  @override
-  String get notifRafiqiDaily => 'رفيقي اليومي';
-
-  @override
-  String get notifRafiqiDailySub => 'رسالة صباحية هادئة';
 
   @override
   String get notifQuietHours => 'ساعات الهدوء';
@@ -7591,15 +7582,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get notifDailyDhikrBody =>
       'ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.';
-
-  @override
-  String notifRafiqiTitle(String name) {
-    return 'رفيقي اليومي$name';
-  }
-
-  @override
-  String get notifRafiqiBody =>
-      'صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.';
 
   @override
   String notifRamadanSuhoorTitle(String name) {
