@@ -40,7 +40,7 @@ void main() {
   setUpAll(loadFonts);
   setUp(() => SharedPreferences.setMockInitialValues(<String, Object>{}));
 
-  testWidgets('الشهري: مبدّل وعودة لليوم وعلامات موحدة', (t) async {
+  testWidgets('الشهري: مبدّل وعودة لليوم ونقاط متناسقة', (t) async {
     await _pump(t, 1);
     expect(find.text('هجري ✓'), findsOneWidget);
     expect(find.text('ميلادي'), findsOneWidget);
@@ -55,14 +55,20 @@ void main() {
           key.value.startsWith('hijri_day_marker_');
     });
     expect(markerFinder, findsWidgets);
-    final firstMarker = t.widget<Container>(markerFinder.first);
-    expect(t.getSize(markerFinder.first), const Size(5, 5));
-    expect((firstMarker.decoration as BoxDecoration).shape, BoxShape.circle);
-    expect(
-      (firstMarker.decoration as BoxDecoration).color,
-      (t.widget<Container>(markerFinder.last).decoration as BoxDecoration)
-          .color,
-    );
+    // كل النقاط بنفس الحجم والشكل، وألوانها بمعاني الدليل:
+    // اليوم والمناسبة والأيام البيض لا لون واحد ملتبس.
+    for (final element in markerFinder.evaluate()) {
+      expect(t.getSize(find.byWidget(element.widget)), const Size(5, 5));
+      expect(
+        ((element.widget as Container).decoration as BoxDecoration).shape,
+        BoxShape.circle,
+      );
+    }
+    final markerColors = {
+      for (final element in markerFinder.evaluate())
+        ((element.widget as Container).decoration as BoxDecoration).color,
+    };
+    expect(markerColors.length, greaterThan(1));
 
     final monthTitle = find.byKey(const ValueKey('hijri_calendar_month_title'));
     final todayTitle = t.widget<Text>(monthTitle).data;

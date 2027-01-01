@@ -65,7 +65,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
     // سميك ينافس بطاقة الأقسام فوقه.
     return Container(
       margin: const EdgeInsets.only(top: 4),
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
       decoration: BoxDecoration(
         color: const Color(
           0xFF5B4A8A,
@@ -127,7 +127,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                 ),
               ],
             ),
-            const Divider(height: 24),
+            const Divider(height: 18),
             if (sounds.isEmpty)
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -206,12 +206,90 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   if (chosen != null) apply(draft.copyWith(sound: chosen));
                 },
               ),
-            label(l10n.notifFajrPreMinutes),
-            chips<int>(
-              options: minuteOptions,
-              selected: draft.minutesBefore,
-              label: (v) => l10n.notifFajrPreMinutesValue('$v'),
-              onPick: (v) => apply(draft.copyWith(minutesBefore: v)),
+            // الدقائق بخطوات مدمجة في صف واحد بدل شبكة شرائح
+            // من تسعة خيارات كانت تبتلع البطاقة: نفس القيم
+            // المحفوظة ونفس الجدولة، بلا تغيير في البيانات.
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.schedule_rounded,
+                    size: 19,
+                    color: Color(0xFF5B4A8A),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l10n.notifFajrPreMinutes,
+                      style: const TextStyle(
+                        fontSize: 13.5,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('fajr_pre_minutes_down'),
+                    tooltip: l10n.notifFajrPreMinutes,
+                    onPressed: minuteOptions.indexOf(draft.minutesBefore) <= 0
+                        ? null
+                        : () {
+                            Haptics.selectionClick();
+                            apply(
+                              draft.copyWith(
+                                minutesBefore:
+                                    minuteOptions[minuteOptions.indexOf(
+                                          draft.minutesBefore,
+                                        ) -
+                                        1],
+                              ),
+                            );
+                          },
+                    icon: const Icon(Icons.remove_circle_outline_rounded),
+                  ),
+                  Container(
+                    constraints: const BoxConstraints(minWidth: 92),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 7,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF5B4A8A),
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      l10n.notifFajrPreMinutesValue('${draft.minutesBefore}'),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w900,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('fajr_pre_minutes_up'),
+                    tooltip: l10n.notifFajrPreMinutes,
+                    onPressed:
+                        minuteOptions.indexOf(draft.minutesBefore) >=
+                            minuteOptions.length - 1
+                        ? null
+                        : () {
+                            Haptics.selectionClick();
+                            apply(
+                              draft.copyWith(
+                                minutesBefore:
+                                    minuteOptions[minuteOptions.indexOf(
+                                          draft.minutesBefore,
+                                        ) +
+                                        1],
+                              ),
+                            );
+                          },
+                    icon: const Icon(Icons.add_circle_outline_rounded),
+                  ),
+                ],
+              ),
             ),
             ExpansionTile(
               key: const ValueKey('fajr_pre_advanced_options'),

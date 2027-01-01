@@ -40,7 +40,6 @@ import 'features/rafiq/ramadan_mode_screen.dart';
 import 'features/rafiq/adhkar_hub_screen.dart';
 import 'features/rafiq/adhan_screen.dart';
 import 'features/rafiq/notifications_hub_screen.dart';
-import 'features/rafiq/rafiqi_screen.dart';
 import 'features/rafiq/rafiq_tab.dart';
 import 'features/more/backup/backup_screen.dart';
 import 'features/more/more_hub_screen.dart';
@@ -640,10 +639,10 @@ class _MainShellScreenState extends State<MainShellScreen>
         !isAfterPrayerPayload &&
         !isRadioProgramPayload &&
         !isWidgetPayload(payload)) {
-      // إشعار قديم/غير معروف: رفيقي كما كان دائمًا.
+      // إشعار قديم/غير معروف: رئيسية رفيق وحدها، بلا شاشة
+      // «رفيقي» المحذوفة.
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
-      _openScreen(const RafiqiScreen(), fromPayload: true);
       return;
     }
     _select(
@@ -690,7 +689,7 @@ class _MainShellScreenState extends State<MainShellScreen>
       'age' => const UserProfileScreen(),
       _ when payload.startsWith('adhkar:') => _adhkarScreen(payload),
       _ when payload.startsWith('verse:') => _verseScreen(payload),
-      _ => const RafiqiScreen(),
+      _ => const AdhkarHubScreen(),
     };
     Navigator.of(context).popUntil((route) => route.isFirst);
     _openScreen(screen, fromPayload: true);
@@ -709,7 +708,7 @@ class _MainShellScreenState extends State<MainShellScreen>
 
   Widget _verseScreen(String payload) {
     // حمولة مشوّهة/قديمة لا تُسقط الفتح: مرجع خارج عدد آيات
-    // سورته أو ناقص الأجزاء يهبط في رفيقي كأي وجهة مجهولة،
+    // سورته أو ناقص الأجزاء يهبط في المصحف،
     // مع تسجيل السبب. (الحارس في isWidgetPayload يرفضها قبل
     // الوصول هنا أصلًا؛ هذا دفاع ثانٍ لو تغيّر مسار الفتح.)
     final ref = parseVersePayload(payload);
@@ -718,7 +717,7 @@ class _MainShellScreenState extends State<MainShellScreen>
         const FormatException('invalid verse payload'),
         where: 'payload:verse-invalid',
       );
-      return const RafiqiScreen();
+      return const QuranScreen();
     }
     final (surah, verse) = ref;
     return QuranScreen(

@@ -65,6 +65,8 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('ازرع من داخل رفيق'), findsNothing);
+      // حقل النية وحده مبني هنا؛ بطاقة تصفح الصدقات آخر
+      // الشاشة فلا تُبنى كسولًا قبل الوصول إليها.
       expect(find.byType(TextField), findsOneWidget);
       expect(sadaqahIdeas(l10n), hasLength(sadaqahIdeaCount));
       expect(sadaqahIdeas(l10n).toSet(), hasLength(sadaqahIdeaCount));

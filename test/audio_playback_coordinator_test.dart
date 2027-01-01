@@ -193,12 +193,12 @@ void main() {
       expect(setSource, contains('activeOwner'));
     });
 
-    test('تذكير الإذاعة لا يحفظ فشل جدولة الإشعار', () {
-      final schedule = read('lib/core/rafiq_notifications_schedule.dart');
+    test('قسم الإذاعة الجديد بلا تذكيرات برامج محفوظة', () {
+      // تصميم أحمد المعتمد: بلا تبويبات ولا جداول، فلا
+      // تذكيرات برامج في مكتبة الإذاعة أصلًا.
       final library = read('lib/features/rafiq/religious_radio_library.dart');
-      expect(schedule, contains('Future<bool> scheduleRadioProgramReminder('));
-      expect(library, contains('if (!scheduled)'));
-      expect(library, contains('savedProgramReminders.remove(key)'));
+      expect(library, isNot(contains('savedProgramReminders')));
+      expect(library, isNot(contains('scheduleRadioProgramReminder')));
     });
 
     test('القاصّ يسجل ويطالب قبل التشغيل وحلقته لا تتجاوز أحدث', () {

@@ -4471,7 +4471,7 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String mushafSearchResultsCapped(int count, int cap) {
-    return '$count نتيجة • تم عرض أول $cap آية، ضيّق البحث لنتائج أدق';
+    return '$count نتيجة • تم عرض أول $cap آية، اضغط «شوف الكل» لعرض الباقي';
   }
 
   @override
@@ -4497,6 +4497,21 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mushafDownloadApproxSize(String size) {
     return 'الحجم التقريبي للناقص: $size';
+  }
+
+  @override
+  String mushafDownloadStagedHint(String size) {
+    return 'الأخف: نزّل جزءًا أو سورة أولًا ($size تقريبًا للجزء الواحد) وأكمل الباقي لاحقًا.';
+  }
+
+  @override
+  String mushafDownloadCurrentJuz(String size) {
+    return 'تنزيل الجزء الحالي ($size)';
+  }
+
+  @override
+  String mushafDownloadFullOption(String size) {
+    return 'تنزيل المصحف كاملًا ($size)';
   }
 
   @override
@@ -9195,6 +9210,24 @@ class AppLocalizationsAr extends AppLocalizations {
       'sadaqah charity صدقة جارية خير بذرة';
 
   @override
+  String get sadaqahBrowseTitle => 'تصفح الصدقات';
+
+  @override
+  String get sadaqahBrowseSubtitle => 'اختر ما يناسب يومك من كل الأفكار';
+
+  @override
+  String get sadaqahBrowseSearchHint => 'ابحث في الصدقات…';
+
+  @override
+  String get sadaqahBrowseAll => 'الكل';
+
+  @override
+  String get sadaqahBrowseEmpty => 'لا نتائج مطابقة، جرّب كلمة أخرى.';
+
+  @override
+  String get sadaqahBrowseChosen => 'اخترتها لبذرة اليوم';
+
+  @override
   String get sadaqahSeedTitle => 'بذرة اليوم';
 
   @override
@@ -9825,6 +9858,10 @@ class AppLocalizationsAr extends AppLocalizations {
       'تلاوات تلاوة قراء استماع recitations';
 
   @override
+  String get rafiqSearchKeywordsRadio =>
+      'إذاعة راديو بث مباشر محطات radio live';
+
+  @override
   String get onboardingTourWelcomeTitle => 'أهلاً بيك في الثعلب';
 
   @override
@@ -9856,6 +9893,28 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get onboardingTourNameHint => 'اسمك لو حابب…';
+
+  @override
+  String get onboardingNameTitle => 'اسمك';
+
+  @override
+  String get onboardingNameGreetingEmpty => 'أهلًا بك في الثعلب';
+
+  @override
+  String onboardingNameGreeting(String name) {
+    return 'أهلًا بك يا $name';
+  }
+
+  @override
+  String get rafiqHomeRadioLive => 'مباشر';
+
+  @override
+  String get rafiqBannerNotifUpcoming => 'الإشعارات — صلاة قادمة قريبًا';
+
+  @override
+  String rafiqHomeRamadanKhatmaProgress(int percent) {
+    return 'ختمة رمضان · $percent٪';
+  }
 
   @override
   String get onboardingFontAsil => 'خط الأصيل';

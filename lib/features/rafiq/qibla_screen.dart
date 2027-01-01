@@ -53,10 +53,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   int? _lastCalibrationMs;
   double? _gpsAccuracyM;
 
-  /// رأس السهم يصل إلى حافة علامة الكعبة (مركزها على بُعد 88)
-  /// دون أن يغطيها عند الوصول.
-  static const double _needleTipRadius = 72;
-  static const double _kaabaRadius = 88;
+  /// الكعبة جالسة على حلقة الشرط نفسها: مركزها على بُعد 118
+  /// (شرط الحلقة بين 112 و124 من المركز في بوصلة 288)،
+  /// ورأس السهم الطويل يصل إلى حافتها الداخلية عند 101 دون
+  /// أن يغطيها عند الوصول.
+  static const double _needleTipRadius = 101;
+  static const double _kaabaRadius = 118;
   static const double _compassSize = 288;
 
   /// Smoothed compass heading in true north; raw magnetometer
@@ -605,13 +607,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                               top:
                                   (_compassSize + 26) / 2 -
                                   _kaabaRadius * math.cos(angleDiff) -
-                                  17,
+                                  15,
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
                                   Container(
-                                    width: 34,
-                                    height: 34,
+                                    width: 30,
+                                    height: 30,
                                     decoration: BoxDecoration(
                                       color: const Color(0xFF2B2118),
                                       borderRadius: BorderRadius.circular(7),
@@ -640,7 +642,7 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                   Text(
                                     l10n.qiblaKaabaMark,
                                     style: TextStyle(
-                                      fontSize: 10,
+                                      fontSize: 11,
                                       fontWeight: FontWeight.w800,
                                       color: _textColor,
                                     ),
@@ -1047,8 +1049,9 @@ class _AccuracyBadge extends StatelessWidget {
   }
 }
 
-/// سهم القبلة الأصغر (v2): رأس مثلث يقف على بُعد [tipRadius] من
-/// المركز وساق قصيرة للمركز، فلا يغطي علامة الكعبة عند الوصول.
+/// سهم القبلة الطويل: رأس مثلث يقف على بُعد [tipRadius] من
+/// المركز عند حافة علامة الكعبة على حلقة الشرط، وساقه
+/// ممتدة للمركز، فلا يغطي العلامة عند الوصول.
 class _QiblaNeedlePainter extends CustomPainter {
   final double angleRad;
   final double tipRadius;

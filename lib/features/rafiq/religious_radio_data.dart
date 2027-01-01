@@ -1,14 +1,17 @@
-import 'dart:convert';
+// Curated religious radio stations.
+//
+// Every station below was verified live on 2027-01-01 (Cairo time) with a
+// size-limited GET request returning HTTP 200 and an audio/* content type.
+// Stations whose streams were dead or undocumented are not listed at all:
+// no name is shown without a working broadcast behind it.
 
-import '../../core/content_sources.dart';
-
-enum RadioCategory { quran, adhkar, lessons, haramain, official }
+enum RadioStationGroup { official, sheikhs, calm }
 
 bool isAllowedRadioStreamUrl(Uri uri) =>
     uri.scheme == 'https' &&
     (uri.host == 'backup.qurango.net' ||
-        uri.host == 'mp3quran.net' ||
-        uri.host.endsWith('.mp3quran.net')) &&
+        uri.host == 'qurango.net' ||
+        uri.host == 'stream.radiojar.com') &&
     uri.userInfo.isEmpty &&
     (!uri.hasPort || uri.port == 443);
 
@@ -16,231 +19,506 @@ class RadioStation {
   const RadioStation({
     required this.id,
     required this.name,
-    required this.category,
-    required this.country,
-    required this.language,
-    required this.description,
+    required this.nameEn,
+    required this.group,
+    required this.metaAr,
+    required this.metaEn,
     required this.streamUrl,
     required this.sourceName,
     required this.sourceUrl,
+    required this.letter,
+    required this.colorA,
+    required this.colorB,
   });
 
   final String id;
   final String name;
-  final RadioCategory category;
-  final String country;
-  final String language;
-  final String description;
+  final String nameEn;
+  final RadioStationGroup group;
+  final String metaAr;
+  final String metaEn;
   final String streamUrl;
   final String sourceName;
   final String sourceUrl;
+  final String letter;
+  final int colorA;
+  final int colorB;
 
-  String get artworkKey => id;
-
-  Map<String, Object> toJson() => {
-    'id': id,
-    'name': name,
-    'category': category.name,
-    'country': country,
-    'language': language,
-    'description': description,
-    'streamUrl': streamUrl,
-    'sourceName': sourceName,
-    'sourceUrl': sourceUrl,
-  };
-
-  static RadioStation? fromJson(Object? value) {
-    if (value is! Map) return null;
-    final id = value['id']?.toString().trim() ?? '';
-    final name = value['name']?.toString().trim() ?? '';
-    final url = Uri.tryParse(value['streamUrl']?.toString() ?? '');
-    final sourceUrl = Uri.tryParse(value['sourceUrl']?.toString() ?? '');
-    final categoryName = value['category']?.toString();
-    final category = RadioCategory.values
-        .where((item) => item.name == categoryName)
-        .firstOrNull;
-    if (id.isEmpty ||
-        name.isEmpty ||
-        url == null ||
-        !isAllowedRadioStreamUrl(url) ||
-        radioSlugFromUri(url) == null ||
-        sourceUrl == null ||
-        sourceUrl.scheme != 'https' ||
-        sourceUrl.host.isEmpty ||
-        category == null) {
-      return null;
-    }
-    return RadioStation(
-      id: id,
-      name: name,
-      category: category,
-      country: value['country']?.toString() ?? 'غير محدد',
-      language: value['language']?.toString() ?? 'العربية',
-      description: value['description']?.toString() ?? '',
-      streamUrl: url.toString(),
-      sourceName: value['sourceName']?.toString() ?? radioCatalogSource,
-      sourceUrl: sourceUrl.toString(),
-    );
-  }
+  String title({required bool arabic}) => arabic ? name : nameEn;
+  String meta({required bool arabic}) => arabic ? metaAr : metaEn;
 }
 
-class RadioProgram {
-  const RadioProgram({
-    required this.stationId,
-    required this.title,
-    required this.weekday,
-    required this.startMinute,
-    required this.endMinute,
-    required this.sourceUrl,
-  });
-
-  final String stationId;
-  final String title;
-  final int weekday;
-  final int startMinute;
-  final int endMinute;
-  final String sourceUrl;
-}
-
-class RadioNowNext {
-  const RadioNowNext({this.now, this.next});
-
-  final RadioProgram? now;
-  final RadioProgram? next;
-}
-
-class RadioBundle {
-  const RadioBundle({
-    required this.id,
-    required this.nameAr,
-    required this.nameEn,
-    required this.descriptionAr,
-    required this.descriptionEn,
-    required this.stationIds,
-    required this.featuredStationId,
-    required this.artworkKey,
-  });
-
-  final String id;
-  final String nameAr;
-  final String nameEn;
-  final String descriptionAr;
-  final String descriptionEn;
-  final List<String> stationIds;
-  final String? featuredStationId;
-  final String artworkKey;
-}
-
-const Map<String, List<RadioProgram>> publishedRadioSchedules = {};
-
-const radioCatalogEndpoint =
-    'https://www.mp3quran.net/api/v3/radios?language=ar';
 const radioCatalogSource = 'MP3Quran.net';
-const radioCatalogRightsUrl = kMp3QuranRightsUrl;
-const radioStreamHost = 'backup.qurango.net';
 
-const List<(String, String, RadioCategory)> _radioSeedRecords = [
-  ('ibrahim_akhdar', 'إذاعة إبراهيم الأخضر', RadioCategory.quran),
-  ('ahmad_trabulsi', 'أحمد الطرابلسي', RadioCategory.quran),
-  ('ahmed_ajmy', 'أحمد بن علي العجمي', RadioCategory.quran),
-  ('ahmed_hawashi', 'أحمد حواشي', RadioCategory.quran),
-  ('ahmed_khader_tarabulsi', 'أحمد خضر الطرابلسي', RadioCategory.quran),
-  ('ahmed_saber', 'أحمد صابر', RadioCategory.quran),
-  ('ahmed_amer', 'أحمد عامر', RadioCategory.quran),
-  ('ahmed_nauina', 'أحمد نعينع', RadioCategory.quran),
-  ('athkar_sabah', 'أذكار الصباح', RadioCategory.adhkar),
-  ('athkar_masa', 'أذكار المساء', RadioCategory.adhkar),
-  ('roqiah', 'الرقية الشرعية', RadioCategory.adhkar),
-  ('eid', 'تكبيرات العيد', RadioCategory.adhkar),
-  ('mix', 'إذاعة متنوعة', RadioCategory.quran),
-  ('khushu', 'تلاوات خاشعة', RadioCategory.quran),
-  ('makkah', 'الحرم المكي', RadioCategory.haramain),
-  ('madinah', 'الحرم النبوي', RadioCategory.haramain),
-  ('translation', 'ترجمة معاني القرآن الكريم', RadioCategory.lessons),
-  ('tafsir', 'تفسير', RadioCategory.lessons),
-  ('fatwa', 'فتاوى', RadioCategory.lessons),
-  ('seera', 'السيرة النبوية', RadioCategory.lessons),
-  ('bukhari', 'صحيح البخاري', RadioCategory.lessons),
-  ('muslim', 'صحيح مسلم', RadioCategory.lessons),
-  ('riyad', 'رياض الصالحين', RadioCategory.lessons),
-  ('fi_zilal_alsiyra', 'في ظلال السيرة', RadioCategory.lessons),
-  ('sawtiat', 'صوتيات منوعة', RadioCategory.quran),
-  (
-    'mahmoud_ali__albanna_mojawwad',
-    'محمود علي البنا مجود',
-    RadioCategory.quran,
+const List<RadioStation> curatedRadioStations = [
+  RadioStation(
+    id: 'cairo',
+    name: 'إذاعة القرآن الكريم من القاهرة',
+    nameEn: 'Quran Radio from Cairo',
+    group: RadioStationGroup.official,
+    metaAr: 'مصر · تلاوات وبرامج على مدار اليوم · 98.2 FM القاهرة الكبرى',
+    metaEn:
+        'Egypt · Recitations and programmes all day · 98.2 FM Greater Cairo',
+    streamUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+    sourceName: 'البث المباشر للإذاعة المصرية عبر RadioJar',
+    sourceUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+    letter: 'ق',
+    colorA: 0xFF2A7A72,
+    colorB: 0xFF123F3C,
   ),
-  ('mahmoud_ali__albanna', 'محمود علي البنا', RadioCategory.quran),
-  ('mohammad_refaat', 'محمد رفعت', RadioCategory.quran),
-  ('mohammed_siddiq_alminshawi', 'محمد صديق المنشاوي', RadioCategory.quran),
-  (
-    'mohammed_siddiq_alminshawi_mojawwad',
-    'محمد صديق المنشاوي مجود',
-    RadioCategory.quran,
+  RadioStation(
+    id: 'saudi',
+    name: 'إذاعة القرآن الكريم من السعودية',
+    nameEn: 'Quran Radio from Saudi Arabia',
+    group: RadioStationGroup.official,
+    metaAr: 'مكة المكرمة · تلاوات وبرامج دينية',
+    metaEn: 'Makkah · Recitations and religious programmes',
+    streamUrl: 'https://stream.radiojar.com/0tpy1h0kxtzuv',
+    sourceName: 'MP3Quran.net · RadioJar',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'س',
+    colorA: 0xFF3D7A63,
+    colorB: 0xFF1D4034,
   ),
-  ('mostafa_ismaeel', 'مصطفى إسماعيل', RadioCategory.quran),
-  ('abdulbasit_abdulsamad', 'عبد الباسط عبد الصمد', RadioCategory.quran),
-  (
-    'abdulbasit_abdulsamad_mojawwad',
-    'عبد الباسط عبد الصمد مجود',
-    RadioCategory.quran,
+  RadioStation(
+    id: 'minshawi',
+    name: 'إذاعة الشيخ محمد صديق المنشاوي',
+    nameEn: 'Sheikh Mohamed Siddiq El-Minshawi Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'م',
+    colorA: 0xFFC99A4A,
+    colorB: 0xFF7A5514,
   ),
-  ('mahmoud_khalil_alhussary', 'محمود خليل الحصري', RadioCategory.quran),
-  (
-    'mahmoud_khalil_alhussary_mojawwad',
-    'محمود خليل الحصري مجود',
-    RadioCategory.quran,
+  RadioStation(
+    id: 'minshawi-mojawwad',
+    name: 'إذاعة الشيخ محمد صديق المنشاوي مجوّد',
+    nameEn: 'Sheikh Mohamed Siddiq El-Minshawi (Mujawwad) Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مجوّد',
+    metaEn: 'Mujawwad',
+    streamUrl:
+        'https://backup.qurango.net/radio/mohammed_siddiq_alminshawi_mojawwad',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'م',
+    colorA: 0xFFB98A3E,
+    colorB: 0xFF6B4A12,
   ),
-  ('mishary_alafasi', 'مشاري راشد العفاسي', RadioCategory.quran),
-  ('maher_almuaiqly', 'ماهر المعيقلي', RadioCategory.quran),
-  ('saad_alghamdi', 'سعد الغامدي', RadioCategory.quran),
-  ('abdulrahman_alsudaes', 'عبد الرحمن السديس', RadioCategory.quran),
-  ('saud_alshuraim', 'سعود الشريم', RadioCategory.quran),
-  ('khaled_aljaleel', 'خالد الجليل', RadioCategory.quran),
-  ('yasser_aldosari', 'ياسر الدوسري', RadioCategory.quran),
-  ('nasser_alqatami', 'ناصر القطامي', RadioCategory.quran),
-  ('idrees_abkr', 'إدريس أبكر', RadioCategory.quran),
-  ('fares_abbad', 'فارس عباد', RadioCategory.quran),
-  ('hazza_albalushi', 'هزاع البلوشي', RadioCategory.quran),
-  ('ali_jaber', 'علي جابر', RadioCategory.quran),
-  ('mohammed_ayyub', 'محمد أيوب', RadioCategory.quran),
-  ('mohamed_gibreel', 'محمد جبريل', RadioCategory.quran),
-  ('abu_bakr_alshatri', 'أبو بكر الشاطري', RadioCategory.quran),
-  ('tawfeeq_alsayegh', 'توفيق الصايغ', RadioCategory.quran),
+  RadioStation(
+    id: 'hussary',
+    name: 'إذاعة الشيخ محمود خليل الحصري',
+    nameEn: 'Sheikh Mahmoud Khalil Al-Hussary Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'المصحف المرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/mahmoud_khalil_alhussary',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ح',
+    colorA: 0xFF2A7A72,
+    colorB: 0xFF123F3C,
+  ),
+  RadioStation(
+    id: 'hussary-mojawwad',
+    name: 'إذاعة الشيخ محمود خليل الحصري مجوّد',
+    nameEn: 'Sheikh Mahmoud Khalil Al-Hussary (Mujawwad) Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مجوّد',
+    metaEn: 'Mujawwad',
+    streamUrl:
+        'https://backup.qurango.net/radio/mahmoud_khalil_alhussary_mojawwad',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ح',
+    colorA: 0xFF256B64,
+    colorB: 0xFF0F3532,
+  ),
+  RadioStation(
+    id: 'basit',
+    name: 'إذاعة الشيخ عبد الباسط عبد الصمد',
+    nameEn: 'Sheikh Abdul Basit Abdul Samad Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/abdulbasit_abdulsamad',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ع',
+    colorA: 0xFF4A5A94,
+    colorB: 0xFF242E52,
+  ),
+  RadioStation(
+    id: 'basit-mojawwad',
+    name: 'إذاعة الشيخ عبد الباسط عبد الصمد مجوّد',
+    nameEn: 'Sheikh Abdul Basit Abdul Samad (Mujawwad) Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مجوّد',
+    metaEn: 'Mujawwad',
+    streamUrl:
+        'https://backup.qurango.net/radio/abdulbasit_abdulsamad_mojawwad',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ع',
+    colorA: 0xFF42508A,
+    colorB: 0xFF1E2747,
+  ),
+  RadioStation(
+    id: 'mustafa-ismail',
+    name: 'إذاعة الشيخ مصطفى إسماعيل',
+    nameEn: 'Sheikh Mustafa Ismail Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'تلاوات مجوّدة',
+    metaEn: 'Mujawwad recitations',
+    streamUrl: 'https://backup.qurango.net/radio/mustafa_ismail',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'م',
+    colorA: 0xFF7D639E,
+    colorB: 0xFF44305E,
+  ),
+  RadioStation(
+    id: 'banna',
+    name: 'إذاعة الشيخ محمود علي البنا',
+    nameEn: 'Sheikh Mahmoud Ali Al-Banna Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/mahmoud_ali__albanna',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ب',
+    colorA: 0xFF8A5A33,
+    colorB: 0xFF4E3018,
+  ),
+  RadioStation(
+    id: 'tablawi',
+    name: 'إذاعة الشيخ محمد الطبلاوي',
+    nameEn: 'Sheikh Mohamed El-Tablawi Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/mohammad_altablaway',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ط',
+    colorA: 0xFF6B7A4A,
+    colorB: 0xFF39431F,
+  ),
+  RadioStation(
+    id: 'afasy',
+    name: 'إذاعة الشيخ مشاري راشد العفاسي',
+    nameEn: 'Sheikh Mishary Rashid Alafasy Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'المصحف المرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/mishary_alafasi',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ع',
+    colorA: 0xFF2A8A7D,
+    colorB: 0xFF14524A,
+  ),
+  RadioStation(
+    id: 'muaiqly',
+    name: 'إذاعة الشيخ ماهر المعيقلي',
+    nameEn: 'Sheikh Maher Al-Muaiqly Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'تلاوات الحرم',
+    metaEn: 'Haram recitations',
+    streamUrl: 'https://backup.qurango.net/radio/maher',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'م',
+    colorA: 0xFFA8842F,
+    colorB: 0xFF5F4A1C,
+  ),
+  RadioStation(
+    id: 'sudais',
+    name: 'إذاعة الشيخ عبد الرحمن السديس',
+    nameEn: 'Sheikh Abdul Rahman Al-Sudais Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'تلاوات الحرم',
+    metaEn: 'Haram recitations',
+    streamUrl: 'https://backup.qurango.net/radio/abdulrahman_alsudaes',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'س',
+    colorA: 0xFF3D7A63,
+    colorB: 0xFF1D4034,
+  ),
+  RadioStation(
+    id: 'shuraim',
+    name: 'إذاعة الشيخ سعود الشريم',
+    nameEn: 'Sheikh Saud Al-Shuraim Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'تلاوات الحرم',
+    metaEn: 'Haram recitations',
+    streamUrl: 'https://backup.qurango.net/radio/saud_alshuraim',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ش',
+    colorA: 0xFF4A6B8A,
+    colorB: 0xFF24394E,
+  ),
+  RadioStation(
+    id: 'dosari',
+    name: 'إذاعة الشيخ ياسر الدوسري',
+    nameEn: 'Sheikh Yasser Al-Dosari Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'تلاوات الحرم',
+    metaEn: 'Haram recitations',
+    streamUrl: 'https://backup.qurango.net/radio/yasser_aldosari',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'د',
+    colorA: 0xFF5A6AB0,
+    colorB: 0xFF2C3766,
+  ),
+  RadioStation(
+    id: 'qatami',
+    name: 'إذاعة الشيخ ناصر القطامي',
+    nameEn: 'Sheikh Nasser Al-Qatami Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/nasser_alqatami',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ق',
+    colorA: 0xFF7A4A5E,
+    colorB: 0xFF422635,
+  ),
+  RadioStation(
+    id: 'ghamdi',
+    name: 'إذاعة الشيخ سعد الغامدي',
+    nameEn: 'Sheikh Saad Al-Ghamdi Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/saad_alghamdi',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'غ',
+    colorA: 0xFF4A7A6B,
+    colorB: 0xFF234037,
+  ),
+  RadioStation(
+    id: 'shatri',
+    name: 'إذاعة الشيخ أبو بكر الشاطري',
+    nameEn: 'Sheikh Abu Bakr Al-Shatri Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/shaik_abu_bakr_al_shatri',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ش',
+    colorA: 0xFFB4552D,
+    colorB: 0xFF66260F,
+  ),
+  RadioStation(
+    id: 'ajmy',
+    name: 'إذاعة الشيخ أحمد بن علي العجمي',
+    nameEn: 'Sheikh Ahmad Al-Ajmy Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/ahmad_alajmy',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ع',
+    colorA: 0xFF5E7A3D,
+    colorB: 0xFF31431A,
+  ),
+  RadioStation(
+    id: 'jibreel',
+    name: 'إذاعة الشيخ محمد جبريل',
+    nameEn: 'Sheikh Mohamed Jibreel Radio',
+    group: RadioStationGroup.sheikhs,
+    metaAr: 'مرتل',
+    metaEn: 'Murattal',
+    streamUrl: 'https://backup.qurango.net/radio/mohammed_jibreel',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ج',
+    colorA: 0xFF6B5A94,
+    colorB: 0xFF372C52,
+  ),
+  RadioStation(
+    id: 'baqara',
+    name: 'إذاعة سورة البقرة',
+    nameEn: 'Surah Al-Baqarah Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'البقرة بتلاوات متتابعة',
+    metaEn: 'Al-Baqarah in continuous recitations',
+    streamUrl: 'https://backup.qurango.net/radio/albaqarah',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ب',
+    colorA: 0xFF5A6AB0,
+    colorB: 0xFF2C3766,
+  ),
+  RadioStation(
+    id: 'mulk',
+    name: 'إذاعة سورة الملك',
+    nameEn: 'Surah Al-Mulk Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'الملك بتلاوات متتابعة',
+    metaEn: 'Al-Mulk in continuous recitations',
+    streamUrl: 'https://backup.qurango.net/radio/Surah_Al-Mulk',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'م',
+    colorA: 0xFF4A5A94,
+    colorB: 0xFF242E52,
+  ),
+  RadioStation(
+    id: 'adhkar-sabah',
+    name: 'إذاعة أذكار الصباح',
+    nameEn: 'Morning Adhkar Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'أذكار الصباح',
+    metaEn: 'Morning remembrances',
+    streamUrl: 'https://backup.qurango.net/radio/athkar_sabah',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ذ',
+    colorA: 0xFFC99A4A,
+    colorB: 0xFF7A5514,
+  ),
+  RadioStation(
+    id: 'adhkar-masa',
+    name: 'إذاعة أذكار المساء',
+    nameEn: 'Evening Adhkar Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'أذكار المساء',
+    metaEn: 'Evening remembrances',
+    streamUrl: 'https://backup.qurango.net/radio/athkar_masa',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ذ',
+    colorA: 0xFF7D639E,
+    colorB: 0xFF44305E,
+  ),
+  RadioStation(
+    id: 'roqiah',
+    name: 'إذاعة الرقية الشرعية',
+    nameEn: 'Ruqyah Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'رقية شرعية متواصلة',
+    metaEn: 'Continuous ruqyah',
+    streamUrl: 'https://backup.qurango.net/radio/roqiah',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ر',
+    colorA: 0xFF2A8A7D,
+    colorB: 0xFF14524A,
+  ),
+  RadioStation(
+    id: 'sakeenah',
+    name: 'إذاعة آيات السكينة',
+    nameEn: 'Verses of Tranquility Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'آيات السكينة',
+    metaEn: 'Verses of tranquility',
+    streamUrl: 'https://backup.qurango.net/radio/sakeenah',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'س',
+    colorA: 0xFF3D7A63,
+    colorB: 0xFF1D4034,
+  ),
+  RadioStation(
+    id: 'tarateel',
+    name: 'إذاعة تراتيل قصيرة',
+    nameEn: 'Short Recitations Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'تراتيل قصيرة متميزة',
+    metaEn: 'Selected short recitations',
+    streamUrl: 'https://backup.qurango.net/radio/tarateel',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ت',
+    colorA: 0xFF8A5A33,
+    colorB: 0xFF4E3018,
+  ),
+  RadioStation(
+    id: 'mix',
+    name: 'إذاعة متنوعة',
+    nameEn: 'Varied Recitations Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'تلاوات لمختلف القراء',
+    metaEn: 'Recitations by various reciters',
+    streamUrl: 'https://backup.qurango.net/radio/mix',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'م',
+    colorA: 0xFF6B7A4A,
+    colorB: 0xFF39431F,
+  ),
+  RadioStation(
+    id: 'tafsir',
+    name: 'إذاعة تفسير القرآن الكريم',
+    nameEn: 'Quran Tafsir Radio',
+    group: RadioStationGroup.calm,
+    metaAr: 'تفسير مسموع',
+    metaEn: 'Audio tafsir',
+    streamUrl: 'https://backup.qurango.net/radio/tafseer',
+    sourceName: 'MP3Quran.net · QuranGo',
+    sourceUrl: 'https://www.mp3quran.net/',
+    letter: 'ت',
+    colorA: 0xFF4A6B8A,
+    colorB: 0xFF24394E,
+  ),
 ];
 
-final List<RadioStation> seedRadioStations = List<RadioStation>.unmodifiable(
-  _radioSeedRecords.map(
-    (record) => RadioStation(
-      id: 'mp3quran-${record.$1}',
-      name: record.$2,
-      category: record.$3,
-      country: record.$3 == RadioCategory.haramain ? 'السعودية' : 'غير محدد',
-      language: 'العربية',
-      description: 'بث مباشر من كتالوج mp3quran الرسمي.',
-      streamUrl: 'https://$radioStreamHost/radio/${record.$1}',
-      sourceName: radioCatalogSource,
-      sourceUrl: kMp3QuranSourceUrl,
-    ),
-  ),
-);
+/// Kept name for existing callers: the curated, verified list is the seed.
+const List<RadioStation> seedRadioStations = curatedRadioStations;
 
-String radioCategoryLabel(RadioCategory category, {required bool arabic}) {
+RadioStation? radioStationById(String id) {
+  for (final station in curatedRadioStations) {
+    if (station.id == id) return station;
+  }
+  return null;
+}
+
+List<RadioStation> radioStationsInGroup(RadioStationGroup group) =>
+    curatedRadioStations
+        .where((station) => station.group == group)
+        .toList(growable: false);
+
+String radioGroupLabel(RadioStationGroup group, {required bool arabic}) {
   if (arabic) {
-    return switch (category) {
-      RadioCategory.quran => 'قرآن',
-      RadioCategory.adhkar => 'أذكار',
-      RadioCategory.lessons => 'دروس وفتاوى',
-      RadioCategory.haramain => 'الحرمين',
-      RadioCategory.official => 'إذاعات رسمية',
+    return switch (group) {
+      RadioStationGroup.official => 'إذاعات رسمية',
+      RadioStationGroup.sheikhs => 'إذاعات الشيوخ',
+      RadioStationGroup.calm => 'باقات هادئة',
     };
   }
-  return switch (category) {
-    RadioCategory.quran => 'Quran',
-    RadioCategory.adhkar => 'Adhkar',
-    RadioCategory.lessons => 'Lessons & fatwas',
-    RadioCategory.haramain => 'Haramain',
-    RadioCategory.official => 'Official stations',
+  return switch (group) {
+    RadioStationGroup.official => 'Official stations',
+    RadioStationGroup.sheikhs => 'Sheikh stations',
+    RadioStationGroup.calm => 'Calm bundles',
+  };
+}
+
+String radioGroupHint(RadioStationGroup group, {required bool arabic}) {
+  if (arabic) {
+    return switch (group) {
+      RadioStationGroup.official => 'بث حي من مصدره',
+      RadioStationGroup.sheikhs => 'صوت واحد طوال اليوم',
+      RadioStationGroup.calm => 'لأوقات معينة',
+    };
+  }
+  return switch (group) {
+    RadioStationGroup.official => 'Live from the source',
+    RadioStationGroup.sheikhs => 'One voice all day',
+    RadioStationGroup.calm => 'For certain times',
   };
 }
 
@@ -262,228 +540,19 @@ String normalizeRadioSearch(String value) {
 
 List<RadioStation> searchRadioStations(
   Iterable<RadioStation> stations,
-  String query, {
-  RadioCategory? category,
-}) {
+  String query,
+) {
   final normalized = normalizeRadioSearch(query);
+  if (normalized.isEmpty) return stations.toList(growable: false);
   return stations
       .where((station) {
-        if (category != null && station.category != category) return false;
-        if (normalized.isEmpty) return true;
         final searchable = normalizeRadioSearch(
-          '${station.name} ${radioCategoryLabel(station.category, arabic: true)} '
-          '${radioCategoryLabel(station.category, arabic: false)} '
-          '${station.country} ${station.language}',
+          '${station.name} ${station.nameEn} ${station.metaAr} '
+          '${station.metaEn} '
+          '${radioGroupLabel(station.group, arabic: true)} '
+          '${radioGroupLabel(station.group, arabic: false)}',
         );
         return searchable.contains(normalized);
-      })
-      .toList(growable: false);
-}
-
-RadioCategory classifyRadio(String name) {
-  final value = normalizeRadioSearch(name);
-  if (value.contains('الحرم') ||
-      value.contains('haram') ||
-      value.contains('makkah') ||
-      value.contains('madinah')) {
-    return RadioCategory.haramain;
-  }
-  if (value.contains('اذكار') ||
-      value.contains('رقيه') ||
-      value.contains('adhkar') ||
-      value.contains('ruqya')) {
-    return RadioCategory.adhkar;
-  }
-  if (value.contains('درس') ||
-      value.contains('فتوي') ||
-      value.contains('تفسير') ||
-      value.contains('lesson') ||
-      value.contains('fatwa') ||
-      value.contains('tafsir')) {
-    return RadioCategory.lessons;
-  }
-  return RadioCategory.quran;
-}
-
-String _apiText(Object? value) {
-  if (value is Map) {
-    return (value['name'] ?? value['ar'] ?? value['en'])?.toString().trim() ??
-        '';
-  }
-  return value?.toString().trim() ?? '';
-}
-
-List<RadioStation> decodeMp3QuranRadios(String body) {
-  final decoded = jsonDecode(body);
-  final records = switch (decoded) {
-    Map<String, dynamic> map when map['radios'] is List =>
-      map['radios'] as List,
-    List<dynamic> list => list,
-    _ => const <dynamic>[],
-  };
-  final stations = <RadioStation>[];
-  final ids = <String>{};
-  for (final record in records) {
-    if (record is! Map) continue;
-    final name = _apiText(record['name']);
-    final stream = record['url']?.toString().trim() ?? '';
-    final uri = Uri.tryParse(stream);
-    final slug = uri == null ? null : radioSlugFromUri(uri);
-    if (slug == null ||
-        name.isEmpty ||
-        uri == null ||
-        !isAllowedRadioStreamUrl(uri)) {
-      continue;
-    }
-    if (!ids.add(slug)) continue;
-    stations.add(
-      RadioStation(
-        id: 'mp3quran-$slug',
-        name: name,
-        category: classifyRadio(
-          '${_apiText(record['category'])} ${_apiText(record['type'])} $name',
-        ),
-        country: _apiText(record['country']).isEmpty
-            ? 'غير محدد'
-            : _apiText(record['country']),
-        language: switch (_apiText(record['language']).toLowerCase()) {
-          '' || 'ar' || 'arabic' || 'العربية' => 'العربية',
-          'en' || 'english' => 'English',
-          final value => value,
-        },
-        description: _apiText(record['description']).isEmpty
-            ? 'بث مباشر من كتالوج mp3quran الرسمي.'
-            : _apiText(record['description']),
-        streamUrl: uri.toString(),
-        sourceName: radioCatalogSource,
-        sourceUrl: kMp3QuranSourceUrl,
-      ),
-    );
-  }
-  return List<RadioStation>.unmodifiable(stations);
-}
-
-String? radioSlugFromUri(Uri uri) {
-  final match = RegExp(r'^/radio/([a-zA-Z0-9_-]+)/?$').firstMatch(uri.path);
-  return match?.group(1)?.toLowerCase();
-}
-
-String? radioStationSlug(RadioStation station) {
-  final uri = Uri.tryParse(station.streamUrl);
-  if (uri == null || !isAllowedRadioStreamUrl(uri)) return null;
-  return radioSlugFromUri(uri);
-}
-
-List<RadioStation> mergeRadioStations(
-  Iterable<RadioStation> seed,
-  Iterable<RadioStation> live,
-) {
-  final bySlug = <String, RadioStation>{};
-  for (final station in seed) {
-    final slug = radioStationSlug(station);
-    if (slug != null) bySlug[slug] = station;
-  }
-  for (final station in live) {
-    final slug = radioStationSlug(station);
-    if (slug != null) bySlug[slug] = station;
-  }
-  return List<RadioStation>.unmodifiable(bySlug.values);
-}
-
-RadioNowNext radioNowNext(Iterable<RadioProgram> programs, DateTime localTime) {
-  final now =
-      (localTime.weekday - 1) * 1440 + localTime.hour * 60 + localTime.minute;
-  final occurrences = <(RadioProgram, int, int)>[];
-  for (final program in programs) {
-    if (program.weekday < 1 ||
-        program.weekday > 7 ||
-        program.startMinute < 0 ||
-        program.startMinute >= 1440 ||
-        program.endMinute < 0 ||
-        program.endMinute >= 1440 ||
-        program.startMinute == program.endMinute) {
-      continue;
-    }
-    final start = (program.weekday - 1) * 1440 + program.startMinute;
-    final end =
-        (program.weekday - 1) * 1440 +
-        program.endMinute +
-        (program.endMinute <= program.startMinute ? 1440 : 0);
-    for (final weekOffset in [-10080, 0, 10080]) {
-      occurrences.add((program, start + weekOffset, end + weekOffset));
-    }
-  }
-  occurrences.sort((a, b) => a.$2.compareTo(b.$2));
-  final active = occurrences.where(
-    (entry) => now >= entry.$2 && now < entry.$3,
-  );
-  final current = active.isEmpty ? null : active.first.$1;
-  final next = occurrences.where((entry) => entry.$2 > now).firstOrNull?.$1;
-  return RadioNowNext(now: current, next: next);
-}
-
-List<RadioBundle> radioBundles(Iterable<RadioStation> stations) {
-  final all = stations.toList(growable: false);
-  final definitions =
-      <(String, String, String, String, String, Set<RadioCategory>)>[
-        (
-          'fajr',
-          'باقة الفجر',
-          'Fajr bundle',
-          'تلاوات قرآنية للبداية الهادئة لليوم.',
-          'Quran recitations for a calm start to the day.',
-          {RadioCategory.quran, RadioCategory.haramain},
-        ),
-        (
-          'ramadan',
-          'باقة رمضان',
-          'Ramadan bundle',
-          'محطات قرآنية وأذكار للاستماع في رمضان.',
-          'Quran and remembrance stations for Ramadan.',
-          {RadioCategory.quran, RadioCategory.adhkar, RadioCategory.haramain},
-        ),
-        (
-          'adhkar-ruqya',
-          'باقة الأذكار والرقية',
-          'Adhkar & ruqya bundle',
-          'محطات الأذكار والرقية المتاحة في الكتالوج.',
-          'Available remembrance and ruqya stations.',
-          {RadioCategory.adhkar},
-        ),
-        (
-          'calm-recitation',
-          'باقة التلاوات الخاشعة',
-          'Reflective recitations bundle',
-          'محطات القرآن المتاحة للاستماع.',
-          'Available Quran stations for listening.',
-          {RadioCategory.quran},
-        ),
-        (
-          'lessons',
-          'باقة الدروس',
-          'Lessons bundle',
-          'الدروس والفتاوى المتاحة في الكتالوج.',
-          'Available lessons and fatwa stations.',
-          {RadioCategory.lessons},
-        ),
-      ];
-  return definitions
-      .map((definition) {
-        final members = all
-            .where((station) => definition.$6.contains(station.category))
-            .toList(growable: false);
-        return RadioBundle(
-          id: definition.$1,
-          nameAr: definition.$2,
-          nameEn: definition.$3,
-          descriptionAr: definition.$4,
-          descriptionEn: definition.$5,
-          stationIds: members
-              .map((station) => station.id)
-              .toList(growable: false),
-          featuredStationId: members.isEmpty ? null : members.first.id,
-          artworkKey: 'bundle-${definition.$1}',
-        );
       })
       .toList(growable: false);
 }

@@ -1,5 +1,5 @@
 // ignore: deprecated_member_use
-import 'package:flutter/material.dart' show Icons, Key, TextField;
+import 'package:flutter/material.dart' show Key;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:quran/quran.dart' as quran;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -85,32 +85,39 @@ void main() {
     },
   );
 
-  testWidgets('four tabs, collapsible unified search and clear behavior', (
-    tester,
-  ) async {
+  testWidgets('three corners, sheikh search and rare corner', (tester) async {
     SharedPreferences.setMockInitialValues({});
     RecitationsController.instance.debugResetForTest();
     await RecitationsController.instance.ensureLoaded();
     await renderScreen(tester, const RecitationsScreen());
 
-    for (final label in ['المرتل', 'المجالس', 'تواشيح', 'مكتبتي']) {
+    for (final label in ['قسم تلاوات', 'ركن القرآن', 'ركن النوادر', 'المزيد']) {
       expect(find.text(label), findsOneWidget);
     }
-    expect(find.byType(TextField), findsNothing);
-    await tester.tap(find.byKey(const Key('recitations_search_toggle')));
-    await tester.pumpAndSettle();
-    expect(find.byKey(const Key('recitations_unified_search')), findsOneWidget);
+    expect(find.textContaining('العفاسي'), findsWidgets);
+    expect(find.byKey(const Key('recitations_sheikh_search')), findsOneWidget);
     await tester.enterText(
-      find.byKey(const Key('recitations_unified_search')),
+      find.byKey(const Key('recitations_sheikh_search')),
       'المنشاوي',
     );
     await tester.pumpAndSettle();
-    expect(find.text('المجالس'), findsWidgets);
     expect(find.textContaining('محمد صديق المنشاوي'), findsWidgets);
-    await tester.tap(find.byTooltip('مسح البحث'));
+    await tester.enterText(
+      find.byKey(const Key('recitations_sheikh_search')),
+      '',
+    );
     await tester.pumpAndSettle();
-    expect(find.byKey(const Key('recitations_unified_search')), findsNothing);
-    expect(find.byIcon(Icons.search_rounded), findsOneWidget);
+    await tester.tap(find.text('ركن النوادر'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('تسجيلات تاريخية'), findsWidgets);
+    expect(find.textContaining('1387'), findsWidgets);
+    // لا أسماء منشدين فارغة بلا تسجيلات موثقة.
+    expect(find.textContaining('النقشبندي'), findsNothing);
+    expect(find.textContaining('طوبار'), findsNothing);
+    await tester.tap(find.text('المزيد'));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('المفضلة'), findsWidgets);
+    expect(find.textContaining('التنزيلات'), findsWidgets);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
@@ -165,9 +172,7 @@ void main() {
     await unmountScreen(tester);
   });
 
-  testWidgets('player mode toggle switches from artwork to surah text', (
-    tester,
-  ) async {
+  testWidgets('full player shows arch photo and current verse', (tester) async {
     SharedPreferences.setMockInitialValues({});
     final c = RecitationsController.instance;
     c.debugResetForTest();
@@ -175,14 +180,12 @@ void main() {
     c.current = const RecitationItem('ar.husary', 18);
     c.currentVerse = 1;
     await renderScreen(tester, const RecitationsPlayerScreen());
-    expect(find.byType(CatalogArtwork), findsOneWidget);
-    await tester.tap(find.byKey(const Key('recitations_player_mode_toggle')));
-    await tester.pumpAndSettle();
-    expect(find.byType(CatalogArtwork), findsNothing);
+    expect(find.byType(ArchArtwork), findsOneWidget);
     expect(
       find.textContaining(quran.getVerse(18, 1, verseEndSymbol: false)),
       findsOneWidget,
     );
+    expect(find.textContaining('الآية 1'), findsWidgets);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

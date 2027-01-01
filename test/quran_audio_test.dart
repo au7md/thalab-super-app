@@ -50,10 +50,13 @@ void main() {
     final controller = libSource(
       'lib/features/rafiq/recitations_controller.dart',
     );
-    expect(screen, contains("Key('recitations_playback_mode')"));
-    expect(screen, contains('fullSurah = true'));
-    // شريط القرّاء التسعة بالصور في الرئيسية المدمجة.
-    expect(screen, contains('itemCount: kQuranReciters.length'));
+    // بنية أحمد المعتمدة: ثلاثة أركان وبطاقات شيوخ أسطوانية
+    // تفتح الفهرس، وكارت مشغل يفتح شاشة التشغيل الكاملة.
+    expect(screen, contains('ركن القرآن'));
+    expect(screen, contains('ركن النوادر'));
+    expect(screen, contains('_SheikhCard'));
+    expect(screen, contains('_PlayerCard'));
+    expect(screen, contains('fullSurah: true'));
     expect(controller, contains('ConcatenatingAudioSource'));
     expect(controller, contains('bool? fullSurah'));
   });

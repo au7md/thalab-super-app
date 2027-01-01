@@ -2,7 +2,7 @@
 // بحفظ محلي، وتسعة قرّاء من مصدرين موثقين، وشاشة الركن
 // تفتح بلا فيض.
 // ignore_for_file: deprecated_member_use
-import 'package:flutter/material.dart' show Icons, TextField;
+import 'package:flutter/material.dart' show Key;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -134,20 +134,22 @@ void main() {
     expect(prefs.getString('recitations_playlists'), contains('تلاواتي'));
   });
 
-  testWidgets('شاشة الركن: بحث واستكمال وقرّاء بلا فيض', (tester) async {
+  testWidgets('قسم التلاوات: أركان ثلاثة وبطاقات شيوخ وبحث', (tester) async {
     seedPreferences();
     await renderScreen(tester, const RecitationsScreen());
-    expect(find.text('التلاوات القرآنية'), findsWidgets);
+    expect(find.text('قسم تلاوات'), findsOneWidget);
+    expect(find.text('ركن القرآن'), findsOneWidget);
+    expect(find.text('ركن النوادر'), findsOneWidget);
+    expect(find.text('المزيد'), findsOneWidget);
     expect(find.textContaining('العفاسي'), findsWidgets);
-    expect(find.textContaining('ورد اليوم'), findsWidgets);
-    expect(find.text('مكتبتي'), findsWidgets);
     expect(tester.takeException(), isNull);
 
-    await tester.tap(find.byIcon(Icons.search_rounded).first);
+    await tester.enterText(
+      find.byKey(const Key('recitations_sheikh_search')),
+      'الحصري',
+    );
     await tester.pump(const Duration(milliseconds: 300));
-    await tester.enterText(find.byType(TextField).first, 'الكهف');
-    await tester.pump(const Duration(milliseconds: 300));
-    expect(find.textContaining('الكهف'), findsWidgets);
+    expect(find.textContaining('الحصري'), findsWidgets);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

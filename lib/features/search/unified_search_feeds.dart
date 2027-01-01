@@ -104,7 +104,7 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
       l10n.recitationsTitle,
       l10n.rafiqSearchKeywordsRecitations,
     ),
-    doc('rafiqi', l10n.rafiqHomeTileRafiqi, l10n.rafiqSearchKeywordsRafiqi),
+    doc('radio', l10n.rafiqHomeQuranRadioTitle, l10n.rafiqSearchKeywordsRadio),
     doc('sadaqah', l10n.moreSadaqahTitle, l10n.rafiqSearchKeywordsSadaqah),
   ];
 }
@@ -136,11 +136,13 @@ List<UnifiedSearchDoc> rafiqSectionSearchDocs(AppLocalizations l10n) {
               '${easternDigits('${hit.verse}')}',
           body: hit.verseText,
         ),
-        // ١٠٠ للتامة، ٨٠ لكل الكلمات، ٦٠ للجزئية — ترتيب فهرس المصحف.
+        // ١٠٠ للتامة، ٨٠ لكل الكلمات، ٦٠ للجزئية القوية،
+        // ٤٠ لتتابع الحروف الضعيف — ترتيب فهرس المصحف.
         score: switch (hit.rank) {
           0 => 100,
           1 => 80,
-          _ => 60,
+          2 => 60,
+          _ => 40,
         },
         snippet: hit.snippet,
         snippetMatch: highlights.isEmpty

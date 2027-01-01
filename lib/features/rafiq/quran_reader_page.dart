@@ -487,8 +487,13 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                 // إطارات أسماء السور المزخرفة داخل فجوة العنوان
                 // نفسها، بالمضلعات الحقيقية فقط حتى لا تركب
                 // فوق آية أو بسملة.
-                if (_hasRealPolygons && widget.pageNum > 2)
-                  for (final banner in _surahBanners(display))
+                // بلا شرط المضلعات المنزّلة: مواضع البدايات
+                // مضمّنة، فالزخرفة حاضرة من أول إطار.
+                if (widget.pageNum > 2)
+                  for (final banner in mushafSurahBannersForPage(
+                    widget.pageNum,
+                    mushafPageImageRect(display),
+                  ))
                     Positioned.fromRect(
                       rect: banner.$2,
                       child: IgnorePointer(
@@ -522,50 +527,6 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
         },
       ),
     );
-  }
-
-  /// بدايات السور في الصفحة ومواضع إطاراتها: آخر آية قبل
-  /// السورة وأول آية فيها من المضلعات الحقيقية، والفجوة
-  /// بينهما هي موضع العنوان والبسملة في الصورة نفسها.
-  List<(int, Rect)> _surahBanners(Size display) {
-    final imageRect = mushafPageImageRect(display);
-    final segments = quran.getPageData(widget.pageNum);
-    final banners = <(int, Rect)>[];
-    double? previousBottom;
-    for (final segment in segments) {
-      final surah = segment['surah'] as int;
-      final start = segment['start'] as int;
-      final end = segment['end'] as int;
-      if (start == 1 && surah > 1) {
-        MushafVersePolygon? first;
-        for (final polygon in _polygons) {
-          if (polygon.surah == surah && polygon.verse == 1) {
-            first = polygon;
-            break;
-          }
-        }
-        if (first != null) {
-          final rect = mushafSurahBannerRect(
-            imageRect: imageRect,
-            previousVerseBottom: previousBottom ?? imageRect.top + 2,
-            firstVerseTop: _displayBounds(first, display).top,
-            hasBasmala: surah != 9,
-          );
-          if (rect != null) banners.add((surah, rect));
-        }
-      }
-      MushafVersePolygon? last;
-      for (final polygon in _polygons) {
-        if (polygon.surah == surah && polygon.verse == end) {
-          last = polygon;
-          break;
-        }
-      }
-      if (last != null) {
-        previousBottom = _displayBounds(last, display).bottom;
-      }
-    }
-    return banners;
   }
 
   Widget _networkImage() {

@@ -54,13 +54,16 @@ void main() {
       );
       final fullDownload = mushafApproxDownloadBytes(604);
       final onePageRange = mushafApproxDownloadBytes(1);
-      expect(fullDownload, 185548800);
-      expect(onePageRange, 307200);
+      expect(fullDownload, kMushafFullDownloadBytes);
+      expect(fullDownload, 88916808);
+      expect(onePageRange, (88916808 / 604).round());
       expect(onePageRange / fullDownload, lessThan(0.002));
-      // مصحف كامل مئات الميجا لا كيلوبايتات ولا جيجا.
+      // الحجم الحقيقي الكلي 84.8 م.ب، لا التقدير المضخم 177.
       final fullMb = mushafApproxDownloadBytes(604) / (1024 * 1024);
-      expect(fullMb, greaterThan(50));
-      expect(fullMb, lessThan(1024));
+      expect(fullMb, closeTo(84.8, 0.1));
+      expect(fullMb, lessThan(100));
+      // جزء واحد (~20 صفحة) مرحلة خفيفة بضعة ميجا فقط.
+      expect(mushafApproxDownloadBytes(20) / (1024 * 1024), lessThan(3));
     });
 
     test('مساحة مجهولة لا تمنع، وناقصة تمنع، وكافية تمر', () {

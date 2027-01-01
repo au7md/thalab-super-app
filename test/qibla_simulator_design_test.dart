@@ -64,10 +64,10 @@ void main() {
         );
   });
 
-  test('عقد v2: سهم يصل للكعبة وكعبة 88 ولا اختصارات في الأعلى', () {
+  test('عقد: سهم طويل يصل للكعبة على حلقة الشرط ولا اختصارات في الأعلى', () {
     final src = libSource('lib/features/rafiq/qibla_screen.dart');
-    expect(src, contains('static const double _needleTipRadius = 72;'));
-    expect(src, contains('static const double _kaabaRadius = 88;'));
+    expect(src, contains('static const double _needleTipRadius = 101;'));
+    expect(src, contains('static const double _kaabaRadius = 118;'));
     expect(src, contains('static const double _compassSize = 288;'));
     // الأعلى رجوع وعنوان فقط: لا actions ولا أيقونة معايرة فوق.
     final appBar = src.substring(

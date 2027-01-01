@@ -30,6 +30,7 @@ import '../../core/design/thalab_design.dart';
 import '../../core/error_log.dart';
 import '../../core/haptics.dart';
 import '../../core/rafiq_notifications_service.dart';
+import '../../core/theme.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/more_corner_design.dart';
@@ -46,6 +47,11 @@ abstract final class SadaqahPrefs {
 
   /// سجل الأثر: JSON {yyyy-MM-dd: رقم فكرة اليوم} لأيام الإتمام.
   static const doneLog = 'more_sadaqah_done_log';
+
+  /// اختيار بذرة اليوم قبل الإتمام ويومه، حتى يبقى الاختيار
+  /// محفوظًا عند إعادة فتح الشاشة في اليوم نفسه.
+  static const selectedIdea = 'more_sadaqah_selected_idea';
+  static const selectedDay = 'more_sadaqah_selected_day';
 }
 
 /// مفتاح يوم محلي بصيغة yyyy-MM-dd (بلا منطقة زمنية: يوم الجهاز).
@@ -242,6 +248,36 @@ List<int> sadaqahAlternativeIdeas(DateTime day) {
   return alternatives;
 }
 
+/// تطبيع بحث عربي خفيف: تشكيل وتطويل وهمزات وتاء مربوطة
+/// وألف مقصورة، حتى يجد «سقي» و«سقيا» الفكرة نفسها.
+String sadaqahNormalizeSearch(String text) => text
+    .replaceAll(RegExp(r'[\u064B-\u0652\u0640]'), '')
+    .replaceAll(RegExp(r'[\u0625\u0623\u0622]'), '\u0627')
+    .replaceAll('\u0629', '\u0647')
+    .replaceAll('\u0649', '\u064a')
+    .toLowerCase()
+    .trim();
+
+/// تصفح كل الأفكار: بحث نصي وتصنيف نوع معًا، بترتيبها
+/// الأصلي. نوع سالب يعني الكل.
+List<int> sadaqahFilterIdeas(
+  AppLocalizations l10n, {
+  String query = '',
+  int kind = -1,
+}) {
+  final ideas = sadaqahIdeas(l10n);
+  final q = sadaqahNormalizeSearch(query);
+  return [
+    for (var i = 0; i < ideas.length; i++)
+      if ((kind < 0 || sadaqahIdeaKind(i) == kind) &&
+          (q.isEmpty ||
+              sadaqahNormalizeSearch(ideas[i]).contains(q) ||
+              sadaqahNormalizeSearch(sadaqahKindLabel(l10n, sadaqahIdeaKind(i)))
+                  .contains(q)))
+        i,
+  ];
+}
+
 /// عدّات الأثر المصنف من سجل الإتمام وحده: نوع -> عدد أيام.
 /// لا تقدير ولا أيام قبل وجود السجل تُنسب لنوع لم تُسجل به.
 Map<int, int> sadaqahKindCounts(Map<String, int> log) {
@@ -322,6 +358,8 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
   /// غيابها يعني بذرة اليوم الافتراضية. بعد الإتمام يُقرأ
   /// الاختيار من السجل نفسه فلا يضيع بإعادة فتح الشاشة.
   int? _selectedIdea;
+  String _browseQuery = '';
+  int _browseKind = -1;
 
   bool get _doneToday => _lastDoneDate == sadaqahDayKey(DateTime.now());
 
@@ -361,6 +399,13 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       _total = prefs.getInt(SadaqahPrefs.totalDays) ?? 0;
       _lastDoneDate = prefs.getString(SadaqahPrefs.lastDoneDate);
       _log = sadaqahParseLog(prefs.getString(SadaqahPrefs.doneLog));
+      if (prefs.getString(SadaqahPrefs.selectedDay) ==
+          sadaqahDayKey(DateTime.now())) {
+        final saved = prefs.getInt(SadaqahPrefs.selectedIdea);
+        if (saved != null && saved >= 0 && saved < sadaqahIdeaCount) {
+          _selectedIdea = saved;
+        }
+      }
       // غياب المفتاح = لم يغيّره المستخدم: مفعّل افتراضيًا ٨ صباحًا.
       // وجوده (ولو false) قرار صريح يُحترم حرفيًا.
       _reminderEnabled = prefs.getBool(SadaqahPrefs.reminderEnabled) ?? true;
@@ -392,6 +437,19 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
     if (!mounted) return;
     setState(() => _savedIntention = trimmed);
     _snack(AppLocalizations.of(context).moreSadaqahIntentionSaved);
+  }
+
+  /// اختيار فكرة لبذرة اليوم وحفظه ليومه، من البدائل أو
+  /// من تصفح كل الصدقات، فيبقى عند إعادة الفتح.
+  Future<void> _selectIdea(int index) async {
+    Haptics.selectionClick();
+    setState(() => _selectedIdea = index);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setInt(SadaqahPrefs.selectedIdea, index);
+    await prefs.setString(
+      SadaqahPrefs.selectedDay,
+      sadaqahDayKey(DateTime.now()),
+    );
   }
 
   Future<void> _toggleTodayDone() async {
@@ -522,6 +580,8 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           _impactCard(l10n),
           moreCornerGap,
           _reminderCard(l10n),
+          moreCornerGap,
+          _browseCard(l10n),
         ],
       ],
     );
@@ -852,10 +912,7 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
       semanticLabel:
           '${sadaqahKindLabel(l10n, kind)}${l10n.commonSemanticSeparator}'
           '${sadaqahIdeas(l10n)[index]}',
-      onTap: () {
-        Haptics.selectionClick();
-        setState(() => _selectedIdea = index);
-      },
+      onTap: () => _selectIdea(index),
       child: Container(
         constraints: const BoxConstraints(minHeight: ThalabTouch.min),
         padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 9),
@@ -902,6 +959,199 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
               size: 18,
               color: ThalabPalette.muted(context),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  /// تصفح كل الصدقات الأربع والثمانين: بحث وتصنيف بأنواع
+  /// الخير السبعة، وضغطة أي فكرة تجعلها بذرة اليوم وتحفظها.
+  Widget _browseCard(AppLocalizations l10n) {
+    final results = sadaqahFilterIdeas(
+      l10n,
+      query: _browseQuery,
+      kind: _browseKind,
+    );
+    final ideas = sadaqahIdeas(l10n);
+    return Container(
+      decoration: moreCornerCardDecoration(context, accent: ThalabPalette.sage),
+      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const MoreCornerIcon(
+                icon: Icons.volunteer_activism_rounded,
+                accent: ThalabPalette.sage,
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l10n.sadaqahBrowseTitle,
+                      style: TextStyle(
+                        fontSize: ThalabType.bodyLg,
+                        fontWeight: ThalabType.heavy,
+                        color: ThalabPalette.text(context),
+                      ),
+                    ),
+                    Text(
+                      '${l10n.sadaqahBrowseSubtitle} • ${results.length}',
+                      style: TextStyle(
+                        fontSize: ThalabType.bodySm,
+                        fontWeight: ThalabType.medium,
+                        color: ThalabPalette.muted(context),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            key: const Key('sadaqah_browse_search'),
+            onChanged: (value) => setState(() => _browseQuery = value),
+            textInputAction: TextInputAction.search,
+            decoration: InputDecoration(
+              hintText: l10n.sadaqahBrowseSearchHint,
+              prefixIcon: const Icon(Icons.search_rounded),
+              filled: true,
+              fillColor: ThalabPalette.background(context),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(ThalabRadius.md),
+                borderSide: BorderSide(color: ThalabPalette.border(context)),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(ThalabRadius.md),
+                borderSide: BorderSide(color: ThalabPalette.border(context)),
+              ),
+            ),
+          ),
+          const SizedBox(height: 10),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                for (final kind in [-1, 0, 1, 2, 3, 4, 5, 6]) ...[
+                  if (kind > -1) const SizedBox(width: 7),
+                  ChoiceChip(
+                    key: Key('sadaqah_browse_kind_$kind'),
+                    materialTapTargetSize: MaterialTapTargetSize.padded,
+                    selectedColor: ThalabPalette.sage,
+                    checkmarkColor: ThalabTheme.onAccent,
+                    labelStyle: TextStyle(
+                      color: _browseKind == kind
+                          ? ThalabTheme.onAccent
+                          : ThalabPalette.text(context),
+                      fontWeight: ThalabType.heavy,
+                    ),
+                    label: Text(
+                      kind < 0
+                          ? l10n.sadaqahBrowseAll
+                          : sadaqahKindLabel(l10n, kind),
+                    ),
+                    selected: _browseKind == kind,
+                    onSelected: (_) => setState(() => _browseKind = kind),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
+          if (results.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              child: Text(
+                l10n.sadaqahBrowseEmpty,
+                style: TextStyle(color: ThalabPalette.muted(context)),
+              ),
+            )
+          else
+            ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: 430),
+              child: ListView.separated(
+                shrinkWrap: true,
+                itemCount: results.length,
+                separatorBuilder: (_, _) => const SizedBox(height: 8),
+                itemBuilder: (context, i) {
+                  final index = results[i];
+                  final kind = sadaqahIdeaKind(index);
+                  final chosen = index == _shownIdea && !_doneToday;
+                  return _browseRow(l10n, index, kind, ideas[index], chosen);
+                },
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Widget _browseRow(
+    AppLocalizations l10n,
+    int index,
+    int kind,
+    String idea,
+    bool chosen,
+  ) {
+    final accent = _kindColor(kind);
+    final readable = ThalabPalette.readable(context, accent);
+    return PressableScale(
+      key: Key('sadaqah_browse_idea_$index'),
+      semanticLabel:
+          '${sadaqahKindLabel(l10n, kind)}${l10n.commonSemanticSeparator}$idea',
+      onTap: _doneToday
+          ? null
+          : () async {
+              await _selectIdea(index);
+              _snack(l10n.sadaqahBrowseChosen);
+            },
+      child: Container(
+        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 9),
+        decoration: BoxDecoration(
+          color: accent.withValues(
+            alpha: ThalabPalette.isDark(context) ? 0.16 : 0.08,
+          ),
+          borderRadius: BorderRadius.circular(ThalabRadius.md),
+          border: Border.all(
+            color: chosen ? readable : ThalabPalette.border(context),
+            width: chosen ? 1.8 : 1,
+          ),
+        ),
+        child: Row(
+          children: [
+            Icon(_kindIcon(kind), size: 20, color: readable),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    sadaqahKindLabel(l10n, kind),
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: ThalabType.heavy,
+                      color: readable,
+                    ),
+                  ),
+                  Text(
+                    idea,
+                    style: TextStyle(
+                      fontSize: ThalabType.bodySm,
+                      fontWeight: ThalabType.semibold,
+                      color: ThalabPalette.text(context),
+                      height: 1.45,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            if (chosen) Icon(Icons.check_circle_rounded, color: readable),
           ],
         ),
       ),
@@ -1014,45 +1264,65 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             ),
           ),
           const SizedBox(height: 7),
-          Wrap(
-            spacing: 8,
-            runSpacing: 8,
-            children: [
-              for (final s in suggestions)
-                ActionChip(
-                  avatar: s == _savedIntention
-                      ? Icon(
-                          Icons.check_rounded,
-                          size: 16,
-                          color: ThalabPalette.readable(
+          // الاقتراحات صفوف منظمة كاملة العرض بعلامة اختيار،
+          // لا شرائح مزدحمة تتكسر بلا نظام.
+          for (final s in suggestions) ...[
+            PressableScale(
+              semanticLabel: s,
+              selected: s == _savedIntention,
+              onTap: () {
+                Haptics.selectionClick();
+                _intentionController.text = s;
+                _saveIntention(s);
+              },
+              child: Container(
+                constraints: const BoxConstraints(minHeight: ThalabTouch.min),
+                padding: const EdgeInsetsDirectional.fromSTEB(12, 9, 12, 9),
+                decoration: BoxDecoration(
+                  color: ThalabPalette.accentSecondary(context).withValues(
+                    alpha: ThalabPalette.isDark(context) ? 0.18 : 0.09,
+                  ),
+                  borderRadius: BorderRadius.circular(ThalabRadius.md),
+                  border: Border.all(
+                    color: s == _savedIntention
+                        ? ThalabPalette.readable(
                             context,
                             ThalabPalette.accentSecondary(context),
-                          ),
-                        )
-                      : null,
-                  label: Text(s, style: const TextStyle(height: 1.35)),
-                  labelPadding: const EdgeInsets.symmetric(
-                    horizontal: 6,
-                    vertical: 2,
-                  ),
-                  onPressed: () {
-                    Haptics.selectionClick();
-                    _intentionController.text = s;
-                    _saveIntention(s);
-                  },
-                  backgroundColor: ThalabPalette.accentSecondary(context)
-                      .withValues(
-                        alpha: ThalabPalette.isDark(context) ? 0.22 : 0.12,
-                      ),
-                  side: BorderSide(color: ThalabPalette.border(context)),
-                  labelStyle: TextStyle(
-                    fontSize: ThalabType.bodySm,
-                    fontWeight: ThalabType.semibold,
-                    color: ThalabPalette.text(context),
+                          )
+                        : ThalabPalette.border(context),
+                    width: s == _savedIntention ? 1.8 : 1,
                   ),
                 ),
-            ],
-          ),
+                child: Row(
+                  children: [
+                    Icon(
+                      s == _savedIntention
+                          ? Icons.check_circle_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 19,
+                      color: ThalabPalette.readable(
+                        context,
+                        ThalabPalette.accentSecondary(context),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: Text(
+                        s,
+                        style: TextStyle(
+                          fontSize: ThalabType.bodySm,
+                          fontWeight: ThalabType.semibold,
+                          color: ThalabPalette.text(context),
+                          height: 1.45,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 8),
+          ],
           const SizedBox(height: 12),
           SizedBox(
             width: double.infinity,

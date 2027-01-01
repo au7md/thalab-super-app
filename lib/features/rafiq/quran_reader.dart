@@ -817,141 +817,151 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
         data: _mushafReaderThemeData(sheetContext, _isNight),
         child: StatefulBuilder(
           builder: (context, setSheetState) => SafeArea(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 42,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: _readerMuted.withValues(alpha: 0.4),
-                        borderRadius: BorderRadius.circular(99),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  // «المزيد» كما اعتُمد: عنوان وسياق الصفحة، ثم
-                  // أربع أيقونات دائرية فقط بلا بطاقات وبلا تكرار.
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: Text(
-                          l10n.navMore,
-                          style: TextStyle(
-                            color: _readerInk,
-                            fontSize: 21,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                      ),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 10,
-                          vertical: 5,
-                        ),
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(context).height * 0.86,
+              ),
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(18, 12, 18, 24),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 42,
+                        height: 4,
                         decoration: BoxDecoration(
-                          color: _isNight
-                              ? ThalabPalette.nightSoft
-                              : const Color(0xFFFFF3DC),
+                          color: _readerMuted.withValues(alpha: 0.4),
                           borderRadius: BorderRadius.circular(99),
-                          border: Border.all(
-                            color: _isNight
-                                ? const Color(0xFF4A3A2A)
-                                : const Color(0xFFE3D5B8),
-                          ),
                         ),
-                        child: Text(
-                          _uiDigits(
-                            context,
-                            '${Localizations.localeOf(context).languageCode == 'ar' ? quran.getSurahNameArabic(_shortcutVerse().$1) : quran.getSurahNameEnglish(_shortcutVerse().$1)}'
-                            ' · ${l10n.mushafJuzTitle(quran.getJuzNumber(_shortcutVerse().$1, _shortcutVerse().$2))}'
-                            ' · $_currentPage',
-                          ),
-                          style: TextStyle(
-                            color: _readerMuted,
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 16),
-                  _moreSectionLabel(l10n.mushafMoreTools),
-                  Container(
-                    padding: const EdgeInsets.fromLTRB(8, 14, 8, 10),
-                    decoration: BoxDecoration(
-                      color: _isNight
-                          ? ThalabPalette.nightCard
-                          : const Color(0xFFFFFDF8),
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(
-                        color: _isNight
-                            ? const Color(0xFF4A3A2A)
-                            : const Color(0xFFE3D5B8),
                       ),
                     ),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                    const SizedBox(height: 14),
+                    // «المزيد» كما اعتُمد: عنوان وسياق الصفحة، ثم
+                    // أربع أيقونات دائرية فقط بلا بطاقات وبلا تكرار.
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        _moreIconAction(
-                          key: const Key('mushaf_more_search'),
-                          icon: Icons.search_rounded,
-                          color: ThalabPalette.sageDeep,
-                          label: l10n.mushafSearchShort,
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            _openReaderSearch();
-                          },
+                        Expanded(
+                          child: Text(
+                            l10n.navMore,
+                            style: TextStyle(
+                              color: _readerInk,
+                              fontSize: 21,
+                              fontWeight: FontWeight.w900,
+                            ),
+                          ),
                         ),
-                        _moreIconAction(
-                          key: const Key('mushaf_more_share_page'),
-                          icon: Icons.ios_share_rounded,
-                          color: ThalabPalette.goldDeep,
-                          label: l10n.mushafSharePageTooltip,
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            unawaited(_shareCurrentPageImage());
-                          },
-                        ),
-                        _moreIconAction(
-                          key: const Key('mushaf_more_tafsir_page'),
-                          icon: Icons.menu_book_rounded,
-                          color: ThalabPalette.ember,
-                          label: l10n.mushafTafsirPage,
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            unawaited(_openPageTafsirSheet());
-                          },
-                        ),
-                        _moreIconAction(
-                          key: const Key('mushaf_more_save_page_bookmark'),
-                          icon: _savedPageBookmarks.contains(_currentPage)
-                              ? Icons.bookmark_rounded
-                              : Icons.bookmark_border_rounded,
-                          selected: _savedPageBookmarks.contains(_currentPage),
-                          color: ThalabPalette.sageDeep,
-                          label: l10n.mushafSavePageBookmark,
-                          onTap: () {
-                            Navigator.pop(sheetContext);
-                            unawaited(_toggleCurrentPageBookmark());
-                          },
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: _isNight
+                                ? ThalabPalette.nightSoft
+                                : const Color(0xFFFFF3DC),
+                            borderRadius: BorderRadius.circular(99),
+                            border: Border.all(
+                              color: _isNight
+                                  ? const Color(0xFF4A3A2A)
+                                  : const Color(0xFFE3D5B8),
+                            ),
+                          ),
+                          child: Text(
+                            _uiDigits(
+                              context,
+                              '${Localizations.localeOf(context).languageCode == 'ar' ? quran.getSurahNameArabic(_shortcutVerse().$1) : quran.getSurahNameEnglish(_shortcutVerse().$1)}'
+                              ' · ${l10n.mushafJuzTitle(quran.getJuzNumber(_shortcutVerse().$1, _shortcutVerse().$2))}'
+                              ' · $_currentPage',
+                            ),
+                            style: TextStyle(
+                              color: _readerMuted,
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w800,
+                            ),
+                          ),
                         ),
                       ],
                     ),
-                  ),
-                  const SizedBox(height: 18),
-                  _moreSectionLabel(l10n.mushafDownloadByPart),
-                  _downloadChoicesCard(sheetContext),
-                  const SizedBox(height: 18),
-                  _moreSectionLabel(l10n.mushafSettingsTitle),
-                  _readerMoreSettings(sheetContext, () => setSheetState(() {})),
-                ],
+                    const SizedBox(height: 16),
+                    _moreSectionLabel(l10n.mushafMoreTools),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(8, 14, 8, 10),
+                      decoration: BoxDecoration(
+                        color: _isNight
+                            ? ThalabPalette.nightCard
+                            : const Color(0xFFFFFDF8),
+                        borderRadius: BorderRadius.circular(20),
+                        border: Border.all(
+                          color: _isNight
+                              ? const Color(0xFF4A3A2A)
+                              : const Color(0xFFE3D5B8),
+                        ),
+                      ),
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _moreIconAction(
+                            key: const Key('mushaf_more_search'),
+                            icon: Icons.search_rounded,
+                            color: ThalabPalette.sageDeep,
+                            label: l10n.mushafSearchShort,
+                            onTap: () {
+                              Navigator.pop(sheetContext);
+                              _openReaderSearch();
+                            },
+                          ),
+                          _moreIconAction(
+                            key: const Key('mushaf_more_share_page'),
+                            icon: Icons.ios_share_rounded,
+                            color: ThalabPalette.goldDeep,
+                            label: l10n.mushafSharePageTooltip,
+                            onTap: () {
+                              Navigator.pop(sheetContext);
+                              unawaited(_shareCurrentPageImage());
+                            },
+                          ),
+                          _moreIconAction(
+                            key: const Key('mushaf_more_tafsir_page'),
+                            icon: Icons.menu_book_rounded,
+                            color: ThalabPalette.ember,
+                            label: l10n.mushafTafsirPage,
+                            onTap: () {
+                              Navigator.pop(sheetContext);
+                              unawaited(_openPageTafsirSheet());
+                            },
+                          ),
+                          _moreIconAction(
+                            key: const Key('mushaf_more_save_page_bookmark'),
+                            icon: _savedPageBookmarks.contains(_currentPage)
+                                ? Icons.bookmark_rounded
+                                : Icons.bookmark_border_rounded,
+                            selected: _savedPageBookmarks.contains(
+                              _currentPage,
+                            ),
+                            color: ThalabPalette.sageDeep,
+                            label: l10n.mushafSavePageBookmark,
+                            onTap: () {
+                              Navigator.pop(sheetContext);
+                              unawaited(_toggleCurrentPageBookmark());
+                            },
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 18),
+                    _moreSectionLabel(l10n.mushafDownloadByPart),
+                    _downloadChoicesCard(sheetContext),
+                    const SizedBox(height: 18),
+                    _moreSectionLabel(l10n.mushafSettingsTitle),
+                    _readerMoreSettings(
+                      sheetContext,
+                      () => setSheetState(() {}),
+                    ),
+                  ],
+                ),
               ),
             ),
           ),

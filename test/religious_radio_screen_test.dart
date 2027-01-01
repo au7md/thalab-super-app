@@ -6,21 +6,9 @@ import 'package:thalab_app/features/rafiq/religious_radio_data.dart';
 import 'package:thalab_app/features/rafiq/religious_radio_player.dart';
 import 'package:thalab_app/features/rafiq/religious_radio_screen.dart';
 
-const _station = RadioStation(
-  id: 'radio-test',
-  name: 'إذاعة القرآن الكريم',
-  category: RadioCategory.quran,
-  country: 'مصر',
-  language: 'العربية',
-  description: 'إذاعة قرآنية',
-  streamUrl: 'https://radio.example/stream',
-  sourceName: 'Test source',
-  sourceUrl: 'https://example.com/',
-);
-
-Widget _app(Widget home) {
+Widget _app(Widget home, {Locale locale = const Locale('ar')}) {
   return MaterialApp(
-    locale: const Locale('ar'),
+    locale: locale,
     supportedLocales: const [Locale('ar'), Locale('en')],
     localizationsDelegates: const [
       GlobalMaterialLocalizations.delegate,
@@ -37,79 +25,83 @@ Future<void> _pumpRadio(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('shows the four required tabs in order and live card', (
+  setUp(ReligiousRadioPlayer.resetForTest);
+  testWidgets('shows Cairo hero and organized groups without tabs', (
     tester,
   ) async {
     await tester.pumpWidget(
-      _app(const ReligiousRadioScreen(initialStations: [_station])),
+      _app(const ReligiousRadioScreen(initialStations: curatedRadioStations)),
     );
     await _pumpRadio(tester);
 
-    final tabTexts = tester
-        .widgetList<Text>(
-          find.descendant(of: find.byType(TabBar), matching: find.byType(Text)),
-        )
-        .map((text) => text.data)
-        .toList();
-    expect(tabTexts, ['المحطات', 'الجدول', 'الباقات', 'المحفوظة']);
-    expect(find.text('مباشر'), findsOneWidget);
-    expect(find.text(_station.name), findsWidgets);
-    expect(find.byTooltip('تشغيل'), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم من القاهرة'), findsWidgets);
+    expect(find.text('بث مباشر الآن'), findsWidgets);
+    expect(find.byType(TabBar), findsNothing);
+    expect(find.text('المحطات'), findsNothing);
+    expect(find.text('الجدول'), findsNothing);
+    expect(find.text('الباقات'), findsNothing);
+
+    await tester.scrollUntilVisible(
+      find.text('إذاعات رسمية'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('إذاعات رسمية'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('إذاعات الشيوخ'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('إذاعات الشيوخ'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('باقات هادئة'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('باقات هادئة'), findsOneWidget);
   });
 
-  testWidgets('tapping the live card opens its radio player', (tester) async {
+  testWidgets('tapping a station card opens the full player', (tester) async {
     await tester.pumpWidget(
-      _app(const ReligiousRadioScreen(initialStations: [_station])),
+      _app(const ReligiousRadioScreen(initialStations: curatedRadioStations)),
     );
     await _pumpRadio(tester);
-    await tester.tap(find.text(_station.name).first);
+
+    await tester.tap(find.text('إذاعة القرآن الكريم من القاهرة').first);
     await _pumpRadio(tester);
+
+    expect(find.byType(ReligiousRadioPlayer), findsOneWidget);
     expect(find.text('مشغل الإذاعة'), findsOneWidget);
+    expect(find.text('بث مباشر الآن'), findsWidgets);
+    await tester.scrollUntilVisible(find.text('المفضلة'), 200);
+    expect(find.text('المفضلة'), findsOneWidget);
+    expect(find.text('مؤقت النوم'), findsOneWidget);
+    expect(find.text('مشاركة'), findsOneWidget);
   });
 
-  testWidgets('schedule tab shows honest continuous-broadcast state', (
-    tester,
-  ) async {
+  testWidgets('search filters stations by name', (tester) async {
     await tester.pumpWidget(
-      _app(const ReligiousRadioScreen(initialStations: [_station])),
-    );
-    await _pumpRadio(tester);
-    await tester.tap(find.text('الجدول'));
-    await _pumpRadio(tester);
-    expect(find.text('بث متواصل'), findsOneWidget);
-  });
-
-  testWidgets('bundle and saved tabs render their content', (tester) async {
-    await tester.pumpWidget(
-      _app(const ReligiousRadioScreen(initialStations: [_station])),
+      _app(const ReligiousRadioScreen(initialStations: curatedRadioStations)),
     );
     await _pumpRadio(tester);
 
-    await tester.tap(find.text('الباقات'));
+    await tester.enterText(find.byType(TextField), 'المنشاوي');
     await _pumpRadio(tester);
-    expect(find.text('باقة الفجر'), findsOneWidget);
-
-    await tester.tap(find.text('المحفوظة'));
-    await _pumpRadio(tester);
-    expect(find.text('لم تحفظ محطات في المفضلة بعد.'), findsOneWidget);
+    expect(find.text('إذاعة الشيخ محمد صديق المنشاوي'), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم من القاهرة'), findsNothing);
   });
 
-  testWidgets('player switches between live and station guide modes', (
-    tester,
-  ) async {
+  testWidgets('English locale shows English station names', (tester) async {
     await tester.pumpWidget(
-      _app(const ReligiousRadioPlayer(station: _station, stations: [_station])),
+      _app(
+        const ReligiousRadioScreen(initialStations: curatedRadioStations),
+        locale: const Locale('en'),
+      ),
     );
     await _pumpRadio(tester);
-    expect(find.text('مباشر'), findsOneWidget);
-
-    await tester.tap(find.byTooltip('دليل المحطة'));
-    await _pumpRadio(tester);
-    expect(find.text('عن المحطة'), findsOneWidget);
-    expect(find.text('بث متواصل — لا يتوفر جدول منشور.'), findsOneWidget);
-
-    await tester.tap(find.byIcon(Icons.graphic_eq_rounded));
-    await _pumpRadio(tester);
-    expect(find.text('مباشر'), findsOneWidget);
+    expect(find.text('Quran Radio'), findsOneWidget);
+    expect(find.text('Quran Radio from Cairo'), findsWidgets);
+    expect(find.text('Live now'), findsWidgets);
   });
 }

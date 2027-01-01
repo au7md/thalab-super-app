@@ -1,298 +1,636 @@
+// أركان قسم التلاوات كما اعتمدها أحمد في محاكاته:
+// ركن النوادر (تسجيلات تاريخية ومجالس مجوّدة وبثوث هادئة
+// موثقة فقط) وركن المزيد (المفضلة والتنزيلات).
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:quran/quran.dart' as quran;
 
-import '../../core/design/thalab_design.dart';
 import 'recitations_catalog.dart';
 import 'recitations_controller.dart';
 
 typedef CatalogPlayCallback = void Function(AudioCatalogItem item);
 typedef RecitationPlayCallback = void Function(RecitationItem item);
 
-bool _isArabic(BuildContext context) =>
+/// لوحة قسم التلاوات المعتمدة: زمردي عميق وذهبي خافت
+/// فوق خلفية sage فاتحة، ونسخ ليلية هادئة منهما.
+abstract final class RecitationsPalette {
+  static const emerald = Color(0xFF1F5E5B);
+  static const emeraldSoft = Color(0xFFE6F0EF);
+  static const gold = Color(0xFFC5A059);
+  static const goldSoft = Color(0xFFF8F3E8);
+  static const sageBg = Color(0xFFF7F9F7);
+  static const ink = Color(0xFF1E2A2A);
+  static const inkMuted = Color(0xFF647474);
+
+  static Color bg(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF101816)
+      : sageBg;
+
+  static Color card(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF1B2422)
+      : Colors.white;
+
+  static Color soft(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF22302D)
+      : emeraldSoft;
+
+  static Color goldSoftOf(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF2E2A1E)
+      : goldSoft;
+
+  static Color text(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFFEAF1EF)
+      : ink;
+
+  static Color muted(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF9FB3AE)
+      : inkMuted;
+
+  static Color border(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? Colors.white.withValues(alpha: 0.08)
+      : Colors.black.withValues(alpha: 0.05);
+}
+
+bool recitationsIsArabic(BuildContext context) =>
     Localizations.localeOf(context).languageCode == 'ar';
 
-String _catalogTitle(BuildContext context, AudioCatalogItem item) {
+String catalogTitle(BuildContext context, AudioCatalogItem item) {
   if (item.surah != null) {
-    return _isArabic(context)
+    return recitationsIsArabic(context)
         ? quran.getSurahNameArabic(item.surah!)
         : quran.getSurahName(item.surah!);
   }
-  return _isArabic(context) ? item.title : item.titleEn ?? item.title;
+  return recitationsIsArabic(context) ? item.title : item.titleEn ?? item.title;
 }
 
-class MajlisTab extends StatelessWidget {
-  final CatalogPlayCallback onPlay;
+String? sessionArtwork(String name) => switch (name) {
+  'محمود خليل الحصري' => 'assets/images/reciters/husary.jpg',
+  'عبد الباسط عبد الصمد' => 'assets/images/reciters/abdulbasit.jpg',
+  _ => null,
+};
 
-  const MajlisTab({super.key, required this.onPlay});
+/// صورة/حرف داخل قوس أسطواني (محراب) كما في المحاكاة.
+class ArchArtwork extends StatelessWidget {
+  final String title;
+  final String? asset;
+  final double width;
+  final double height;
+  final Color? color;
+
+  const ArchArtwork({
+    super.key,
+    required this.title,
+    this.asset,
+    this.width = 46,
+    this.height = 56,
+    this.color,
+  });
 
   @override
-  Widget build(BuildContext context) => ListView(
-    padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
-    children: [
-      Text(
-        _isArabic(context)
-            ? 'مجلس القرّاء · جلسات مجوّدة من كتالوج MP3Quran'
-            : 'Majlis of reciters · mujawwad sessions from MP3Quran',
-        style: Theme.of(context).textTheme.bodyMedium,
+  Widget build(BuildContext context) {
+    final radius = BorderRadius.vertical(
+      top: Radius.circular(width / 2),
+      bottom: const Radius.circular(14),
+    );
+    Widget letter() => Container(
+      width: width,
+      height: height,
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [
+            color ?? RecitationsPalette.emerald,
+            Color.lerp(
+              color ?? RecitationsPalette.emerald,
+              Colors.black,
+              0.35,
+            )!,
+          ],
+        ),
+        borderRadius: radius,
+        border: Border.all(color: RecitationsPalette.soft(context), width: 2),
       ),
-      const SizedBox(height: 8),
-      for (final session in kMajlisSessions)
-        Card(
-          margin: const EdgeInsets.symmetric(vertical: 4),
-          child: ExpansionTile(
-            leading: CatalogArtwork(
-              title: _isArabic(context) ? session.reciterAr : session.reciterEn,
-              asset: _sessionArtwork(session.reciterAr),
-              size: 46,
-            ),
-            title: Text(
-              _isArabic(context) ? session.reciterAr : session.reciterEn,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-            ),
-            subtitle: Text(
-              [
-                _isArabic(context) ? session.style : 'Mujawwad',
-                if (session.year != null)
-                  '${session.year}هـ · ${session.occasion}',
-                _isArabic(context)
-                    ? '${session.surahs.length} سورة · ${session.source}'
-                    : '${session.surahs.length} surahs · ${session.source}',
-              ].join(' · '),
-            ),
+      alignment: Alignment.bottomCenter,
+      padding: EdgeInsets.only(bottom: height * 0.16),
+      child: Text(
+        title.characters.first,
+        style: TextStyle(
+          color: Colors.white,
+          fontWeight: FontWeight.w900,
+          fontSize: width * 0.42,
+        ),
+      ),
+    );
+    if (asset == null) return letter();
+    return ClipRRect(
+      borderRadius: radius,
+      child: Image.asset(
+        asset!,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => letter(),
+      ),
+    );
+  }
+}
+
+/// توافق خلفي لمواقع الاستعمال القديمة داخل القسم.
+class CatalogArtwork extends StatelessWidget {
+  final String title;
+  final String? asset;
+  final double size;
+
+  const CatalogArtwork({
+    super.key,
+    required this.title,
+    this.asset,
+    this.size = 46,
+  });
+
+  @override
+  Widget build(BuildContext context) =>
+      ArchArtwork(title: title, asset: asset, width: size, height: size * 1.2);
+}
+
+Widget recitationsSectionHead(
+  BuildContext context,
+  String title, {
+  String? trailing,
+}) => Padding(
+  padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
+  child: Row(
+    children: [
+      Expanded(
+        child: Text(
+          title,
+          style: TextStyle(
+            fontSize: 15.5,
+            fontWeight: FontWeight.w900,
+            color: RecitationsPalette.text(context),
+          ),
+        ),
+      ),
+      if (trailing != null)
+        Text(
+          trailing,
+          style: TextStyle(
+            fontSize: 11.5,
+            color: RecitationsPalette.muted(context),
+          ),
+        ),
+    ],
+  ),
+);
+
+Widget _surahBadge(BuildContext context, int number) => Container(
+  width: 44,
+  height: 44,
+  decoration: BoxDecoration(
+    color: RecitationsPalette.soft(context),
+    borderRadius: BorderRadius.circular(16),
+  ),
+  alignment: Alignment.center,
+  child: Text(
+    '$number',
+    style: const TextStyle(
+      fontWeight: FontWeight.w900,
+      color: RecitationsPalette.emerald,
+      fontSize: 15,
+    ),
+  ),
+);
+
+/// صف سورة/عنصر موحد في النوادر والمزيد والفهرس.
+class RecitationRow extends StatelessWidget {
+  final int? surah;
+  final String title;
+  final String subtitle;
+  final String? badge;
+  final bool active;
+  final bool favorite;
+  final bool downloaded;
+  final bool showDownload;
+  final VoidCallback onTap;
+  final VoidCallback? onFavorite;
+  final VoidCallback? onDownload;
+
+  const RecitationRow({
+    super.key,
+    this.surah,
+    required this.title,
+    required this.subtitle,
+    this.badge,
+    this.active = false,
+    this.favorite = false,
+    this.downloaded = false,
+    this.showDownload = true,
+    required this.onTap,
+    this.onFavorite,
+    this.onDownload,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: active
+            ? RecitationsPalette.soft(context).withValues(alpha: 0.65)
+            : RecitationsPalette.card(context),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: active
+              ? RecitationsPalette.emerald.withValues(alpha: 0.4)
+              : RecitationsPalette.border(context),
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(16),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Row(
             children: [
-              for (final surah in session.surahs)
-                Builder(
-                  builder: (context) {
-                    final item = majlisItemFor(session.edition, surah)!;
-                    final recitation = RecitationItem(session.edition, surah);
-                    final makkah =
-                        quran.getPlaceOfRevelation(surah) == 'Makkah';
-                    return ListTile(
-                      minLeadingWidth: 40,
-                      leading: _surahBadge(context, surah),
-                      title: Text(
-                        _isArabic(context)
-                            ? quran.getSurahNameArabic(surah)
-                            : quran.getSurahName(surah),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      subtitle: Text(
-                        _isArabic(context)
-                            ? 'سورة $surah · ${quran.getVerseCount(surah)} آية · '
-                                  '${makkah ? 'مكية' : 'مدنية'} · ${item.source}'
-                            : 'Surah $surah · ${quran.getVerseCount(surah)} verses · '
-                                  '${makkah ? 'Makkah' : 'Madinah'} · ${item.source}',
-                      ),
-                      trailing: Wrap(
-                        spacing: 0,
-                        children: [
-                          IconButton(
-                            tooltip: _isArabic(context) ? 'تشغيل' : 'Play',
-                            onPressed: () => onPlay(item),
-                            icon: const Icon(Icons.play_arrow_rounded),
+              if (surah != null)
+                _surahBadge(context, surah!)
+              else
+                Container(
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(
+                    color: RecitationsPalette.goldSoftOf(context),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  alignment: Alignment.center,
+                  child: const Icon(
+                    Icons.album_rounded,
+                    color: RecitationsPalette.gold,
+                  ),
+                ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Flexible(
+                          child: Text(
+                            title,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(
+                              fontSize: 16.5,
+                              fontWeight: FontWeight.w900,
+                              color: RecitationsPalette.text(context),
+                            ),
                           ),
-                          IconButton(
-                            tooltip: _isArabic(context) ? 'تنزيل' : 'Download',
-                            onPressed: () => RecitationsController.instance
-                                .download(recitation),
-                            icon: const Icon(Icons.download_rounded),
-                          ),
-                          AnimatedBuilder(
-                            animation: RecitationsController.instance,
-                            builder: (context, _) {
-                              final c = RecitationsController.instance;
-                              return IconButton(
-                                tooltip: _isArabic(context)
-                                    ? 'مفضلة'
-                                    : 'Favorite',
-                                onPressed: () =>
-                                    c.toggleCatalogFavorite(item.id),
-                                icon: Icon(
-                                  c.catalogFavorites.contains(item.id)
-                                      ? Icons.favorite_rounded
-                                      : Icons.favorite_border_rounded,
-                                  color: c.catalogFavorites.contains(item.id)
-                                      ? ThalabPalette.orange
-                                      : null,
-                                ),
-                              );
-                            },
+                        ),
+                        if (badge != null) ...[
+                          const SizedBox(width: 7),
+                          Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 2,
+                            ),
+                            decoration: BoxDecoration(
+                              color: RecitationsPalette.goldSoftOf(context),
+                              borderRadius: BorderRadius.circular(99),
+                            ),
+                            child: Text(
+                              '★ $badge',
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.w800,
+                                color: RecitationsPalette.gold,
+                              ),
+                            ),
                           ),
                         ],
+                      ],
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      subtitle,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: RecitationsPalette.muted(context),
+                        height: 1.5,
                       ),
-                      onTap: () => onPlay(item),
-                    );
-                  },
+                    ),
+                  ],
+                ),
+              ),
+              if (onFavorite != null)
+                IconButton(
+                  tooltip: arabic ? 'المفضلة' : 'Favorite',
+                  onPressed: onFavorite,
+                  icon: Icon(
+                    favorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    size: 20,
+                    color: favorite
+                        ? const Color(0xFFE11D48)
+                        : RecitationsPalette.muted(context),
+                  ),
+                ),
+              if (showDownload && onDownload != null)
+                IconButton(
+                  tooltip: arabic ? 'تحميل' : 'Download',
+                  onPressed: onDownload,
+                  icon: Icon(
+                    downloaded
+                        ? Icons.download_done_rounded
+                        : Icons.cloud_download_outlined,
+                    size: 20,
+                    color: downloaded
+                        ? RecitationsPalette.emerald
+                        : RecitationsPalette.muted(context),
+                  ),
                 ),
             ],
           ),
         ),
-      const SizedBox(height: 10),
-      Text(
-        _isArabic(context)
-            ? 'مرشّحون غير مضافين: أبو العينين شعيشع، كامل يوسف البهتيمي، '
-                  'والشحات أنور — لا توجد لهم تسجيلات مطابقة في كتالوج MP3Quran v3 '
-                  'المتحقق منه.'
-            : 'Excluded candidates: Abu Al-Ainain Shusha, Kamel Youssef Al-Bahtimi, '
-                  'and El-Shahat Anwar; no matching recording was present in the '
-                  'verified MP3Quran v3 catalog.',
       ),
-    ],
-  );
+    );
+  }
 }
 
-class TawashihTab extends StatefulWidget {
+/// ركن النوادر: كل مجموعات المجالس/المجوّد الموثقة في
+/// الكتالوج الحالي، مصنفة: تسجيلات تاريخية، مجالس مجوّدة
+/// كاملة، وبثوث هادئة موثقة. لا أسماء فارغة بلا تسجيل.
+class RareTab extends StatelessWidget {
   final CatalogPlayCallback onPlay;
 
-  const TawashihTab({super.key, required this.onPlay});
-
-  @override
-  State<TawashihTab> createState() => _TawashihTabState();
-}
-
-class _TawashihTabState extends State<TawashihTab> {
-  TawashihCategory _category = TawashihCategory.all;
+  const RareTab({super.key, required this.onPlay});
 
   @override
   Widget build(BuildContext context) {
-    final visible = kTawashihRadios.where(
-      (item) => _category == TawashihCategory.all || item.category == _category,
-    );
+    final arabic = recitationsIsArabic(context);
+    final historical = kMajlisSessions
+        .where((s) => s.year != null || s.surahs.length < 114)
+        .toList();
+    final full = kMajlisSessions
+        .where((s) => s.year == null && s.surahs.length == 114)
+        .toList();
     return ListView(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
       children: [
-        Text(
-          _isArabic(context)
-              ? 'التواشيح والابتهالات · بثوث حيّة موثّقة'
-              : 'Tawashih and ibtihalat · verified live streams',
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: 10),
-        Wrap(
-          spacing: 8,
-          runSpacing: 4,
-          children: [
-            for (final category in TawashihCategory.values)
-              ChoiceChip(
-                label: Text(switch (category) {
-                  TawashihCategory.all => _isArabic(context) ? 'الكل' : 'All',
-                  TawashihCategory.fajr => _isArabic(context) ? 'فجر' : 'Fajr',
-                  TawashihCategory.ramadan =>
-                    _isArabic(context) ? 'رمضان' : 'Ramadan',
-                  TawashihCategory.madih =>
-                    _isArabic(context) ? 'مديح' : 'Madih',
-                }),
-                selected: _category == category,
-                onSelected: (_) => setState(() => _category = category),
-              ),
-          ],
-        ),
-        const SizedBox(height: 10),
-        if (visible.isEmpty)
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Text(
-                _isArabic(context)
-                    ? 'لا توجد بثوث موثقة ضمن هذا التصنيف حاليًا.'
-                    : 'No verified live stream is currently available in this category.',
-                textAlign: TextAlign.center,
-              ),
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                RecitationsPalette.goldSoftOf(context),
+                RecitationsPalette.card(context),
+              ],
+            ),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(
+              color: RecitationsPalette.gold.withValues(alpha: 0.3),
             ),
           ),
-        for (final item in visible)
-          Card(
-            margin: const EdgeInsets.symmetric(vertical: 4),
-            child: ListTile(
-              leading: CatalogArtwork(
-                title: _catalogTitle(context, item),
-                size: 48,
+          child: Row(
+            children: [
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: RecitationsPalette.gold.withValues(alpha: 0.16),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                alignment: Alignment.center,
+                child: const Icon(
+                  Icons.diamond_rounded,
+                  color: RecitationsPalette.gold,
+                  size: 23,
+                ),
               ),
-              title: Text(_catalogTitle(context, item)),
-              subtitle: Text(
-                '${_isArabic(context) ? item.performer : 'Live radio'} · ${item.source}',
-              ),
-              trailing: Wrap(
-                spacing: 0,
-                children: [
-                  IconButton(
-                    tooltip: _isArabic(context)
-                        ? 'تشغيل البث الحي'
-                        : 'Play live stream',
-                    onPressed: () => widget.onPlay(item),
-                    icon: const Icon(Icons.play_arrow_rounded),
-                  ),
-                  Tooltip(
-                    message: _isArabic(context)
-                        ? 'بث حي؛ لا يتوفر له تنزيل ثابت'
-                        : 'Live stream; no fixed download is available',
-                    child: Padding(
-                      padding: EdgeInsets.all(12),
-                      child: Icon(Icons.sensors_rounded, size: 20),
+              const SizedBox(width: 14),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      arabic ? 'عبق النوادر' : 'Rare recordings',
+                      style: TextStyle(
+                        fontSize: 15.5,
+                        fontWeight: FontWeight.w900,
+                        color: RecitationsPalette.text(context),
+                      ),
                     ),
-                  ),
-                  AnimatedBuilder(
-                    animation: RecitationsController.instance,
-                    builder: (context, _) {
-                      final c = RecitationsController.instance;
-                      return IconButton(
-                        tooltip: _isArabic(context) ? 'مفضلة' : 'Favorite',
-                        onPressed: () => c.toggleCatalogFavorite(item.id),
-                        icon: Icon(
-                          c.catalogFavorites.contains(item.id)
-                              ? Icons.favorite_rounded
-                              : Icons.favorite_border_rounded,
-                          color: c.catalogFavorites.contains(item.id)
-                              ? ThalabPalette.orange
-                              : null,
-                        ),
-                      );
-                    },
-                  ),
-                ],
+                    const SizedBox(height: 3),
+                    Text(
+                      arabic
+                          ? 'تسجيلات تاريخية ومجالس مجوّدة من الجيل الذهبي، من كتالوج MP3Quran الموثق'
+                          : 'Historical and mujawwad sessions from the verified MP3Quran catalog',
+                      style: TextStyle(
+                        fontSize: 12,
+                        height: 1.7,
+                        color: RecitationsPalette.muted(context),
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              onTap: () => widget.onPlay(item),
-            ),
+            ],
           ),
-        const SizedBox(height: 14),
-        Text(
-          _isArabic(context)
-              ? 'أسماء مطلوب التحقق من تسجيلاتها'
-              : 'Performers awaiting verified recordings',
         ),
-        const SizedBox(height: 6),
-        for (final performer in kTawashihPerformers)
-          ListTile(
-            dense: true,
-            leading: CatalogArtwork(
-              title: _isArabic(context) ? performer.$1 : performer.$2,
-              size: 40,
-            ),
-            title: Text(_isArabic(context) ? performer.$1 : performer.$2),
-            subtitle: Text(
-              _isArabic(context)
-                  ? '${performer.$2} · لم تُضف تسجيلات منفردة قبل توثيق مصدرها وحقوقها'
-                  : 'No individual track added before source and rights verification.',
-            ),
+        recitationsSectionHead(
+          context,
+          arabic ? 'تسجيلات تاريخية' : 'Historical recordings',
+          trailing: arabic
+              ? '${historical.length} مجموعات'
+              : '${historical.length} collections',
+        ),
+        for (final session in historical)
+          _SessionCard(session: session, onPlay: onPlay, historical: true),
+        recitationsSectionHead(
+          context,
+          arabic ? 'مجالس مجوّدة كاملة' : 'Complete mujawwad sessions',
+          trailing: arabic
+              ? '${full.length} مجالس · 114 سورة'
+              : '${full.length} sessions · 114 surahs',
+        ),
+        for (final session in full)
+          _SessionCard(session: session, onPlay: onPlay, historical: false),
+        recitationsSectionHead(
+          context,
+          arabic ? 'بثوث هادئة' : 'Calm live streams',
+          trailing: arabic ? 'بث مباشر موثق' : 'Verified live',
+        ),
+        for (final item in kTawashihRadios)
+          AnimatedBuilder(
+            animation: RecitationsController.instance,
+            builder: (context, _) {
+              final c = RecitationsController.instance;
+              return RecitationRow(
+                title: catalogTitle(context, item),
+                subtitle: arabic
+                    ? '${item.performer} · ${item.source}'
+                    : 'Live radio · ${item.source}',
+                badge: arabic ? 'بث حي' : 'Live',
+                active: c.radioCurrent?.id == item.id,
+                favorite: c.catalogFavorites.contains(item.id),
+                showDownload: false,
+                onTap: () => onPlay(item),
+                onFavorite: () => c.toggleCatalogFavorite(item.id),
+              );
+            },
           ),
-        const Divider(),
+        const SizedBox(height: 8),
         Text(
-          _isArabic(context)
-              ? 'المواد أعلاه بثوث أذكار وإذاعات موضوعية مباشرة من QuranGo، '
-                    'وليست تسجيلات منسوبة إلى المنشدين المذكورين. لا تُعرض كلمات '
-                    'غير موثقة ولا تُتاح تنزيلات وهمية.'
-              : 'These are live QuranGo athkar/thematic radio streams, not recordings '
-                    'attributed to the listed performers. No unverified lyrics or fake '
-                    'download actions are shown.',
+          arabic
+              ? 'لا تُعرض تسجيلات تواشيح منفردة بأسماء منشدين قبل توثيق مصدرها وحقوقها؛ البثوث أعلاه أذكار وإذاعات موضوعية مباشرة من QuranGo وليست منسوبة لمنشد بعينه.'
+              : 'No individual tawashih tracks are shown under performer names before source and rights verification; the streams above are live QuranGo athkar/thematic radio.',
+          style: TextStyle(
+            fontSize: 11.5,
+            height: 1.8,
+            color: RecitationsPalette.muted(context),
+          ),
         ),
       ],
     );
   }
 }
 
+class _SessionCard extends StatelessWidget {
+  final MajlisSession session;
+  final CatalogPlayCallback onPlay;
+  final bool historical;
+
+  const _SessionCard({
+    required this.session,
+    required this.onPlay,
+    required this.historical,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
+    final name = arabic ? session.reciterAr : session.reciterEn;
+    final meta = [
+      arabic ? session.style : 'Mujawwad',
+      if (session.year != null) '${session.year}هـ · ${session.occasion}',
+      arabic
+          ? '${session.surahs.length} سورة'
+          : '${session.surahs.length} surahs',
+      session.source,
+    ].join(' · ');
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      decoration: BoxDecoration(
+        color: RecitationsPalette.card(context),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: RecitationsPalette.border(context)),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: ExpansionTile(
+        shape: const Border(),
+        collapsedShape: const Border(),
+        leading: ArchArtwork(
+          title: name,
+          asset: sessionArtwork(session.reciterAr),
+          width: 46,
+          height: 56,
+          color: historical
+              ? RecitationsPalette.gold
+              : RecitationsPalette.emerald,
+        ),
+        title: Row(
+          children: [
+            Flexible(
+              child: Text(
+                name,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  fontWeight: FontWeight.w900,
+                  fontSize: 15.5,
+                  color: RecitationsPalette.text(context),
+                ),
+              ),
+            ),
+            if (historical) ...[
+              const SizedBox(width: 7),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: RecitationsPalette.goldSoftOf(context),
+                  borderRadius: BorderRadius.circular(99),
+                ),
+                child: Text(
+                  arabic ? '★ نادر' : '★ Rare',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    fontWeight: FontWeight.w800,
+                    color: RecitationsPalette.gold,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        subtitle: Text(
+          meta,
+          style: TextStyle(
+            fontSize: 11.5,
+            height: 1.6,
+            color: RecitationsPalette.muted(context),
+          ),
+        ),
+        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+        children: [
+          for (final surah in session.surahs)
+            Builder(
+              builder: (context) {
+                final item = majlisItemFor(session.edition, surah)!;
+                final recitation = RecitationItem(session.edition, surah);
+                final makkah = quran.getPlaceOfRevelation(surah) == 'Makkah';
+                return AnimatedBuilder(
+                  animation: RecitationsController.instance,
+                  builder: (context, _) {
+                    final c = RecitationsController.instance;
+                    return RecitationRow(
+                      surah: surah,
+                      title: arabic
+                          ? quran.getSurahNameArabic(surah)
+                          : quran.getSurahName(surah),
+                      subtitle: arabic
+                          ? '${makkah ? 'مكية' : 'مدنية'} · ${quran.getVerseCount(surah)} آية · $name'
+                          : '${makkah ? 'Makkah' : 'Madinah'} · ${quran.getVerseCount(surah)} verses · $name',
+                      active: c.current == recitation,
+                      favorite: c.catalogFavorites.contains(item.id),
+                      onTap: () => onPlay(item),
+                      onFavorite: () => c.toggleCatalogFavorite(item.id),
+                      onDownload: () => c.download(recitation),
+                    );
+                  },
+                );
+              },
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// ركن المزيد: المفضلة والتنزيلات، مع سجل الاستماع
+/// وإدارة الكاش والمصادر بهدوء أسفلها.
 class RecitationsLibraryTab extends StatefulWidget {
   final RecitationPlayCallback onPlayRecitation;
   final CatalogPlayCallback onPlayCatalog;
@@ -312,6 +650,7 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
   late Future<List<RecitationItem>> _downloadedItems;
   late Future<int> _totalDownloadBytes;
   late int _downloadRevision;
+  bool _showDownloads = false;
 
   @override
   void initState() {
@@ -339,6 +678,7 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
 
   @override
   Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
     final c = _controller;
     return AnimatedBuilder(
       animation: c,
@@ -351,100 +691,109 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
             .map(catalogItemById)
             .whereType<AudioCatalogItem>()
             .toList();
-        final history = c.catalogHistory
-            .map(catalogItemById)
-            .whereType<AudioCatalogItem>()
-            .toList();
-        final recitationHistory = c.recitationHistory
-            .map(RecitationItem.fromKey)
-            .whereType<RecitationItem>()
-            .toList();
+        final favCount = favorites.length + savedCatalog.length;
         return ListView(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
           children: [
-            _libraryHeading(
-              context,
-              _isArabic(context) ? 'المفضلة' : 'Favorites',
+            Container(
+              padding: const EdgeInsets.all(6),
+              decoration: BoxDecoration(
+                color: RecitationsPalette.card(context),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: RecitationsPalette.border(context)),
+              ),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: _moreSegment(
+                      context,
+                      label: arabic
+                          ? '♥ المفضلة ($favCount)'
+                          : '♥ Favorites ($favCount)',
+                      selected: !_showDownloads,
+                      onTap: () => setState(() => _showDownloads = false),
+                    ),
+                  ),
+                  Expanded(
+                    child: _moreSegment(
+                      context,
+                      label: arabic ? '⬇ التنزيلات' : '⬇ Downloads',
+                      selected: _showDownloads,
+                      onTap: () => setState(() => _showDownloads = true),
+                    ),
+                  ),
+                ],
+              ),
             ),
-            if (favorites.isEmpty && savedCatalog.isEmpty)
-              _LibraryEmpty(
-                text: _isArabic(context)
-                    ? 'لم تضف عناصر إلى المفضلة بعد.'
-                    : 'No favorites yet.',
-              )
-            else ...[
-              for (final item in favorites)
-                _recitationTile(context, item, widget.onPlayRecitation),
-              for (final item in savedCatalog)
-                _catalogTile(context, item, widget.onPlayCatalog),
-            ],
-            _libraryHeading(
-              context,
-              _isArabic(context) ? 'التنزيلات' : 'Downloads',
-            ),
-            FutureBuilder<List<RecitationItem>>(
-              future: _downloadedItems,
-              builder: (context, snapshot) {
-                final items = snapshot.data ?? const <RecitationItem>[];
-                if (items.isEmpty) {
-                  return _LibraryEmpty(
-                    text: _isArabic(context)
-                        ? 'لا توجد تلاوات منزّلة على الجهاز.'
-                        : 'No recitations are downloaded.',
+            const SizedBox(height: 16),
+            if (!_showDownloads) ...[
+              if (favCount == 0)
+                _LibraryEmpty(
+                  text: arabic
+                      ? 'لا مفضلة بعد — اضغط قلب أي تلاوة لتظهر هنا.'
+                      : 'No favorites yet — tap the heart on any recitation.',
+                )
+              else ...[
+                for (final item in favorites)
+                  _recitationTile(context, item, widget.onPlayRecitation),
+                for (final item in savedCatalog)
+                  _catalogTile(context, item, widget.onPlayCatalog),
+              ],
+            ] else
+              FutureBuilder<List<RecitationItem>>(
+                future: _downloadedItems,
+                builder: (context, snapshot) {
+                  final items = snapshot.data ?? const <RecitationItem>[];
+                  if (items.isEmpty) {
+                    return _LibraryEmpty(
+                      text: arabic
+                          ? 'لا تنزيلات بعد — حمّل تلاوة لتسمعها دون إنترنت.'
+                          : 'No downloads yet — download a recitation to listen offline.',
+                    );
+                  }
+                  return Column(
+                    children: [
+                      for (final item in items)
+                        _recitationTile(
+                          context,
+                          item,
+                          widget.onPlayRecitation,
+                          downloaded: true,
+                        ),
+                    ],
                   );
-                }
-                return Column(
-                  children: [
-                    for (final item in items)
-                      _recitationTile(context, item, widget.onPlayRecitation),
-                  ],
-                );
-              },
-            ),
-            _libraryHeading(
+                },
+              ),
+            recitationsSectionHead(
               context,
-              _isArabic(context) ? 'أكمل الاستماع' : 'Listening history',
-            ),
-            if (c.resume == null &&
-                history.isEmpty &&
-                recitationHistory.isEmpty)
-              _LibraryEmpty(
-                text: _isArabic(context)
-                    ? 'سيظهر سجل الاستماع هنا.'
-                    : 'Your listening history will appear here.',
-              )
-            else ...[
-              if (c.resume != null)
-                _recitationTile(
-                  context,
-                  c.resume!.item,
-                  widget.onPlayRecitation,
-                ),
-              for (final item in recitationHistory.take(12))
-                _recitationTile(context, item, widget.onPlayRecitation),
-              for (final item in history.take(12))
-                _catalogTile(context, item, widget.onPlayCatalog),
-            ],
-            _libraryHeading(
-              context,
-              _isArabic(context) ? 'إدارة الكاش' : 'Cache management',
+              arabic ? 'إدارة الكاش' : 'Cache management',
             ),
             FutureBuilder<int>(
               future: _totalDownloadBytes,
               builder: (context, snapshot) {
                 final bytes = snapshot.data ?? 0;
                 final mb = bytes / (1024 * 1024);
-                return Card(
+                return Container(
+                  decoration: BoxDecoration(
+                    color: RecitationsPalette.card(context),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(
+                      color: RecitationsPalette.border(context),
+                    ),
+                  ),
                   child: ListTile(
-                    leading: const Icon(Icons.storage_rounded),
+                    leading: const Icon(
+                      Icons.storage_rounded,
+                      color: RecitationsPalette.emerald,
+                    ),
                     title: Text('${mb.toStringAsFixed(1)} / 200 MB'),
                     subtitle: Text(
-                      _isArabic(context)
-                          ? 'حدّ كاش الصوتيات الحالي'
+                      arabic
+                          ? 'حد كاش الصوتيات الحالي'
                           : 'Current audio cache limit',
                     ),
                     trailing: IconButton(
-                      tooltip: _isArabic(context)
+                      tooltip: arabic
                           ? 'حذف التنزيلات والكاش'
                           : 'Delete downloads and cache',
                       onPressed: bytes == 0
@@ -454,7 +803,7 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
                                 context: context,
                                 builder: (context) => AlertDialog(
                                   title: Text(
-                                    _isArabic(context)
+                                    arabic
                                         ? 'حذف التنزيلات والكاش؟'
                                         : 'Delete downloads and cache?',
                                   ),
@@ -462,16 +811,12 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
                                     TextButton(
                                       onPressed: () =>
                                           Navigator.pop(context, false),
-                                      child: Text(
-                                        _isArabic(context) ? 'إلغاء' : 'Cancel',
-                                      ),
+                                      child: Text(arabic ? 'إلغاء' : 'Cancel'),
                                     ),
                                     FilledButton(
                                       onPressed: () =>
                                           Navigator.pop(context, true),
-                                      child: Text(
-                                        _isArabic(context) ? 'حذف' : 'Delete',
-                                      ),
+                                      child: Text(arabic ? 'حذف' : 'Delete'),
                                     ),
                                   ],
                                 ),
@@ -486,24 +831,30 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
                 );
               },
             ),
-            _libraryHeading(
+            recitationsSectionHead(
               context,
-              _isArabic(context) ? 'المصادر والحقوق' : 'Sources and rights',
+              arabic ? 'المصادر والحقوق' : 'Sources and rights',
             ),
-            Card(
+            Container(
+              decoration: BoxDecoration(
+                color: RecitationsPalette.card(context),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: RecitationsPalette.border(context)),
+              ),
               child: ListTile(
-                leading: Icon(Icons.info_outline_rounded),
+                leading: const Icon(
+                  Icons.info_outline_rounded,
+                  color: RecitationsPalette.emerald,
+                ),
                 title: Text(
-                  _isArabic(context)
+                  arabic
                       ? 'MP3Quran · كتالوج التلاوات v3'
                       : 'MP3Quran · recitations catalog v3',
                 ),
                 subtitle: Text(
-                  _isArabic(context)
-                      ? 'تلاوات المجالس تُبث من الروابط المدرجة في الكتالوج. '
-                            'البثوث الحية من QuranGo؛ لا صوت محزّم في التطبيق.'
-                      : 'Majlis streams use the catalog URLs. Live radio is from '
-                            'QuranGo; no audio is bundled in the app.',
+                  arabic
+                      ? 'التلاوات تُبث من روابط الكتالوج الموثقة، والبثوث الحية من QuranGo؛ لا صوت محزّم في التطبيق، والتسجيلات ملك قرّائها.'
+                      : 'Recitations stream from verified catalog URLs and live radio from QuranGo; no audio is bundled, and recordings belong to their reciters.',
                 ),
               ),
             ),
@@ -513,127 +864,80 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
     );
   }
 
-  Widget _libraryHeading(BuildContext context, String title) => Padding(
-    padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
-    child: Text(
-      title,
-      style: Theme.of(context).textTheme.titleMedium
-          ?.copyWith(fontWeight: FontWeight.w800),
+  Widget _moreSegment(
+    BuildContext context, {
+    required String label,
+    required bool selected,
+    required VoidCallback onTap,
+  }) => InkWell(
+    borderRadius: BorderRadius.circular(12),
+    onTap: onTap,
+    child: Container(
+      padding: const EdgeInsets.symmetric(vertical: 10),
+      decoration: BoxDecoration(
+        color: selected ? RecitationsPalette.emerald : Colors.transparent,
+        borderRadius: BorderRadius.circular(12),
+      ),
+      alignment: Alignment.center,
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w800,
+          color: selected ? Colors.white : RecitationsPalette.muted(context),
+        ),
+      ),
     ),
   );
 
   Widget _recitationTile(
     BuildContext context,
     RecitationItem item,
-    RecitationPlayCallback onPlay,
-  ) => Card(
-    margin: const EdgeInsets.symmetric(vertical: 3),
-    child: ListTile(
-      leading: _surahBadge(null, item.surah),
-      title: Text(
-        _isArabic(context)
-            ? quran.getSurahNameArabic(item.surah)
-            : quran.getSurahName(item.surah),
-      ),
-      subtitle: Text(
-        _isArabic(context) ? item.reciter.nameAr : item.reciter.nameEn,
-      ),
-      trailing: const Icon(Icons.play_arrow_rounded),
+    RecitationPlayCallback onPlay, {
+    bool downloaded = false,
+  }) {
+    final arabic = recitationsIsArabic(context);
+    final c = _controller;
+    return RecitationRow(
+      surah: item.surah,
+      title: arabic
+          ? quran.getSurahNameArabic(item.surah)
+          : quran.getSurahName(item.surah),
+      subtitle: arabic ? item.reciter.nameAr : item.reciter.nameEn,
+      active: c.current == item,
+      favorite: c.favItems.contains(item.key),
+      downloaded: downloaded,
       onTap: () => onPlay(item),
-    ),
-  );
+      onFavorite: () => c.toggleFavItem(item),
+      onDownload: downloaded
+          ? () => c.deleteDownload(item)
+          : () => c.download(item),
+    );
+  }
 
   Widget _catalogTile(
     BuildContext context,
     AudioCatalogItem item,
     CatalogPlayCallback onPlay,
-  ) => Card(
-    margin: const EdgeInsets.symmetric(vertical: 3),
-    child: ListTile(
-      leading: CatalogArtwork(
-        title: item.performer,
-        asset: item.artworkAsset,
-        size: 44,
-      ),
-      title: Text(
-        _catalogTitle(context, item),
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      subtitle: Text(
-        _isArabic(context) ? item.performer : item.titleEn ?? item.performer,
-      ),
-      trailing: const Icon(Icons.play_arrow_rounded),
+  ) {
+    final arabic = recitationsIsArabic(context);
+    final c = _controller;
+    return RecitationRow(
+      surah: item.surah,
+      title: catalogTitle(context, item),
+      subtitle: arabic ? item.performer : item.titleEn ?? item.performer,
+      badge: item.live ? (arabic ? 'بث حي' : 'Live') : null,
+      active: c.radioCurrent?.id == item.id,
+      favorite: c.catalogFavorites.contains(item.id),
+      showDownload: item.surah != null,
       onTap: () => onPlay(item),
-    ),
-  );
-}
-
-class CatalogArtwork extends StatelessWidget {
-  final String title;
-  final String? asset;
-  final double size;
-
-  const CatalogArtwork({
-    super.key,
-    required this.title,
-    this.asset,
-    this.size = 46,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    Widget ornament() => Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: ThalabPalette.recitationsNavy,
-        borderRadius: BorderRadius.circular(size * 0.3),
-        border: Border.all(
-          color: ThalabPalette.orange.withValues(alpha: 0.75),
-          width: 1.4,
-        ),
-      ),
-      alignment: Alignment.center,
-      child: Text(
-        title.characters.first,
-        style: TextStyle(
-          color: ThalabPalette.ivory,
-          fontWeight: FontWeight.w900,
-          fontSize: size * 0.42,
-        ),
-      ),
-    );
-    if (asset == null) return ornament();
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(size * 0.3),
-      child: Image.asset(
-        asset!,
-        width: size,
-        height: size,
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => ornament(),
-      ),
+      onFavorite: () => c.toggleCatalogFavorite(item.id),
+      onDownload: item.surah == null
+          ? null
+          : () => c.download(RecitationItem(item.edition!, item.surah!)),
     );
   }
 }
-
-Widget _surahBadge(BuildContext? context, int number) => Container(
-  width: 40,
-  height: 40,
-  decoration: BoxDecoration(
-    color: ThalabPalette.orange.withValues(alpha: 0.18),
-    borderRadius: BorderRadius.circular(12),
-  ),
-  alignment: Alignment.center,
-  child: Text('$number', style: const TextStyle(fontWeight: FontWeight.w800)),
-);
-
-String? _sessionArtwork(String name) => switch (name) {
-  'محمود خليل الحصري' => 'assets/images/reciters/husary.jpg',
-  'عبد الباسط عبد الصمد' => 'assets/images/reciters/abdulbasit.jpg',
-  _ => null,
-};
 
 class _LibraryEmpty extends StatelessWidget {
   final String text;
@@ -641,10 +945,40 @@ class _LibraryEmpty extends StatelessWidget {
   const _LibraryEmpty({required this.text});
 
   @override
-  Widget build(BuildContext context) => Card(
-    child: Padding(
-      padding: const EdgeInsets.all(16),
-      child: Text(text, textAlign: TextAlign.center),
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(28),
+    decoration: BoxDecoration(
+      color: RecitationsPalette.card(context),
+      borderRadius: BorderRadius.circular(20),
+      border: Border.all(color: RecitationsPalette.border(context)),
+    ),
+    child: Column(
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: RecitationsPalette.soft(context),
+            borderRadius: BorderRadius.circular(24),
+          ),
+          alignment: Alignment.center,
+          child: const Icon(
+            Icons.favorite_border_rounded,
+            color: RecitationsPalette.emerald,
+            size: 27,
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          text,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13,
+            height: 1.8,
+            color: RecitationsPalette.muted(context),
+          ),
+        ),
+      ],
     ),
   );
 }

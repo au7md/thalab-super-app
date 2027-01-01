@@ -14,7 +14,7 @@
 // - adhkar_hub 10.5 ×2: نسبة % فوق مشهد وعدّاد
 //   أذكار — شارات/عدّادات لا نص يُقرأ.
 // - notifications_hub_prayers 9.5: شارة «التالي».
-// - qibla 10: علامة الكعبة على رسم البوصلة.
+// - علامة الكعبة على رسم البوصلة رُفعت إلى 11 فخرجت من القائمة.
 // - quran_screen 10.5: شارة «أنت هنا».
 
 import 'dart:io';
@@ -27,7 +27,6 @@ const _allowedUnder11 = <String, List<double>>{
   'lib/features/media/gallery_grid.dart': [10],
   'lib/features/rafiq/adhkar_hub_screen.dart': [10.5, 10.5],
   'lib/features/rafiq/notifications_hub_prayers.dart': [9.5],
-  'lib/features/rafiq/qibla_screen.dart': [10],
   'lib/features/rafiq/quran_screen.dart': [10.5],
 };
 

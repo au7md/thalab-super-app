@@ -48,7 +48,7 @@ void main() {
       expect(ar.mushafSearchResultsCount(3), '3 نتيجة');
       expect(
         ar.mushafSearchResultsCapped(61, 60),
-        '61 نتيجة • تم عرض أول 60 آية، ضيّق البحث لنتائج أدق',
+        '61 نتيجة • تم عرض أول 60 آية، اضغط «شوف الكل» لعرض الباقي',
       );
       expect(ar.mushafSurahMeta(ar.mushafMakki, 7), 'مكية • 7 آية');
       expect(ar.mushafVerseRef('الفاتحة', 5), 'سورة الفاتحة • آية 5');

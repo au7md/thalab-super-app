@@ -69,6 +69,10 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
   QuranSearchIndex? _index;
   ({List<QuranVerseHit> hits, int total})? _verseResults;
 
+  /// عرض كل نتائج الآيات لا أول ٦٠ فقط؛ يُصفَّر مع كل استعلام
+  /// جديد حتى لا تلتصق نتائج سابقة بالبحث الحالي.
+  bool _showAllVerses = false;
+
   @override
   void initState() {
     super.initState();
@@ -94,6 +98,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
         if (!mounted) return;
         setState(() {
           _verseQuery = widget.query;
+          _showAllVerses = false;
           _runVerseSearch();
         });
       });
@@ -108,7 +113,7 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
 
   void _runVerseSearch() {
     final index = _index;
-    _verseResults = index?.search(_verseQuery);
+    _verseResults = index?.search(_verseQuery, cap: _showAllVerses ? null : 60);
   }
 
   List<int> _surahMatches(String trimmed) {
@@ -475,11 +480,33 @@ class _QuranSearchViewState extends State<_QuranSearchView> {
     final hits = (trimmed.isNotEmpty && !searching && results != null)
         ? results.hits
         : const <QuranVerseHit>[];
+    final hasMore =
+        trimmed.isNotEmpty &&
+        !searching &&
+        results != null &&
+        results.total > hits.length;
     return ListView.builder(
       padding: const EdgeInsets.fromLTRB(14, 8, 14, 28),
-      itemCount: header.length + hits.length,
+      itemCount: header.length + hits.length + (hasMore ? 1 : 0),
       itemBuilder: (context, index) {
         if (index < header.length) return header[index];
+        if (hasMore && index == header.length + hits.length) {
+          return Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: OutlinedButton.icon(
+              key: const ValueKey('mushaf-search-show-all-verses'),
+              onPressed: () => setState(() {
+                _showAllVerses = true;
+                _runVerseSearch();
+              }),
+              icon: const Icon(Icons.expand_more_rounded),
+              label: Text(
+                '${l10n.searchSeeAll} '
+                '(${_uiDigits(context, '${results.total}')})',
+              ),
+            ),
+          );
+        }
         return Padding(
           padding: const EdgeInsets.only(bottom: 8),
           child: _verseHitCard(l10n, hits[index - header.length]),

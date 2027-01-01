@@ -87,7 +87,7 @@ void main() {
         '${kRafiqDocPrefix}calendar',
         '${kRafiqDocPrefix}ramadan',
         '${kRafiqDocPrefix}recitations',
-        '${kRafiqDocPrefix}rafiqi',
+        '${kRafiqDocPrefix}radio',
         '${kRafiqDocPrefix}sadaqah',
       ]);
       expect(docs.every((d) => d.kind == UnifiedSearchKind.section), isTrue);
