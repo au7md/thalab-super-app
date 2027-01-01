@@ -28,6 +28,15 @@ const _knownArabicFiles = <String, String>{
       'feature-scoped Arabic and English radio catalog copy',
   'lib/features/rafiq/religious_radio_player.dart':
       'feature-scoped Arabic and English radio player copy',
+  'lib/features/more/sources_rights_screen.dart':
+      'bilingual source and rights disclosures for the recitation catalogs',
+  'lib/features/rafiq/recitations_catalog.dart': 'source-provided Arabic reciter names, recording titles, and search normalization',
+  'lib/features/rafiq/recitations_controller.dart':
+      'Arabic live-radio performer fallback shown by the playback controller',
+  'lib/features/rafiq/recitations_tabs.dart':
+      'feature-scoped Arabic and English catalog, tab, and library copy',
+  'lib/features/rafiq/recitations_screen.dart':
+      'feature-scoped Arabic and English recitation, search, and player copy',
   // محتوى ديني يبقى عربيًا بالتصميم.
   'lib/core/adhkar_data.dart': 'adhkar religious content',
   'lib/features/rafiq/adhan_screen.dart':

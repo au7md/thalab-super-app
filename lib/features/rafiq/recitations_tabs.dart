@@ -54,7 +54,8 @@ class MajlisTab extends StatelessWidget {
             subtitle: Text(
               [
                 _isArabic(context) ? session.style : 'Mujawwad',
-                if (session.year != null) '${session.year}هـ · ${session.occasion}',
+                if (session.year != null)
+                  '${session.year}هـ · ${session.occasion}',
                 _isArabic(context)
                     ? '${session.surahs.length} سورة · ${session.source}'
                     : '${session.surahs.length} surahs · ${session.source}',
@@ -65,9 +66,9 @@ class MajlisTab extends StatelessWidget {
                 Builder(
                   builder: (context) {
                     final item = majlisItemFor(session.edition, surah)!;
-                    final recitation =
-                        RecitationItem(session.edition, surah);
-                    final makkah = quran.getPlaceOfRevelation(surah) == 'Makkah';
+                    final recitation = RecitationItem(session.edition, surah);
+                    final makkah =
+                        quran.getPlaceOfRevelation(surah) == 'Makkah';
                     return ListTile(
                       minLeadingWidth: 40,
                       leading: _surahBadge(context, surah),
@@ -104,7 +105,9 @@ class MajlisTab extends StatelessWidget {
                             builder: (context, _) {
                               final c = RecitationsController.instance;
                               return IconButton(
-                                tooltip: _isArabic(context) ? 'مفضلة' : 'Favorite',
+                                tooltip: _isArabic(context)
+                                    ? 'مفضلة'
+                                    : 'Favorite',
                                 onPressed: () =>
                                     c.toggleCatalogFavorite(item.id),
                                 icon: Icon(
@@ -156,8 +159,7 @@ class _TawashihTabState extends State<TawashihTab> {
   @override
   Widget build(BuildContext context) {
     final visible = kTawashihRadios.where(
-      (item) =>
-          _category == TawashihCategory.all || item.category == _category,
+      (item) => _category == TawashihCategory.all || item.category == _category,
     );
     return ListView(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 20),
@@ -217,7 +219,9 @@ class _TawashihTabState extends State<TawashihTab> {
                 spacing: 0,
                 children: [
                   IconButton(
-                    tooltip: _isArabic(context) ? 'تشغيل البث الحي' : 'Play live stream',
+                    tooltip: _isArabic(context)
+                        ? 'تشغيل البث الحي'
+                        : 'Play live stream',
                     onPressed: () => widget.onPlay(item),
                     icon: const Icon(Icons.play_arrow_rounded),
                   ),
@@ -289,7 +293,7 @@ class _TawashihTabState extends State<TawashihTab> {
   }
 }
 
-class RecitationsLibraryTab extends StatelessWidget {
+class RecitationsLibraryTab extends StatefulWidget {
   final RecitationPlayCallback onPlayRecitation;
   final CatalogPlayCallback onPlayCatalog;
 
@@ -300,8 +304,42 @@ class RecitationsLibraryTab extends StatelessWidget {
   });
 
   @override
+  State<RecitationsLibraryTab> createState() => _RecitationsLibraryTabState();
+}
+
+class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
+  final RecitationsController _controller = RecitationsController.instance;
+  late Future<List<RecitationItem>> _downloadedItems;
+  late Future<int> _totalDownloadBytes;
+  late int _downloadRevision;
+
+  @override
+  void initState() {
+    super.initState();
+    _downloadedItems = _controller.downloadedItems();
+    _totalDownloadBytes = _controller.totalDownloadBytes();
+    _downloadRevision = _controller.downloadRevision;
+    _controller.addListener(_onControllerChanged);
+  }
+
+  @override
+  void dispose() {
+    _controller.removeListener(_onControllerChanged);
+    super.dispose();
+  }
+
+  void _onControllerChanged() {
+    if (_downloadRevision == _controller.downloadRevision) return;
+    _downloadRevision = _controller.downloadRevision;
+    setState(() {
+      _downloadedItems = _controller.downloadedItems();
+      _totalDownloadBytes = _controller.totalDownloadBytes();
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final c = RecitationsController.instance;
+    final c = _controller;
     return AnimatedBuilder(
       animation: c,
       builder: (context, _) {
@@ -336,16 +374,16 @@ class RecitationsLibraryTab extends StatelessWidget {
               )
             else ...[
               for (final item in favorites)
-                _recitationTile(context, item, onPlayRecitation),
+                _recitationTile(context, item, widget.onPlayRecitation),
               for (final item in savedCatalog)
-                _catalogTile(context, item, onPlayCatalog),
+                _catalogTile(context, item, widget.onPlayCatalog),
             ],
             _libraryHeading(
               context,
               _isArabic(context) ? 'التنزيلات' : 'Downloads',
             ),
             FutureBuilder<List<RecitationItem>>(
-              future: c.downloadedItems(),
+              future: _downloadedItems,
               builder: (context, snapshot) {
                 final items = snapshot.data ?? const <RecitationItem>[];
                 if (items.isEmpty) {
@@ -358,7 +396,7 @@ class RecitationsLibraryTab extends StatelessWidget {
                 return Column(
                   children: [
                     for (final item in items)
-                      _recitationTile(context, item, onPlayRecitation),
+                      _recitationTile(context, item, widget.onPlayRecitation),
                   ],
                 );
               },
@@ -377,18 +415,22 @@ class RecitationsLibraryTab extends StatelessWidget {
               )
             else ...[
               if (c.resume != null)
-                _recitationTile(context, c.resume!.item, onPlayRecitation),
+                _recitationTile(
+                  context,
+                  c.resume!.item,
+                  widget.onPlayRecitation,
+                ),
               for (final item in recitationHistory.take(12))
-                _recitationTile(context, item, onPlayRecitation),
+                _recitationTile(context, item, widget.onPlayRecitation),
               for (final item in history.take(12))
-                _catalogTile(context, item, onPlayCatalog),
+                _catalogTile(context, item, widget.onPlayCatalog),
             ],
             _libraryHeading(
               context,
               _isArabic(context) ? 'إدارة الكاش' : 'Cache management',
             ),
             FutureBuilder<int>(
-              future: c.totalDownloadBytes(),
+              future: _totalDownloadBytes,
               builder: (context, snapshot) {
                 final bytes = snapshot.data ?? 0;
                 final mb = bytes / (1024 * 1024);
@@ -475,9 +517,8 @@ class RecitationsLibraryTab extends StatelessWidget {
     padding: const EdgeInsets.fromLTRB(2, 14, 2, 6),
     child: Text(
       title,
-      style: Theme.of(context).textTheme.titleMedium?.copyWith(
-        fontWeight: FontWeight.w800,
-      ),
+      style: Theme.of(context).textTheme.titleMedium
+          ?.copyWith(fontWeight: FontWeight.w800),
     ),
   );
 
@@ -506,27 +547,26 @@ class RecitationsLibraryTab extends StatelessWidget {
     BuildContext context,
     AudioCatalogItem item,
     CatalogPlayCallback onPlay,
-  ) =>
-      Card(
-        margin: const EdgeInsets.symmetric(vertical: 3),
-        child: ListTile(
-          leading: CatalogArtwork(
-            title: item.performer,
-            asset: item.artworkAsset,
-            size: 44,
-          ),
-          title: Text(
-            _catalogTitle(context, item),
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-          ),
-          subtitle: Text(
-            _isArabic(context) ? item.performer : item.titleEn ?? item.performer,
-          ),
-          trailing: const Icon(Icons.play_arrow_rounded),
-          onTap: () => onPlay(item),
-        ),
-      );
+  ) => Card(
+    margin: const EdgeInsets.symmetric(vertical: 3),
+    child: ListTile(
+      leading: CatalogArtwork(
+        title: item.performer,
+        asset: item.artworkAsset,
+        size: 44,
+      ),
+      title: Text(
+        _catalogTitle(context, item),
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+      ),
+      subtitle: Text(
+        _isArabic(context) ? item.performer : item.titleEn ?? item.performer,
+      ),
+      trailing: const Icon(Icons.play_arrow_rounded),
+      onTap: () => onPlay(item),
+    ),
+  );
 }
 
 class CatalogArtwork extends StatelessWidget {
@@ -586,10 +626,7 @@ Widget _surahBadge(BuildContext? context, int number) => Container(
     borderRadius: BorderRadius.circular(12),
   ),
   alignment: Alignment.center,
-  child: Text(
-    '$number',
-    style: const TextStyle(fontWeight: FontWeight.w800),
-  ),
+  child: Text('$number', style: const TextStyle(fontWeight: FontWeight.w800)),
 );
 
 String? _sessionArtwork(String name) => switch (name) {

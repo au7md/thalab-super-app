@@ -30,20 +30,28 @@ void main() {
     expect(kTawashihRadios, hasLength(5));
   });
 
-  test('majlis records use the supplied catalog patterns and exact coverage', () {
-    expect(kMajlisSessions.first.surahs, hasLength(114));
-    expect(kMajlisSessions[1].year, 1387);
-    expect(kMajlisSessions[1].surahs, hasLength(114));
-    expect(kMajlisSessions[7].surahs, hasLength(31));
-    expect(kMajlisSessions[8].surahs, hasLength(65));
-    for (final item in kMajlisCatalog) {
-      expect(item.streamUrl, matches(RegExp(r'^https://cdn\.mp3quran\.net/audio/.+/r[124]/\d{3}\.mp3$')));
-      expect(
-        item.streamUrl,
-        endsWith('${item.surah.toString().padLeft(3, '0')}.mp3'),
-      );
-    }
-  });
+  test(
+    'majlis records use the supplied catalog patterns and exact coverage',
+    () {
+      expect(kMajlisSessions.first.surahs, hasLength(114));
+      expect(kMajlisSessions[1].year, 1387);
+      expect(kMajlisSessions[1].surahs, hasLength(114));
+      expect(kMajlisSessions[7].surahs, hasLength(31));
+      expect(kMajlisSessions[8].surahs, hasLength(65));
+      for (final item in kMajlisCatalog) {
+        expect(
+          item.streamUrl,
+          matches(
+            RegExp(r'^https://cdn\.mp3quran\.net/audio/.+/r[124]/\d{3}\.mp3$'),
+          ),
+        );
+        expect(
+          item.streamUrl,
+          endsWith('${item.surah.toString().padLeft(3, '0')}.mp3'),
+        );
+      }
+    },
+  );
 
   test('Arabic search normalizes hamza, taa marbuta, ya and diacritics', () {
     expect(
@@ -60,20 +68,22 @@ void main() {
     expect(searchTawashihPerformers('النقشبندي').single.$1, 'سيد النقشبندي');
   });
 
-  test('catalog favorites persist and reject IDs outside the catalog', () async {
-    SharedPreferences.setMockInitialValues({});
-    final c = RecitationsController.instance;
-    c.debugResetForTest();
-    await c.ensureLoaded();
-    await c.toggleCatalogFavorite(kTawashihRadios.first.id);
-    await c.toggleCatalogFavorite('unknown-item');
-    final prefs = await SharedPreferences.getInstance();
-    expect(c.catalogFavorites, {kTawashihRadios.first.id});
-    expect(
-      prefs.getStringList('recitations_catalog_favorites'),
-      [kTawashihRadios.first.id],
-    );
-  });
+  test(
+    'catalog favorites persist and reject IDs outside the catalog',
+    () async {
+      SharedPreferences.setMockInitialValues({});
+      final c = RecitationsController.instance;
+      c.debugResetForTest();
+      await c.ensureLoaded();
+      await c.toggleCatalogFavorite(kTawashihRadios.first.id);
+      await c.toggleCatalogFavorite('unknown-item');
+      final prefs = await SharedPreferences.getInstance();
+      expect(c.catalogFavorites, {kTawashihRadios.first.id});
+      expect(prefs.getStringList('recitations_catalog_favorites'), [
+        kTawashihRadios.first.id,
+      ]);
+    },
+  );
 
   testWidgets('four tabs, collapsible unified search and clear behavior', (
     tester,
@@ -115,7 +125,10 @@ void main() {
     RecitationsController.instance.debugResetForTest();
     await RecitationsController.instance.ensureLoaded();
     await renderScreen(tester, const RecitationsScreen());
-    expect(find.textContaining('أكمل'), findsOneWidget);
+    expect(
+      find.byKey(const Key('recitations_continue_resume')),
+      findsOneWidget,
+    );
     expect(find.textContaining(quran.getSurahNameArabic(18)), findsWidgets);
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
@@ -135,7 +148,10 @@ void main() {
     await tester.tap(find.byKey(const Key('recitations_player_mode_toggle')));
     await tester.pumpAndSettle();
     expect(find.byType(CatalogArtwork), findsNothing);
-    expect(find.textContaining(quran.getVerse(18, 1, verseEndSymbol: false)), findsOneWidget);
+    expect(
+      find.textContaining(quran.getVerse(18, 1, verseEndSymbol: false)),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });

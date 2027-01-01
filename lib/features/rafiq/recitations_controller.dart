@@ -414,6 +414,8 @@ class RecitationsController extends ChangeNotifier {
 
   bool get isPlaying => player.playing;
   bool get hasCurrent => current != null || radioCurrent != null;
+  int _downloadRevision = 0;
+  int get downloadRevision => _downloadRevision;
 
   Future<void> ensureLoaded() {
     if (_loaded) return Future.value();
@@ -437,6 +439,7 @@ class RecitationsController extends ChangeNotifier {
     radioQueueIndex = -1;
     catalogRepeat = CatalogRepeatMode.off;
     settings = const QuranAudioSettings();
+    _downloadRevision = 0;
   }
 
   /// مجموعة نصوص من قيمة محفوظة بأي نوع: قائمة تُصفّى لعناصرها
@@ -1906,17 +1909,20 @@ class RecitationsController extends ChangeNotifier {
         onProgress?.call(done / total);
       }
     }
+    _downloadRevision++;
     notifyListeners();
   }
 
   Future<void> deleteDownload(RecitationItem item) async {
     await QuranAudioStore.deleteSurah(item.surah, edition: item.edition);
     await QuranAudioStore.deleteAyahsOfSurah(item.surah, edition: item.edition);
+    _downloadRevision++;
     notifyListeners();
   }
 
   Future<void> deleteAllDownloads() async {
     await QuranAudioStore.deleteAll();
+    _downloadRevision++;
     notifyListeners();
   }
 

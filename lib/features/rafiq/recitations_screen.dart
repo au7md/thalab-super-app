@@ -250,9 +250,11 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                     : TabBarView(
                         children: [
                           _murattalTab(context, l10n, c),
-                          MajlisTab(onPlay: (item) {
-                            _playCatalogAndOpen(context, item);
-                          }),
+                          MajlisTab(
+                            onPlay: (item) {
+                              _playCatalogAndOpen(context, item);
+                            },
+                          ),
                           TawashihTab(
                             onPlay: (item) => _playCatalogAndOpen(
                               context,
@@ -290,9 +292,9 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
         context,
         l10n.recitationsReciters,
         action: l10n.recitationsAllReciters,
-        onAction: () => Navigator.of(context).push(
-          ThalabPageRoute(builder: (_) => const _RecitersScreen()),
-        ),
+        onAction: () =>
+            Navigator.of(context)
+                .push(ThalabPageRoute(builder: (_) => const _RecitersScreen())),
       ),
       _reciterRail(context, c),
       const SizedBox(height: 10),
@@ -337,9 +339,12 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
       if (surahs.isNotEmpty) _section(context, l10n.recitationsSurahs),
       for (final s in surahs.take(20)) _surahRow(context, s),
       if (majlis.isNotEmpty)
-        _section(context, Localizations.localeOf(context).languageCode == 'ar'
-            ? 'المجالس'
-            : 'Majlis'),
+        _section(
+          context,
+          Localizations.localeOf(context).languageCode == 'ar'
+              ? 'المجالس'
+              : 'Majlis',
+        ),
       for (final item in majlis.take(30))
         Card(
           margin: const EdgeInsets.symmetric(vertical: 3),
@@ -365,9 +370,12 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
           ),
         ),
       if (tawashih.isNotEmpty)
-        _section(context, Localizations.localeOf(context).languageCode == 'ar'
-            ? 'تواشيح'
-            : 'Tawashih'),
+        _section(
+          context,
+          Localizations.localeOf(context).languageCode == 'ar'
+              ? 'تواشيح'
+              : 'Tawashih',
+        ),
       for (final item in tawashih)
         Card(
           margin: const EdgeInsets.symmetric(vertical: 3),
@@ -388,17 +396,17 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
                   : 'Live radio · ${item.source}',
             ),
             trailing: const Icon(Icons.play_arrow_rounded),
-            onTap: () => _playCatalogAndOpen(
-              context,
-              item,
-              queue: kTawashihRadios,
-            ),
+            onTap: () =>
+                _playCatalogAndOpen(context, item, queue: kTawashihRadios),
           ),
         ),
       if (performers.isNotEmpty)
-        _section(context, Localizations.localeOf(context).languageCode == 'ar'
-            ? 'المنشدون'
-            : 'Performers'),
+        _section(
+          context,
+          Localizations.localeOf(context).languageCode == 'ar'
+              ? 'المنشدون'
+              : 'Performers',
+        ),
       for (final performer in performers)
         ListTile(
           leading: CatalogArtwork(
@@ -437,6 +445,7 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
         : Duration.zero;
     final remaining = duration > position ? duration - position : Duration.zero;
     return Container(
+      key: const Key('recitations_continue_resume'),
       margin: const EdgeInsets.only(top: 6),
       decoration: BoxDecoration(
         color: ThalabPalette.recitationsNavy,
@@ -1123,14 +1132,14 @@ Widget _miniPlayer(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             child: Row(
               children: [
-              if (item != null)
-                _reciterAvatar(context, item.reciter, size: 40)
-              else
-                CatalogArtwork(
-                  title: radio?.performer ?? '',
-                  asset: radio?.artworkAsset,
-                  size: 40,
-                ),
+                if (item != null)
+                  _reciterAvatar(context, item.reciter, size: 40)
+                else
+                  CatalogArtwork(
+                    title: radio?.performer ?? '',
+                    asset: radio?.artworkAsset,
+                    size: 40,
+                  ),
                 const SizedBox(width: 10),
                 Expanded(
                   child: InkWell(
@@ -2030,7 +2039,8 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                           ButtonSegment(
                             value: CatalogRepeatMode.off,
                             label: Text(
-                              Localizations.localeOf(context).languageCode == 'ar'
+                              Localizations.localeOf(context).languageCode ==
+                                      'ar'
                                   ? 'إيقاف'
                                   : 'Off',
                             ),
@@ -2038,7 +2048,8 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                           ButtonSegment(
                             value: CatalogRepeatMode.one,
                             label: Text(
-                              Localizations.localeOf(context).languageCode == 'ar'
+                              Localizations.localeOf(context).languageCode ==
+                                      'ar'
                                   ? 'واحد'
                                   : 'One',
                             ),
@@ -2046,7 +2057,8 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                           ButtonSegment(
                             value: CatalogRepeatMode.all,
                             label: Text(
-                              Localizations.localeOf(context).languageCode == 'ar'
+                              Localizations.localeOf(context).languageCode ==
+                                      'ar'
                                   ? 'الكل'
                                   : 'All',
                             ),
@@ -2240,7 +2252,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                   )
                 else ...[
                   Text(
-                  arabic ? item.title : item.titleEn ?? item.title,
+                    arabic ? item.title : item.titleEn ?? item.title,
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       color: ThalabPalette.ivory,
@@ -2304,7 +2316,9 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                     IconButton(
                       tooltip: l10n.quranAudioBack,
                       color: Colors.white,
-                      onPressed: c.radioQueueIndex > 0 ? () => c.step(-1) : null,
+                      onPressed: c.radioQueueIndex > 0
+                          ? () => c.step(-1)
+                          : null,
                       icon: const Icon(Icons.skip_previous_rounded, size: 30),
                     ),
                     IconButton.filled(
@@ -2327,8 +2341,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                     IconButton(
                       tooltip: l10n.quranAudioForward,
                       color: Colors.white,
-                      onPressed:
-                          c.radioQueueIndex + 1 < c.radioQueue.length
+                      onPressed: c.radioQueueIndex + 1 < c.radioQueue.length
                           ? () => c.step(1)
                           : null,
                       icon: const Icon(Icons.skip_next_rounded, size: 30),
@@ -2400,7 +2413,8 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                     ),
                   ],
                   selected: {c.catalogRepeat},
-                  onSelectionChanged: (value) => c.setCatalogRepeat(value.single),
+                  onSelectionChanged: (value) =>
+                      c.setCatalogRepeat(value.single),
                 ),
               ),
               Wrap(
@@ -2411,9 +2425,8 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                     ChoiceChip(
                       label: Text('$speed×'),
                       selected: c.settings.speed == speed,
-                      onSelected: (_) => c.saveSettings(
-                        c.settings.copyWith(speed: speed),
-                      ),
+                      onSelected: (_) =>
+                          c.saveSettings(c.settings.copyWith(speed: speed)),
                     ),
                 ],
               ),
@@ -2444,8 +2457,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
     RecitationsController c,
     RecitationItem item,
     int verse,
-    int total,
-    {
+    int total, {
     required bool textMode,
     required double fontSize,
     required bool autoScroll,
@@ -2670,23 +2682,7 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
                       : Icons.favorite_border_rounded,
                 ),
               ),
-              FutureBuilder<bool>(
-                future: c.isDownloaded(item),
-                builder: (context, snapshot) => IconButton(
-                  tooltip: snapshot.data == true
-                      ? l10n.recitationsDeleteDownload
-                      : l10n.recitationsDownload,
-                  color: Colors.white,
-                  onPressed: () => snapshot.data == true
-                      ? c.deleteDownload(item)
-                      : c.download(item),
-                  icon: Icon(
-                    snapshot.data == true
-                        ? Icons.download_done_rounded
-                        : Icons.download_rounded,
-                  ),
-                ),
-              ),
+              _RecitationDownloadButton(controller: c, item: item, l10n: l10n),
               IconButton(
                 tooltip: l10n.recitationsSleepTimer,
                 color: Colors.white,
@@ -2764,4 +2760,68 @@ class _RecitationsPlayerScreenState extends State<RecitationsPlayerScreen> {
       ),
     );
   }
+}
+
+class _RecitationDownloadButton extends StatefulWidget {
+  final RecitationsController controller;
+  final RecitationItem item;
+  final AppLocalizations l10n;
+
+  const _RecitationDownloadButton({
+    required this.controller,
+    required this.item,
+    required this.l10n,
+  });
+
+  @override
+  State<_RecitationDownloadButton> createState() =>
+      _RecitationDownloadButtonState();
+}
+
+class _RecitationDownloadButtonState extends State<_RecitationDownloadButton> {
+  late Future<bool> _downloadFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _downloadFuture = widget.controller.isDownloaded(widget.item);
+  }
+
+  @override
+  void didUpdateWidget(covariant _RecitationDownloadButton oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.item != widget.item) {
+      _downloadFuture = widget.controller.isDownloaded(widget.item);
+    }
+  }
+
+  Future<void> _toggleDownload(bool downloaded) async {
+    if (downloaded) {
+      await widget.controller.deleteDownload(widget.item);
+    } else {
+      await widget.controller.download(widget.item);
+    }
+    if (mounted) {
+      setState(() {
+        _downloadFuture = widget.controller.isDownloaded(widget.item);
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _downloadFuture,
+    builder: (context, snapshot) => IconButton(
+      tooltip: snapshot.data == true
+          ? widget.l10n.recitationsDeleteDownload
+          : widget.l10n.recitationsDownload,
+      color: Colors.white,
+      onPressed: () => _toggleDownload(snapshot.data == true),
+      icon: Icon(
+        snapshot.data == true
+            ? Icons.download_done_rounded
+            : Icons.download_rounded,
+      ),
+    ),
+  );
 }
