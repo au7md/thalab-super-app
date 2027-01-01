@@ -21,6 +21,9 @@ void main() {
     expect(reader.contains('ThalabTouch.min'), isTrue);
     final home = libSource('lib/features/rafiq/rafiq_tab.dart');
     expect(home.contains('width: ThalabTouch.min'), isTrue);
-    expect(home.contains('primaryOnSurface'), isTrue);
+    // أيقونتا البحث والإشعارات خيار 4 المعتمد: دائرة بيضاء بإطار
+    // ذهبي وأيقونة زمردية، بدل لون الثيم السابق.
+    expect(home.contains('Color(0xFFC5A059)'), isTrue);
+    expect(home.contains('Color(0xFF1F5E5B)'), isTrue);
   });
 }
