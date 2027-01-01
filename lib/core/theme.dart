@@ -968,6 +968,7 @@ class ThalabTheme {
           foregroundColor: preset.primaryOnSurface(isDark),
           minimumSize: const Size(0, ThalabTouch.min),
           textStyle: const TextStyle(
+            inherit: false,
             fontSize: ThalabType.body,
             fontWeight: ThalabType.bold,
           ),
