@@ -2814,6 +2814,12 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
+  String get releaseNote2710Recitations => 'ركن جديد للتلاوات القرآنية.';
+
+  @override
+  String get releaseNote2710Radio => 'إذاعة دينية للاستماع إلى المحتوى الصوتي.';
+
+  @override
   String get releaseNote2712Mushaf =>
       'قراءة المصحف والختمة اتحسّنت لتجربة أهدى وأوضح في مسار القراءة.';
 
@@ -9595,6 +9601,21 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get recitationsDeleteDownload => 'حذف التنزيل';
+
+  @override
+  String get recitationsDownloadFailed => 'تعذّر تغيير التنزيل. حاول مرة أخرى.';
+
+  @override
+  String get recitationsImageMode => 'وضع الصورة';
+
+  @override
+  String get recitationsTextMode => 'وضع النص';
+
+  @override
+  String get recitationsFontSize => 'حجم الخط';
+
+  @override
+  String get recitationsAutoScroll => 'تمرير تلقائي مع التلاوة';
 
   @override
   String recitationsPageJuz(String page, String juz) {

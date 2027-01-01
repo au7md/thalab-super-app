@@ -4978,6 +4978,18 @@ abstract class AppLocalizations {
   /// **'الجديد في {version}'**
   String whatsNewTitle(String version);
 
+  /// No description provided for @releaseNote2710Recitations.
+  ///
+  /// In ar, this message translates to:
+  /// **'ركن جديد للتلاوات القرآنية.'**
+  String get releaseNote2710Recitations;
+
+  /// No description provided for @releaseNote2710Radio.
+  ///
+  /// In ar, this message translates to:
+  /// **'إذاعة دينية للاستماع إلى المحتوى الصوتي.'**
+  String get releaseNote2710Radio;
+
   /// No description provided for @releaseNote2712Mushaf.
   ///
   /// In ar, this message translates to:
@@ -16624,6 +16636,36 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'حذف التنزيل'**
   String get recitationsDeleteDownload;
+
+  /// No description provided for @recitationsDownloadFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر تغيير التنزيل. حاول مرة أخرى.'**
+  String get recitationsDownloadFailed;
+
+  /// No description provided for @recitationsImageMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع الصورة'**
+  String get recitationsImageMode;
+
+  /// No description provided for @recitationsTextMode.
+  ///
+  /// In ar, this message translates to:
+  /// **'وضع النص'**
+  String get recitationsTextMode;
+
+  /// No description provided for @recitationsFontSize.
+  ///
+  /// In ar, this message translates to:
+  /// **'حجم الخط'**
+  String get recitationsFontSize;
+
+  /// No description provided for @recitationsAutoScroll.
+  ///
+  /// In ar, this message translates to:
+  /// **'تمرير تلقائي مع التلاوة'**
+  String get recitationsAutoScroll;
 
   /// No description provided for @recitationsPageJuz.
   ///

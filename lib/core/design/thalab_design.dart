@@ -43,6 +43,8 @@ abstract final class ThalabPalette {
   static const sageDeep = Color(0xFF3E4636);
   static const gold = Color(0xFFD59A2A);
   static const goldDeep = Color(0xFF8A5A12);
+  static const recitationsNavy = Color(0xFF17233F);
+  static const recitationsNavyDark = Color(0xFF10182B);
 
   // الوضع الداكن الهادئ المعتمد (معاينة thalab-dark-widgets-splash):
   // أسطح داكنة ناعمة بين #12100E و#211C18، لمسة مشمشي خفيفة

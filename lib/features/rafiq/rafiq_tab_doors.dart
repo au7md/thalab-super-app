@@ -558,8 +558,47 @@ extension _RafiqTabDoors on _RafiqTabState {
       },
     );
 
-    final rafiqi = card(
+    final religiousRadio = card(
       index: 7,
+      height: 100,
+      colors: const [Color(0xFFFFE8D6), Color(0xFFFFF8EE)],
+      label:
+          '${religiousRadioHomeTitle(context)}${l10n.commonSemanticSeparator}${religiousRadioHomeSubtitle(context)}',
+      onTap: () => _open(const ReligiousRadioScreen()),
+      child: Row(
+        children: [
+          scene(
+            Icon(
+              Icons.radio_rounded,
+              size: 34,
+              color: ThalabPalette.accentReadable(context),
+            ),
+            ThalabPalette.cream,
+            size: 62,
+          ),
+          const SizedBox(width: 13),
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                title(religiousRadioHomeTitle(context), size: 18),
+                const SizedBox(height: 4),
+                sub(religiousRadioHomeSubtitle(context), size: 12.5),
+              ],
+            ),
+          ),
+          Icon(
+            Icons.arrow_forward_ios_rounded,
+            size: 16,
+            color: ThalabPalette.muted(context),
+          ),
+        ],
+      ),
+    );
+
+    final rafiqi = card(
+      index: 8,
       height: 122,
       colors: const [Color(0xFFEEF3E2), Color(0xFFFFFDF8)],
       label:
@@ -631,7 +670,7 @@ extension _RafiqTabDoors on _RafiqTabState {
     // وسلسلة الأيام، والضغط يفتح الركن في رفيق.
     final sadaqahIdea = sadaqahIdeaOfDay(l10n, DateTime.now());
     final sadaqah = card(
-      index: 8,
+      index: 9,
       height: 122,
       colors: const [Color(0xFFE3EFD8), Color(0xFFFFFDF8)],
       label:
@@ -711,6 +750,8 @@ extension _RafiqTabDoors on _RafiqTabState {
         ramadan,
         const SizedBox(height: 10),
         recitations,
+        const SizedBox(height: 10),
+        religiousRadio,
         const SizedBox(height: 10),
         Row(
           children: [

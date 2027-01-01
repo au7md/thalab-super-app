@@ -9,7 +9,7 @@ class AppInfo {
 
   static const String version = String.fromEnvironment(
     'APP_VERSION',
-    defaultValue: '27.1.2',
+    defaultValue: '27.1.0',
   );
 
   /// رقم البناء (versionCode) — يمرّره CI أيضاً، فارغ في التشغيل المحلي.
@@ -18,7 +18,7 @@ class AppInfo {
     defaultValue: '',
   );
 
-  /// "27.1.2" أو "27.1.2 (25700)"
+  /// "27.1.0" أو "27.1.0 (29800)"
   static String get display => build.isEmpty ? version : '$version ($build)';
 
   /// إيميل المطوّر الذي يُوجَّه إليه «بلّغ عن مشكلة» فيفتح بريد

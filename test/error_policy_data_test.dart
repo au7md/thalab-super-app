@@ -280,6 +280,7 @@ void main() {
       ],
       'lib/features/music/long_audio_shelf.dart': ['music:shelf-decode'],
       'lib/features/music/lyrics_logic.dart': ['music:lyrics-store-decode'],
+      'lib/features/rafiq/religious_radio_library.dart': ['radio:catalog-load'],
       'lib/features/music/m3u_playlist_sheet.dart': [
         'music:m3u-pick',
         'music:m3u-paste',
