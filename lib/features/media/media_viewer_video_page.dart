@@ -22,6 +22,12 @@ class _CinematicVideoPage extends StatefulWidget {
   /// الجزء المكبّر (pan) لا الصفحة التالية، كالصور تمامًا.
   final ValueChanged<bool> onZoomChanged;
 
+  /// ترس الإعدادات صار في الشريط العلوي بجانب قائمة المزيد
+  /// (طلب أحمد بعد تجريبي #104): الصفحة النشطة وحدها تسجّل
+  /// فاتح ورقة خياراتها عند الأب، وتسحبه عند مغادرتها.
+  final void Function(String assetId, VoidCallback? opener)
+  onRegisterSettingsOpener;
+
   const _CinematicVideoPage({
     super.key, // <--- تم إضافة هذا السطر هنا لحل المشكلة
     required this.asset,
@@ -38,6 +44,7 @@ class _CinematicVideoPage extends StatefulWidget {
     required this.onPrevious,
     required this.onNext,
     required this.onZoomChanged,
+    required this.onRegisterSettingsOpener,
   });
 
   @override
@@ -119,6 +126,9 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     // عند اكتمال التهيئة ولا عند العودة، بل بضغطة المستخدم.
     final lifecycle = WidgetsBinding.instance.lifecycleState;
     if (lifecycle != null) _lifecycleGate.onLifecycle(lifecycle);
+    if (widget.isActivePage) {
+      widget.onRegisterSettingsOpener(widget.asset.id, _openSettingsFromTopBar);
+    }
     _bootstrap();
   }
 
@@ -249,9 +259,21 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     }
   }
 
+  /// فاتح ترس الشريط العلوي: لا يفتح إلا وهو الصفحة الحالية.
+  void _openSettingsFromTopBar() {
+    if (mounted && widget.isActivePage) _showPlayerOptions();
+  }
+
   @override
   void didUpdateWidget(covariant _CinematicVideoPage oldWidget) {
     super.didUpdateWidget(oldWidget);
+    if (widget.isActivePage != oldWidget.isActivePage ||
+        widget.asset.id != oldWidget.asset.id) {
+      widget.onRegisterSettingsOpener(
+        widget.asset.id,
+        widget.isActivePage ? _openSettingsFromTopBar : null,
+      );
+    }
     if (_controller != null && _isReady) {
       final shouldPlay =
           widget.isActivePage &&
@@ -406,6 +428,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
 
   @override
   void dispose() {
+    widget.onRegisterSettingsOpener(widget.asset.id, null);
     WidgetsBinding.instance.removeObserver(this);
     _seekHudTimer?.cancel();
     _pendingTapTimer?.cancel();
@@ -712,10 +735,12 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
     );
   }
 
-  /// شريط واسع بزر رجوع 10 شماله وتقدم 10 يمينه، ثم تشغيل وسطي،
-  /// ثم تدوير وسرعة وترس إعدادات أيقونات فقط متناسقة تحت الشريط.
-  /// الاتجاه ثابت LTR كالمحاكاة في العربي والإنجليزي معًا،
-  /// والكل يختفي مع الكروم أثناء التشغيل ويعود بلمسة واحدة.
+  /// شريط واسع بزرّي ±10 صغيرين بصريًا على طرفيه، ثم صف تنقل
+  /// واحد: السرعة يسارًا والتدوير يمينًا بجانب السابق/التالي
+  /// والتشغيل وسطًا — بلا صف سفلي كبير (طلب أحمد بعد #104؛
+  /// ترس الإعدادات انتقل للشريط العلوي بجانب قائمة المزيد).
+  /// الاتجاه ثابت LTR في العربي والإنجليزي معًا، والكل يختفي
+  /// مع الكروم أثناء التشغيل ويعود بلمسة واحدة.
   Widget _buildVideoControls(VideoPlayerValue val, double maxMs, double posMs) {
     final l10n = AppLocalizations.of(context);
     final compact = MediaQuery.sizeOf(context).height < 500;
@@ -730,13 +755,13 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
             children: [
               _controlCircle(
                 tooltip: l10n.galleryViewerRewind10,
-                touchWidth: 44,
-                visualSize: 38,
+                touchWidth: 48,
+                visualSize: 32,
                 onPressed: () => _seekRelative(-10),
                 child: const Icon(
                   Icons.replay_10_rounded,
                   color: Colors.white,
-                  size: 23,
+                  size: 20,
                 ),
               ),
               _controlTime(
@@ -783,21 +808,37 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
               _controlTime(val.duration),
               _controlCircle(
                 tooltip: l10n.galleryViewerForward10,
-                touchWidth: 44,
-                visualSize: 38,
+                touchWidth: 48,
+                visualSize: 32,
                 onPressed: () => _seekRelative(10),
                 child: const Icon(
                   Icons.forward_10_rounded,
                   color: Colors.white,
-                  size: 23,
+                  size: 20,
                 ),
               ),
             ],
           ),
-          SizedBox(height: compact ? 2 : 10),
+          SizedBox(height: compact ? 2 : 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
+              _controlCircle(
+                tooltip:
+                    '${l10n.galleryViewerPlaybackSpeed} ${formatPlaybackSpeed(_playbackSpeed)}',
+                visualSize: 44,
+                highlighted: _playbackSpeed != 1.0,
+                onPressed: _showSpeedSheet,
+                child: Text(
+                  formatPlaybackSpeed(_playbackSpeed),
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 13.5,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+              ),
+              SizedBox(width: compact ? 4 : 10),
               IconButton(
                 tooltip: l10n.galleryViewerPrevious,
                 constraints: const BoxConstraints.tightFor(
@@ -809,7 +850,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 icon: const Icon(Icons.skip_previous_rounded),
                 onPressed: widget.hasPrevious ? widget.onPrevious : null,
               ),
-              SizedBox(width: compact ? 18 : 30),
+              SizedBox(width: compact ? 10 : 18),
               Semantics(
                 button: true,
                 label: val.isPlaying
@@ -850,7 +891,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                   ),
                 ),
               ),
-              SizedBox(width: compact ? 18 : 30),
+              SizedBox(width: compact ? 10 : 18),
               IconButton(
                 tooltip: l10n.commonNext,
                 constraints: const BoxConstraints.tightFor(
@@ -862,57 +903,22 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
                 icon: const Icon(Icons.skip_next_rounded),
                 onPressed: widget.hasNext ? widget.onNext : null,
               ),
-            ],
-          ),
-          SizedBox(height: compact ? 6 : 14),
-          Container(
-            padding: EdgeInsets.only(top: compact ? 8 : 12),
-            decoration: BoxDecoration(
-              border: Border(
-                top: BorderSide(color: Colors.white.withValues(alpha: 0.12)),
+              SizedBox(width: compact ? 4 : 10),
+              _controlCircle(
+                tooltip: _isLandscape
+                    ? l10n.galleryViewerPortraitView
+                    : l10n.galleryViewerRotateScreen,
+                visualSize: 44,
+                onPressed: _toggleOrientation,
+                child: Icon(
+                  _isLandscape
+                      ? Icons.stay_current_portrait_rounded
+                      : Icons.screen_rotation_rounded,
+                  color: Colors.white,
+                  size: 22,
+                ),
               ),
-            ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                _controlCircle(
-                  tooltip: _isLandscape
-                      ? l10n.galleryViewerPortraitView
-                      : l10n.galleryViewerRotateScreen,
-                  onPressed: _toggleOrientation,
-                  child: Icon(
-                    _isLandscape
-                        ? Icons.stay_current_portrait_rounded
-                        : Icons.screen_rotation_rounded,
-                    color: Colors.white,
-                    size: 23,
-                  ),
-                ),
-                _controlCircle(
-                  tooltip:
-                      '${l10n.galleryViewerPlaybackSpeed} ${formatPlaybackSpeed(_playbackSpeed)}',
-                  highlighted: _playbackSpeed != 1.0,
-                  onPressed: _showSpeedSheet,
-                  child: Text(
-                    formatPlaybackSpeed(_playbackSpeed),
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                ),
-                _controlCircle(
-                  tooltip: l10n.commonSettings,
-                  onPressed: _showPlayerOptions,
-                  child: const Icon(
-                    Icons.settings_rounded,
-                    color: Colors.white,
-                    size: 23,
-                  ),
-                ),
-              ],
-            ),
+            ],
           ),
         ],
       ),

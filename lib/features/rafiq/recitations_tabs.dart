@@ -373,12 +373,23 @@ class RecitationRow extends StatelessWidget {
   }
 }
 
-/// تبويب بثوث هادئة: إذاعة القرآن الكريم من القاهرة أولًا
-/// ثم بثوث QuranGo الموضوعية الحية الموثقة.
+/// تبويب بثوث هادئة (فكرة أحمد المعتمدة 1): بطاقة إذاعة
+/// كبيرة خضراء لإذاعة القرآن الكريم من القاهرة، وباقي
+/// البثوث شبكة مربعات بأيقونة لكل بث. الألوان من لوحة
+/// القسم وتتكيف مع الفاتح والليلي فوق خلفية التطبيق.
 class RecitationsStreamsTab extends StatelessWidget {
   final CatalogPlayCallback onPlayCatalog;
 
   const RecitationsStreamsTab({super.key, required this.onPlayCatalog});
+
+  static IconData _iconFor(String id) => switch (id) {
+    'radio-athkar-sabah' => Icons.wb_sunny_rounded,
+    'radio-athkar-masa' => Icons.nightlight_round,
+    'radio-roqiah' => Icons.spa_rounded,
+    'radio-eid' => Icons.celebration_rounded,
+    'radio-mix' => Icons.radio_rounded,
+    _ => Icons.graphic_eq_rounded,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -386,34 +397,463 @@ class RecitationsStreamsTab extends StatelessWidget {
     final c = RecitationsController.instance;
     return AnimatedBuilder(
       animation: c,
-      builder: (context, _) => ListView(
-        padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
-        children: [
-          recitationsSectionHead(
-            context,
-            arabic ? 'بثوث هادئة' : 'Calm live streams',
-            trailing: arabic ? 'بث مباشر موثق' : 'Verified live',
-          ),
-          for (final item in kTawashihRadios)
-            RecitationRow(
-              title: catalogTitle(context, item),
-              subtitle: arabic
-                  ? '${item.performer} · ${item.source}'
-                  : 'Live radio · ${item.source}',
-              badge: arabic ? 'بث حي' : 'Live',
-              active: c.radioCurrent?.id == item.id,
-              favorite: c.catalogFavorites.contains(item.id),
-              showDownload: false,
-              onTap: () => onPlayCatalog(item),
-              onFavorite: () => c.toggleCatalogFavorite(item.id),
+      builder: (context, _) {
+        final hero = kTawashihRadios.first;
+        final rest = kTawashihRadios.skip(1).toList();
+        return ListView(
+          padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+          children: [
+            recitationsSectionHead(
+              context,
+              arabic ? 'بثوث هادئة' : 'Calm live streams',
+              trailing: arabic ? 'بث مباشر موثق' : 'Verified live',
             ),
+            _StreamHero(
+              item: hero,
+              active: c.radioCurrent?.id == hero.id,
+              playing: c.radioCurrent?.id == hero.id && c.isPlaying,
+              favorite: c.catalogFavorites.contains(hero.id),
+              onOpen: () => onPlayCatalog(hero),
+              onPlayPause: () => c.radioCurrent?.id == hero.id
+                  ? c.togglePlay()
+                  : c.playRadio(hero),
+              onFavorite: () => c.toggleCatalogFavorite(hero.id),
+            ),
+            const SizedBox(height: 14),
+            GridView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: rest.length + 1,
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 2,
+                crossAxisSpacing: 11,
+                mainAxisSpacing: 11,
+                mainAxisExtent: 128,
+              ),
+              itemBuilder: (context, i) {
+                if (i == rest.length) return const _StreamsSourceTile();
+                final item = rest[i];
+                return _StreamTile(
+                  item: item,
+                  icon: _iconFor(item.id),
+                  active: c.radioCurrent?.id == item.id,
+                  playing: c.radioCurrent?.id == item.id && c.isPlaying,
+                  favorite: c.catalogFavorites.contains(item.id),
+                  onOpen: () => onPlayCatalog(item),
+                  onFavorite: () => c.toggleCatalogFavorite(item.id),
+                );
+              },
+            ),
+            const SizedBox(height: 14),
+            Text(
+              arabic
+                  ? 'إذاعة القرآن الكريم من القاهرة بثها الرسمي المباشر، وبقية البثوث أذكار وإذاعات موضوعية مباشرة من QuranGo وليست منسوبة لمنشد بعينه؛ لا تُعرض تسجيلات تواشيح منفردة بأسماء منشدين قبل توثيق مصدرها وحقوقها.'
+                  : 'Quran Radio from Cairo is its official live broadcast; the other streams are live QuranGo athkar/thematic radio not attributed to a specific performer. No individual tawashih tracks are shown under performer names before source and rights verification.',
+              style: TextStyle(
+                fontSize: 11.5,
+                height: 1.8,
+                color: RecitationsPalette.muted(context),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+Widget _liveDot(Color color) => Container(
+  width: 8,
+  height: 8,
+  decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+);
+
+/// بطاقة الإذاعة الكبيرة: تدرّج زمردي يعمق في الليلي،
+/// دوائر زخرفية هادئة، شارة بث، اسم كامل بلا قص، وزر
+/// تشغيل ذهبي دائري وقلب مفضلة — كلها تعمل فعلًا.
+class _StreamHero extends StatelessWidget {
+  final AudioCatalogItem item;
+  final bool active;
+  final bool playing;
+  final bool favorite;
+  final VoidCallback onOpen;
+  final VoidCallback onPlayPause;
+  final VoidCallback onFavorite;
+
+  const _StreamHero({
+    required this.item,
+    required this.active,
+    required this.playing,
+    required this.favorite,
+    required this.onOpen,
+    required this.onPlayPause,
+    required this.onFavorite,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      key: const Key('recitations_stream_hero'),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topRight,
+          end: Alignment.bottomLeft,
+          colors: dark
+              ? const [Color(0xFF14322F), RecitationsPalette.emerald]
+              : const [RecitationsPalette.emerald, Color(0xFF2A7A72)],
+        ),
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(
+          color: active
+              ? RecitationsPalette.gold.withValues(alpha: 0.65)
+              : Colors.white.withValues(alpha: dark ? 0.08 : 0.0),
+          width: active ? 1.5 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: RecitationsPalette.emerald.withValues(
+              alpha: dark ? 0.25 : 0.22,
+            ),
+            blurRadius: 22,
+            offset: const Offset(0, 10),
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(22),
+        child: Stack(
+          children: [
+            PositionedDirectional(
+              end: -46,
+              bottom: -72,
+              child: Container(
+                width: 176,
+                height: 176,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: RecitationsPalette.gold.withValues(alpha: 0.4),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+            PositionedDirectional(
+              end: -14,
+              bottom: -104,
+              child: Container(
+                width: 176,
+                height: 176,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.14),
+                    width: 2,
+                  ),
+                ),
+              ),
+            ),
+            InkWell(
+              onTap: onOpen,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 11,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(99),
+                          ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              _liveDot(const Color(0xFFFFB35C)),
+                              const SizedBox(width: 6),
+                              Text(
+                                playing
+                                    ? (arabic ? 'يُبث الآن' : 'Now playing')
+                                    : (arabic ? 'بث مباشر الآن' : 'Live now'),
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w800,
+                                  color: Colors.white,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Spacer(),
+                        IconButton(
+                          key: const Key('recitations_stream_hero_favorite'),
+                          tooltip: arabic ? 'المفضلة' : 'Favorite',
+                          onPressed: onFavorite,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
+                          icon: Icon(
+                            favorite
+                                ? Icons.favorite_rounded
+                                : Icons.favorite_border_rounded,
+                            size: 22,
+                            color: favorite
+                                ? const Color(0xFFFFB3C2)
+                                : Colors.white.withValues(alpha: 0.85),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      catalogTitle(context, item),
+                      style: const TextStyle(
+                        fontSize: 21,
+                        height: 1.45,
+                        fontWeight: FontWeight.w900,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      arabic
+                          ? 'صوت الإذاعة العريق على مدار الساعة'
+                          : 'The timeless radio voice, around the clock',
+                      style: TextStyle(
+                        fontSize: 12.5,
+                        height: 1.6,
+                        color: Colors.white.withValues(alpha: 0.78),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    Row(
+                      children: [
+                        IconButton.filled(
+                          key: const Key('recitations_stream_hero_play'),
+                          tooltip: playing
+                              ? (arabic ? 'إيقاف' : 'Pause')
+                              : (arabic ? 'تشغيل' : 'Play'),
+                          onPressed: onPlayPause,
+                          style: IconButton.styleFrom(
+                            backgroundColor: RecitationsPalette.gold,
+                            foregroundColor: Colors.white,
+                            minimumSize: const Size(54, 54),
+                            shape: const CircleBorder(),
+                          ),
+                          icon: Icon(
+                            playing
+                                ? Icons.pause_rounded
+                                : Icons.play_arrow_rounded,
+                            size: 28,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            arabic
+                                ? 'اضغط البطاقة لفتح شاشة البث'
+                                : 'Tap the card to open the stream',
+                            style: TextStyle(
+                              fontSize: 11.5,
+                              color: Colors.white.withValues(alpha: 0.7),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// مربع بث في الشبكة: أيقونة في مربع زمردي ناعم، اسم
+/// كامل، «بث حي هادئ» أو «يُبث الآن» للشغال فقط، وقلب.
+class _StreamTile extends StatelessWidget {
+  final AudioCatalogItem item;
+  final IconData icon;
+  final bool active;
+  final bool playing;
+  final bool favorite;
+  final VoidCallback onOpen;
+  final VoidCallback onFavorite;
+
+  const _StreamTile({
+    required this.item,
+    required this.icon,
+    required this.active,
+    required this.playing,
+    required this.favorite,
+    required this.onOpen,
+    required this.onFavorite,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      key: Key('recitations_stream_tile_${item.id}'),
+      decoration: BoxDecoration(
+        color: active
+            ? RecitationsPalette.soft(context).withValues(alpha: 0.75)
+            : RecitationsPalette.card(context)
+                  .withValues(alpha: dark ? 1 : 0.92),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: active
+              ? RecitationsPalette.emerald.withValues(alpha: 0.5)
+              : RecitationsPalette.border(context),
+          width: active ? 1.5 : 1,
+        ),
+      ),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(18),
+        onTap: onOpen,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 8, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 38,
+                    height: 38,
+                    decoration: BoxDecoration(
+                      color: RecitationsPalette.soft(context),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    alignment: Alignment.center,
+                    child: Icon(
+                      playing ? Icons.graphic_eq_rounded : icon,
+                      size: 20,
+                      color: dark
+                          ? const Color(0xFF8FD0C2)
+                          : RecitationsPalette.emerald,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    key: Key('recitations_stream_favorite_${item.id}'),
+                    tooltip: arabic ? 'المفضلة' : 'Favorite',
+                    onPressed: onFavorite,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    padding: EdgeInsets.zero,
+                    icon: Icon(
+                      favorite
+                          ? Icons.favorite_rounded
+                          : Icons.favorite_border_rounded,
+                      size: 20,
+                      color: favorite
+                          ? const Color(0xFFE11D48)
+                          : RecitationsPalette.muted(context),
+                    ),
+                  ),
+                ],
+              ),
+              const Spacer(),
+              Text(
+                catalogTitle(context, item),
+                maxLines: 2,
+                style: TextStyle(
+                  fontSize: 15,
+                  height: 1.4,
+                  fontWeight: FontWeight.w900,
+                  color: RecitationsPalette.text(context),
+                ),
+              ),
+              const SizedBox(height: 3),
+              Row(
+                children: [
+                  _liveDot(
+                    playing
+                        ? RecitationsPalette.gold
+                        : RecitationsPalette.muted(context)
+                              .withValues(alpha: 0.55),
+                  ),
+                  const SizedBox(width: 6),
+                  Flexible(
+                    child: Text(
+                      playing
+                          ? (arabic ? 'يُبث الآن' : 'Now playing')
+                          : (arabic ? 'بث حي هادئ' : 'Calm live stream'),
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: playing ? FontWeight.w800 : FontWeight.w600,
+                        color: playing
+                            ? (dark
+                                  ? const Color(0xFFD9B978)
+                                  : const Color(0xFFA8842F))
+                            : RecitationsPalette.muted(context),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// خلية أخيرة توازن الشبكة (خمسة بثوث + خلية مصدر).
+class _StreamsSourceTile extends StatelessWidget {
+  const _StreamsSourceTile();
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      decoration: BoxDecoration(
+        color: RecitationsPalette.goldSoftOf(context)
+            .withValues(alpha: dark ? 1 : 0.85),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: RecitationsPalette.border(context)),
+      ),
+      padding: const EdgeInsets.all(14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(
+            Icons.verified_rounded,
+            size: 22,
+            color: dark ? const Color(0xFFD9B978) : const Color(0xFFA8842F),
+          ),
+          const Spacer(),
           Text(
-            arabic
-                ? 'إذاعة القرآن الكريم من القاهرة بثها الرسمي المباشر، وبقية البثوث أذكار وإذاعات موضوعية مباشرة من QuranGo وليست منسوبة لمنشد بعينه؛ لا تُعرض تسجيلات تواشيح منفردة بأسماء منشدين قبل توثيق مصدرها وحقوقها.'
-                : 'Quran Radio from Cairo is its official live broadcast; the other streams are live QuranGo athkar/thematic radio not attributed to a specific performer. No individual tawashih tracks are shown under performer names before source and rights verification.',
+            arabic ? 'مصادر موثقة' : 'Verified sources',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w900,
+              color: RecitationsPalette.text(context),
+            ),
+          ),
+          const SizedBox(height: 3),
+          Text(
+            arabic ? 'كل بث شغال ومُتحقق منه' : 'Every stream checked live',
             style: TextStyle(
               fontSize: 11.5,
-              height: 1.8,
+              height: 1.5,
               color: RecitationsPalette.muted(context),
             ),
           ),

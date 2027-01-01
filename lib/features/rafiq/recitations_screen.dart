@@ -1012,7 +1012,9 @@ class _PlayerCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final arabic = _arabic(context);
     final c = RecitationsController.instance;
-    final item = c.current ?? c.resume?.item;
+    // أثناء البث الحي لا سورة ولا آية في المصغر، ولو وُجد
+    // استكمال قديم محفوظ.
+    final item = c.radioCurrent == null ? (c.current ?? c.resume?.item) : null;
     final historyItem =
         c.current == null && c.resume == null && c.catalogHistory.isNotEmpty
         ? catalogItemById(c.catalogHistory.first)
@@ -1036,7 +1038,7 @@ class _PlayerCard extends StatelessWidget {
       top: false,
       child: Container(
         key: Key(
-          c.current == null && c.resume != null
+          c.radioCurrent == null && c.current == null && c.resume != null
               ? 'recitations_continue_resume'
               : c.current == null && c.catalogHistory.isNotEmpty
               ? 'recitations_continue_catalog'
@@ -1090,8 +1092,11 @@ class _PlayerCard extends StatelessWidget {
                     children: [
                       Text(
                         title,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+                        // اسم البث كاملًا بلا قص في المصغر.
+                        maxLines: radio != null ? 2 : 1,
+                        overflow: radio != null
+                            ? TextOverflow.visible
+                            : TextOverflow.ellipsis,
                         style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w900,
@@ -1119,13 +1124,15 @@ class _PlayerCard extends StatelessWidget {
                   style: IconButton.styleFrom(
                     backgroundColor: RecitationsPalette.emerald,
                     foregroundColor: Colors.white,
-                    minimumSize: const Size(44, 44),
+                    minimumSize: const Size(48, 48),
                     shape: const CircleBorder(),
                   ),
                   onPressed: () {
                     if (c.current == null && historyItem != null) {
                       _playCatalogAndOpen(context, historyItem);
-                    } else if (c.current == null && c.resume != null) {
+                    } else if (c.radioCurrent == null &&
+                        c.current == null &&
+                        c.resume != null) {
                       unawaited(c.playResume());
                     } else {
                       c.togglePlay();
@@ -1320,6 +1327,198 @@ class _PlayerHaloState extends State<_PlayerHalo>
   );
 }
 
+/// شاشة تشغيل هادئة للبثوث الحية وحدها (إذاعة القرآن
+/// الكريم من القاهرة وبقية بثوث هادئة): حرف المحطة في
+/// دائرة هادئة، اسمها كاملًا، شارة «بث مباشر»، المصدر
+/// بسطر صغير، زر تشغيل/إيقاف كبير، ومؤقت النوم والمفضلة
+/// فقط لأنهما يعملان فعلًا للبث. بلا آية ولا شريط تقدم
+/// ولا ±10 ولا سابق/التالي ولا تكرار ولا تنزيل ولا سرعة:
+/// كلها بلا معنى لبث حي.
+class _LiveStreamPlayerScreen extends StatelessWidget {
+  final AudioCatalogItem station;
+
+  const _LiveStreamPlayerScreen({required this.station});
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = _arabic(context);
+    final c = RecitationsController.instance;
+    final isFavorite = c.catalogFavorites.contains(station.id);
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(22, 18, 22, 24),
+      children: [
+        Row(
+          children: [
+            _RoundButton(
+              tooltip: arabic ? 'إغلاق' : 'Close',
+              icon: Icons.keyboard_arrow_down_rounded,
+              onTap: () => Navigator.of(context).pop(),
+            ),
+            Expanded(
+              child: Text(
+                arabic ? 'بث مباشر' : 'Live stream',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                  color: RecitationsPalette.muted(context),
+                ),
+              ),
+            ),
+            const SizedBox(width: 40),
+          ],
+        ),
+        const SizedBox(height: 42),
+        Center(
+          child: SizedBox(
+            key: const Key('recitations_live_artwork'),
+            width: 176,
+            height: 176,
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                _PlayerHalo(playing: c.isPlaying, size: 176),
+                CircleArtwork(
+                  title: catalogTitle(context, station),
+                  asset: station.artworkAsset,
+                  size: 148,
+                  color: RecitationsPalette.gold,
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 22),
+        Center(
+          child: Container(
+            key: const Key('recitations_live_badge'),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(
+              color: RecitationsPalette.goldSoftOf(context),
+              borderRadius: BorderRadius.circular(99),
+              border: Border.all(
+                color: RecitationsPalette.gold.withValues(alpha: 0.45),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 8,
+                  height: 8,
+                  decoration: const BoxDecoration(
+                    color: Color(0xFFC2410C),
+                    shape: BoxShape.circle,
+                  ),
+                ),
+                const SizedBox(width: 7),
+                Text(
+                  arabic ? 'بث مباشر' : 'Live now',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w900,
+                    color: Color(0xFFA8842F),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 14),
+        Text(
+          catalogTitle(context, station),
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 24,
+            fontWeight: FontWeight.w900,
+            height: 1.45,
+            color: RecitationsPalette.text(context),
+          ),
+        ),
+        const SizedBox(height: 6),
+        Text(
+          station.source,
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 12.5,
+            height: 1.7,
+            color: RecitationsPalette.muted(context),
+          ),
+        ),
+        const SizedBox(height: 38),
+        Center(
+          child: _PlayerAction(
+            actionKey: const Key('recitations_live_play_pause'),
+            icon: c.loadingSource
+                ? Icons.hourglass_top_rounded
+                : c.isPlaying
+                ? Icons.pause_rounded
+                : Icons.play_arrow_rounded,
+            label: c.isPlaying
+                ? (arabic ? 'إيقاف' : 'Pause')
+                : (arabic ? 'تشغيل' : 'Play'),
+            active: false,
+            filled: true,
+            diameter: 84,
+            iconSize: 40,
+            slotHeight: 88,
+            onTap: c.togglePlay,
+          ),
+        ),
+        const SizedBox(height: 26),
+        Center(
+          child: Container(
+            constraints: const BoxConstraints(maxWidth: 280),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+            decoration: BoxDecoration(
+              color: RecitationsPalette.card(context),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: RecitationsPalette.border(context)),
+            ),
+            child: Row(
+              children: [
+                Expanded(
+                  child: _PlayerAction(
+                    actionKey: const Key('recitations_player_favorite_toggle'),
+                    icon: isFavorite
+                        ? Icons.favorite_rounded
+                        : Icons.favorite_border_rounded,
+                    label: arabic ? 'المفضلة' : 'Favorite',
+                    active: isFavorite,
+                    activeColor: const Color(0xFFE11D48),
+                    onTap: () => c.toggleCatalogFavorite(station.id),
+                  ),
+                ),
+                Expanded(
+                  child: _PlayerAction(
+                    actionKey: const Key('recitations_player_sleep'),
+                    icon: Icons.bedtime_rounded,
+                    label: c.sleepMinutesLeft > 0
+                        ? (arabic
+                              ? '${c.sleepMinutesLeft} دقيقة'
+                              : '${c.sleepMinutesLeft} min')
+                        : (arabic ? 'مؤقت النوم' : 'Sleep timer'),
+                    active: c.sleepMinutesLeft > 0,
+                    onTap: () => _sleepSheet(context, c),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        if (c.lastErrorCode != null) ...[
+          const SizedBox(height: 16),
+          Text(
+            AppLocalizations.of(context).quranAudioPlayFailed,
+            textAlign: TextAlign.center,
+            style: const TextStyle(color: Color(0xFFC2410C), fontSize: 12.5),
+          ),
+        ],
+      ],
+    );
+  }
+}
+
 /// شاشة مشغل التلاوة: صورة شيخ دائرية صغيرة متكيفة مع
 /// طول الآية بهالة نور هادئة، كارت آية كاملة قابلة
 /// للتمرير داخله، شريط تقدم، تحكم واختصارات بهيكل موحد
@@ -1338,6 +1537,11 @@ class RecitationsPlayerScreen extends StatelessWidget {
           animation: c,
           builder: (context, _) {
             final radio = c.radioCurrent;
+            // البث الحي له شاشته الهادئة الخاصة، ولا يقع
+            // أبدًا على استكمال سورة سابقة وآيتها.
+            if (radio != null) {
+              return _LiveStreamPlayerScreen(station: radio);
+            }
             final item = c.current ?? c.resume?.item;
             if (radio == null && item == null) {
               return Center(

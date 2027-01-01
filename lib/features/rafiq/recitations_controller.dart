@@ -964,6 +964,12 @@ class RecitationsController extends ChangeNotifier {
     final gen = ++_gen;
     current = null;
     radioCurrent = item;
+    // البث الحي بلا آية: تصفير حالة آية السورة السابقة من
+    // الجذر حتى لا تظهر في شاشة البث ولا المشغل المصغر.
+    currentVerse = 1;
+    _verseSyncHold = null;
+    _verseSyncHoldUntil = null;
+    _rangeAnchor = null;
     queue = <RecitationItem>[];
     queueIndex = -1;
     radioQueue = inQueue ?? [item];
@@ -973,6 +979,7 @@ class RecitationsController extends ChangeNotifier {
     lastErrorCode = null;
     _playlistVerses = const [];
     _surahTimings = const [];
+    _surahTimingsKey = '';
     notifyListeners();
     try {
       await AudioPlaybackCoordinator.instance.claim(
@@ -981,10 +988,9 @@ class RecitationsController extends ChangeNotifier {
       if (gen != _gen) return;
       await player.setAudioSource(AudioSource.uri(Uri.parse(item.streamUrl)));
       if (gen != _gen) return;
-      await player.setLoopMode(
-        catalogRepeat == CatalogRepeatMode.one ? LoopMode.one : LoopMode.off,
-      );
-      await player.setSpeed(settings.speed);
+      // بث حي: لا تكرار ولا سرعة، دائمًا طبيعي كما يصل.
+      await player.setLoopMode(LoopMode.off);
+      await player.setSpeed(1.0);
       if (gen != _gen) return;
       _currentSourceReady = true;
       await _recordCatalogHistory(item.id);

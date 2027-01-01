@@ -1,6 +1,17 @@
 // ignore_for_file: deprecated_member_use
 import 'package:flutter/material.dart'
-    show Icons, Key, Locale, MaterialApp, Scaffold, Scrollable, Size, ThemeData;
+    show
+        Brightness,
+        GridView,
+        Icons,
+        Key,
+        Locale,
+        MaterialApp,
+        Scaffold,
+        Scrollable,
+        Size,
+        Slider,
+        ThemeData;
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thalab_app/l10n/app_localizations.dart';
@@ -167,7 +178,11 @@ void main() {
       tester.getTopLeft(find.text('إذاعة القرآن الكريم من القاهرة')).dy,
       lessThan(tester.getTopLeft(find.text('أذكار الصباح')).dy),
     );
-    await tester.scrollUntilVisible(find.text('إذاعة متنوعة'), 300);
+    await tester.scrollUntilVisible(
+      find.text('إذاعة متنوعة'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
     expect(find.text('إذاعة متنوعة'), findsOneWidget);
     // المزيد: مفضلة/تنزيلات/مصادر فقط، بلا بثوث.
     await tester.tap(find.text('المزيد'));
@@ -456,4 +471,159 @@ void main() {
     expect(tester.takeException(), isNull);
     await unmountScreen(tester);
   });
+
+  testWidgets('live stream: calm screen, no verse or surah leftovers', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = RecitationsController.instance;
+    c.debugResetForTest();
+    await c.ensureLoaded();
+    // سورة سابقة بآيتها واستكمالها المحفوظ، ثم انتقال لبث حي:
+    // لا آية ولا سورة في شاشة البث ولا في المصغر.
+    c.current = null;
+    c.currentVerse = 11;
+    c.resume = const RecitationResume(
+      item: RecitationItem('ar.husary', 35),
+      verse: 11,
+      positionSeconds: 20,
+      ayahMode: false,
+    );
+    c.radioCurrent = kTawashihRadios.first;
+    await renderScreen(tester, const RecitationsPlayerScreen());
+    expect(find.text('إذاعة القرآن الكريم من القاهرة'), findsOneWidget);
+    expect(find.byKey(const Key('recitations_live_badge')), findsOneWidget);
+    expect(find.text('بث مباشر'), findsWidgets);
+    expect(
+      find.byKey(const Key('recitations_live_play_pause')),
+      findsOneWidget,
+    );
+    expect(find.byKey(const Key('recitations_player_sleep')), findsOneWidget);
+    expect(
+      find.byKey(const Key('recitations_player_favorite_toggle')),
+      findsOneWidget,
+    );
+    // المحذوف نهائيًا من شاشة البث.
+    expect(
+      find.byKey(const Key('recitations_player_verse_scroll')),
+      findsNothing,
+    );
+    expect(find.byType(Slider), findsNothing);
+    for (final key in [
+      'recitations_player_previous',
+      'recitations_player_back10',
+      'recitations_player_forward10',
+      'recitations_player_next',
+      'recitations_player_download',
+      'recitations_player_repeat',
+      'recitations_player_speed',
+    ]) {
+      expect(find.byKey(Key(key)), findsNothing, reason: key);
+    }
+    for (final label in [
+      'السابق',
+      'التالي',
+      'ترجيع ١٠',
+      'تقديم ١٠',
+      'تكرار',
+      'السرعة',
+      'تنزيل',
+    ]) {
+      expect(find.text(label), findsNothing, reason: label);
+    }
+    // آية السورة السابقة (35:11) غير موجودة بأي صورة.
+    expect(
+      find.textContaining(quran.getVerse(35, 11, verseEndSymbol: false)),
+      findsNothing,
+    );
+    expect(find.textContaining('الآية 11'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+
+    // المشغل المصغر باسم المحطة وحده بلا سورة/آية.
+    await renderScreen(tester, const RecitationsScreen());
+    expect(find.text('إذاعة القرآن الكريم من القاهرة'), findsWidgets);
+    expect(find.byKey(const Key('recitations_continue_resume')), findsNothing);
+    expect(find.textContaining('الآية'), findsNothing);
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
+
+  testWidgets('streams tab: hero card, grid tiles, full names, favorite', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final c = RecitationsController.instance;
+    c.debugResetForTest();
+    await c.ensureLoaded();
+    await renderScreen(tester, const RecitationsScreen());
+    await tester.tap(find.text('بثوث هادئة'));
+    await tester.pumpAndSettle();
+    // بطاقة الإذاعة الكبيرة أولًا واسمها كامل بلا قص.
+    expect(find.byKey(const Key('recitations_stream_hero')), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم من القاهرة'), findsOneWidget);
+    expect(find.text('بث مباشر الآن'), findsOneWidget);
+    expect(
+      find.byKey(const Key('recitations_stream_hero_play')),
+      findsOneWidget,
+    );
+    expect(
+      tester.getSize(find.byKey(const Key('recitations_stream_hero_play'))),
+      const Size(54, 54),
+    );
+    // الشبكة: خمسة مربعات للبثوث الباقية بأسمائها الكاملة.
+    expect(find.byType(GridView), findsOneWidget);
+    for (final item in kTawashihRadios.skip(1)) {
+      expect(
+        find.byKey(Key('recitations_stream_tile_${item.id}')),
+        findsOneWidget,
+        reason: item.id,
+      );
+      expect(find.text(item.title), findsOneWidget, reason: item.title);
+    }
+    expect(find.text('مصادر موثقة'), findsOneWidget);
+    // لا «يُبث الآن» لأي محطة غير شغالة.
+    expect(find.text('يُبث الآن'), findsNothing);
+    // قلب البطاقة والمربع يعملان ويظهران الحالة.
+    await tester.tap(find.byKey(const Key('recitations_stream_hero_favorite')));
+    await tester.pumpAndSettle();
+    expect(c.catalogFavorites, contains('radio-cairo-quran'));
+    await tester.tap(
+      find.byKey(const Key('recitations_stream_favorite_radio-roqiah')),
+    );
+    await tester.pumpAndSettle();
+    expect(c.catalogFavorites, contains('radio-roqiah'));
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+
+    // الليلي: التبويب نفسه يرسم بلا استثناء وبنفس البنية.
+    c.debugResetForTest();
+    await c.ensureLoaded();
+    tester.view.physicalSize = const Size(1080, 2340);
+    tester.view.devicePixelRatio = 2.75;
+    addTearDown(tester.view.reset);
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(brightness: Brightness.dark),
+        locale: const Locale('ar', 'EG'),
+        supportedLocales: const [Locale('ar', 'EG'), Locale('en')],
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        home: const Scaffold(
+          body: RecitationsStreamsTab(onPlayCatalog: _noopCatalog),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('recitations_stream_hero')), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم من القاهرة'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await unmountScreen(tester);
+  });
 }
+
+void _noopCatalog(AudioCatalogItem item) {}

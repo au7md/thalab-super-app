@@ -75,6 +75,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
 
   Future<void> _showPlayerOptions() async {
     final l10n = AppLocalizations.of(context);
+    widget.onShowChrome();
     // قد تكون القائمة علّقت التشغيل قبل طلب الخيارات؛ النية ما زالت
     // تشغيلًا ما لم يوقف المستخدم صراحة أو اكتمل الفيديو.
     final wasPlaying =
@@ -271,6 +272,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
     );
     // إغلاق الورقة لا يستأنف ما أوقفته مغادرة التطبيق: البوابة
     // تبقى مغلقة حتى ضغطة تشغيل صريحة.
+    if (mounted) widget.onShowChrome();
     if (mounted &&
         wasPlaying &&
         !_userPaused &&
