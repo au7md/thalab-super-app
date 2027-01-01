@@ -17,48 +17,51 @@ extension _OnboardingChrome on _OnboardingScreenState {
         padding: const EdgeInsets.symmetric(horizontal: 20),
         child: Row(
           children: [
-            Semantics(
-              liveRegion: true,
-              label: l10n.onboardingStepProgress(
-                _page + 1,
-                _OnboardingScreenState._pages,
-              ),
-              child: ExcludeSemantics(
-                child: Row(
-                  children: [
-                    for (var i = 0; i < _OnboardingScreenState._pages; i++)
-                      AnimatedOpacity(
-                        duration: ThalabMotion.effective(
-                          context,
-                          ThalabMotion.navItem,
-                        ),
-                        opacity: i <= _page ? 1 : 0.28,
-                        child: Padding(
-                          padding: const EdgeInsetsDirectional.only(end: 5),
-                          child: Icon(
-                            Icons.pets_rounded,
-                            size: 15,
-                            color: ThalabTheme.foxOrange,
+            Flexible(
+              child: Semantics(
+                liveRegion: true,
+                label: l10n.onboardingStepProgress(
+                  _page + 1,
+                  _OnboardingScreenState._pages,
+                ),
+                child: ExcludeSemantics(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Row(
+                      children: [
+                        for (var i = 0; i < _OnboardingScreenState._pages; i++)
+                          AnimatedOpacity(
+                            duration: ThalabMotion.effective(
+                              context,
+                              ThalabMotion.navItem,
+                            ),
+                            opacity: i <= _page ? 1 : 0.28,
+                            child: Padding(
+                              padding: const EdgeInsetsDirectional.only(end: 5),
+                              child: Icon(
+                                Icons.pets_rounded,
+                                size: 15,
+                                color: ThalabTheme.foxOrange,
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ),
-            const Spacer(),
-            Flexible(
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerEnd,
-                child: _languageModeCapsule(muted),
-              ),
-            ),
+            _languageModeCapsule(muted),
             const SizedBox(width: 8),
             if (_page < 3)
               TextButton(
                 style: TextButton.styleFrom(
                   minimumSize: const Size(48, 48),
+                  textStyle: const TextStyle(
+                    inherit: false,
+                    fontWeight: ThalabType.semibold,
+                  ),
                   backgroundColor: Theme.of(context).cardColor
                       .withValues(alpha: 0.7),
                   shape: RoundedRectangleBorder(
@@ -69,6 +72,7 @@ extension _OnboardingChrome on _OnboardingScreenState {
                 child: Text(
                   l10n.commonSkip,
                   style: TextStyle(
+                    inherit: false,
                     color: muted,
                     fontWeight: ThalabType.semibold,
                   ),
@@ -99,42 +103,48 @@ extension _OnboardingChrome on _OnboardingScreenState {
         mainAxisSize: MainAxisSize.min,
         children: [
           Semantics(
+            container: true,
             button: true,
+            excludeSemantics: true,
             label: l10n.settingsLanguageTitle,
+            onTap: () => LocaleController.instance.setLocale(
+              arabic ? LocaleController.english : LocaleController.arabic,
+            ),
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: () => LocaleController.instance.setLocale(
                 arabic ? LocaleController.english : LocaleController.arabic,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 8,
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const Icon(
-                      Icons.language_rounded,
-                      size: 15,
-                      color: Color(0xFFC96F2E),
-                    ),
-                    const SizedBox(width: 4),
-                    Flexible(
-                      child: Text(
-                        arabic
-                            ? l10n.settingsLanguageEnglish
-                            : l10n.settingsLanguageArabic,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: muted,
-                          fontSize: 12.5,
-                          fontWeight: ThalabType.bold,
+              child: SizedBox(
+                width: 88,
+                height: 40,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      const Icon(
+                        Icons.language_rounded,
+                        size: 16,
+                        color: Color(0xFFC96F2E),
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: Text(
+                          arabic
+                              ? l10n.settingsLanguageEnglish
+                              : l10n.settingsLanguageArabic,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: muted,
+                            fontSize: 12.5,
+                            fontWeight: ThalabType.bold,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -145,19 +155,51 @@ extension _OnboardingChrome on _OnboardingScreenState {
             color: const Color(0xFFC96F2E).withValues(alpha: 0.4),
           ),
           Semantics(
+            container: true,
             button: true,
+            excludeSemantics: true,
             label: dark ? l10n.themeLight : l10n.themeDark,
+            onTap: () => ThemeController.instance.setTheme(
+              dark ? ThemeMode.light : ThemeMode.dark,
+            ),
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: () => ThemeController.instance.setTheme(
                 dark ? ThemeMode.light : ThemeMode.dark,
               ),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 8),
-                child: Icon(
-                  dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
-                  size: 16,
-                  color: const Color(0xFFC96F2E),
+              child: SizedBox(
+                width: 88,
+                height: 40,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(
+                        dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
+                        size: 16,
+                        color: Color(0xFFC96F2E),
+                      ),
+                      const SizedBox(width: 4),
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            dark
+                                ? l10n.moreHubThemeLightTooltip
+                                : l10n.moreHubThemeDarkTooltip,
+                            maxLines: 1,
+                            style: TextStyle(
+                              color: muted,
+                              fontSize: 12.5,
+                              fontWeight: ThalabType.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -212,6 +254,11 @@ extension _OnboardingChrome on _OnboardingScreenState {
                     backgroundColor: const Color(0xFFC96F2E),
                     foregroundColor: Colors.white,
                     minimumSize: const Size(48, 56),
+                    textStyle: const TextStyle(
+                      inherit: false,
+                      fontWeight: ThalabType.bold,
+                      fontSize: 16.5,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                     ),
@@ -221,6 +268,7 @@ extension _OnboardingChrome on _OnboardingScreenState {
                     labels[_page],
                     textAlign: TextAlign.center,
                     style: const TextStyle(
+                      inherit: false,
                       fontWeight: ThalabType.bold,
                       fontSize: 16.5,
                     ),

@@ -572,6 +572,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(find.text('تنبيهات أخرى'), findsOneWidget);
       expect(find.textContaining('رمضان'), findsWidgets);
+      expect(find.text('رفيقي اليومي'), findsNothing);
       await tester.scrollUntilVisible(find.text('ساعات الهدوء'), 300);
       await tester.pump(const Duration(milliseconds: 300));
       expect(

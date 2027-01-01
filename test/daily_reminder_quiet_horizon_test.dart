@@ -93,8 +93,11 @@ void main() {
       'adhkar:nawm',
       'khatma',
       'rafiqi',
-      'rafiqi',
     ];
+    expect(
+      payloads,
+      hasLength(RafiqNotificationsService.dailyReminderSlotCount),
+    );
     final ids = <int>{};
     for (var slot = 0; slot < payloads.length; slot++) {
       for (var day = 0; day < 14; day++) {
@@ -114,6 +117,8 @@ void main() {
         .readAsStringSync();
     expect(sync, contains('dailyReminderPlan('));
     expect(sync, isNot(contains('dailyQuiet')));
+    expect(sync, isNot(contains('notifRafiqiTitle')));
+    expect(sync, contains("prefs.remove('notif_rafiqi_daily')"));
     // التكرار الوحيد الباقي في extras هو تذكير الصدقة، وهو
     // مستثنى من الهدوء صراحة بوقت اختاره المستخدم.
     expect('DateTimeComponents.time'.allMatches(extras), hasLength(1));

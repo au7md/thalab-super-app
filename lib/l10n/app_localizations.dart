@@ -8555,12 +8555,6 @@ abstract class AppLocalizations {
   /// **'أذكار متنوعة'**
   String get adhkarDiverseTitle;
 
-  /// No description provided for @adhkarDiverseNewBadge.
-  ///
-  /// In ar, this message translates to:
-  /// **'جديد'**
-  String get adhkarDiverseNewBadge;
-
   /// No description provided for @adhkarDiverseSubtitle.
   ///
   /// In ar, this message translates to:
@@ -11663,11 +11657,11 @@ abstract class AppLocalizations {
   /// **'رفيقي'**
   String get rafiqHomeTileRafiqi;
 
-  /// No description provided for @rafiqHomeRafiqiValue.
+  /// No description provided for @rafiqHomeQuranRadioTitle.
   ///
   /// In ar, this message translates to:
-  /// **'يومك في مكان واحد'**
-  String get rafiqHomeRafiqiValue;
+  /// **'إذاعة القرآن الكريم'**
+  String get rafiqHomeQuranRadioTitle;
 
   /// No description provided for @rafiqHomeUntilAdhan.
   ///
@@ -11920,18 +11914,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'عند إكمال {count} تسبيحة في اليوم'**
   String notifTasbihGoalSub(String count);
-
-  /// No description provided for @notifRafiqiDaily.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفيقي اليومي'**
-  String get notifRafiqiDaily;
-
-  /// No description provided for @notifRafiqiDailySub.
-  ///
-  /// In ar, this message translates to:
-  /// **'رسالة صباحية هادئة'**
-  String get notifRafiqiDailySub;
 
   /// No description provided for @notifQuietHours.
   ///
@@ -13072,18 +13054,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ذكر واحد بهدوء يفتح يومك — افتح رفيق وردّده.'**
   String get notifDailyDhikrBody;
-
-  /// No description provided for @notifRafiqiTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'رفيقي اليومي{name}'**
-  String notifRafiqiTitle(String name);
-
-  /// No description provided for @notifRafiqiBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'صباح هادئ: صلاتك وأذكارك ووردك بانتظارك في رفيق.'**
-  String get notifRafiqiBody;
 
   /// No description provided for @notifRamadanSuhoorTitle.
   ///

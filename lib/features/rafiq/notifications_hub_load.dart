@@ -106,9 +106,6 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       _dhikrM = (prefs.getInt('notif_daily_dhikr_min') ?? 0).clamp(0, 59);
       _ramadanNotif = prefs.getBool('notif_ramadan') ?? true;
       _tasbihGoalNotif = prefs.getBool('notif_tasbih_goal') ?? true;
-      _rafiqiDaily = prefs.getBool('notif_rafiqi_daily') ?? false;
-      _rafiqiH = (prefs.getInt('notif_rafiqi_hour') ?? 7).clamp(0, 23);
-      _rafiqiM = (prefs.getInt('notif_rafiqi_min') ?? 30).clamp(0, 59);
       _quietHours = prefs.getBool('notif_quiet_hours') ?? false;
       _quietH = (prefs.getInt('notif_quiet_hour') ?? 23).clamp(0, 23);
       _quietM = (prefs.getInt('notif_quiet_min') ?? 0).clamp(0, 59);
