@@ -146,6 +146,7 @@ extension _OnboardingChrome on _OnboardingScreenState {
             color: const Color(0xFFC96F2E).withValues(alpha: 0.4),
           ),
           Semantics(
+            container: true,
             button: true,
             label: dark ? l10n.themeLight : l10n.themeDark,
             child: InkWell(

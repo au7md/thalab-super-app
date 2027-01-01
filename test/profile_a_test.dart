@@ -105,12 +105,13 @@ void main() {
     await tester.pumpWidget(_app());
     await tester.pumpAndSettle();
 
-    expect(find.text(longName), findsOneWidget);
     expect(tester.takeException(), isNull);
+    final cardNameFinder = find.byWidgetPredicate(
+      (widget) => widget is Text && widget.data == longName,
+    );
+    expect(cardNameFinder, findsOneWidget);
     final cardName = tester.widget<Text>(
-      find.byWidgetPredicate(
-        (widget) => widget is Text && widget.data == longName,
-      ),
+      cardNameFinder,
     );
     expect(cardName.maxLines, 2);
     final nameField = tester.widget<TextField>(
