@@ -110,9 +110,7 @@ void main() {
       (widget) => widget is Text && widget.data == longName,
     );
     expect(cardNameFinder, findsOneWidget);
-    final cardName = tester.widget<Text>(
-      cardNameFinder,
-    );
+    final cardName = tester.widget<Text>(cardNameFinder);
     expect(cardName.maxLines, 2);
     final nameField = tester.widget<TextField>(
       find.byWidgetPredicate(
