@@ -80,7 +80,10 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
   bool _videoPlaying = false;
   bool _menuSuspendingVideo = false;
   bool _isScreenLocked = false;
-  bool _photoZoomed = false;
+
+  /// الصفحة الحالية مكبّرة (صورة أو فيديو): تمرير الصفحات يقف
+  /// حتى يحرّك المستخدم الجزء المكبّر لا الصفحة التالية.
+  bool _pageZoomed = false;
 
   /// عملية قائمة/فعل جارية: يمنع إعادة الدخول (نقر مزدوج يفتح
   /// ورقتين أو نسختين) ويُظهر مؤشرًا فوريًا.
@@ -116,6 +119,12 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
         _refresh(() => _chromeVisible = false);
       }
     });
+  }
+
+  void _onPageZoomChanged(bool zoomed) {
+    if (zoomed != _pageZoomed && mounted) {
+      setState(() => _pageZoomed = zoomed);
+    }
   }
 
   void _onVideoPlayingChanged(bool playing) {
@@ -269,14 +278,14 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
         children: [
           PageView.builder(
             controller: _pageController,
-            physics: (_isScreenLocked || _photoZoomed)
+            physics: (_isScreenLocked || _pageZoomed)
                 ? const NeverScrollableScrollPhysics()
                 : const BouncingScrollPhysics(),
             itemCount: _items.length,
             onPageChanged: (idx) {
               setState(() {
                 _currentIndex = idx;
-                _photoZoomed = false;
+                _pageZoomed = false;
                 _videoPlaying = false;
               });
               _showChrome();
@@ -302,6 +311,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
                   }),
                   onPrevious: _goToPrevious,
                   onNext: _goToNext,
+                  onZoomChanged: _onPageZoomChanged,
                 );
               }
               return _ZoomablePhotoPage(
@@ -309,9 +319,7 @@ class _MediaViewerScreenState extends State<MediaViewerScreen>
                 asset: asset,
                 isActivePage: index == _currentIndex,
                 onToggleChrome: _onPageTap,
-                onZoomChanged: (z) {
-                  if (z != _photoZoomed) setState(() => _photoZoomed = z);
-                },
+                onZoomChanged: _onPageZoomChanged,
               );
             },
           ),

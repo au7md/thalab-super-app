@@ -5,9 +5,10 @@ part of 'app_settings_screen.dart';
 // ignore_for_file: invalid_use_of_protected_member
 
 /// «أدراج ذوقك» المعتمدة (2026-12-26): اللغة أولًا، ثم وضع
-/// المظهر، فلون الثيم، فخط التطبيق، فحجم الخط أصغر/أكبر فقط،
-/// وتحت درج مقسوم: الويدجت وتقليل الحركة. كل اختيار يتطبق
-/// فورًا بلا أي تأكيد أو إلغاء نهائيًا، وبلا «حسب الجهاز».
+/// المظهر، فلون الثيم، فخط التطبيق، فحجم الخط أصغر/عادي/أكبر
+/// (عادي في النص بأمر أحمد 2027-01-01)، وتحت درج مقسوم:
+/// الويدجت وتقليل الحركة. كل اختيار يتطبق فورًا بلا أي تأكيد
+/// أو إلغاء نهائيًا، وبلا «حسب الجهاز».
 extension _AppSettingsAppearancePart on _AppSettingsScreenState {
   /// درج واحد: مقبض صغير فوق، أيقونة في رقاقة، عنوان وشرح
   /// فوري، ثم أداة الاختيار تحتهما.
@@ -157,7 +158,8 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
       child: AnimatedContainer(
         duration: ThalabMotion.effective(context, ThalabMotion.navItem),
         curve: ThalabMotion.enter,
-        constraints: const BoxConstraints(minHeight: 40),
+        // هدف لمس لا يقل عن ٤٨ في كل أدراج الاختيار.
+        constraints: const BoxConstraints(minHeight: ThalabTouch.min),
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 7),
         decoration: BoxDecoration(
           color: isCurrent
@@ -411,10 +413,16 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
     );
   }
 
-  /// درج حجم الخط: الاختيار يتعلم ويتحفظ، ودوسه تاني
-  /// يلغيه ويرجع الافتراضي ١٫٠ بلا تعليم.
+  /// درج حجم الخط: أصغر/عادي/أكبر، وعادي (١٫٠ الافتراضي
+  /// الطبيعي) في النص بينهما صريحًا بأمر أحمد 2027-01-01،
+  /// فالرجوع للطبيعي دوسة واحدة معلّمة لا إعادة دوس على
+  /// المختار. كل دوسة تطبّق وتحفظ فورًا، ودوس الحالي نفسه
+  /// يبقيه كما هو. بلا أيقونات داخل الأزرار حتى لا تضيق
+  /// التسميات الثلاث أو تخرج حروفها في العرض الضيق؛ علامة
+  /// ✓ والسطح المميز يكفيان لتعليم الحالي كسائر الأدراج.
   Widget _textSizeDrawer(AppLocalizations l10n, Color accent) {
     final smaller = ThemeController.textScaleChoices.first;
+    final normal = ThemeController.textScaleChoices[1];
     final larger = ThemeController.textScaleChoices[2];
     return ValueListenableBuilder<double>(
       valueListenable: ThemeController.instance.textScale,
@@ -429,24 +437,27 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
               Expanded(
                 child: _choiceButton(
                   label: l10n.settingsTextSizeSmall,
-                  icon: Icons.text_decrease_rounded,
                   isCurrent: currentScale == smaller,
                   accent: accent,
-                  onTap: () => ThemeController.instance.setTextScale(
-                    currentScale == smaller ? 1.0 : smaller,
-                  ),
+                  onTap: () => ThemeController.instance.setTextScale(smaller),
+                ),
+              ),
+              const SizedBox(width: 3),
+              Expanded(
+                child: _choiceButton(
+                  label: l10n.settingsTextSizeNormal,
+                  isCurrent: currentScale == normal,
+                  accent: accent,
+                  onTap: () => ThemeController.instance.setTextScale(normal),
                 ),
               ),
               const SizedBox(width: 3),
               Expanded(
                 child: _choiceButton(
                   label: l10n.settingsTextSizeLarge,
-                  icon: Icons.text_increase_rounded,
                   isCurrent: currentScale == larger,
                   accent: accent,
-                  onTap: () => ThemeController.instance.setTextScale(
-                    currentScale == larger ? 1.0 : larger,
-                  ),
+                  onTap: () => ThemeController.instance.setTextScale(larger),
                 ),
               ),
             ],

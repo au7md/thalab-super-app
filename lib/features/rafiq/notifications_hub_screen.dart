@@ -99,6 +99,9 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   FajrPreAlarmSettings _fajrPre = const FajrPreAlarmSettings();
 
+  /// خيارات منبّه قبل الفجر الإضافية مفتوحة في الورقة؟
+  bool _fajrPreAdvancedOpen = false;
+
   /// أذكار بعد الصلاة لكل فرض: تفعيله ودقائقه داخل تخصيص
   /// صلاته، لا سطرًا عامًا في تبويب الأذكار.
   final Map<String, bool> _prayerAdhkar = {};

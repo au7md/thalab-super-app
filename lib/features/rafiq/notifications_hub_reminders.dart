@@ -91,7 +91,8 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             ),
           );
     final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      // محاذاة وسطية موحدة مع باقي صفوف المركز.
+      crossAxisAlignment: CrossAxisAlignment.center,
       children: [
         Opacity(
           opacity: value ? 1 : 0.55,

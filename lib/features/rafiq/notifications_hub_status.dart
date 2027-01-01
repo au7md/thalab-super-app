@@ -97,7 +97,8 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // محاذاة وسطية موحدة مع باقي صفوف المركز.
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           Container(
             padding: const EdgeInsets.all(8),

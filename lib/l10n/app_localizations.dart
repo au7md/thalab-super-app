@@ -9233,6 +9233,12 @@ abstract class AppLocalizations {
   /// **'كتم'**
   String get galleryViewerMuted;
 
+  /// No description provided for @galleryViewerResetZoom.
+  ///
+  /// In ar, this message translates to:
+  /// **'إعادة الحجم الطبيعي'**
+  String get galleryViewerResetZoom;
+
   /// No description provided for @musicRadioTitle.
   ///
   /// In ar, this message translates to:
@@ -15314,7 +15320,7 @@ abstract class AppLocalizations {
   /// No description provided for @settingsTextSizeSub.
   ///
   /// In ar, this message translates to:
-  /// **'أصغر أو أكبر فقط، ويتطبق فورًا'**
+  /// **'أصغر أو عادي أو أكبر، ويتطبق فورًا'**
   String get settingsTextSizeSub;
 
   /// No description provided for @settingsTextSizeSmall.
@@ -15322,6 +15328,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أصغر'**
   String get settingsTextSizeSmall;
+
+  /// No description provided for @settingsTextSizeNormal.
+  ///
+  /// In ar, this message translates to:
+  /// **'عادي'**
+  String get settingsTextSizeNormal;
 
   /// No description provided for @settingsTextSizeLarge.
   ///

@@ -7,6 +7,72 @@ part of 'media_viewer_screen.dart';
 /// ورقة خيارات مشغّل الفيديو — نقل حرفي من media_viewer_video_page.dart
 /// بلا أي تغيير سلوك.
 extension _CinematicVideoOptions on _CinematicVideoPageState {
+  /// ورقة سرعة سريعة من زر السرعة: الفيديو يكمل أثناء الاختيار
+  /// فيسمع المستخدم أثر السرعة فورًا، وتُحفظ كإعداد المشغل.
+  Future<void> _showSpeedSheet() async {
+    final l10n = AppLocalizations.of(context);
+    widget.onShowChrome();
+    await showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: ThalabPalette.background(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setSheet) => SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 18, 20, 16),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  l10n.galleryViewerPlaybackSpeed,
+                  style: TextStyle(
+                    color: ThalabPalette.text(ctx),
+                    fontSize: 17,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 14),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final sp in kVideoPlaybackSpeeds)
+                      ChoiceChip(
+                        label: Text(
+                          formatPlaybackSpeed(sp),
+                          style: TextStyle(
+                            color: _playbackSpeed == sp
+                                ? ThalabPalette.ink
+                                : ThalabPalette.text(ctx),
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        selected: _playbackSpeed == sp,
+                        selectedColor: ThalabPalette.accent(ctx),
+                        backgroundColor: ThalabPalette.card(ctx),
+                        side: BorderSide(color: ThalabPalette.border(ctx)),
+                        showCheckmark: false,
+                        onSelected: (_) {
+                          setState(() => _playbackSpeed = sp);
+                          _controller?.setPlaybackSpeed(sp);
+                          _persistSettings();
+                          setSheet(() {});
+                        },
+                      ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (mounted) widget.onShowChrome();
+  }
+
   Future<void> _showPlayerOptions() async {
     final l10n = AppLocalizations.of(context);
     // قد تكون القائمة علّقت التشغيل قبل طلب الخيارات؛ النية ما زالت
@@ -19,7 +85,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
     if (!mounted) return;
     await showModalBottomSheet<void>(
       context: context,
-      backgroundColor: ThalabPalette.night,
+      backgroundColor: ThalabPalette.background(context),
       isScrollControlled: true,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
@@ -39,8 +105,8 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                 children: [
                   Text(
                     l10n.galleryViewerPlaybackOptions,
-                    style: const TextStyle(
-                      color: Colors.white,
+                    style: TextStyle(
+                      color: ThalabPalette.text(ctx),
                       fontSize: 17,
                       fontWeight: FontWeight.bold,
                     ),
@@ -55,8 +121,8 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                             children: [
                               Text(
                                 l10n.galleryViewerDeviceVolume,
-                                style: const TextStyle(
-                                  color: Colors.white,
+                                style: TextStyle(
+                                  color: ThalabPalette.text(ctx),
                                   fontWeight: FontWeight.w700,
                                 ),
                               ),
@@ -64,8 +130,8 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                                 _deviceVolume!.isMuted
                                     ? l10n.galleryViewerMuted
                                     : '${_deviceVolume!.index}/${_deviceVolume!.maxIndex} — ${l10n.galleryViewerDeviceVolumeSub}',
-                                style: const TextStyle(
-                                  color: Colors.white54,
+                                style: TextStyle(
+                                  color: ThalabPalette.muted(ctx),
                                   fontSize: 12,
                                 ),
                               ),
@@ -86,7 +152,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                       max: _deviceVolume!.maxIndex.toDouble(),
                       divisions: _deviceVolume!.maxIndex,
                       activeColor: ThalabPalette.accent(context),
-                      inactiveColor: Colors.white24,
+                      inactiveColor: ThalabPalette.border(ctx),
                       semanticFormatterCallback: (v) =>
                           '${l10n.galleryViewerDeviceVolume} ${v.round()}/${_deviceVolume!.maxIndex}',
                       onChanged: (v) async {
@@ -98,8 +164,8 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                   ],
                   Text(
                     l10n.galleryViewerPlaybackSpeed,
-                    style: const TextStyle(
-                      color: Colors.white60,
+                    style: TextStyle(
+                      color: ThalabPalette.muted(ctx),
                       fontSize: 12.5,
                     ),
                   ),
@@ -107,20 +173,21 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                   Wrap(
                     spacing: 8,
                     children: [
-                      for (final sp in const [0.5, 0.75, 1.0, 1.25, 1.5, 2.0])
+                      for (final sp in kVideoPlaybackSpeeds)
                         ChoiceChip(
                           label: Text(
-                            '${sp}x',
+                            formatPlaybackSpeed(sp),
                             style: TextStyle(
                               color: _playbackSpeed == sp
                                   ? ThalabPalette.ink
-                                  : Colors.white70,
+                                  : ThalabPalette.text(ctx),
                               fontWeight: FontWeight.bold,
                             ),
                           ),
                           selected: _playbackSpeed == sp,
                           selectedColor: ThalabPalette.accent(context),
-                          backgroundColor: ThalabPalette.nightCard,
+                          backgroundColor: ThalabPalette.card(ctx),
+                          side: BorderSide(color: ThalabPalette.border(ctx)),
                           showCheckmark: false,
                           onSelected: (_) {
                             setState(() => _playbackSpeed = sp);
@@ -136,7 +203,7 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                     activeThumbColor: ThalabPalette.accent(context),
                     title: Text(
                       l10n.galleryViewerLoopVideo,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: ThalabPalette.text(ctx)),
                     ),
                     value: _isLooping,
                     onChanged: (v) {
@@ -152,24 +219,43 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
                     activeThumbColor: ThalabPalette.accent(context),
                     title: Text(
                       l10n.galleryViewerFillScreen,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: ThalabPalette.text(ctx)),
                     ),
                     value: _isZoomFill,
                     onChanged: (v) {
                       setState(() => _isZoomFill = v);
+                      // أساس الملء تغيّر تحت التكبير: رجوع للحجم
+                      // الطبيعي حتى لا يقفز الجزء المكبّر.
+                      if (_videoZoomed) _resetZoom();
                       _persistSettings();
                       setSheet(() {});
                     },
                   ),
+                  if (_videoZoomed)
+                    ListTile(
+                      contentPadding: EdgeInsets.zero,
+                      leading: Icon(
+                        Icons.zoom_out_map_rounded,
+                        color: ThalabPalette.muted(ctx),
+                      ),
+                      title: Text(
+                        l10n.galleryViewerResetZoom,
+                        style: TextStyle(color: ThalabPalette.text(ctx)),
+                      ),
+                      onTap: () {
+                        Navigator.pop(ctx);
+                        _resetZoom();
+                      },
+                    ),
                   ListTile(
                     contentPadding: EdgeInsets.zero,
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.lock_outline_rounded,
-                      color: Colors.white70,
+                      color: ThalabPalette.muted(ctx),
                     ),
                     title: Text(
                       l10n.galleryViewerTouchLock,
-                      style: const TextStyle(color: Colors.white),
+                      style: TextStyle(color: ThalabPalette.text(ctx)),
                     ),
                     onTap: () {
                       Navigator.pop(ctx);

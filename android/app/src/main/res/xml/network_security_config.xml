@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- إذاعة القرآن الكريم من القاهرة عبر RadioJar: الرابط https لكنه يحوّل
+     إلى عقدة http، فيُسمح بالنص الواضح لنطاقات radiojar فقط دون غيرها. -->
+<network-security-config>
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">radiojar.com</domain>
+    </domain-config>
+    <base-config cleartextTrafficPermitted="false" />
+</network-security-config>

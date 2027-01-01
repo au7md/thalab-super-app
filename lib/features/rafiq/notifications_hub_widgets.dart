@@ -242,7 +242,10 @@ extension _NotificationsHubWidgets on _NotificationsHubScreenState {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6),
       child: Row(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        // محاذاة عمودية وسطية: العنوان والأيقونة والمفتاح
+        // على خط واحد، لا عنوان طالع فوق أيقونته ومفتاحه
+        // (حكم هاتف أحمد 2027-01-01).
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           if (icon != null) ...[
             Opacity(

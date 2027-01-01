@@ -396,7 +396,23 @@ const kTawashihPerformers = <(String, String)>[
   ('طه الفشني', 'Taha Al-Fashni'),
 ];
 
+/// بثوث تبويب «بثوث هادئة»: إذاعة القرآن الكريم من القاهرة
+/// أولًا ثم بثوث QuranGo الموضوعية. تحقق حي بطلب GET محدود
+/// 2027-01-01: الستة ترد 200 audio/mpeg (رابط القاهرة يحوّل
+/// 302 إلى عقدة RadioJar ثم يبث؛ HEAD لا يصلح للفحص).
 const kTawashihRadios = <AudioCatalogItem>[
+  AudioCatalogItem(
+    id: 'radio-cairo-quran',
+    title: 'إذاعة القرآن الكريم من القاهرة',
+    titleEn: 'Quran Radio from Cairo',
+    performer: 'بث إذاعي حي',
+    type: AudioCatalogType.tawashih,
+    streamUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+    source: 'إذاعة القرآن الكريم من القاهرة · RadioJar',
+    sourceUrl: 'https://stream.radiojar.com/8s5u5tpdtwzuv',
+    live: true,
+    category: TawashihCategory.all,
+  ),
   AudioCatalogItem(
     id: 'radio-athkar-sabah',
     title: 'أذكار الصباح',

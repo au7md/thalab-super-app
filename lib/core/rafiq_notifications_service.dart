@@ -740,7 +740,7 @@ class RafiqNotificationsService {
   static const String fridayKahfEnabledKey = 'notif_friday_kahf';
   static const String fridayKahfHourKey = 'notif_friday_kahf_hour';
   static const String fridayKahfMinuteKey = 'notif_friday_kahf_min';
-  static const int fridayKahfDefaultHour = 8;
+  static const int fridayKahfDefaultHour = 14;
   static const int fridayKahfDefaultMinute = 0;
 
   /// نطاق معرّفات إشعارات الكبسولات: 2700–2899 (بعد المصروفات

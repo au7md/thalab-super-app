@@ -1,8 +1,8 @@
-// تبويب المزيد في قسم التلاوات كما اعتمده أحمد في محاكاته
-// (المفضلة والتنزيلات)، ولوحة القسم ودائرة صورة الشيخ
-// وصف السورة الموحد. النوادر لم تعد تبويبًا: تلاوات كل
-// شيخ داخل فهرسه في تبويب القرآن، والبثوث الهادئة هنا
-// أسفل المزيد حتى لا تضيع بياناتها.
+// تبويبا «بثوث هادئة» و«المزيد» في قسم التلاوات، ولوحة
+// القسم ودائرة صورة الشيخ وصف السورة الموحد. ترتيب
+// التبويبات: القرآن، بثوث هادئة، المزيد (المفضلة
+// والتنزيلات والمصادر). النوادر لم تعد تبويبًا: تلاوات كل
+// شيخ داخل فهرسه في تبويب القرآن.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 import 'package:quran/quran.dart' as quran;
@@ -373,8 +373,58 @@ class RecitationRow extends StatelessWidget {
   }
 }
 
-/// تبويب المزيد: المفضلة والتنزيلات، والبثوث الهادئة
-/// الموثقة وإدارة الكاش والمصادر بهدوء أسفلها.
+/// تبويب بثوث هادئة: إذاعة القرآن الكريم من القاهرة أولًا
+/// ثم بثوث QuranGo الموضوعية الحية الموثقة.
+class RecitationsStreamsTab extends StatelessWidget {
+  final CatalogPlayCallback onPlayCatalog;
+
+  const RecitationsStreamsTab({super.key, required this.onPlayCatalog});
+
+  @override
+  Widget build(BuildContext context) {
+    final arabic = recitationsIsArabic(context);
+    final c = RecitationsController.instance;
+    return AnimatedBuilder(
+      animation: c,
+      builder: (context, _) => ListView(
+        padding: const EdgeInsets.fromLTRB(20, 6, 20, 24),
+        children: [
+          recitationsSectionHead(
+            context,
+            arabic ? 'بثوث هادئة' : 'Calm live streams',
+            trailing: arabic ? 'بث مباشر موثق' : 'Verified live',
+          ),
+          for (final item in kTawashihRadios)
+            RecitationRow(
+              title: catalogTitle(context, item),
+              subtitle: arabic
+                  ? '${item.performer} · ${item.source}'
+                  : 'Live radio · ${item.source}',
+              badge: arabic ? 'بث حي' : 'Live',
+              active: c.radioCurrent?.id == item.id,
+              favorite: c.catalogFavorites.contains(item.id),
+              showDownload: false,
+              onTap: () => onPlayCatalog(item),
+              onFavorite: () => c.toggleCatalogFavorite(item.id),
+            ),
+          Text(
+            arabic
+                ? 'إذاعة القرآن الكريم من القاهرة بثها الرسمي المباشر، وبقية البثوث أذكار وإذاعات موضوعية مباشرة من QuranGo وليست منسوبة لمنشد بعينه؛ لا تُعرض تسجيلات تواشيح منفردة بأسماء منشدين قبل توثيق مصدرها وحقوقها.'
+                : 'Quran Radio from Cairo is its official live broadcast; the other streams are live QuranGo athkar/thematic radio not attributed to a specific performer. No individual tawashih tracks are shown under performer names before source and rights verification.',
+            style: TextStyle(
+              fontSize: 11.5,
+              height: 1.8,
+              color: RecitationsPalette.muted(context),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// تبويب المزيد: المفضلة والتنزيلات، وإدارة الكاش
+/// والمصادر بهدوء أسفلها.
 class RecitationsLibraryTab extends StatefulWidget {
   final RecitationPlayCallback onPlayRecitation;
   final CatalogPlayCallback onPlayCatalog;
@@ -510,34 +560,6 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
               ),
             recitationsSectionHead(
               context,
-              arabic ? 'بثوث هادئة' : 'Calm live streams',
-              trailing: arabic ? 'بث مباشر موثق' : 'Verified live',
-            ),
-            for (final item in kTawashihRadios)
-              RecitationRow(
-                title: catalogTitle(context, item),
-                subtitle: arabic
-                    ? '${item.performer} · ${item.source}'
-                    : 'Live radio · ${item.source}',
-                badge: arabic ? 'بث حي' : 'Live',
-                active: c.radioCurrent?.id == item.id,
-                favorite: c.catalogFavorites.contains(item.id),
-                showDownload: false,
-                onTap: () => widget.onPlayCatalog(item),
-                onFavorite: () => c.toggleCatalogFavorite(item.id),
-              ),
-            Text(
-              arabic
-                  ? 'لا تُعرض تسجيلات تواشيح منفردة بأسماء منشدين قبل توثيق مصدرها وحقوقها؛ البثوث أعلاه أذكار وإذاعات موضوعية مباشرة من QuranGo وليست منسوبة لمنشد بعينه.'
-                  : 'No individual tawashih tracks are shown under performer names before source and rights verification; the streams above are live QuranGo athkar/thematic radio.',
-              style: TextStyle(
-                fontSize: 11.5,
-                height: 1.8,
-                color: RecitationsPalette.muted(context),
-              ),
-            ),
-            recitationsSectionHead(
-              context,
               arabic ? 'إدارة الكاش' : 'Cache management',
             ),
             FutureBuilder<int>(
@@ -625,8 +647,8 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
                 ),
                 subtitle: Text(
                   arabic
-                      ? 'التلاوات تُبث من روابط الكتالوج الموثقة، والبثوث الحية من QuranGo؛ لا صوت محزّم في التطبيق، والتسجيلات ملك قرّائها.'
-                      : 'Recitations stream from verified catalog URLs and live radio from QuranGo; no audio is bundled, and recordings belong to their reciters.',
+                      ? 'التلاوات تُبث من روابط الكتالوج الموثقة، وإذاعة القرآن الكريم من القاهرة ببثها المباشر، وبقية البثوث الحية من QuranGo؛ لا صوت محزّم في التطبيق، والتسجيلات ملك قرّائها.'
+                      : 'Recitations stream from verified catalog URLs, Quran Radio from Cairo from its live broadcast, and other live radio from QuranGo; no audio is bundled, and recordings belong to their reciters.',
                 ),
               ),
             ),

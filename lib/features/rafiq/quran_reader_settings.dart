@@ -508,6 +508,10 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
               });
             }
 
+            // بلاطة اختيار هادئة: أيقونة في دائرة، واسم
+            // ووصف يلتفّان على سطرين عند الحاجة بدل تصغير
+            // الخط بـFittedBox حتى لا يُقرأ. الأساسية
+            // مميزة بإطار وحشوة دافئة لا بكتلة صاخبة.
             Widget choice({
               required Key key,
               required IconData icon,
@@ -517,47 +521,69 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
               bool primary = false,
               bool downloaded = false,
             }) {
+              final tileInk = _readerInk;
               return Expanded(
                 child: Material(
                   color: primary
-                      ? (_isNight
-                            ? const Color(0xFF96653A)
-                            : ThalabPalette.orange)
+                      ? ThalabPalette.orange.withValues(
+                          alpha: _isNight ? 0.2 : 0.13,
+                        )
                       : (_isNight
                             ? ThalabPalette.nightSoft
-                            : const Color(0xFFFFF3DC)),
+                            : const Color(0xFFFFF8EC)),
                   borderRadius: BorderRadius.circular(18),
                   child: InkWell(
                     key: key,
                     borderRadius: BorderRadius.circular(18),
                     onTap: effectiveBusy ? null : onTap,
-                    child: Padding(
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 112),
                       padding: const EdgeInsets.symmetric(
                         horizontal: 8,
-                        vertical: 13,
+                        vertical: 12,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(
+                          color: primary
+                              ? ThalabPalette.orange.withValues(alpha: 0.65)
+                              : border,
+                          width: primary ? 1.6 : 1,
+                        ),
                       ),
                       child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Stack(
                             clipBehavior: Clip.none,
                             children: [
-                              Icon(
-                                icon,
-                                size: 26,
-                                color: primary
-                                    ? (_isNight
-                                          ? const Color(0xFFFFF6EA)
-                                          : ThalabTheme.onAccent)
-                                    : _accent,
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  shape: BoxShape.circle,
+                                  color: primary
+                                      ? ThalabPalette.orange
+                                      : _accent.withValues(
+                                          alpha: _isNight ? 0.24 : 0.13,
+                                        ),
+                                ),
+                                child: Icon(
+                                  icon,
+                                  size: 21,
+                                  color: primary
+                                      ? ThalabTheme.onAccent
+                                      : _accent,
+                                ),
                               ),
                               if (downloaded)
                                 PositionedDirectional(
-                                  end: -9,
-                                  top: -7,
+                                  end: -7,
+                                  top: -5,
                                   child: Container(
                                     key: Key('${key.toString()}_check'),
-                                    width: 17,
-                                    height: 17,
+                                    width: 18,
+                                    height: 18,
                                     decoration: const BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: ThalabPalette.sageDeep,
@@ -571,41 +597,28 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                                 ),
                             ],
                           ),
-                          const SizedBox(height: 7),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              title,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                color: primary
-                                    ? (_isNight
-                                          ? const Color(0xFFFFF6EA)
-                                          : ThalabTheme.onAccent)
-                                    : _readerInk,
-                                fontSize: 13,
-                                fontWeight: FontWeight.w900,
-                              ),
+                          const SizedBox(height: 8),
+                          Text(
+                            title,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: tileInk,
+                              fontSize: 13,
+                              height: 1.3,
+                              fontWeight: FontWeight.w900,
                             ),
                           ),
                           const SizedBox(height: 3),
-                          FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(
-                              subtitle,
-                              maxLines: 1,
-                              softWrap: false,
-                              style: TextStyle(
-                                color: primary
-                                    ? (_isNight
-                                              ? const Color(0xFFFFF6EA)
-                                              : ThalabTheme.onAccent)
-                                          .withValues(alpha: 0.88)
-                                    : _readerMuted,
-                                fontSize: 11,
-                                fontWeight: FontWeight.w700,
-                              ),
+                          Text(
+                            subtitle,
+                            maxLines: 2,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(
+                              color: _readerMuted,
+                              fontSize: 11,
+                              height: 1.4,
+                              fontWeight: FontWeight.w700,
                             ),
                           ),
                         ],
@@ -646,12 +659,35 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
               return _uiDigits(context, '$name • $have/$count • $size');
             }
 
+            // كارت التنزيل بتصميم هادئ منظم: رأس بأيقونة
+            // وعنوان وحبة عدد الصفحات، وسطرا معلومات
+            // (الحجم الحقيقي للناقص، والمسار المرحلي)
+            // بأيقونتين ونص محاذى لجهة البداية يلتفّ بلا
+            // كسر، ثم شريط تقدم واضح. المنطق والأحجام
+            // المعروضة كما هي تمامًا.
+            Widget infoRow(IconData icon, Widget text) => Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(top: 2),
+                  child: Icon(icon, size: 16, color: _accent),
+                ),
+                const SizedBox(width: 7),
+                Expanded(child: text),
+              ],
+            );
+            final infoStyle = TextStyle(
+              color: _readerMuted,
+              fontSize: 11.5,
+              fontWeight: FontWeight.w700,
+              height: 1.55,
+            );
             return Container(
               key: const Key('mushaf_download_card'),
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
                 color: cardColor,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(22),
                 border: Border.all(color: border),
               ),
               child: Column(
@@ -660,95 +696,73 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                   Row(
                     children: [
                       Container(
-                        width: 38,
-                        height: 38,
+                        width: 46,
+                        height: 46,
                         decoration: BoxDecoration(
-                          shape: BoxShape.circle,
+                          borderRadius: BorderRadius.circular(15),
                           color:
                               (full
                                       ? ThalabPalette.sageDeep
                                       : ThalabPalette.orange)
                                   .withValues(alpha: _isNight ? 0.28 : 0.14),
+                          border: Border.all(
+                            color:
+                                (full
+                                        ? ThalabPalette.sageDeep
+                                        : ThalabPalette.orange)
+                                    .withValues(alpha: 0.4),
+                          ),
                         ),
                         child: Icon(
                           full
                               ? Icons.check_rounded
                               : Icons.download_for_offline_rounded,
-                          size: 21,
+                          size: 24,
                           color: full ? ThalabPalette.sageDeep : _accent,
                         ),
                       ),
-                      const SizedBox(width: 10),
+                      const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              full
-                                  ? l10n.mushafDownloadComplete
-                                  : l10n.mushafDownloadByPart,
-                              maxLines: 2,
-                              style: TextStyle(
-                                color: _readerInk,
-                                fontSize: 13.5,
-                                fontWeight: FontWeight.w900,
-                                height: 1.35,
-                              ),
-                            ),
-                            Text(
-                              _uiDigits(context, '$downloadedCount / 604'),
-                              style: TextStyle(
-                                color: _readerMuted,
-                                fontSize: 11.5,
-                                fontWeight: FontWeight.w800,
-                              ),
-                            ),
-                            if (!full)
-                              Text(
-                                key: const Key('mushaf_download_approx_size'),
-                                _uiDigits(
-                                  context,
-                                  l10n.mushafDownloadApproxSize(
-                                    mushafFormatSize(
-                                      l10n,
-                                      mushafApproxDownloadBytes(
-                                        604 - downloadedCount,
-                                      ),
-                                    ),
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  color: _readerMuted,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                ),
-                              ),
-                            if (!full)
-                              Text(
-                                key: const Key('mushaf_download_staged_hint'),
-                                _uiDigits(
-                                  context,
-                                  l10n.mushafDownloadStagedHint(
-                                    mushafFormatSize(
-                                      l10n,
-                                      mushafApproxDownloadBytes(20),
-                                    ),
-                                  ),
-                                ),
-                                style: TextStyle(
-                                  color: _readerMuted,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.5,
-                                ),
-                              ),
-                          ],
+                        child: Text(
+                          full
+                              ? l10n.mushafDownloadComplete
+                              : l10n.mushafDownloadByPart,
+                          style: TextStyle(
+                            color: _readerInk,
+                            fontSize: 15,
+                            fontWeight: FontWeight.w900,
+                            height: 1.4,
+                          ),
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 5,
+                        ),
+                        decoration: BoxDecoration(
+                          color: ThalabPalette.orange.withValues(
+                            alpha: _isNight ? 0.22 : 0.13,
+                          ),
+                          borderRadius: BorderRadius.circular(99),
+                        ),
+                        child: Text(
+                          _uiDigits(context, '$downloadedCount / 604'),
+                          style: TextStyle(
+                            color: _readerInk,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w900,
+                          ),
                         ),
                       ),
                       if (downloadedCount > 0)
                         IconButton(
                           key: const Key('mushaf_download_delete'),
                           tooltip: l10n.commonDelete,
+                          constraints: const BoxConstraints(
+                            minWidth: 48,
+                            minHeight: 48,
+                          ),
                           onPressed: effectiveBusy
                               ? null
                               : () async {
@@ -771,14 +785,66 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                         ),
                     ],
                   ),
-                  const SizedBox(height: 10),
+                  if (!full) ...[
+                    const SizedBox(height: 12),
+                    Container(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 10),
+                      decoration: BoxDecoration(
+                        color: _isNight
+                            ? ThalabPalette.nightSoft
+                            : const Color(0xFFFFF8EC),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: border),
+                      ),
+                      child: Column(
+                        children: [
+                          infoRow(
+                            Icons.storage_rounded,
+                            Text(
+                              key: const Key('mushaf_download_approx_size'),
+                              _uiDigits(
+                                context,
+                                l10n.mushafDownloadApproxSize(
+                                  mushafFormatSize(
+                                    l10n,
+                                    mushafApproxDownloadBytes(
+                                      604 - downloadedCount,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              style: infoStyle,
+                            ),
+                          ),
+                          const SizedBox(height: 7),
+                          infoRow(
+                            Icons.layers_rounded,
+                            Text(
+                              key: const Key('mushaf_download_staged_hint'),
+                              _uiDigits(
+                                context,
+                                l10n.mushafDownloadStagedHint(
+                                  mushafFormatSize(
+                                    l10n,
+                                    mushafApproxDownloadBytes(20),
+                                  ),
+                                ),
+                              ),
+                              style: infoStyle,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 12),
                   ClipRRect(
                     borderRadius: BorderRadius.circular(99),
                     child: LinearProgressIndicator(
                       value: effectiveBusy && effectiveTotal > 0
                           ? effectiveDone / effectiveTotal
                           : downloadedCount / 604,
-                      minHeight: 6,
+                      minHeight: 8,
                       color: full
                           ? ThalabPalette.sageDeep
                           : ThalabPalette.orange,

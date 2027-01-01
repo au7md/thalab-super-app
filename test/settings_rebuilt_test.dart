@@ -1,8 +1,11 @@
 // «أدراج ذوقك» المعتمدة: اللغة أولًا ثم الوضع واللون والخط
-// وحجمه أصغر/أكبر فقط ودرج الويدجت/تقليل الحركة، وكل اختيار
-// يتطبق فورًا بلا تأكيد أو إلغاء، وبلا «حسب الجهاز».
+// وحجمه أصغر/عادي/أكبر (عادي في النص بأمر أحمد 2027-01-01)
+// ودرج الويدجت/تقليل الحركة، وكل اختيار يتطبق فورًا بلا
+// تأكيد أو إلغاء، وبلا «حسب الجهاز».
 
 // ignore_for_file: deprecated_member_use
+import 'dart:ui' as ui;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -119,20 +122,111 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets('الخط وحجمه يتطبقان فورًا، والحجم أصغر/أكبر فقط', (t) async {
+  testWidgets('الخط وحجمه يتطبقان فورًا، وعادي في النص يرجّع الطبيعي', (
+    t,
+  ) async {
+    final semantics = t.ensureSemantics();
     await _pump(t);
     await _tapVisible(t, find.text('خط الورقة'));
     expect(ThemeController.instance.font.value, ThalabFont.readexPro);
 
-    // الحالي ١٫٠ لا يعلّم أصغر ولا أكبر، ولا درجات أخرى أصلًا.
-    expect(find.text('عادي'), findsNothing);
+    // الحالي ١٫٠ يعلّم «عادي» وحده، ولا درجات أخرى أصلًا.
+    expect(find.text('عادي'), findsOneWidget);
     expect(find.text('الأكبر'), findsNothing);
+    bool selected(String label) => t
+        .getSemantics(find.bySemanticsLabel(label))
+        .hasFlag(ui.SemanticsFlag.isSelected);
+    expect(selected('عادي'), isTrue);
+    expect(selected('أصغر'), isFalse);
+    expect(selected('أكبر'), isFalse);
+
+    // RTL: أصغر يمين، عادي في النص، أكبر شمال.
+    final smallerX = t.getCenter(find.text('أصغر')).dx;
+    final normalX = t.getCenter(find.text('عادي')).dx;
+    final largerX = t.getCenter(find.text('أكبر')).dx;
+    expect(smallerX, greaterThan(normalX));
+    expect(normalX, greaterThan(largerX));
+
+    // أهداف لمس الأزرار الثلاثة لا تقل عن ٤٨ ارتفاعًا وعرضًا.
+    for (final label in ['أصغر', 'عادي', 'أكبر']) {
+      final size = t.getSize(find.bySemanticsLabel(label));
+      expect(size.height, greaterThanOrEqualTo(48), reason: label);
+      expect(size.width, greaterThanOrEqualTo(48), reason: label);
+    }
+
+    final prefs = await SharedPreferences.getInstance();
     await _tapVisible(t, find.text('أكبر'));
     expect(ThemeController.instance.textScale.value, 1.15);
+    expect(prefs.getDouble('app_text_scale'), 1.15);
+    expect(selected('أكبر'), isTrue);
+    expect(selected('عادي'), isFalse);
+
+    // الرجوع للطبيعي دوسة صريحة على «عادي» وتتحفظ ١٫٠.
+    await _tapVisible(t, find.text('عادي'));
+    expect(ThemeController.instance.textScale.value, 1.0);
+    expect(prefs.getDouble('app_text_scale'), 1.0);
+    expect(selected('عادي'), isTrue);
+
     await _tapVisible(t, find.text('أصغر'));
     expect(ThemeController.instance.textScale.value, 0.85);
-    final prefs = await SharedPreferences.getInstance();
     expect(prefs.getDouble('app_text_scale'), 0.85);
+    // دوس الحالي تاني يبقيه؛ الإلغاء الضمني القديم راح.
+    await _tapVisible(t, find.text('أصغر'));
+    expect(ThemeController.instance.textScale.value, 0.85);
+    await _tapVisible(t, find.text('عادي'));
+    expect(ThemeController.instance.textScale.value, 1.0);
+    expect(t.takeException(), isNull);
+    semantics.dispose();
+    await unmountScreen(t);
+  });
+
+  test('اختيار أصغر/عادي/أكبر المحفوظ يبقى كما هو عند التحميل', () async {
+    for (final scale in [0.85, 1.0, 1.15]) {
+      SharedPreferences.setMockInitialValues(<String, Object>{
+        'app_theme_mode': 'light',
+        'app_text_scale': scale,
+      });
+      await ThemeController.instance.load();
+      expect(ThemeController.instance.textScale.value, scale);
+      final prefs = await SharedPreferences.getInstance();
+      expect(prefs.getDouble('app_text_scale'), scale);
+    }
+  });
+
+  testWidgets('إنجليزي ليلي ضيق ٣٢٠ وبأكبر تكبير: Normal في النص بلا فيض', (
+    t,
+  ) async {
+    ThemeController.instance.mode.value = ThemeMode.dark;
+    LocaleController.instance.locale.value = LocaleController.english;
+    ThemeController.instance.textScale.value = 1.15;
+    await _pump(
+      t,
+      locale: LocaleController.english,
+      dark: true,
+      textScale: 1.6,
+      size: const Size(880, 2340),
+    );
+    await t.scrollUntilVisible(
+      find.text('Normal'),
+      300,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await t.pumpAndSettle();
+    // LTR: Smaller شمال، Normal في النص، Larger يمين.
+    final smallerX = t.getCenter(find.text('Smaller')).dx;
+    final normalX = t.getCenter(find.text('Normal')).dx;
+    final largerX = t.getCenter(find.text('Larger')).dx;
+    expect(smallerX, lessThan(normalX));
+    expect(normalX, lessThan(largerX));
+    for (final label in ['Smaller', 'Normal', 'Larger']) {
+      final size = t.getSize(find.bySemanticsLabel(label));
+      expect(size.height, greaterThanOrEqualTo(48), reason: label);
+      expect(size.width, greaterThanOrEqualTo(48), reason: label);
+    }
+    await _tapVisible(t, find.text('Normal'));
+    expect(ThemeController.instance.textScale.value, 1.0);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getDouble('app_text_scale'), 1.0);
     expect(t.takeException(), isNull);
     await unmountScreen(t);
   });

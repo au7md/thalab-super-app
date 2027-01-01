@@ -5379,6 +5379,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerMuted => 'Muted';
 
   @override
+  String get galleryViewerResetZoom => 'Reset zoom';
+
+  @override
   String get musicRadioTitle => 'My library radio';
 
   @override
@@ -8956,10 +8959,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsTextSizeTitle => 'Text size';
 
   @override
-  String get settingsTextSizeSub => 'Smaller or larger only, applied instantly';
+  String get settingsTextSizeSub =>
+      'Smaller, normal or larger, applied instantly';
 
   @override
   String get settingsTextSizeSmall => 'Smaller';
+
+  @override
+  String get settingsTextSizeNormal => 'Normal';
 
   @override
   String get settingsTextSizeLarge => 'Larger';

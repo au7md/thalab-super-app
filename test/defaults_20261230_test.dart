@@ -41,7 +41,7 @@ void main() {
 }
 
 void appearanceAndAlarmContracts() {
-  test('حجم الخط يلغى للافتراضي والمظهر بلون الثيم ونقط المنبه للفارغ', () {
+  test('حجم الخط عادي صريح في النص والمظهر بلون الثيم ونقط المنبه للفارغ', () {
     final appearance = File(
       'lib/features/more/system/app_settings_appearance_part.dart',
     ).readAsStringSync();
@@ -49,8 +49,12 @@ void appearanceAndAlarmContracts() {
         .readAsStringSync();
     final alarm = File('lib/features/more/alarm/alarm_design.dart')
         .readAsStringSync();
-    expect(appearance, contains('currentScale == smaller ? 1.0 : smaller'));
-    expect(appearance, contains('currentScale == larger ? 1.0 : larger'));
+    // أمر أحمد 2027-01-01: «عادي» زر صريح بين أصغر وأكبر
+    // يرجّع الافتراضي ١٫٠، لا إلغاء ضمني بإعادة دوس المختار.
+    expect(appearance, contains('settingsTextSizeNormal'));
+    expect(appearance, contains('setTextScale(normal)'));
+    expect(appearance, isNot(contains('currentScale == smaller ? 1.0')));
+    expect(appearance, isNot(contains('currentScale == larger ? 1.0')));
     expect(screen, contains('ThemeController.instance.accent.value.primary'));
     expect(alarm, contains('value == null || value!.trim().isEmpty'));
     final profile = File('lib/features/more/system/profile_and_settings.dart')

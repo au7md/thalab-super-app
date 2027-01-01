@@ -168,6 +168,12 @@ const List<QuranReciter> kQuranReciters = [
 /// تبقى منفصلة عن القرّاء التسعة في المرتل حتى لا يتغير هذا القسم.
 const List<QuranReciter> kQuranMajlisReciters = [
   QuranReciter(
+    'mp3quran.majlis.minshawi-murattal',
+    'محمد صديق المنشاوي',
+    'Mohamed Siddiq Al-Minshawi',
+    surahBaseUrl: 'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/',
+  ),
+  QuranReciter(
     'mp3quran.majlis.minshawi-mujawwad',
     'محمد صديق المنشاوي',
     'Mohamed Siddiq Al-Minshawi',

@@ -132,7 +132,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
             const Divider(height: 18),
             if (sounds.isEmpty)
               Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.library_music_outlined,
@@ -316,51 +316,122 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                 },
               ),
             ),
-            ExpansionTile(
-              key: const ValueKey('fajr_pre_advanced_options'),
-              tilePadding: EdgeInsets.zero,
-              childrenPadding: EdgeInsets.zero,
-              title: Text(
-                l10n.notifFajrPreAdvanced,
-                style: const TextStyle(
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              children: [
-                label(l10n.notifFajrPreRepeat),
-                chips<int>(
-                  options: const [1, 2, 3, 4, 5],
-                  selected: draft.repeatCount,
-                  label: (v) => '$v×',
-                  onPick: (v) => apply(draft.copyWith(repeatCount: v)),
-                ),
-                label('${l10n.notifFajrPreVolume} • ${draft.volumePct}%'),
-                Slider(
-                  value: draft.volumePct.toDouble(),
-                  min: 0,
-                  max: 100,
-                  divisions: 20,
-                  activeColor: const Color(0xFF5B4A8A),
-                  label: '${draft.volumePct}%',
-                  onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
-                ),
-                _switchRow(
-                  icon: Icons.vibration_rounded,
-                  accentColor: const Color(0xFF5B4A8A),
-                  title: l10n.notifFajrPreVibrate,
-                  value: draft.vibrate,
-                  onChanged: (v) => apply(draft.copyWith(vibrate: v)),
-                ),
-                _switchRow(
-                  icon: Icons.volume_off_rounded,
-                  accentColor: const Color(0xFF5B4A8A),
-                  title: l10n.notifFajrPreRespectSilent,
-                  subtitle: l10n.notifFajrPreRespectSilentSub,
-                  value: draft.respectSilent,
-                  onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
-                ),
-              ],
+            // رأس خيارات إضافية مخصص داخل البطاقة بحواف
+            // موحدة مع باقي الصفوف، لا ExpansionTile بحواف
+            // صفرية كان عنوانه طالعًا بره البطاقة (حكم هاتف
+            // أحمد 2027-01-01).
+            StatefulBuilder(
+              builder: (context, setAdvanced) {
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const Divider(height: 18),
+                    InkWell(
+                      key: const ValueKey('fajr_pre_advanced_options'),
+                      borderRadius: BorderRadius.circular(14),
+                      onTap: () {
+                        Haptics.selectionClick();
+                        setAdvanced(
+                          () => _fajrPreAdvancedOpen = !_fajrPreAdvancedOpen,
+                        );
+                      },
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 4),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 36,
+                                height: 36,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFF5B4A8A)
+                                      .withValues(alpha: 0.12),
+                                  shape: BoxShape.circle,
+                                ),
+                                child: const Icon(
+                                  Icons.tune_rounded,
+                                  size: 18,
+                                  color: Color(0xFF5B4A8A),
+                                ),
+                              ),
+                              const SizedBox(width: 10),
+                              Expanded(
+                                child: Text(
+                                  l10n.notifFajrPreAdvanced,
+                                  style: const TextStyle(
+                                    fontSize: 13.5,
+                                    height: 1.35,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                              ),
+                              AnimatedRotation(
+                                turns: _fajrPreAdvancedOpen ? 0.5 : 0,
+                                duration: const Duration(milliseconds: 220),
+                                child: Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 22,
+                                  color: thalabMuted(context),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                    AnimatedCrossFade(
+                      duration: const Duration(milliseconds: 240),
+                      crossFadeState: _fajrPreAdvancedOpen
+                          ? CrossFadeState.showSecond
+                          : CrossFadeState.showFirst,
+                      firstChild: const SizedBox(width: double.infinity),
+                      secondChild: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          label(l10n.notifFajrPreRepeat),
+                          chips<int>(
+                            options: const [1, 2, 3, 4, 5],
+                            selected: draft.repeatCount,
+                            label: (v) => '$v×',
+                            onPick: (v) =>
+                                apply(draft.copyWith(repeatCount: v)),
+                          ),
+                          label(
+                            '${l10n.notifFajrPreVolume} • ${draft.volumePct}%',
+                          ),
+                          Slider(
+                            value: draft.volumePct.toDouble(),
+                            min: 0,
+                            max: 100,
+                            divisions: 20,
+                            activeColor: const Color(0xFF5B4A8A),
+                            label: '${draft.volumePct}%',
+                            onChanged: (v) =>
+                                apply(draft.copyWith(volumePct: v.round())),
+                          ),
+                          _switchRow(
+                            icon: Icons.vibration_rounded,
+                            accentColor: const Color(0xFF5B4A8A),
+                            title: l10n.notifFajrPreVibrate,
+                            value: draft.vibrate,
+                            onChanged: (v) => apply(draft.copyWith(vibrate: v)),
+                          ),
+                          _switchRow(
+                            icon: Icons.volume_off_rounded,
+                            accentColor: const Color(0xFF5B4A8A),
+                            title: l10n.notifFajrPreRespectSilent,
+                            subtitle: l10n.notifFajrPreRespectSilentSub,
+                            value: draft.respectSilent,
+                            onChanged: (v) =>
+                                apply(draft.copyWith(respectSilent: v)),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
         ),

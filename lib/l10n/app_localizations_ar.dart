@@ -5367,6 +5367,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryViewerMuted => 'كتم';
 
   @override
+  String get galleryViewerResetZoom => 'إعادة الحجم الطبيعي';
+
+  @override
   String get musicRadioTitle => 'محطة مكتبتي';
 
   @override
@@ -8895,10 +8898,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get settingsTextSizeTitle => 'حجم الخط';
 
   @override
-  String get settingsTextSizeSub => 'أصغر أو أكبر فقط، ويتطبق فورًا';
+  String get settingsTextSizeSub => 'أصغر أو عادي أو أكبر، ويتطبق فورًا';
 
   @override
   String get settingsTextSizeSmall => 'أصغر';
+
+  @override
+  String get settingsTextSizeNormal => 'عادي';
 
   @override
   String get settingsTextSizeLarge => 'أكبر';

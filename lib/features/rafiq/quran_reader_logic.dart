@@ -147,39 +147,48 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
               ),
             ),
           ),
+          insetPadding: const EdgeInsets.symmetric(
+            horizontal: 20,
+            vertical: 24,
+          ),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(22, 24, 22, 18),
+            padding: const EdgeInsets.fromLTRB(22, 26, 22, 16),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Center(
                   child: Container(
-                    width: 64,
-                    height: 64,
+                    width: 72,
+                    height: 72,
                     decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: _accent.withValues(alpha: _isNight ? 0.22 : 0.12),
-                      border: Border.all(
-                        color: _accent.withValues(alpha: 0.35),
+                      borderRadius: BorderRadius.circular(24),
+                      gradient: LinearGradient(
+                        begin: Alignment.topRight,
+                        end: Alignment.bottomLeft,
+                        colors: [
+                          _accent.withValues(alpha: _isNight ? 0.34 : 0.2),
+                          _accent.withValues(alpha: _isNight ? 0.16 : 0.08),
+                        ],
                       ),
+                      border: Border.all(color: _accent.withValues(alpha: 0.4)),
                     ),
                     child: Icon(
                       Icons.download_for_offline_rounded,
-                      size: 32,
+                      size: 36,
                       color: _accent,
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
+                const SizedBox(height: 16),
                 Text(
                   l10n.mushafOfflineTitle,
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: _readerInk,
-                    fontSize: 18,
+                    fontSize: 19,
                     fontWeight: FontWeight.w900,
-                    height: 1.4,
+                    height: 1.45,
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -193,45 +202,98 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                     height: 1.7,
                   ),
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  key: const Key('mushaf_download_dialog_staged'),
-                  _uiDigits(
-                    context,
-                    l10n.mushafDownloadStagedHint(
-                      mushafFormatSize(
-                        l10n,
-                        mushafApproxDownloadBytes(juzMissing),
+                const SizedBox(height: 16),
+                // معلومتا الحجم الحقيقيتان في بطاقة هادئة
+                // واحدة: المسار المرحلي الأخف أولًا، ثم حجم
+                // الناقص كاملًا — نص محاذى لجهة البداية
+                // يلتفّ بلا كسر، والأحجام كما هي تمامًا.
+                Container(
+                  padding: const EdgeInsets.fromLTRB(14, 12, 14, 12),
+                  decoration: BoxDecoration(
+                    color: _isNight
+                        ? ThalabPalette.nightSoft
+                        : const Color(0xFFFFF8EC),
+                    borderRadius: BorderRadius.circular(18),
+                    border: Border.all(
+                      color: ThalabPalette.gold.withValues(
+                        alpha: _isNight ? 0.3 : 0.45,
                       ),
                     ),
                   ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _readerMuted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
-                    height: 1.6,
-                  ),
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  key: const Key('mushaf_download_dialog_size'),
-                  _uiDigits(
-                    context,
-                    l10n.mushafDownloadApproxSize(
-                      mushafFormatSize(
-                        l10n,
-                        mushafApproxDownloadBytes(
-                          604 - _localPages.length.clamp(0, 604),
-                        ),
+                  child: Column(
+                    children: [
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.layers_rounded,
+                              size: 17,
+                              color: _accent,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              key: const Key('mushaf_download_dialog_staged'),
+                              _uiDigits(
+                                context,
+                                l10n.mushafDownloadStagedHint(
+                                  mushafFormatSize(
+                                    l10n,
+                                    mushafApproxDownloadBytes(juzMissing),
+                                  ),
+                                ),
+                              ),
+                              style: TextStyle(
+                                color: _readerMuted,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                height: 1.6,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
-                    ),
-                  ),
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: _readerMuted,
-                    fontSize: 12.5,
-                    fontWeight: FontWeight.w800,
+                      const SizedBox(height: 9),
+                      Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 2),
+                            child: Icon(
+                              Icons.storage_rounded,
+                              size: 17,
+                              color: _accent,
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              key: const Key('mushaf_download_dialog_size'),
+                              _uiDigits(
+                                context,
+                                l10n.mushafDownloadApproxSize(
+                                  mushafFormatSize(
+                                    l10n,
+                                    mushafApproxDownloadBytes(
+                                      604 - _localPages.length.clamp(0, 604),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                              style: TextStyle(
+                                color: _readerMuted,
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w800,
+                                height: 1.6,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -239,7 +301,7 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                   style: FilledButton.styleFrom(
                     backgroundColor: _accent,
                     foregroundColor: ThalabTheme.onAccent,
-                    minimumSize: const Size.fromHeight(50),
+                    minimumSize: const Size.fromHeight(52),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                     ),
@@ -292,7 +354,7 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
                     key: const Key('mushaf_download_dialog_full'),
                     style: OutlinedButton.styleFrom(
                       foregroundColor: _readerInk,
-                      minimumSize: const Size.fromHeight(50),
+                      minimumSize: const Size.fromHeight(52),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
