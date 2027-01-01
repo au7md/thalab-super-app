@@ -88,10 +88,12 @@ void main() {
       'التقويم',
       'رمضان',
       'إذاعة القرآن الكريم',
-      'الإذاعة الدينية',
     ]) {
       expect(find.text(title), findsWidgets, reason: title);
     }
+    expect(find.byKey(const ValueKey('rafiq-quran-radio')), findsOneWidget);
+    expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
+    expect(find.text('الإذاعة الدينية'), findsNothing);
     expect(find.text('رفيقي'), findsNothing);
     // لا أبواب/بطاقات محذوفة على الرئيسية.
     for (final gone in [
@@ -190,7 +192,7 @@ void main() {
     await t.pump(const Duration(milliseconds: 600));
     expect(t.takeException(), isNull);
     expect(find.text('إذاعة القرآن الكريم'), findsOneWidget);
-    expect(find.text('الإذاعة الدينية'), findsOneWidget);
+    expect(find.text('الإذاعة الدينية'), findsNothing);
     expect(find.text('صدقة جارية'), findsOneWidget);
     expect(find.text('وردك اليوم'), findsNothing);
     // جنب بعض فعلًا: نفس الارتفاع تقريبًا.
@@ -211,18 +213,17 @@ void main() {
     await unmountScreen(t);
   });
 
-  testWidgets(
-    'بطاقة إذاعة القرآن تفتح شاشة الإذاعة الدينية الحالية',
-    (t) async {
-      await _pump(t);
-      final radio = find.text('إذاعة القرآن الكريم');
-      await t.ensureVisible(radio);
-      await t.tap(radio);
-      await t.pump(const Duration(milliseconds: 500));
+  testWidgets('بطاقة إذاعة القرآن تفتح شاشة الإذاعة الدينية الحالية', (
+    t,
+  ) async {
+    await _pump(t);
+    final radio = find.byKey(const ValueKey('rafiq-quran-radio'));
+    await t.ensureVisible(radio);
+    await t.tap(radio);
+    await t.pump(const Duration(milliseconds: 500));
 
-      expect(find.byType(ReligiousRadioScreen), findsOneWidget);
-      expect(t.takeException(), isNull);
-      await unmountScreen(t);
-    },
-  );
+    expect(find.byType(ReligiousRadioScreen), findsOneWidget);
+    expect(t.takeException(), isNull);
+    await unmountScreen(t);
+  });
 }

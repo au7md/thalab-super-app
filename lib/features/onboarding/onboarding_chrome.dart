@@ -162,9 +162,7 @@ extension _OnboardingChrome on _OnboardingScreenState {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Icon(
-                        dark
-                            ? Icons.wb_sunny_rounded
-                            : Icons.nightlight_round,
+                        dark ? Icons.wb_sunny_rounded : Icons.nightlight_round,
                         size: 16,
                         color: Color(0xFFC96F2E),
                       ),
