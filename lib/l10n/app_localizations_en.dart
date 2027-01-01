@@ -8929,8 +8929,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Share suitable seeds with someone who enjoys gardening';
 
   @override
-  String get moreSadaqahIdea59 =>
-      'Remove weeds without harming nearby plants';
+  String get moreSadaqahIdea59 => 'Remove weeds without harming nearby plants';
 
   @override
   String get moreSadaqahIdea60 => 'Care for a shared plant at your workplace';
@@ -8940,8 +8939,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Call a relative whose voice you have not heard in a while';
 
   @override
-  String get moreSadaqahIdea62 =>
-      'Share a happy memory with a family member';
+  String get moreSadaqahIdea62 => 'Share a happy memory with a family member';
 
   @override
   String get moreSadaqahIdea63 =>
@@ -8955,8 +8953,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Help a family member organize something they need';
 
   @override
-  String get moreSadaqahIdea66 =>
-      'Offer to carry something for a busy person';
+  String get moreSadaqahIdea66 => 'Offer to carry something for a busy person';
 
   @override
   String get moreSadaqahIdea67 =>
@@ -8966,16 +8963,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get moreSadaqahIdea68 => 'Return a shared chair to its proper place';
 
   @override
-  String get moreSadaqahIdea69 =>
-      'Report a water leak in a public facility';
+  String get moreSadaqahIdea69 => 'Report a water leak in a public facility';
 
   @override
-  String get moreSadaqahIdea70 =>
-      'Move a small obstacle off a safe walkway';
+  String get moreSadaqahIdea70 => 'Move a small obstacle off a safe walkway';
 
   @override
-  String get moreSadaqahIdea71 =>
-      'Leave a shared space clean after using it';
+  String get moreSadaqahIdea71 => 'Leave a shared space clean after using it';
 
   @override
   String get moreSadaqahIdea72 =>

@@ -24,13 +24,10 @@ void main() {
     expect(ar.toSet(), hasLength(sadaqahIdeaCount));
     expect(en.toSet(), hasLength(sadaqahIdeaCount));
     for (var kind = 0; kind < 7; kind++) {
-      expect(
-        [
-          for (var index = 0; index < sadaqahIdeaCount; index++)
-            if (sadaqahIdeaKind(index) == kind) index,
-        ],
-        hasLength(12),
-      );
+      expect([
+        for (var index = 0; index < sadaqahIdeaCount; index++)
+          if (sadaqahIdeaKind(index) == kind) index,
+      ], hasLength(12));
     }
     expect(sadaqahParseLog('{"2026-12-17":27}'), {'2026-12-17': 27});
     expect(sadaqahParseLog('{"2026-12-17":55}'), {'2026-12-17': 55});
