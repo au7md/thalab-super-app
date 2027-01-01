@@ -47,7 +47,6 @@ void main() {
         'music:prev',
         'music:ff',
         'music:rw',
-        'sadaqah',
         'rafiqi',
         'recitations',
         'alarm',
@@ -63,6 +62,8 @@ void main() {
       for (final payload in [
         'gallery:memories',
         // حمولات المحذوفات نهائيًا لا تعود وجهات ويدجت.
+        'sadaqah',
+        'radio_program:1',
         'pomodoro',
         'focus',
         'students',
@@ -143,13 +144,12 @@ void main() {
         'qibla',
         'calendar',
         'gallery',
-        'sadaqah',
         'alarm',
         'more',
         'music',
       ]);
       expect(WidgetCustomization.shortcutOptions, isNot(contains('tasbih')));
-      for (final gone in ['focus', 'students', 'qr', 'notes']) {
+      for (final gone in ['focus', 'students', 'qr', 'notes', 'sadaqah']) {
         expect(
           WidgetCustomization.shortcutOptions,
           isNot(contains(gone)),
@@ -326,7 +326,7 @@ void main() {
         expect(File('$res/xml/widget_music_info.xml').existsSync(), isFalse);
         expect(File('$res/layout/widget_music_wide.xml').existsSync(), isFalse);
         // اختصارات مفردة من أماكن كثيرة بالتطبيق، بلا
-        // رمضان/سبحة/تركيز/طلاب/QR/دفتر (محذوفة نهائيًا).
+        // رمضان/سبحة/تركيز/طلاب/QR/دفتر/صدقة (محذوفة نهائيًا).
         for (final key in [
           'quran',
           'adhkar',
@@ -334,7 +334,6 @@ void main() {
           'qibla',
           'calendar',
           'gallery',
-          'sadaqah',
           'alarm',
         ]) {
           final info = read('$res/xml/widget_single_${key}_info.xml');
@@ -366,10 +365,10 @@ void main() {
         final widgetsKt = read('$kt/ThalabWidgets.kt');
         expect(widgetsKt, isNot(contains('class ThalabRamadanWidgetReceiver')));
         expect(widgetsKt, isNot(contains('showRamadanDua')));
-        // بلاطات التركيز/الطلاب/QR المفردة محذوفة نهائيًا: لا
-        // معلومات مزوّد ولا معاينة ولا أيقونة، ونسخها الموضوعة
+        // بلاطات التركيز/الطلاب/QR/الصدقة المفردة محذوفة نهائيًا:
+        // لا معلومات مزوّد ولا معاينة ولا أيقونة، ونسخها الموضوعة
         // ترسم الاختصارات عبر tombstone بنفس أسماء الأصناف.
-        for (final key in ['focus', 'students', 'qr']) {
+        for (final key in ['focus', 'students', 'qr', 'sadaqah']) {
           expect(
             File('$res/xml/widget_single_${key}_info.xml').existsSync(),
             isFalse,
@@ -391,6 +390,9 @@ void main() {
           'ThalabFocusSingleWidgetReceiver',
           'ThalabStudentsSingleWidgetReceiver',
           'ThalabQrWidgetReceiver',
+          'ThalabSadaqahSingleWidgetReceiver',
+          // tombstone الصدقة القديم يبقى كما هو أيضًا.
+          'ThalabSadaqahWidgetReceiver',
         ]) {
           expect(tombstonesKt, contains('class $cls'), reason: cls);
         }
@@ -407,7 +409,7 @@ void main() {
         expect(manifest, isNot(contains('@xml/widget_music_info')));
         expect(manifest, contains('@xml/widget_single_quran_info'));
         expect(manifest, contains('@xml/widget_single_alarm_info'));
-        for (final key in ['focus', 'students', 'qr']) {
+        for (final key in ['focus', 'students', 'qr', 'sadaqah']) {
           expect(
             manifest,
             isNot(contains('@xml/widget_single_${key}_info')),
@@ -437,6 +439,11 @@ void main() {
         expect(tombstones, contains('class ThalabTasbihRingWidgetReceiver'));
         expect(tombstones, contains('class ThalabRafiqiWidgetReceiver'));
         final updater = read('$kt/ThalabWidgetUpdater.kt');
+        expect(
+          updater,
+          contains('ThalabSadaqahSingleWidgetReceiver::class.java'),
+        );
+        expect(updater, contains('ThalabSadaqahWidgetReceiver::class.java'));
         expect(updater, contains('ThalabTasbihRingWidgetReceiver::class.java'));
         expect(updater, contains('ThalabRafiqiWidgetReceiver::class.java'));
       },
@@ -599,6 +606,9 @@ void main() {
       expect(widgets, contains('class ThalabQuranWidgetReceiver'));
       expect(widgets, contains('class ThalabAlarmWidgetReceiver'));
       expect(widgets, contains('ThalabShortcutCatalog.of(context, key)'));
+      // الصدقة محذوفة من الكتالوج والبلاطة المفردة الحية معًا.
+      expect(widgets, isNot(contains('"sadaqah"')));
+      expect(widgets, isNot(contains('ThalabSadaqahSingleWidgetReceiver')));
       expect(widgets, contains('custom.accentColor'));
       expect(widgets, isNot(contains('tasbih_plus')));
 
@@ -802,6 +812,10 @@ void main() {
       expect(main, contains('music.previous(forceTrack: true)'));
 
       final activity = read('$kt/MainActivity.kt');
+      // حمولة الصدقة محذوفة من قائمة الفتح المغلقة، وخيارها من
+      // قاعدة تخصيص الاختصارات الأصلية.
+      expect(activity, isNot(contains('"sadaqah"')));
+      expect(read('$kt/ThalabWidgetTheme.kt'), isNot(contains('"sadaqah"')));
       expect(activity, contains('"more"'));
       expect(activity, contains('"notifications"'));
       expect(activity, contains('"music:next"'));

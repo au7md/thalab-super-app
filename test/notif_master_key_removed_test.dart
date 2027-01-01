@@ -47,7 +47,7 @@ void main() {
         'notif_master_enabled': false,
         'notif_daily_dhikr': false,
         'prayer_notif_fajr_adhan': true,
-        'more_sadaqah_reminder_enabled': true,
+        'notif_friday_kahf': true,
       }),
     );
     // الثلاثة الفردية تُستعاد، والعام القديم وحده يُسقَط.
@@ -55,6 +55,6 @@ void main() {
     expect(prefs.containsKey('notif_master_enabled'), isFalse);
     expect(prefs.getBool('notif_daily_dhikr'), isFalse);
     expect(prefs.getBool('prayer_notif_fajr_adhan'), isTrue);
-    expect(prefs.getBool('more_sadaqah_reminder_enabled'), isTrue);
+    expect(prefs.getBool('notif_friday_kahf'), isTrue);
   });
 }

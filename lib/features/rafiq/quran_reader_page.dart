@@ -6,8 +6,10 @@ part of 'quran_screen.dart';
 
 // صفحة المصحف المصوّرة العثمانية (مجمع الملك فهد) بكامل منطقة
 // القراءة، وتحديد الآية بمضلعات Quran.ws (CC BY 4.0) من CDN
-// الرسمي: ضغطة الآية تظلّلها في مكانها على الصورة ويظهر شريط
-// اختصار شفاف فوقها أو تحتها (مشاركة/نسخ/استماع/تفسير/علامة).
+// الرسمي: الضغط العادي للقراءة والتنقل بلا تظليل ولا شريط،
+// والضغط المطوّل على الآية ثانية كاملة يظلّلها في مكانها على
+// الصورة ويظهر شريط اختصار فوقها أو تحتها
+// (مشاركة/نسخ/استماع/تفسير/علامة).
 // المضلعات تُجلب مرة لكل صفحة وتُحفظ على الجهاز.
 
 extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
@@ -22,12 +24,12 @@ extension _QuranReaderScannedPage on _QuranPageReaderScreenState {
       selected: _selectedVerse == null
           ? null
           : (_selectedVerse!.$1, _selectedVerse!.$2),
-      onVerseTap: (surah, verse) {
+      onVerseLongPress: (surah, verse) {
         Haptics.selectionClick();
         // بلا setState على القارئ كله: الصفحة حدّثت تظليلها
-        // وشريطها محليًا لحظة اللمس، وهنا يُحفظ الاختيار فقط
-        // لباقي الأدوات. إعادة بناء PageView والصور مع كل
-        // ضغطة كانت تجعل الاستجابة ثقيلة ومتقطعة.
+        // وشريطها محليًا لحظة اكتمال الثانية، وهنا يُحفظ
+        // الاختيار فقط لباقي الأدوات. إعادة بناء PageView
+        // والصور مع كل اختيار كانت تجعل الاستجابة ثقيلة.
         _selectedVerse = (
           surah,
           verse,
@@ -173,7 +175,9 @@ class _ScannedMushafPage extends StatefulWidget {
   final bool isLocal;
   final int highlightColorIndex;
   final (int, int)? selected;
-  final void Function(int surah, int verse) onVerseTap;
+
+  /// اختيار آية بضغط مطوّل ثانية كاملة، لا بضغط عادي.
+  final void Function(int surah, int verse) onVerseLongPress;
   final VoidCallback onClearSelection;
   final Widget Function(int surah, int verse) toolbarBuilder;
 
@@ -185,7 +189,7 @@ class _ScannedMushafPage extends StatefulWidget {
     required this.isLocal,
     required this.highlightColorIndex,
     required this.selected,
-    required this.onVerseTap,
+    required this.onVerseLongPress,
     required this.onClearSelection,
     required this.toolbarBuilder,
   });
@@ -199,17 +203,31 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
   static final _cache = MushafPolygonCache();
   List<MushafVersePolygon> _polygons = const [];
 
-  /// اختيار هذه الصفحة محليًا: ضغطة الآية تحدّث التظليل
-  /// والشريط فورًا بلا إعادة بناء القارئ وPageView والصور.
+  /// اختيار هذه الصفحة محليًا: اكتمال ضغط مطوّل ثانية على
+  /// آية يحدّث التظليل والشريط بلا إعادة بناء القارئ
+  /// وPageView والصور. الضغط العادي لا يختار شيئًا.
   (int, int)? _selected;
 
   bool _hasRealPolygons = false;
   int _loadGeneration = 0;
   Offset? _downAt;
+
+  /// مؤقّت الثانية الكاملة للضغط المطوّل: يُلغى عند رفع
+  /// الإصبع قبلها أو تحريكه أو قلب الصفحة، فلا يظهر تظليل
+  /// ولا شريط إلا بثبات الإصبع على الآية ثانية كاملة.
+  Timer? _longPressTimer;
+
+  /// إصبع الضغطة الجارية وحده صاحب المؤقّت؛ إصبع ثانٍ
+  /// يلغي الضغط المطوّل ولا يرثه.
+  int? _activePointer;
+
+  /// الاختيار الظاهر جاء من هذه الضغطة المطوّلة نفسها،
+  /// فرفع الإصبع بعدها لا يصرفه كضغط عادي.
   bool _selectedOnDown = false;
 
-  /// ضغطة وصلت والمضلعات لم تصل بعد: تُحفظ وتُطبَّق لحظة
-  /// وصولها، لا تُبتلع صامتة فيظن المستخدم أن الضغط توقف.
+  /// ضغط مطوّل اكتمل والمضلعات الحقيقية لم تصل بعد: اختير
+  /// بالبديل المؤقت، ويُعاد تقييم نفس الموضع لحظة وصولها
+  /// حتى لا يثبت اختيار تقريبي خاطئ.
   (Offset, Size)? _pendingTap;
 
   @override
@@ -221,8 +239,8 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
     if (_hasRealPolygons) {
       _cache[widget.pageNum] = _polygons;
     } else {
-      // بديل فوري: ضغط الآية يعمل من أول لحظة، والمضلعات
-      // الحقيقية تستبدله عند وصولها.
+      // بديل فوري: الضغط المطوّل على الآية يعمل من أول
+      // لحظة، والمضلعات الحقيقية تستبدله عند وصولها.
       _polygons = mushafFallbackPolygons(widget.pageNum);
     }
     _loadPolygons();
@@ -235,6 +253,10 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
       _selected = widget.selected;
     }
     if (oldWidget.pageNum != widget.pageNum) {
+      _cancelLongPress();
+      _activePointer = null;
+      _downAt = null;
+      _selectedOnDown = false;
       _selected = widget.selected;
       _pendingTap = null;
       _polygons =
@@ -251,6 +273,17 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
             oldWidget.docsPathReady != widget.docsPathReady)) {
       _loadPolygons();
     }
+  }
+
+  @override
+  void dispose() {
+    _cancelLongPress();
+    super.dispose();
+  }
+
+  void _cancelLongPress() {
+    _longPressTimer?.cancel();
+    _longPressTimer = null;
   }
 
   /// هل هذا التحميل ما يزال تحميل الصفحة المعروضة الآن؟
@@ -345,7 +378,7 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
     _selectedOnDown = true;
     // التظليل والشريط أولًا في نفس الإطار، ثم إشعار القارئ.
     setState(() => _selected = (hit.surah, hit.verse));
-    widget.onVerseTap(hit.surah, hit.verse);
+    widget.onVerseLongPress(hit.surah, hit.verse);
   }
 
   Rect _displayBounds(MushafVersePolygon polygon, Size display) {
@@ -403,38 +436,92 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
               clipBehavior: Clip.none,
               children: [
                 Positioned.fill(
-                  // لمس فوري بلا انتظار حسم إيماءة PageView:
-                  // التظليل والشريط يظهران لحظة الضغط، وقلب
-                  // الصفحة الأفقي وحده يلغي الاختيار لا اهتزاز
-                  // الإصبع الرأسي الصغير أثناء الضغطة.
+                  // لمس خام بلا انتظار حسم إيماءة PageView، لكن
+                  // بلا اختيار عند النزول: الضغط العادي للقراءة
+                  // والتنقل لا يظلّل ولا يُظهر شريطًا، والتظليل
+                  // والشريط للضغط المطوّل ثانية كاملة وحده.
+                  // اهتزاز الإصبع الصغير لا يلغي الثانية،
+                  // وتحريكه أو قلب الصفحة يلغيها.
                   child: Listener(
                     behavior: HitTestBehavior.opaque,
                     onPointerDown: (event) {
+                      if (_activePointer != null) {
+                        // إصبع ثانٍ يلغي الضغط المطوّل، ورفع
+                        // الأول بعده لا يُحسب ضغطًا عاديًا يصرف
+                        // اختيارًا سابقًا.
+                        _cancelLongPress();
+                        _downAt = null;
+                        return;
+                      }
+                      _activePointer = event.pointer;
                       _downAt = event.localPosition;
                       _selectedOnDown = false;
-                      if (!_hasRealPolygons) {
-                        // اختيار فوري بالبديل، ثم إعادة تقييم نفس
-                        // الضغطة بالمضلعات الحقيقية لحظة وصولها
-                        // حتى لا يثبت اختيار تقريبي خاطئ.
-                        _pendingTap = (event.localPosition, display);
-                        _loadPolygons();
-                      }
-                      _selectAt(event.localPosition, display);
+                      final downAt = event.localPosition;
+                      final pointer = event.pointer;
+                      _longPressTimer = Timer(const Duration(seconds: 1), () {
+                        _longPressTimer = null;
+                        if (!mounted || _activePointer != pointer) {
+                          return;
+                        }
+                        if (!_hasRealPolygons) {
+                          // اختيار بالبديل المؤقت، ثم إعادة
+                          // تقييم نفس الموضع بالمضلعات
+                          // الحقيقية لحظة وصولها حتى لا يثبت
+                          // اختيار تقريبي خاطئ.
+                          _pendingTap = (downAt, display);
+                          _loadPolygons();
+                        }
+                        _selectAt(downAt, display);
+                      });
                     },
                     onPointerMove: (event) {
+                      if (event.pointer != _activePointer) return;
                       final down = _downAt;
-                      if (!_selectedOnDown || down == null) return;
+                      if (down == null) return;
                       final delta = event.localPosition - down;
+                      if (delta.distance > 24) _cancelLongPress();
                       if (delta.dx.abs() > 24 &&
                           delta.dx.abs() > delta.dy.abs() * 1.2) {
+                        // قلب صفحة: لا اختيار يركب الصفحة
+                        // التالية ولا شريط يزعج التنقل.
                         _selectedOnDown = false;
                         _pendingTap = null;
-                        setState(() => _selected = null);
+                        if (_selected != null) {
+                          setState(() => _selected = null);
+                        }
                         widget.onClearSelection();
                       }
                     },
-                    onPointerUp: (_) => _downAt = null,
-                    onPointerCancel: (_) => _downAt = null,
+                    onPointerUp: (event) {
+                      if (event.pointer != _activePointer) return;
+                      final down = _downAt;
+                      final wasLongPress = _selectedOnDown;
+                      _cancelLongPress();
+                      _activePointer = null;
+                      _downAt = null;
+                      _selectedOnDown = false;
+                      final isOrdinaryTap =
+                          !wasLongPress &&
+                          down != null &&
+                          (event.localPosition - down).distance <= 24;
+                      if (isOrdinaryTap) {
+                        // ضغط عادي: لا تظليل للآية المضغوطة
+                        // ولا شريط، ويصرف اختيارًا سابقًا
+                        // فتعود الصفحة للقراءة الصافية.
+                        _pendingTap = null;
+                        if (_selected != null) {
+                          setState(() => _selected = null);
+                        }
+                        widget.onClearSelection();
+                      }
+                    },
+                    onPointerCancel: (event) {
+                      if (event.pointer != _activePointer) return;
+                      _cancelLongPress();
+                      _activePointer = null;
+                      _downAt = null;
+                      _selectedOnDown = false;
+                    },
                     child: Stack(
                       fit: StackFit.expand,
                       children: [
@@ -485,24 +572,26 @@ class _ScannedMushafPageState extends State<_ScannedMushafPage> {
                   ),
                 ),
                 // إطارات أسماء السور المزخرفة داخل فجوة العنوان
-                // نفسها، بالمضلعات الحقيقية فقط حتى لا تركب
-                // فوق آية أو بسملة.
+                // نفسها بمواضع مضمّنة مقاسة، حتى لا تركب فوق
+                // آية أو بسملة.
                 // بلا شرط المضلعات المنزّلة: مواضع البدايات
-                // مضمّنة، فالزخرفة حاضرة من أول إطار.
-                if (widget.pageNum > 2)
-                  for (final banner in mushafSurahBannersForPage(
-                    widget.pageNum,
-                    mushafPageImageRect(display),
-                  ))
-                    Positioned.fromRect(
-                      rect: banner.$2,
-                      child: IgnorePointer(
-                        child: _SurahNameBanner(
-                          surah: banner.$1,
-                          isNight: widget.isNight,
-                        ),
+                // مضمّنة، فالزخرفة حاضرة من أول إطار. وبلا
+                // استثناء صفحتي الافتتاح: الفاتحة والبقرة
+                // لهما إطارهما المحسوب بقياس صورتيهما،
+                // فالبدايات الـ١١٤ كلها مزخرفة.
+                for (final banner in mushafSurahBannersForPage(
+                  widget.pageNum,
+                  mushafPageImageRect(display),
+                ))
+                  Positioned.fromRect(
+                    rect: banner.$2,
+                    child: IgnorePointer(
+                      child: _SurahNameBanner(
+                        surah: banner.$1,
+                        isNight: widget.isNight,
                       ),
                     ),
+                  ),
                 if (selected != null && selectedRect != null)
                   Positioned(
                     left: 10,

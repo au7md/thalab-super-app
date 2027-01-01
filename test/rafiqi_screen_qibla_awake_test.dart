@@ -55,12 +55,14 @@ void main() {
     expect(mainActivity, contains('clearFlags'));
   });
 
-  test('الرئيسية تستبدل بطاقة رفيقي ببطاقة إذاعة القرآن', () {
+  test('الرئيسية بلا بطاقتي رفيقي والإذاعة والصدقة المحذوفة', () {
     final home = File('lib/features/rafiq/rafiq_tab_doors.dart')
         .readAsStringSync();
     expect(home, isNot(contains('RafiqiScreen')));
-    expect(home, contains("ValueKey('rafiq-quran-radio')"));
-    expect(home, contains('_open(const ReligiousRadioScreen())'));
+    expect(home, isNot(contains('ReligiousRadioScreen')));
+    expect(home, isNot(contains('SadaqahScreen')));
+    expect(home, contains("ValueKey('rafiq-recitations-card')"));
+    expect(home, contains("ValueKey('rafiq-ramadan-card')"));
   });
 
   testWidgets('شاشة رفيقي تعرض رفيق اليوم ببيانات حقيقية محفوظة', (

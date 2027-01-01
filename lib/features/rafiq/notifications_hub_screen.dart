@@ -129,6 +129,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
 
   bool _hijriEvents = true;
 
+  /// تنبيه سورة الكهف الأسبوعي (الجمعة صباحًا) ووقته.
+  bool _fridayKahf = true;
+
+  int _kahfH = RafiqNotificationsService.fridayKahfDefaultHour;
+  int _kahfM = RafiqNotificationsService.fridayKahfDefaultMinute;
+
   int _wkH = 5,
       _wkM = 30,
       _mH = 6,
@@ -260,7 +266,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                         '${_timeLabel(l10n, nextTime.hour, nextTime.minute)}'}';
     return FadeSlideIn(
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.fromLTRB(14, 13, 14, 13),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             colors: [Color(0xFF131E3A), Color(0xFF3B2A6E)],
@@ -272,8 +278,8 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
         child: Row(
           children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 44,
+              height: 44,
               decoration: BoxDecoration(
                 color: Colors.white.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
@@ -298,22 +304,25 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                     ),
                   ),
                   const SizedBox(height: 2),
+                  // سطر واحد للصلاة ووقتها، وتحته العدّ التنازلي
+                  // وحده: كان سطر «الأذان الجاي» يكرر الاسم
+                  // والوقت نفسهما مقصوصًا تحت العنوان.
                   Text(
                     nextLabel,
                     style: const TextStyle(
                       color: Colors.white,
                       fontSize: 17,
+                      height: 1.35,
                       fontWeight: FontWeight.w900,
                     ),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    _nextAdhanLine(l10n),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+                    _nextAdhanRelative(l10n),
                     style: const TextStyle(
                       color: Colors.white70,
                       fontSize: 11.5,
+                      height: 1.45,
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -337,17 +346,15 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           color: const Color(0xFFF2C66D),
                         ),
                         const SizedBox(width: 5),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 190),
+                        Flexible(
                           child: Text(
                             permOk
                                 ? l10n.notifPermOkOffline
                                 : l10n.notifPermCheckOffline,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
                             style: const TextStyle(
                               color: Colors.white,
                               fontSize: 11,
+                              height: 1.4,
                               fontWeight: FontWeight.w800,
                             ),
                           ),
@@ -413,33 +420,44 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
                           : Colors.transparent,
                       borderRadius: BorderRadius.circular(18),
                     ),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(
-                          icons[i],
-                          size: 18,
-                          color: _tab == i
-                              ? ThalabPalette.onAccent(context)
-                              : thalabMuted(context),
-                        ),
-                        const SizedBox(width: 6),
-                        ConstrainedBox(
-                          constraints: const BoxConstraints(maxWidth: 74),
-                          child: Text(
-                            labels[i],
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: TextStyle(
-                              fontWeight: FontWeight.w900,
-                              fontSize: 13.5,
-                              color: _tab == i
-                                  ? ThalabPalette.onAccent(context)
-                                  : thalabMuted(context),
+                    // بلا حدّ عرض يقصّ التسمية: الأيقونة تختفي
+                    // عند الضيق/الخط الكبير وتبقى الكلمة كاملة.
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        final showIcon =
+                            constraints.maxWidth >= 104 &&
+                            MediaQuery.textScalerOf(context).scale(1) <= 1.15;
+                        return Row(
+                          mainAxisSize: MainAxisSize.min,
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            if (showIcon) ...[
+                              Icon(
+                                icons[i],
+                                size: 18,
+                                color: _tab == i
+                                    ? ThalabPalette.onAccent(context)
+                                    : thalabMuted(context),
+                              ),
+                              const SizedBox(width: 6),
+                            ],
+                            Flexible(
+                              child: Text(
+                                labels[i],
+                                textAlign: TextAlign.center,
+                                style: TextStyle(
+                                  fontWeight: FontWeight.w900,
+                                  fontSize: 13.5,
+                                  height: 1.3,
+                                  color: _tab == i
+                                      ? ThalabPalette.onAccent(context)
+                                      : thalabMuted(context),
+                                ),
+                              ),
                             ),
-                          ),
-                        ),
-                      ],
+                          ],
+                        );
+                      },
                     ),
                   ),
                 ),
@@ -464,7 +482,12 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
             ),
             Text(
               l10n.notifHubSubtitle,
-              style: TextStyle(fontSize: 11, color: thalabMuted(context)),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: 11,
+                height: 1.35,
+                color: thalabMuted(context),
+              ),
             ),
           ],
         ),
@@ -473,7 +496,7 @@ class _NotificationsHubScreenState extends State<NotificationsHubScreen>
       // تدرّج «سماوي» المعتمد خلف الشاشة من خلفية التطبيق
       // نفسها؛ لا حاوية شفافة زائدة هنا.
       body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
+        padding: const EdgeInsets.fromLTRB(16, 8, 16, 28),
         children: [
           _hero(l10n),
           const SizedBox(height: 14),

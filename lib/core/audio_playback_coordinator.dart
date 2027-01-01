@@ -3,8 +3,7 @@ import 'error_log.dart';
 /// AUD-07: منسق تشغيل واحد لكل مشغلات just_audio في التطبيق.
 ///
 /// الجرد الحي: الموسيقى (`MusicController`)، التلاوات
-/// (`RecitationsController`)، الإذاعة (`ReligiousRadioPlayer`)،
-/// قاصّ الصوت، معاينة المسجل،
+/// (`RecitationsController`)، قاصّ الصوت، معاينة المسجل،
 /// والآية الفورية في المصحف (`verse` — مقعدها محجوز هنا
 /// وتسجيلها في مسار سماع الآية نفسه، لا في هذه الوحدة).
 /// قبل المنسق كان التنسيق جزئيًا: التلاوة توقف الموسيقى
@@ -30,14 +29,7 @@ import 'error_log.dart';
 ///   بملكية `AudioChannelHub` لمشغلات الصوت المسجلة؛
 ///   المنسق يوقف الصوت ولا يمس الجلسة، واستئناف الأذان
 ///   يبقى بيد متحكم التلاوات وحده (AUD-12).
-enum AudioPlaybackOwner {
-  music,
-  recitations,
-  radio,
-  trimmer,
-  recorderPreview,
-  verse,
-}
+enum AudioPlaybackOwner { music, recitations, trimmer, recorderPreview, verse }
 
 /// موقف مالك عند إزاحته: إيقاف مؤقت وإلغاء المعلّق عنده.
 typedef AudioPlaybackPauser = Future<void> Function();

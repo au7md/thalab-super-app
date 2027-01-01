@@ -183,12 +183,15 @@ extension _CinematicVideoOptions on _CinematicVideoPageState {
         ),
       ),
     );
+    // إغلاق الورقة لا يستأنف ما أوقفته مغادرة التطبيق: البوابة
+    // تبقى مغلقة حتى ضغطة تشغيل صريحة.
     if (mounted &&
         wasPlaying &&
         !_userPaused &&
         !_completed &&
         widget.isActivePage &&
-        !widget.suspended) {
+        !widget.suspended &&
+        _lifecycleGate.allowsAutoPlay) {
       await _controller?.play();
     }
   }

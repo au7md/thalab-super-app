@@ -551,12 +551,6 @@ abstract class AppLocalizations {
   /// **'التلاوات'**
   String get widgetShortcutRecitations;
 
-  /// No description provided for @widgetShortcutSadaqah.
-  ///
-  /// In ar, this message translates to:
-  /// **'صدقة جارية'**
-  String get widgetShortcutSadaqah;
-
   /// No description provided for @widgetShortcutAlarm.
   ///
   /// In ar, this message translates to:
@@ -4983,12 +4977,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ركن جديد للتلاوات القرآنية.'**
   String get releaseNote2710Recitations;
-
-  /// No description provided for @releaseNote2710Radio.
-  ///
-  /// In ar, this message translates to:
-  /// **'إذاعة دينية للاستماع إلى المحتوى الصوتي.'**
-  String get releaseNote2710Radio;
 
   /// No description provided for @releaseNote2712Mushaf.
   ///
@@ -11681,12 +11669,6 @@ abstract class AppLocalizations {
   /// **'رفيقي'**
   String get rafiqHomeTileRafiqi;
 
-  /// No description provided for @rafiqHomeQuranRadioTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'إذاعة القرآن الكريم'**
-  String get rafiqHomeQuranRadioTitle;
-
   /// No description provided for @rafiqHomeUntilAdhan.
   ///
   /// In ar, this message translates to:
@@ -13997,6 +13979,30 @@ abstract class AppLocalizations {
   /// **'اضغط الوقت لتغييره'**
   String get notifTapTimeChange;
 
+  /// No description provided for @notifFridayKahfTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الكهف يوم الجمعة'**
+  String get notifFridayKahfTitle;
+
+  /// No description provided for @notifFridayKahfSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'تذكير أسبوعي صباح الجمعة • الضغط يفتح المصحف على الكهف'**
+  String get notifFridayKahfSub;
+
+  /// No description provided for @notifFridayKahfNotifTitle.
+  ///
+  /// In ar, this message translates to:
+  /// **'سورة الكهف{name}'**
+  String notifFridayKahfNotifTitle(String name);
+
+  /// No description provided for @notifFridayKahfNotifBody.
+  ///
+  /// In ar, this message translates to:
+  /// **'جمعة مباركة — اقرأ سورة الكهف من المصحف'**
+  String get notifFridayKahfNotifBody;
+
   /// No description provided for @ramadanGateTitle.
   ///
   /// In ar, this message translates to:
@@ -14951,660 +14957,6 @@ abstract class AppLocalizations {
   /// **'اختياري — أضفه لو حابب'**
   String get profileBirthdateOptionalHint;
 
-  /// No description provided for @moreSadaqahTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'صدقة جارية'**
-  String get moreSadaqahTitle;
-
-  /// No description provided for @moreSadaqahSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'عمل خير يستمر أثره'**
-  String get moreSadaqahSubtitle;
-
-  /// No description provided for @moreSadaqahIdea1.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابتسم في وجه من تقابله وسلّم عليه بحرارة'**
-  String get moreSadaqahIdea1;
-
-  /// No description provided for @moreSadaqahIdea2.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسقِ نبتة أو شجرة قريبة منك'**
-  String get moreSadaqahIdea2;
-
-  /// No description provided for @moreSadaqahIdea3.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتصل بقريب أو صديق لم تسأل عنه منذ زمن'**
-  String get moreSadaqahIdea3;
-
-  /// No description provided for @moreSadaqahIdea4.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد جارًا في حمل شيء ثقيل'**
-  String get moreSadaqahIdea4;
-
-  /// No description provided for @moreSadaqahIdea5.
-  ///
-  /// In ar, this message translates to:
-  /// **'أزل ما يؤذي المارة من الطريق'**
-  String get moreSadaqahIdea5;
-
-  /// No description provided for @moreSadaqahIdea6.
-  ///
-  /// In ar, this message translates to:
-  /// **'علّم شخصًا شيئًا تعرفه وينفعه'**
-  String get moreSadaqahIdea6;
-
-  /// No description provided for @moreSadaqahIdea7.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب كلمة طيبة لشخص يستحقها'**
-  String get moreSadaqahIdea7;
-
-  /// No description provided for @moreSadaqahIdea8.
-  ///
-  /// In ar, this message translates to:
-  /// **'تبرّع بملابس لا تحتاجها لمن يحتاجها'**
-  String get moreSadaqahIdea8;
-
-  /// No description provided for @moreSadaqahIdea9.
-  ///
-  /// In ar, this message translates to:
-  /// **'أطعم قطة أو طائرًا قريبًا منك'**
-  String get moreSadaqahIdea9;
-
-  /// No description provided for @moreSadaqahIdea10.
-  ///
-  /// In ar, this message translates to:
-  /// **'نظّف مكانًا مشتركًا يستخدمه الجميع'**
-  String get moreSadaqahIdea10;
-
-  /// No description provided for @moreSadaqahIdea11.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك معلومة نافعة مع من حولك'**
-  String get moreSadaqahIdea11;
-
-  /// No description provided for @moreSadaqahIdea12.
-  ///
-  /// In ar, this message translates to:
-  /// **'استمع لشخص يحتاج من يسمعه'**
-  String get moreSadaqahIdea12;
-
-  /// No description provided for @moreSadaqahIdea13.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتنِ بشتلة في حديقة أو مساحة مشتركة'**
-  String get moreSadaqahIdea13;
-
-  /// No description provided for @moreSadaqahIdea14.
-  ///
-  /// In ar, this message translates to:
-  /// **'سامح شخصًا أخطأ في حقك'**
-  String get moreSadaqahIdea14;
-
-  /// No description provided for @moreSadaqahIdea15.
-  ///
-  /// In ar, this message translates to:
-  /// **'اتصل بشخص يعيش وحده واطمئن عليه'**
-  String get moreSadaqahIdea15;
-
-  /// No description provided for @moreSadaqahIdea16.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك وجبة مع جار أو زميل'**
-  String get moreSadaqahIdea16;
-
-  /// No description provided for @moreSadaqahIdea17.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد طالبًا في فهم درس'**
-  String get moreSadaqahIdea17;
-
-  /// No description provided for @moreSadaqahIdea18.
-  ///
-  /// In ar, this message translates to:
-  /// **'أهدِ كتابًا نافعًا إلى مكتبة مجتمعية'**
-  String get moreSadaqahIdea18;
-
-  /// No description provided for @moreSadaqahIdea19.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعرض توصيل شخص لا يملك وسيلة مناسبة'**
-  String get moreSadaqahIdea19;
-
-  /// No description provided for @moreSadaqahIdea20.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعد غرضًا مفقودًا إلى صاحبه'**
-  String get moreSadaqahIdea20;
-
-  /// No description provided for @moreSadaqahIdea21.
-  ///
-  /// In ar, this message translates to:
-  /// **'اترك ماءً لمن يعمل في الخارج'**
-  String get moreSadaqahIdea21;
-
-  /// No description provided for @moreSadaqahIdea22.
-  ///
-  /// In ar, this message translates to:
-  /// **'رتّب مكانًا مشتركًا ليستفيد منه الجميع'**
-  String get moreSadaqahIdea22;
-
-  /// No description provided for @moreSadaqahIdea23.
-  ///
-  /// In ar, this message translates to:
-  /// **'شجّع شخصًا يمر بوقت صعب بكلمة صادقة'**
-  String get moreSadaqahIdea23;
-
-  /// No description provided for @moreSadaqahIdea24.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد كبير سن في إنجاز مشوار'**
-  String get moreSadaqahIdea24;
-
-  /// No description provided for @moreSadaqahIdea25.
-  ///
-  /// In ar, this message translates to:
-  /// **'خفف استهلاك الماء أثناء الاستخدام'**
-  String get moreSadaqahIdea25;
-
-  /// No description provided for @moreSadaqahIdea26.
-  ///
-  /// In ar, this message translates to:
-  /// **'صِل بين شخصين انقطعت بينهما المودة'**
-  String get moreSadaqahIdea26;
-
-  /// No description provided for @moreSadaqahIdea27.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك دليلًا عمليًا مفيدًا مع مجتمعك'**
-  String get moreSadaqahIdea27;
-
-  /// No description provided for @moreSadaqahIdea28.
-  ///
-  /// In ar, this message translates to:
-  /// **'قدّم مستلزمات مدرسية جيدة لمن يحتاجها'**
-  String get moreSadaqahIdea28;
-
-  /// No description provided for @moreSadaqahIdea29.
-  ///
-  /// In ar, this message translates to:
-  /// **'أصلح غرضًا مشتركًا ليستفيد منه الجميع'**
-  String get moreSadaqahIdea29;
-
-  /// No description provided for @moreSadaqahIdea30.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرسل رسالة إلى قريب لم تتواصل معه منذ مدة'**
-  String get moreSadaqahIdea30;
-
-  /// No description provided for @moreSadaqahIdea31.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد جارًا في حمل مشترياته'**
-  String get moreSadaqahIdea31;
-
-  /// No description provided for @moreSadaqahIdea32.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضع النفايات في مكانها المخصص'**
-  String get moreSadaqahIdea32;
-
-  /// No description provided for @moreSadaqahIdea33.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك دليلًا موثوقًا عن مهارة يحتاجها من حولك'**
-  String get moreSadaqahIdea33;
-
-  /// No description provided for @moreSadaqahIdea34.
-  ///
-  /// In ar, this message translates to:
-  /// **'جهّز وجبة إضافية وشاركها مع محتاج'**
-  String get moreSadaqahIdea34;
-
-  /// No description provided for @moreSadaqahIdea35.
-  ///
-  /// In ar, this message translates to:
-  /// **'اشكر عاملًا على جهده بكلمة طيبة'**
-  String get moreSadaqahIdea35;
-
-  /// No description provided for @moreSadaqahIdea36.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتنِ بشجرة في الحي أو اسقِها'**
-  String get moreSadaqahIdea36;
-
-  /// No description provided for @moreSadaqahIdea37.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسأل قريبًا كبيرًا في السن عن احتياجه'**
-  String get moreSadaqahIdea37;
-
-  /// No description provided for @moreSadaqahIdea38.
-  ///
-  /// In ar, this message translates to:
-  /// **'رافق جارًا إلى موعد إذا احتاج المساعدة'**
-  String get moreSadaqahIdea38;
-
-  /// No description provided for @moreSadaqahIdea39.
-  ///
-  /// In ar, this message translates to:
-  /// **'فرز المواد القابلة لإعادة التدوير'**
-  String get moreSadaqahIdea39;
-
-  /// No description provided for @moreSadaqahIdea40.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد شخصًا على تعلّم استخدام هاتفه'**
-  String get moreSadaqahIdea40;
-
-  /// No description provided for @moreSadaqahIdea41.
-  ///
-  /// In ar, this message translates to:
-  /// **'وفّر ماءً نظيفًا في مكان مشترك'**
-  String get moreSadaqahIdea41;
-
-  /// No description provided for @moreSadaqahIdea42.
-  ///
-  /// In ar, this message translates to:
-  /// **'رحّب بشخص جديد في محيطك'**
-  String get moreSadaqahIdea42;
-
-  /// No description provided for @moreSadaqahIdea43.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعد استخدام غرض صالح بدل التخلص منه'**
-  String get moreSadaqahIdea43;
-
-  /// No description provided for @moreSadaqahIdea44.
-  ///
-  /// In ar, this message translates to:
-  /// **'تواصل مع صديق قديم للاطمئنان عليه'**
-  String get moreSadaqahIdea44;
-
-  /// No description provided for @moreSadaqahIdea45.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد شخصًا في ترتيب موعد أو مشوار'**
-  String get moreSadaqahIdea45;
-
-  /// No description provided for @moreSadaqahIdea46.
-  ///
-  /// In ar, this message translates to:
-  /// **'أبلغ عن عائق في طريق يستخدمه المشاة'**
-  String get moreSadaqahIdea46;
-
-  /// No description provided for @moreSadaqahIdea47.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك موادًا تعليمية نافعة مع طالب'**
-  String get moreSadaqahIdea47;
-
-  /// No description provided for @moreSadaqahIdea48.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك فائض طعام جيد مع من حولك'**
-  String get moreSadaqahIdea48;
-
-  /// No description provided for @moreSadaqahIdea49.
-  ///
-  /// In ar, this message translates to:
-  /// **'أثنِ على جهد شخص بصدق'**
-  String get moreSadaqahIdea49;
-
-  /// No description provided for @moreSadaqahIdea50.
-  ///
-  /// In ar, this message translates to:
-  /// **'خفف استهلاك الكهرباء عند مغادرة المكان'**
-  String get moreSadaqahIdea50;
-
-  /// No description provided for @moreSadaqahIdea51.
-  ///
-  /// In ar, this message translates to:
-  /// **'زر قريبًا أو اتصل به لتقوية الصلة'**
-  String get moreSadaqahIdea51;
-
-  /// No description provided for @moreSadaqahIdea52.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعرض مساعدة عملية على جار جديد'**
-  String get moreSadaqahIdea52;
-
-  /// No description provided for @moreSadaqahIdea53.
-  ///
-  /// In ar, this message translates to:
-  /// **'أزل غرضًا مؤذيًا من ممر عام بأمان'**
-  String get moreSadaqahIdea53;
-
-  /// No description provided for @moreSadaqahIdea54.
-  ///
-  /// In ar, this message translates to:
-  /// **'علّم شخصًا مهارة بسيطة تتقنها'**
-  String get moreSadaqahIdea54;
-
-  /// No description provided for @moreSadaqahIdea55.
-  ///
-  /// In ar, this message translates to:
-  /// **'ضع ماءً للحيوانات في مكان آمن'**
-  String get moreSadaqahIdea55;
-
-  /// No description provided for @moreSadaqahIdea56.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرسل رسالة تشجيع لشخص يمر بوقت صعب'**
-  String get moreSadaqahIdea56;
-
-  /// No description provided for @moreSadaqahIdea57.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسقِ شجرة عامة في الحي عند الحاجة'**
-  String get moreSadaqahIdea57;
-
-  /// No description provided for @moreSadaqahIdea58.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك بذورًا مناسبة مع من يهتم بالحدائق'**
-  String get moreSadaqahIdea58;
-
-  /// No description provided for @moreSadaqahIdea59.
-  ///
-  /// In ar, this message translates to:
-  /// **'أزل الأعشاب الضارة دون إيذاء النباتات'**
-  String get moreSadaqahIdea59;
-
-  /// No description provided for @moreSadaqahIdea60.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعتنِ بنبتة مشتركة في مكان العمل'**
-  String get moreSadaqahIdea60;
-
-  /// No description provided for @moreSadaqahIdea61.
-  ///
-  /// In ar, this message translates to:
-  /// **'تواصل مع قريب لم تسمع صوته منذ فترة'**
-  String get moreSadaqahIdea61;
-
-  /// No description provided for @moreSadaqahIdea62.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك ذكرى طيبة مع أحد أفراد أسرتك'**
-  String get moreSadaqahIdea62;
-
-  /// No description provided for @moreSadaqahIdea63.
-  ///
-  /// In ar, this message translates to:
-  /// **'رتّب زيارة قصيرة لقريب يحتاج الصحبة'**
-  String get moreSadaqahIdea63;
-
-  /// No description provided for @moreSadaqahIdea64.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسأل قريبًا عمّا يفرحه أو يريحه'**
-  String get moreSadaqahIdea64;
-
-  /// No description provided for @moreSadaqahIdea65.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد فردًا من عائلتك في ترتيب أمر يحتاجه'**
-  String get moreSadaqahIdea65;
-
-  /// No description provided for @moreSadaqahIdea66.
-  ///
-  /// In ar, this message translates to:
-  /// **'اعرض حمل شيء عن شخص منشغل'**
-  String get moreSadaqahIdea66;
-
-  /// No description provided for @moreSadaqahIdea67.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد زميلًا على فهم إجراء أو نموذج'**
-  String get moreSadaqahIdea67;
-
-  /// No description provided for @moreSadaqahIdea68.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعد كرسيًا مشتركًا إلى مكانه'**
-  String get moreSadaqahIdea68;
-
-  /// No description provided for @moreSadaqahIdea69.
-  ///
-  /// In ar, this message translates to:
-  /// **'أبلغ عن تسرب ماء في مرفق عام'**
-  String get moreSadaqahIdea69;
-
-  /// No description provided for @moreSadaqahIdea70.
-  ///
-  /// In ar, this message translates to:
-  /// **'أزل عائقًا صغيرًا من ممر آمن'**
-  String get moreSadaqahIdea70;
-
-  /// No description provided for @moreSadaqahIdea71.
-  ///
-  /// In ar, this message translates to:
-  /// **'اترك المكان المشترك نظيفًا بعد استخدامه'**
-  String get moreSadaqahIdea71;
-
-  /// No description provided for @moreSadaqahIdea72.
-  ///
-  /// In ar, this message translates to:
-  /// **'أطفئ إنارة مكان فارغ إن كان ذلك آمنًا ومناسبًا'**
-  String get moreSadaqahIdea72;
-
-  /// No description provided for @moreSadaqahIdea73.
-  ///
-  /// In ar, this message translates to:
-  /// **'اشرح خطوة بسيطة لشخص يتعلم مهارة جديدة'**
-  String get moreSadaqahIdea73;
-
-  /// No description provided for @moreSadaqahIdea74.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك مرجعًا موثوقًا بدل معلومة غير متحققة'**
-  String get moreSadaqahIdea74;
-
-  /// No description provided for @moreSadaqahIdea75.
-  ///
-  /// In ar, this message translates to:
-  /// **'ساعد طالبًا في وضع خطة مذاكرة قصيرة'**
-  String get moreSadaqahIdea75;
-
-  /// No description provided for @moreSadaqahIdea76.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك فاكهة سليمة مع زميل'**
-  String get moreSadaqahIdea76;
-
-  /// No description provided for @moreSadaqahIdea77.
-  ///
-  /// In ar, this message translates to:
-  /// **'املأ وعاء ماء للحيوانات بمكان آمن ونظيف'**
-  String get moreSadaqahIdea77;
-
-  /// No description provided for @moreSadaqahIdea78.
-  ///
-  /// In ar, this message translates to:
-  /// **'احتفظ بطعام سليم فائضًا وشاركه'**
-  String get moreSadaqahIdea78;
-
-  /// No description provided for @moreSadaqahIdea79.
-  ///
-  /// In ar, this message translates to:
-  /// **'قدّم كوب ماء لضيف أو عامل'**
-  String get moreSadaqahIdea79;
-
-  /// No description provided for @moreSadaqahIdea80.
-  ///
-  /// In ar, this message translates to:
-  /// **'شارك مستلزمات غذائية أساسية مع جار يحتاجها'**
-  String get moreSadaqahIdea80;
-
-  /// No description provided for @moreSadaqahIdea81.
-  ///
-  /// In ar, this message translates to:
-  /// **'أرسل شكرًا محددًا لمن ساعدك'**
-  String get moreSadaqahIdea81;
-
-  /// No description provided for @moreSadaqahIdea82.
-  ///
-  /// In ar, this message translates to:
-  /// **'امدح جهد طفل أو طالب بصدق'**
-  String get moreSadaqahIdea82;
-
-  /// No description provided for @moreSadaqahIdea83.
-  ///
-  /// In ar, this message translates to:
-  /// **'طمئن شخصًا بكلمة رقيقة بعد يوم متعب'**
-  String get moreSadaqahIdea83;
-
-  /// No description provided for @moreSadaqahIdea84.
-  ///
-  /// In ar, this message translates to:
-  /// **'أخبر من يساند الآخرين أن جهده محل تقدير'**
-  String get moreSadaqahIdea84;
-
-  /// No description provided for @moreSadaqahDoneButton.
-  ///
-  /// In ar, this message translates to:
-  /// **'فعلت خيرًا اليوم'**
-  String get moreSadaqahDoneButton;
-
-  /// No description provided for @moreSadaqahReminderTime.
-  ///
-  /// In ar, this message translates to:
-  /// **'وقت التذكير'**
-  String get moreSadaqahReminderTime;
-
-  /// No description provided for @moreSadaqahNotifBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'فكرة خير صغيرة لليوم بانتظارك 🌿'**
-  String get moreSadaqahNotifBody;
-
-  /// No description provided for @moreSadaqahChannelName.
-  ///
-  /// In ar, this message translates to:
-  /// **'تذكير الصدقة الجارية'**
-  String get moreSadaqahChannelName;
-
-  /// No description provided for @moreSadaqahNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.'**
-  String get moreSadaqahNote;
-
-  /// No description provided for @moreSadaqahStreakDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} يوم متتالٍ'**
-  String moreSadaqahStreakDays(int count);
-
-  /// No description provided for @moreSadaqahTotalDays.
-  ///
-  /// In ar, this message translates to:
-  /// **'إجمالي أيام الإتمام: {count}'**
-  String moreSadaqahTotalDays(int count);
-
-  /// No description provided for @moreSadaqahDoneUndo.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت عمل اليوم ✓ — اضغط للتراجع'**
-  String get moreSadaqahDoneUndo;
-
-  /// No description provided for @moreSadaqahDoneSnack.
-  ///
-  /// In ar, this message translates to:
-  /// **'أتممت عمل اليوم — استمرارية {count} يوم'**
-  String moreSadaqahDoneSnack(int count);
-
-  /// No description provided for @moreSadaqahIntentionTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'نيّتك وعملك'**
-  String get moreSadaqahIntentionTitle;
-
-  /// No description provided for @moreSadaqahIntentionSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اكتب عمل الخير الذي تريد المداومة عليه'**
-  String get moreSadaqahIntentionSubtitle;
-
-  /// No description provided for @moreSadaqahSuggestionsTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اقتراحات لأعمال الخير'**
-  String get moreSadaqahSuggestionsTitle;
-
-  /// No description provided for @moreSadaqahIntentionHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'مثال: أتصدق بما أستطيع كل يوم'**
-  String get moreSadaqahIntentionHint;
-
-  /// No description provided for @moreSadaqahIntentionSaved.
-  ///
-  /// In ar, this message translates to:
-  /// **'حُفظت نيتك على جهازك ✓'**
-  String get moreSadaqahIntentionSaved;
-
-  /// No description provided for @moreSadaqahSuggestion1.
-  ///
-  /// In ar, this message translates to:
-  /// **'مساعدة شخص محتاج'**
-  String get moreSadaqahSuggestion1;
-
-  /// No description provided for @moreSadaqahSuggestion2.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمة طيبة لشخص'**
-  String get moreSadaqahSuggestion2;
-
-  /// No description provided for @moreSadaqahSuggestion3.
-  ///
-  /// In ar, this message translates to:
-  /// **'إزالة أذى عن الطريق'**
-  String get moreSadaqahSuggestion3;
-
-  /// No description provided for @moreSadaqahSuggestion4.
-  ///
-  /// In ar, this message translates to:
-  /// **'تعليم معلومة نافعة'**
-  String get moreSadaqahSuggestion4;
-
-  /// No description provided for @moreSadaqahSuggestion5.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطعام أو سقي'**
-  String get moreSadaqahSuggestion5;
-
-  /// No description provided for @moreSadaqahSuggestion6.
-  ///
-  /// In ar, this message translates to:
-  /// **'صلة رحم أو سؤال عن غائب'**
-  String get moreSadaqahSuggestion6;
-
-  /// No description provided for @moreSadaqahReminderDaily.
-  ///
-  /// In ar, this message translates to:
-  /// **'ذكّرني كل يوم'**
-  String get moreSadaqahReminderDaily;
-
-  /// No description provided for @moreSadaqahReminderOptional.
-  ///
-  /// In ar, this message translates to:
-  /// **'موقوف — فعّله ليصلك كل يوم'**
-  String get moreSadaqahReminderOptional;
-
-  /// No description provided for @moreSadaqahReminderNoPermission.
-  ///
-  /// In ar, this message translates to:
-  /// **'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح'**
-  String get moreSadaqahReminderNoPermission;
-
   /// No description provided for @developerAboutTitle.
   ///
   /// In ar, this message translates to:
@@ -15922,132 +15274,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'ستُعلَّم صفحات ورد اليوم ({start} – {end}) منجزة ويتقدم وردك لليوم التالي.'**
   String mushafKhatmaCompleteWardBody(int start, int end);
-
-  /// No description provided for @rafiqSearchKeywordsSadaqah.
-  ///
-  /// In ar, this message translates to:
-  /// **'sadaqah charity صدقة جارية خير بذرة'**
-  String get rafiqSearchKeywordsSadaqah;
-
-  /// No description provided for @sadaqahBrowseTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تصفح الصدقات'**
-  String get sadaqahBrowseTitle;
-
-  /// No description provided for @sadaqahBrowseSubtitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر ما يناسب يومك من كل الأفكار'**
-  String get sadaqahBrowseSubtitle;
-
-  /// No description provided for @sadaqahBrowseSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في الصدقات…'**
-  String get sadaqahBrowseSearchHint;
-
-  /// No description provided for @sadaqahBrowseAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get sadaqahBrowseAll;
-
-  /// No description provided for @sadaqahBrowseEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا نتائج مطابقة، جرّب كلمة أخرى.'**
-  String get sadaqahBrowseEmpty;
-
-  /// No description provided for @sadaqahBrowseChosen.
-  ///
-  /// In ar, this message translates to:
-  /// **'اخترتها لبذرة اليوم'**
-  String get sadaqahBrowseChosen;
-
-  /// No description provided for @sadaqahSeedTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'بذرة اليوم'**
-  String get sadaqahSeedTitle;
-
-  /// No description provided for @sadaqahWeekPath.
-  ///
-  /// In ar, this message translates to:
-  /// **'طريقك هذا الأسبوع'**
-  String get sadaqahWeekPath;
-
-  /// No description provided for @sadaqahKindKnowledge.
-  ///
-  /// In ar, this message translates to:
-  /// **'علم ينتفع به'**
-  String get sadaqahKindKnowledge;
-
-  /// No description provided for @sadaqahKindDua.
-  ///
-  /// In ar, this message translates to:
-  /// **'دعوة'**
-  String get sadaqahKindDua;
-
-  /// No description provided for @sadaqahKindHelp.
-  ///
-  /// In ar, this message translates to:
-  /// **'مساعدة'**
-  String get sadaqahKindHelp;
-
-  /// No description provided for @sadaqahKindHarm.
-  ///
-  /// In ar, this message translates to:
-  /// **'إزالة أذى'**
-  String get sadaqahKindHarm;
-
-  /// No description provided for @sadaqahKindFeed.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطعام وسقي'**
-  String get sadaqahKindFeed;
-
-  /// No description provided for @sadaqahKindKinship.
-  ///
-  /// In ar, this message translates to:
-  /// **'صلة رحم'**
-  String get sadaqahKindKinship;
-
-  /// No description provided for @sadaqahKindWord.
-  ///
-  /// In ar, this message translates to:
-  /// **'كلمة طيبة'**
-  String get sadaqahKindWord;
-
-  /// No description provided for @sadaqahKindPlant.
-  ///
-  /// In ar, this message translates to:
-  /// **'غرس'**
-  String get sadaqahKindPlant;
-
-  /// No description provided for @sadaqahLogTitle.
-  ///
-  /// In ar, this message translates to:
-  /// **'سجل أثرك'**
-  String get sadaqahLogTitle;
-
-  /// No description provided for @sadaqahLogEmpty.
-  ///
-  /// In ar, this message translates to:
-  /// **'لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.'**
-  String get sadaqahLogEmpty;
-
-  /// No description provided for @sadaqahKindsPlanted.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} أنواع خير زرعتها'**
-  String sadaqahKindsPlanted(int count);
-
-  /// No description provided for @sadaqahAdherence.
-  ///
-  /// In ar, this message translates to:
-  /// **'مداومتك آخر ٣٠ يوم: {percent}٪'**
-  String sadaqahAdherence(int percent);
 
   /// No description provided for @settingsResetDefaults.
   ///
@@ -17117,12 +16343,6 @@ abstract class AppLocalizations {
   /// **'تلاوات تلاوة قراء استماع recitations'**
   String get rafiqSearchKeywordsRecitations;
 
-  /// No description provided for @rafiqSearchKeywordsRadio.
-  ///
-  /// In ar, this message translates to:
-  /// **'إذاعة راديو بث مباشر محطات radio live'**
-  String get rafiqSearchKeywordsRadio;
-
   /// No description provided for @onboardingTourWelcomeTitle.
   ///
   /// In ar, this message translates to:
@@ -17201,23 +16421,11 @@ abstract class AppLocalizations {
   /// **'أهلًا بك يا {name}'**
   String onboardingNameGreeting(String name);
 
-  /// No description provided for @rafiqHomeRadioLive.
-  ///
-  /// In ar, this message translates to:
-  /// **'مباشر'**
-  String get rafiqHomeRadioLive;
-
   /// No description provided for @rafiqBannerNotifUpcoming.
   ///
   /// In ar, this message translates to:
   /// **'الإشعارات — صلاة قادمة قريبًا'**
   String get rafiqBannerNotifUpcoming;
-
-  /// No description provided for @rafiqHomeRamadanKhatmaProgress.
-  ///
-  /// In ar, this message translates to:
-  /// **'ختمة رمضان · {percent}٪'**
-  String rafiqHomeRamadanKhatmaProgress(int percent);
 
   /// No description provided for @onboardingFontAsil.
   ///
@@ -17698,12 +16906,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'قوائم التلاوات والصوتيات'**
   String get backupInsidePlaylists;
-
-  /// No description provided for @backupInsideSadaqah.
-  ///
-  /// In ar, this message translates to:
-  /// **'صدقة جارية'**
-  String get backupInsideSadaqah;
 
   /// No description provided for @backupOutsideTitle.
   ///

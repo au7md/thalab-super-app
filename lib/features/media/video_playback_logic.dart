@@ -1,7 +1,62 @@
 // منطق تشغيل فيديو نقي قابل للاختبار: تراكم ±10 وتنسيق الزمن
-// ومهلة التهيئة.
+// ومهلة التهيئة وبوابة إيقاف الخلفية.
 
 import 'dart:async';
+import 'dart:ui' show AppLifecycleState;
+
+/// بوابة إيقاف فيديو المعرض عند مغادرة التطبيق (طلب أحمد):
+/// أي انتقال لغير مرئي/موقوف (inactive/paused/hidden/detached)
+/// يوقف الفيديو فورًا، والعودة للمقدمة (resumed) لا تستأنفه
+/// أبدًا من تلقاء نفسها — الاستئناف بضغطة تشغيل صريحة فقط.
+///
+/// البوابة تسدّ كل مسارات التشغيل التلقائي لا مسار العودة وحده:
+/// اكتمال التهيئة أثناء الخلفية، وإعادة بناء الصفحة
+/// (didUpdateWidget)، وإغلاق ورقة الخيارات — كلها تسأل
+/// [allowsAutoPlay] قبل أي play تلقائي.
+class VideoBackgroundPauseGate {
+  bool _backgrounded = false;
+  bool _awaitingUserPlay = false;
+
+  /// التطبيق حاليًا في غير المقدمة المرئية.
+  bool get isBackgrounded => _backgrounded;
+
+  /// أُوقف الفيديو بسبب مغادرة التطبيق وينتظر ضغطة تشغيل.
+  bool get awaitingUserPlay => _awaitingUserPlay;
+
+  /// هل يجوز أي تشغيل تلقائي الآن؟ لا أثناء الخلفية، ولا بعد
+  /// العودة منها حتى يضغط المستخدم تشغيل بنفسه.
+  bool get allowsAutoPlay => !_backgrounded && !_awaitingUserPlay;
+
+  /// هل هذه الحالة مغادرة للمقدمة تستوجب إيقافًا فوريًا؟
+  static bool isBackgroundState(AppLifecycleState state) =>
+      state == AppLifecycleState.inactive ||
+      state == AppLifecycleState.paused ||
+      state == AppLifecycleState.hidden ||
+      state == AppLifecycleState.detached;
+
+  /// يسجّل انتقال دورة حياة ويعيد true إذا وجب على المستدعي
+  /// إيقاف المشغل الآن. resumed تعيد false دائمًا: لا تشغيل
+  /// تلقائي عند العودة، وانتظار ضغطة المستخدم يبقى قائمًا.
+  ///
+  /// الانتظار يُفرض حتى لو لم يكن الفيديو يعمل لحظة المغادرة
+  /// (تهيئة لم تكتمل بعد مثلًا) حتى لا يبدأ وحده عند العودة.
+  bool onLifecycle(AppLifecycleState state) {
+    if (isBackgroundState(state)) {
+      _backgrounded = true;
+      _awaitingUserPlay = true;
+      return true;
+    }
+    if (state == AppLifecycleState.resumed) {
+      _backgrounded = false;
+    }
+    return false;
+  }
+
+  /// ضغطة تشغيل/إعادة صريحة من المستخدم: وحدها تفتح البوابة.
+  void onExplicitUserPlay() {
+    _awaitingUserPlay = false;
+  }
+}
 
 /// مهلة تهيئة فيديو محلي: صيغة غير مدعومة قد لا ترمي خطأ أبدًا
 /// فيدور مؤشر التحميل للأبد (GAL-11)؛ ١٥ ثانية سخية لملف محلي.

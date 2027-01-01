@@ -9,8 +9,8 @@ part of 'notifications_hub_screen.dart';
 /// «المزيد» المجمّعة. المنطق والمفاتيح كما هي تمامًا.
 
 extension _NotificationsHubReminders on _NotificationsHubScreenState {
-  /// سطر تذكير هادئ: أيقونة، الاسم ووصفه، ثم حبة الوقت
-  /// بجوار المفتاح مباشرة — تغيير الوقت من مكانه بلا دخول
+  /// سطر تذكير هادئ: أيقونة، الاسم ووصفه بعرضهما الكامل،
+  /// وحبة الوقت تحتهما والمفتاح في الطرف — تغيير الوقت من مكانه بلا دخول
   /// لشاشة ثانية. [standalone] يجعله بطاقة مستقلة كاملة
   /// (أذكار اليوم، بنفس أسلوب بطاقات الصلوات)، وبدونه يبقى
   /// سطرًا داخل بطاقة مجموعة (أقسام تبويب «المزيد»). الوصف
@@ -39,64 +39,25 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
   }) {
     final accent = accentColor ?? ThalabPalette.accent(context);
     final readable = ThalabPalette.readable(context, accent);
-    final row = Row(
-      crossAxisAlignment: CrossAxisAlignment.center,
-      children: [
-        Opacity(
-          opacity: value ? 1 : 0.55,
-          child: Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: value ? 0.12 : 0.06),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(icon, color: readable, size: 19),
-          ),
-        ),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Opacity(
-            opacity: value ? 1 : 0.6,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(
-                  title,
-                  style: const TextStyle(
-                    fontWeight: FontWeight.w900,
-                    fontSize: 14,
-                    height: 1.35,
-                  ),
-                ),
-                if (subtitle.isNotEmpty) ...[
-                  const SizedBox(height: 2),
-                  Text(
-                    subtitle,
-                    style: TextStyle(
-                      fontSize: 11.5,
-                      height: 1.5,
-                      color: thalabMuted(context),
-                    ),
-                  ),
-                ],
-              ],
-            ),
-          ),
-        ),
-        const SizedBox(width: 6),
-        if (timeLabel != null)
-          Semantics(
+    // حبة الوقت تحت الوصف داخل عمود النص، لا مزاحمةً للعنوان
+    // والمفتاح في سطر واحد: كان العنوان والوصف ينضغطان في
+    // عمود ضيق بجانب الحبة والمفتاح فيُقصّان أو يطولان بلا
+    // نظام. الآن عمود نص كامل العرض المتاح، وحبة وقت هادئة
+    // تحته، والمفتاح وحده في الطرف.
+    final timePill = timeLabel == null
+        ? null
+        : Semantics(
             button: true,
             label: l10n.notifChangeTimeTooltip(title),
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: onTimeTap,
               child: Container(
-                constraints: const BoxConstraints(minHeight: 48),
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                alignment: Alignment.center,
+                constraints: const BoxConstraints(minHeight: 40),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 9,
+                ),
                 decoration: BoxDecoration(
                   color: accent.withValues(alpha: value ? 0.10 : 0.05),
                   borderRadius: BorderRadius.circular(999),
@@ -112,21 +73,83 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
                       size: 15,
                       color: value ? readable : thalabMuted(context),
                     ),
-                    const SizedBox(width: 4),
-                    Text(
-                      timeLabel,
-                      style: TextStyle(
-                        fontSize: 12,
-                        height: 1.35,
-                        fontWeight: FontWeight.w900,
-                        color: value ? readable : thalabMuted(context),
+                    const SizedBox(width: 5),
+                    Flexible(
+                      child: Text(
+                        timeLabel,
+                        style: TextStyle(
+                          fontSize: 12,
+                          height: 1.35,
+                          fontWeight: FontWeight.w900,
+                          color: value ? readable : thalabMuted(context),
+                        ),
                       ),
                     ),
                   ],
                 ),
               ),
             ),
+          );
+    final row = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Opacity(
+          opacity: value ? 1 : 0.55,
+          child: Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: accent.withValues(alpha: value ? 0.12 : 0.06),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(icon, color: readable, size: 19),
           ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Opacity(
+                opacity: value ? 1 : 0.6,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      title,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w900,
+                        fontSize: 14,
+                        height: 1.35,
+                      ),
+                    ),
+                    if (subtitle.isNotEmpty) ...[
+                      const SizedBox(height: 2),
+                      Text(
+                        subtitle,
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          height: 1.5,
+                          color: thalabMuted(context),
+                        ),
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+              if (timePill != null) ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: timePill,
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(width: 4),
         _labelledSwitch(
           label: reminderSemantics ? l10n.notifReminderSemantics(title) : title,
           value: value,

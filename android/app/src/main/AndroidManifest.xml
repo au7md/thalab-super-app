@@ -290,10 +290,6 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_gallery_info" />
         </receiver>
-        <receiver android:name="com.au7md.thalab_app.ThalabSadaqahSingleWidgetReceiver" android:exported="true" android:label="@string/widget_single_sadaqah_label">
-            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
-            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_sadaqah_info" />
-        </receiver>
         <receiver android:name="com.au7md.thalab_app.ThalabAlarmWidgetReceiver" android:exported="true" android:label="@string/widget_single_alarm_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_single_alarm_info" />
@@ -305,6 +301,11 @@
         </receiver>
         <!-- بلاطة دفتر الملاحظات مفردة محذوفة: tombstone يرسم الاختصارات ولا يظهر في المنتقي -->
         <receiver android:name="com.au7md.thalab_app.ThalabNotesWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
+        </receiver>
+        <!-- بلاطة صدقة مفردة محذوفة: tombstone يرسم الاختصارات ولا يظهر في المنتقي -->
+        <receiver android:name="com.au7md.thalab_app.ThalabSadaqahSingleWidgetReceiver" android:exported="true" android:label="@string/widget_shortcuts_label">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_legacy_shortcuts_info" />
         </receiver>

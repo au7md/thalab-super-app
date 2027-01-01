@@ -84,7 +84,6 @@
   "widgetShortcutCalendar": "التقويم",
   "widgetShortcutMusic": "الصوتيات",
   "widgetShortcutRecitations": "التلاوات",
-  "widgetShortcutSadaqah": "صدقة جارية",
   "widgetShortcutAlarm": "المنبّه",
   "widgetPreviewNext": "الفجر خلال",
   "widgetPreviewLocation": "القاهرة، مصر",
@@ -1742,7 +1741,6 @@
     }
   },
   "releaseNote2710Recitations": "ركن جديد للتلاوات القرآنية.",
-  "releaseNote2710Radio": "إذاعة دينية للاستماع إلى المحتوى الصوتي.",
   "releaseNote2712Mushaf": "قراءة المصحف والختمة اتحسّنت لتجربة أهدى وأوضح في مسار القراءة.",
   "releaseNote2712Defaults": "افتراضيات جديدة للأذان والتنبيهات، وإذن الميكروفون عند التسجيل فقط.",
   "releaseNote2712KhatmaFont": "إصلاح خط آيات الختمة حتى تظهر الحروف والتشكيل بشكل سليم.",
@@ -4390,7 +4388,6 @@
   "rafiqHomeNowTime": "الآن وقتها",
   "rafiqHomeQuickTasbih": "سبحة سريعة",
   "rafiqHomeTileRafiqi": "رفيقي",
-  "rafiqHomeQuranRadioTitle": "إذاعة القرآن الكريم",
   "rafiqHomeUntilAdhan": "حتى أذان {name} • {time}",
   "@rafiqHomeUntilAdhan": {
     "placeholders": {
@@ -5244,6 +5241,17 @@
   "notifAfterPrayerMinsTitle": "وقت أذكار بعد الصلاة",
   "notifSummaryMuezzinBeforeAfter": "المؤذن • قبل • بعد",
   "notifTapTimeChange": "اضغط الوقت لتغييره",
+  "notifFridayKahfTitle": "سورة الكهف يوم الجمعة",
+  "notifFridayKahfSub": "تذكير أسبوعي صباح الجمعة • الضغط يفتح المصحف على الكهف",
+  "notifFridayKahfNotifTitle": "سورة الكهف{name}",
+  "@notifFridayKahfNotifTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "notifFridayKahfNotifBody": "جمعة مباركة — اقرأ سورة الكهف من المصحف",
   "ramadanGateTitle": "رمضان",
   "ramadanWelcome": "أهلًا بالشهر الكريم",
   "ramadanWaitingTitle": "باقي على رمضان",
@@ -5640,136 +5648,6 @@
   "profileStepPhotoTitle": "صورتك أو ثعلبك",
   "profileYourPhoto": "صورتك",
   "profileBirthdateOptionalHint": "اختياري — أضفه لو حابب",
-  "moreSadaqahTitle": "صدقة جارية",
-  "moreSadaqahSubtitle": "عمل خير يستمر أثره",
-  "moreSadaqahIdea1": "ابتسم في وجه من تقابله وسلّم عليه بحرارة",
-  "moreSadaqahIdea2": "اسقِ نبتة أو شجرة قريبة منك",
-  "moreSadaqahIdea3": "اتصل بقريب أو صديق لم تسأل عنه منذ زمن",
-  "moreSadaqahIdea4": "ساعد جارًا في حمل شيء ثقيل",
-  "moreSadaqahIdea5": "أزل ما يؤذي المارة من الطريق",
-  "moreSadaqahIdea6": "علّم شخصًا شيئًا تعرفه وينفعه",
-  "moreSadaqahIdea7": "اكتب كلمة طيبة لشخص يستحقها",
-  "moreSadaqahIdea8": "تبرّع بملابس لا تحتاجها لمن يحتاجها",
-  "moreSadaqahIdea9": "أطعم قطة أو طائرًا قريبًا منك",
-  "moreSadaqahIdea10": "نظّف مكانًا مشتركًا يستخدمه الجميع",
-  "moreSadaqahIdea11": "شارك معلومة نافعة مع من حولك",
-  "moreSadaqahIdea12": "استمع لشخص يحتاج من يسمعه",
-  "moreSadaqahIdea13": "اعتنِ بشتلة في حديقة أو مساحة مشتركة",
-  "moreSadaqahIdea14": "سامح شخصًا أخطأ في حقك",
-  "moreSadaqahIdea15": "اتصل بشخص يعيش وحده واطمئن عليه",
-  "moreSadaqahIdea16": "شارك وجبة مع جار أو زميل",
-  "moreSadaqahIdea17": "ساعد طالبًا في فهم درس",
-  "moreSadaqahIdea18": "أهدِ كتابًا نافعًا إلى مكتبة مجتمعية",
-  "moreSadaqahIdea19": "اعرض توصيل شخص لا يملك وسيلة مناسبة",
-  "moreSadaqahIdea20": "أعد غرضًا مفقودًا إلى صاحبه",
-  "moreSadaqahIdea21": "اترك ماءً لمن يعمل في الخارج",
-  "moreSadaqahIdea22": "رتّب مكانًا مشتركًا ليستفيد منه الجميع",
-  "moreSadaqahIdea23": "شجّع شخصًا يمر بوقت صعب بكلمة صادقة",
-  "moreSadaqahIdea24": "ساعد كبير سن في إنجاز مشوار",
-  "moreSadaqahIdea25": "خفف استهلاك الماء أثناء الاستخدام",
-  "moreSadaqahIdea26": "صِل بين شخصين انقطعت بينهما المودة",
-  "moreSadaqahIdea27": "شارك دليلًا عمليًا مفيدًا مع مجتمعك",
-  "moreSadaqahIdea28": "قدّم مستلزمات مدرسية جيدة لمن يحتاجها",
-  "moreSadaqahIdea29": "أصلح غرضًا مشتركًا ليستفيد منه الجميع",
-  "moreSadaqahIdea30": "أرسل رسالة إلى قريب لم تتواصل معه منذ مدة",
-  "moreSadaqahIdea31": "ساعد جارًا في حمل مشترياته",
-  "moreSadaqahIdea32": "ضع النفايات في مكانها المخصص",
-  "moreSadaqahIdea33": "شارك دليلًا موثوقًا عن مهارة يحتاجها من حولك",
-  "moreSadaqahIdea34": "جهّز وجبة إضافية وشاركها مع محتاج",
-  "moreSadaqahIdea35": "اشكر عاملًا على جهده بكلمة طيبة",
-  "moreSadaqahIdea36": "اعتنِ بشجرة في الحي أو اسقِها",
-  "moreSadaqahIdea37": "اسأل قريبًا كبيرًا في السن عن احتياجه",
-  "moreSadaqahIdea38": "رافق جارًا إلى موعد إذا احتاج المساعدة",
-  "moreSadaqahIdea39": "فرز المواد القابلة لإعادة التدوير",
-  "moreSadaqahIdea40": "ساعد شخصًا على تعلّم استخدام هاتفه",
-  "moreSadaqahIdea41": "وفّر ماءً نظيفًا في مكان مشترك",
-  "moreSadaqahIdea42": "رحّب بشخص جديد في محيطك",
-  "moreSadaqahIdea43": "أعد استخدام غرض صالح بدل التخلص منه",
-  "moreSadaqahIdea44": "تواصل مع صديق قديم للاطمئنان عليه",
-  "moreSadaqahIdea45": "ساعد شخصًا في ترتيب موعد أو مشوار",
-  "moreSadaqahIdea46": "أبلغ عن عائق في طريق يستخدمه المشاة",
-  "moreSadaqahIdea47": "شارك موادًا تعليمية نافعة مع طالب",
-  "moreSadaqahIdea48": "شارك فائض طعام جيد مع من حولك",
-  "moreSadaqahIdea49": "أثنِ على جهد شخص بصدق",
-  "moreSadaqahIdea50": "خفف استهلاك الكهرباء عند مغادرة المكان",
-  "moreSadaqahIdea51": "زر قريبًا أو اتصل به لتقوية الصلة",
-  "moreSadaqahIdea52": "اعرض مساعدة عملية على جار جديد",
-  "moreSadaqahIdea53": "أزل غرضًا مؤذيًا من ممر عام بأمان",
-  "moreSadaqahIdea54": "علّم شخصًا مهارة بسيطة تتقنها",
-  "moreSadaqahIdea55": "ضع ماءً للحيوانات في مكان آمن",
-  "moreSadaqahIdea56": "أرسل رسالة تشجيع لشخص يمر بوقت صعب",
-  "moreSadaqahIdea57": "اسقِ شجرة عامة في الحي عند الحاجة",
-  "moreSadaqahIdea58": "شارك بذورًا مناسبة مع من يهتم بالحدائق",
-  "moreSadaqahIdea59": "أزل الأعشاب الضارة دون إيذاء النباتات",
-  "moreSadaqahIdea60": "اعتنِ بنبتة مشتركة في مكان العمل",
-  "moreSadaqahIdea61": "تواصل مع قريب لم تسمع صوته منذ فترة",
-  "moreSadaqahIdea62": "شارك ذكرى طيبة مع أحد أفراد أسرتك",
-  "moreSadaqahIdea63": "رتّب زيارة قصيرة لقريب يحتاج الصحبة",
-  "moreSadaqahIdea64": "اسأل قريبًا عمّا يفرحه أو يريحه",
-  "moreSadaqahIdea65": "ساعد فردًا من عائلتك في ترتيب أمر يحتاجه",
-  "moreSadaqahIdea66": "اعرض حمل شيء عن شخص منشغل",
-  "moreSadaqahIdea67": "ساعد زميلًا على فهم إجراء أو نموذج",
-  "moreSadaqahIdea68": "أعد كرسيًا مشتركًا إلى مكانه",
-  "moreSadaqahIdea69": "أبلغ عن تسرب ماء في مرفق عام",
-  "moreSadaqahIdea70": "أزل عائقًا صغيرًا من ممر آمن",
-  "moreSadaqahIdea71": "اترك المكان المشترك نظيفًا بعد استخدامه",
-  "moreSadaqahIdea72": "أطفئ إنارة مكان فارغ إن كان ذلك آمنًا ومناسبًا",
-  "moreSadaqahIdea73": "اشرح خطوة بسيطة لشخص يتعلم مهارة جديدة",
-  "moreSadaqahIdea74": "شارك مرجعًا موثوقًا بدل معلومة غير متحققة",
-  "moreSadaqahIdea75": "ساعد طالبًا في وضع خطة مذاكرة قصيرة",
-  "moreSadaqahIdea76": "شارك فاكهة سليمة مع زميل",
-  "moreSadaqahIdea77": "املأ وعاء ماء للحيوانات بمكان آمن ونظيف",
-  "moreSadaqahIdea78": "احتفظ بطعام سليم فائضًا وشاركه",
-  "moreSadaqahIdea79": "قدّم كوب ماء لضيف أو عامل",
-  "moreSadaqahIdea80": "شارك مستلزمات غذائية أساسية مع جار يحتاجها",
-  "moreSadaqahIdea81": "أرسل شكرًا محددًا لمن ساعدك",
-  "moreSadaqahIdea82": "امدح جهد طفل أو طالب بصدق",
-  "moreSadaqahIdea83": "طمئن شخصًا بكلمة رقيقة بعد يوم متعب",
-  "moreSadaqahIdea84": "أخبر من يساند الآخرين أن جهده محل تقدير",
-  "moreSadaqahDoneButton": "فعلت خيرًا اليوم",
-  "moreSadaqahReminderTime": "وقت التذكير",
-  "moreSadaqahNotifBody": "فكرة خير صغيرة لليوم بانتظارك 🌿",
-  "moreSadaqahChannelName": "تذكير الصدقة الجارية",
-  "moreSadaqahNote": "لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.",
-  "moreSadaqahStreakDays": "{count} يوم متتالٍ",
-  "@moreSadaqahStreakDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreSadaqahTotalDays": "إجمالي أيام الإتمام: {count}",
-  "@moreSadaqahTotalDays": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreSadaqahDoneUndo": "أتممت عمل اليوم ✓ — اضغط للتراجع",
-  "moreSadaqahDoneSnack": "أتممت عمل اليوم — استمرارية {count} يوم",
-  "@moreSadaqahDoneSnack": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "moreSadaqahIntentionTitle": "نيّتك وعملك",
-  "moreSadaqahIntentionSubtitle": "اكتب عمل الخير الذي تريد المداومة عليه",
-  "moreSadaqahSuggestionsTitle": "اقتراحات لأعمال الخير",
-  "moreSadaqahIntentionHint": "مثال: أتصدق بما أستطيع كل يوم",
-  "moreSadaqahIntentionSaved": "حُفظت نيتك على جهازك ✓",
-  "moreSadaqahSuggestion1": "مساعدة شخص محتاج",
-  "moreSadaqahSuggestion2": "كلمة طيبة لشخص",
-  "moreSadaqahSuggestion3": "إزالة أذى عن الطريق",
-  "moreSadaqahSuggestion4": "تعليم معلومة نافعة",
-  "moreSadaqahSuggestion5": "إطعام أو سقي",
-  "moreSadaqahSuggestion6": "صلة رحم أو سؤال عن غائب",
-  "moreSadaqahReminderDaily": "ذكّرني كل يوم",
-  "moreSadaqahReminderOptional": "موقوف — فعّله ليصلك كل يوم",
-  "moreSadaqahReminderNoPermission": "لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح",
   "developerAboutTitle": "صانع «الثعلب» 🌿",
   "developerAboutBody": "أحمد محمد أحمد، مطوّر تطبيق «الثعلب»: بيت واحد بالعربية والإنجليزية يجمع رفيقك اليومي — مصحف وأذكار ومواقيت — ومعرضك وصوتياتك وأدواتك اليومية. بلا حساب وبلا إعلانات، وبياناتك تبقى على جهازك.",
   "developerSectionsTitle": "أقسام الثعلب الأربعة",
@@ -5891,41 +5769,6 @@
         "type": "int"
       },
       "end": {
-        "type": "int"
-      }
-    }
-  },
-  "rafiqSearchKeywordsSadaqah": "sadaqah charity صدقة جارية خير بذرة",
-  "sadaqahBrowseTitle": "تصفح الصدقات",
-  "sadaqahBrowseSubtitle": "اختر ما يناسب يومك من كل الأفكار",
-  "sadaqahBrowseSearchHint": "ابحث في الصدقات…",
-  "sadaqahBrowseAll": "الكل",
-  "sadaqahBrowseEmpty": "لا نتائج مطابقة، جرّب كلمة أخرى.",
-  "sadaqahBrowseChosen": "اخترتها لبذرة اليوم",
-  "sadaqahSeedTitle": "بذرة اليوم",
-  "sadaqahWeekPath": "طريقك هذا الأسبوع",
-  "sadaqahKindKnowledge": "علم ينتفع به",
-  "sadaqahKindDua": "دعوة",
-  "sadaqahKindHelp": "مساعدة",
-  "sadaqahKindHarm": "إزالة أذى",
-  "sadaqahKindFeed": "إطعام وسقي",
-  "sadaqahKindKinship": "صلة رحم",
-  "sadaqahKindWord": "كلمة طيبة",
-  "sadaqahKindPlant": "غرس",
-  "sadaqahLogTitle": "سجل أثرك",
-  "sadaqahLogEmpty": "لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.",
-  "sadaqahKindsPlanted": "{count} أنواع خير زرعتها",
-  "@sadaqahKindsPlanted": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      }
-    }
-  },
-  "sadaqahAdherence": "مداومتك آخر ٣٠ يوم: {percent}٪",
-  "@sadaqahAdherence": {
-    "placeholders": {
-      "percent": {
         "type": "int"
       }
     }
@@ -6218,7 +6061,6 @@
   "recitationsFilterAll": "الكل",
   "recitationsAdhanNote": "عند الأذان تقف التلاوة مؤقتًا ثم تستكمل من موضعها",
   "rafiqSearchKeywordsRecitations": "تلاوات تلاوة قراء استماع recitations",
-  "rafiqSearchKeywordsRadio": "إذاعة راديو بث مباشر محطات radio live",
   "onboardingTourWelcomeTitle": "أهلاً بيك في الثعلب",
   "onboardingTourWelcomeSub": "أنا الثعلب، هوريك التطبيق في أربع خطوات صغيرة، وبعدها كل حاجة جاهزة على ذوقك.",
   "onboardingTourStart": "يلا نبدأ",
@@ -6239,16 +6081,7 @@
       }
     }
   },
-  "rafiqHomeRadioLive": "مباشر",
   "rafiqBannerNotifUpcoming": "الإشعارات — صلاة قادمة قريبًا",
-  "rafiqHomeRamadanKhatmaProgress": "ختمة رمضان · {percent}٪",
-  "@rafiqHomeRamadanKhatmaProgress": {
-    "placeholders": {
-      "percent": {
-        "type": "int"
-      }
-    }
-  },
   "onboardingFontAsil": "خط الأصيل",
   "onboardingFontWaraqa": "خط الورقة",
   "onboardingTourPermsBubble": "آخر خطوة قبل الدخول! دوس التالي وأنا أفتحهم معاك واحد واحد",
@@ -6343,7 +6176,6 @@
   "backupInsideKhatma": "الختمة وعلامات الآيات",
   "backupInsideAppearance": "المظهر والخط",
   "backupInsidePlaylists": "قوائم التلاوات والصوتيات",
-  "backupInsideSadaqah": "صدقة جارية",
   "backupOutsideTitle": "برّه النسخة",
   "backupOutsideVault": "خزنة الثعلب السرية",
   "backupOutsideMedia": "صور وملفات الجهاز",

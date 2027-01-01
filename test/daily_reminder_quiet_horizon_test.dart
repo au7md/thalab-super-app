@@ -92,7 +92,7 @@ void main() {
       'adhkar:masaa',
       'adhkar:nawm',
       'khatma',
-      'rafiqi',
+      'notifications',
     ];
     expect(
       payloads,
@@ -119,9 +119,13 @@ void main() {
     expect(sync, isNot(contains('dailyQuiet')));
     expect(sync, isNot(contains('notifRafiqiTitle')));
     expect(sync, contains("prefs.remove('notif_rafiqi_daily')"));
-    // التكرار الوحيد الباقي في extras هو تذكير الصدقة، وهو
-    // مستثنى من الهدوء صراحة بوقت اختاره المستخدم.
-    expect('DateTimeComponents.time'.allMatches(extras), hasLength(1));
-    expect(extras, contains('syncSadaqahReminder'));
+    // التكرار الوحيد الباقي في extras هو تنبيه الكهف
+    // الأسبوعي، بوقت اختاره المستخدم صراحة.
+    expect(
+      'DateTimeComponents.dayOfWeekAndTime'.allMatches(extras),
+      hasLength(1),
+    );
+    expect(extras, contains('_scheduleFridayKahfReminder'));
+    expect(extras, isNot(contains('syncSadaqahReminder')));
   });
 }

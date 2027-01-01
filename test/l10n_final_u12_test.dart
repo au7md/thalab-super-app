@@ -20,14 +20,6 @@ final _arabic = RegExp(r'[\u0600-\u06FF]');
 
 /// ملفات Dart الوحيدة المسموح أن تحتوي سلاسل عربية، مع السبب.
 const _knownArabicFiles = <String, String>{
-  // أسماء المحطات ومحتوى الإذاعة المصاحب لهما لغويًا بطبيعته.
-  'lib/features/rafiq/religious_radio_data.dart':
-      'bilingual station and radio catalog content',
-  // نسختا الواجهة محفوظتان معًا في محول النصوص الخاص بميزة الإذاعة.
-  'lib/features/rafiq/religious_radio_screen.dart':
-      'feature-scoped Arabic and English radio catalog copy',
-  'lib/features/rafiq/religious_radio_player.dart':
-      'feature-scoped Arabic and English radio player copy',
   'lib/features/more/sources_rights_screen.dart':
       'bilingual source and rights disclosures for the recitation catalogs',
   'lib/features/rafiq/recitations_catalog.dart': 'source-provided Arabic reciter names, recording titles, and search normalization',
@@ -127,9 +119,7 @@ const _englishWithIntentionalArabic = {
   'rafiqSearchKeywordsCalendar',
   'rafiqSearchKeywordsRamadan',
   'rafiqSearchKeywordsRafiqi',
-  'rafiqSearchKeywordsSadaqah',
   'rafiqSearchKeywordsRecitations',
-  'rafiqSearchKeywordsRadio',
 };
 
 /// استخراج سلاسل Dart الحرفية مع تجاهل التعليقات. يكفي للجرد:

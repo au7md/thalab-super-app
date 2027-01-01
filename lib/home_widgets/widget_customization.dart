@@ -57,7 +57,6 @@ class WidgetCustomization {
     'qibla',
     'calendar',
     'gallery',
-    'sadaqah',
     'alarm',
     'more',
     'music',

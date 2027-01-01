@@ -541,10 +541,10 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
       }
     }
 
-    // تذكير «صدقة جارية» اليومي (افتراضي ٨ صباحًا، بوقت المستخدم) في نهاية
-    // المزامنة الكاملة: بدأت بـ cancelAll فلا يمسحه مسح الكل،
-    // وهو التذكير الوحيد للركن (معرّف 508، مفاتيح more_sadaqah_*).
-    await _scheduleSadaqahReminder(prefs);
+    // تنبيه سورة الكهف الأسبوعي في نهاية المزامنة الكاملة:
+    // بدأت بـ cancelAll فلا يمسحه مسح الكل (معرّف 512،
+    // مفاتيح notif_friday_kahf_*).
+    await _scheduleFridayKahfReminder(prefs);
     // تذكير الميلاد بعد cancelAll كذلك حتى لا يمسحه مسح الكل.
     await syncBirthdayReminder();
 

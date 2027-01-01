@@ -1178,7 +1178,6 @@ class _BackupScreenState extends State<BackupScreen> {
       l10n.backupInsideKhatma,
       l10n.backupInsideAppearance,
       l10n.backupInsidePlaylists,
-      l10n.backupInsideSadaqah,
     ], true),
     moreCornerGap,
     _contentsList(l10n.backupOutsideTitle, [

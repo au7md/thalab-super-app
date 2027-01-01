@@ -1,4 +1,4 @@
-// ركن التلاوات القرآنية: متحكم واحد فوق محرك الصوت الحالي
+// قسم التلاوات: متحكم واحد فوق محرك الصوت الحالي
 // (just_audio) ومخزن تنزيلات المصحف نفسه (QuranAudioStore)،
 // فلا مشغّل مكرر ولا كاش ثانٍ. تسعة قرّاء: خمسة من
 // AlQuran Cloud وأربعة من كتالوج mp3quran الرسمي بعد تحقق
@@ -31,14 +31,21 @@ class RecitationItem {
   const RecitationItem(this.edition, this.surah);
 
   String get key => '$edition|$surah';
-  QuranReciter get reciter => quranReciterByEdition(edition);
+
+  /// قارئ العنصر: جلسات الكتالوج (مجوّد/نوادر/مرتل المنشاوي)
+  /// تُبنى من جلستها الموثقة نفسها فلا تسقط على أول قارئ،
+  /// ومرتل التسعة من قائمتهم.
+  QuranReciter get reciter => recitationReciterForEdition(edition);
 
   static RecitationItem? fromKey(String key) {
     final parts = key.split('|');
     if (parts.length != 2) return null;
     final surah = int.tryParse(parts[1]);
     if (surah == null || surah < 1 || surah > 114) return null;
-    if (!kAllQuranReciters.any((r) => r.edition == parts[0])) return null;
+    if (!kAllQuranReciters.any((r) => r.edition == parts[0]) &&
+        majlisSessionForEdition(parts[0]) == null) {
+      return null;
+    }
     return RecitationItem(parts[0], surah);
   }
 
@@ -50,6 +57,55 @@ class RecitationItem {
 
   @override
   int get hashCode => Object.hash(edition, surah);
+}
+
+/// قارئ إصدار تلاوة: جلسة الكتالوج إن وُجدت (باسمها وقاعدة
+/// ملفاتها وكود توقيتاتها الرسمي)، وإلا قائمة مرتل التسعة.
+QuranReciter recitationReciterForEdition(String edition) {
+  final session = majlisSessionForEdition(edition);
+  if (session == null) return quranReciterByEdition(edition);
+  return QuranReciter(
+    session.edition,
+    session.reciterAr,
+    session.reciterEn,
+    mp3QuranCode: majlisTimingsCode(session),
+    surahBaseUrl: session.baseUrl,
+    photoAsset: switch (session.reciterAr) {
+      'محمود خليل الحصري' => 'assets/images/reciters/husary.jpg',
+      'عبد الباسط عبد الصمد' => 'assets/images/reciters/abdulbasit.jpg',
+      _ => null,
+    },
+  );
+}
+
+/// هل الإصدار جلسة كتالوج (مجوّد/نادر/مرتل المنشاوي)؟
+/// جلسات الكتالوج ملف سورة كاملة دائمًا، لا آية بآية.
+bool isCatalogSessionEdition(String edition) =>
+    majlisSessionForEdition(edition) != null;
+
+/// رابط ملف سورة كاملة من مصدره الموثق: قاعدة جلسة
+/// الكتالوج نفسها، وإلا رابط قارئ المرتل.
+String recitationSurahAudioUrl(RecitationItem item) {
+  final session = majlisSessionForEdition(item.edition);
+  if (session != null) {
+    return '${session.baseUrl}${item.surah.toString().padLeft(3, '0')}.mp3';
+  }
+  return quranSurahAudioUrl(item.surah, edition: item.edition);
+}
+
+/// اسم التلاوة المعروض لإصدار: أسلوب الجلسة أو المرتل الكامل.
+String recitationLabelAr(String edition) =>
+    majlisSessionForEdition(edition)?.style ?? 'المصحف المرتل كاملًا';
+
+String recitationLabelEn(String edition) {
+  final session = majlisSessionForEdition(edition);
+  if (session == null) return 'Complete murattal mushaf';
+  if (session.style.contains('مرتل')) return 'Complete murattal mushaf';
+  if (session.year != null) return '${session.year} AH recording';
+  if (session.surahs.length < 114) {
+    return 'Mujawwad recitations · ${session.surahs.length} surahs';
+  }
+  return 'Mujawwad mushaf';
 }
 
 /// موضع استكمال الاستماع المحفوظ.
@@ -310,7 +366,7 @@ class RecitationsController extends ChangeNotifier {
   }
   static final RecitationsController instance = RecitationsController._();
 
-  /// مشغّل الركن الواحد: يبقى حيًا بين شاشات الركن والمصغّر،
+  /// مشغّل القسم الواحد: يبقى حيًا بين شاشات القسم والمصغّر،
   /// ويوقف مشغّل الصوتيات عند بدء التلاوة فلا صوتان معًا.
   /// الانقطاع بيد المتحكم وحده (`handleInterruptions: false`)
   /// فإلغاء المستخدم للاستئناف يلغيه فعلًا (AUD-12).
@@ -805,6 +861,13 @@ class RecitationsController extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// وضع آية بآية لعنصر: جلسات الكتالوج ملف سورة كاملة
+  /// دائمًا (لا روابط آية موثقة لها في القسم)، ومرتل
+  /// التسعة حسب إعداد المستخدم وتوفر ملف السورة.
+  bool _usesAyahMode(RecitationItem item) =>
+      !isCatalogSessionEdition(item.edition) &&
+      (settings.ayahMode || !item.reciter.hasFullSurahFile);
+
   /// تشغيل عنصر داخل طابور (قائمة/سورة تالية) أو وحده.
   Future<void> playItem(
     RecitationItem item, {
@@ -936,8 +999,11 @@ class RecitationsController extends ChangeNotifier {
   /// ويُعاد جلبه، والمنتهي الكامل يُعاد جلبه ويبقى احتياطًا
   /// لهذه الجلسة فقط إن فشل التجديد أو جاء جزئيًا.
   Future<void> _loadSurahTimings(RecitationItem item) async {
-    final url = quranAyahTimingsUrl(item.surah, edition: item.edition);
-    if (url == null) return;
+    final code = item.reciter.mp3QuranCode;
+    if (code == null) return;
+    final url =
+        'https://api.mp3quran.net/v4/recitations/$code'
+        '/surahs/${item.surah}/ayah-timings';
     try {
       final dir = await QuranAudioStore.dir();
       final file = File(
@@ -1091,7 +1157,7 @@ class RecitationsController extends ChangeNotifier {
         AudioPlaybackOwner.recitations,
       );
       if (gen != _gen) return;
-      final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
+      final ayahMode = _usesAyahMode(item);
       if (ayahMode) {
         _surahTimings = const [];
         _surahTimingsKey = '';
@@ -1119,9 +1185,7 @@ class RecitationsController extends ChangeNotifier {
           if (gen != _gen) return;
           unawaited(QuranAudioStore.markUsed(file));
         } else {
-          await player.setUrl(
-            quranSurahAudioUrl(item.surah, edition: item.edition),
-          );
+          await player.setUrl(recitationSurahAudioUrl(item));
           if (gen != _gen) return;
         }
         if (positionSeconds > 0) {
@@ -1353,7 +1417,7 @@ class RecitationsController extends ChangeNotifier {
     }
     final item = current;
     if (item == null) return;
-    final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
+    final ayahMode = _usesAyahMode(item);
     if (ayahMode && _playlistVerses.isNotEmpty) {
       if (delta > 0) {
         await player.seekToNext();
@@ -1426,7 +1490,7 @@ class RecitationsController extends ChangeNotifier {
         return;
       }
       final item = current!;
-      final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
+      final ayahMode = _usesAyahMode(item);
       if (settings.repeat == QuranAudioRepeat.ayah &&
           ayahMode &&
           (settings.repeatAyahTimes == 0 || _repeatsLeft > 0)) {
@@ -1568,7 +1632,7 @@ class RecitationsController extends ChangeNotifier {
     final total = quran.getVerseCount(item.surah);
     // AUD-26: بوضع آية بآية مدة/موضع الإشعار لملف الآية الواحدة،
     // فبلا إفصاح يُقرأ شريط التقدّم تقدّمًا للسورة كلها وهو ليس كذلك.
-    final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
+    final ayahMode = _usesAyahMode(item);
     _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
       'title': surah,
       'subtitle': ayahMode
@@ -1628,7 +1692,7 @@ class RecitationsController extends ChangeNotifier {
   }
 
   /// إيقاف من السماعة/القفل: حفظ الموضع وإخفاء الإشعار
-  /// وتحرير الجلسة، والاستكمال يبقى في الركن.
+  /// وتحرير الجلسة، والاستكمال يبقى في القسم.
   Future<void> stopMediaSession() async {
     _cancelPendingResume();
     // إبطال بدء أو وقفة آيات معلّقة فلا يرجع الصوت بعد الإيقاف.
@@ -1853,7 +1917,7 @@ class RecitationsController extends ChangeNotifier {
   Future<void> _saveResumeNow() async {
     final item = current;
     if (item == null) return;
-    final ayahMode = settings.ayahMode || !item.reciter.hasFullSurahFile;
+    final ayahMode = _usesAyahMode(item);
     resume = RecitationResume(
       item: item,
       verse: currentVerse,
@@ -1926,7 +1990,10 @@ class RecitationsController extends ChangeNotifier {
     }
     _activeDownloads++;
     try {
-      if (item.reciter.hasFullSurahFile) {
+      if (isCatalogSessionEdition(item.edition) &&
+          !kAllQuranReciters.any((r) => r.edition == item.edition)) {
+        await _downloadCatalogSession(item, onProgress: onProgress);
+      } else if (item.reciter.hasFullSurahFile) {
         await QuranAudioStore.downloadSurah(
           item.surah,
           edition: item.edition,
@@ -1958,6 +2025,99 @@ class RecitationsController extends ChangeNotifier {
         _downloadsIdle = null;
         if (idle != null && !idle.isCompleted) idle.complete();
       }
+    }
+  }
+
+  /// تنزيل سورة جلسة كتالوج لا يعرفها مخزن المصحف (مرتل
+  /// المنشاوي): نفس قواعد المخزن — ملف مؤقت، اكتمال الحجم
+  /// المعلن، حد أدنى، ترويسة MP3، ثم إعادة تسمية وسقف كاش.
+  Future<void> _downloadCatalogSession(
+    RecitationItem item, {
+    void Function(double fraction)? onProgress,
+  }) async {
+    final file = await QuranAudioStore.fileForSurah(
+      item.surah,
+      edition: item.edition,
+    );
+    final part = File('${file.path}.part');
+    QuranAudioStore.protect(file);
+    QuranAudioStore.protect(part);
+    final client = HttpClient()
+      ..connectionTimeout = const Duration(seconds: 15);
+    try {
+      Object? lastError;
+      for (var attempt = 0; attempt < 3; attempt++) {
+        try {
+          final req = await client
+              .getUrl(Uri.parse(recitationSurahAudioUrl(item)))
+              .timeout(const Duration(seconds: 20));
+          final res = await req.close().timeout(const Duration(seconds: 30));
+          if (res.statusCode != 200) {
+            lastError = QuranAudioException('http_${res.statusCode}');
+            await res.drain<void>();
+            continue;
+          }
+          final total = res.contentLength > 0 ? res.contentLength : 0;
+          final sink = part.openWrite();
+          var received = 0;
+          try {
+            await for (final chunk in res.timeout(
+              const Duration(seconds: 40),
+            )) {
+              received += chunk.length;
+              if (received > kQuranSurahAudioMaxBytes) {
+                throw const QuranAudioException('too_large');
+              }
+              sink.add(chunk);
+              onProgress?.call(total > 0 ? received / total : 0);
+            }
+          } finally {
+            await sink.close();
+          }
+          if (total > 0 && received != total) {
+            throw const QuranAudioException('truncated');
+          }
+          if (received < kQuranAudioMinValidBytes) {
+            throw const QuranAudioException('short_body');
+          }
+          final raf = await part.open();
+          final head = await raf.read(3);
+          await raf.close();
+          final isMp3 =
+              head.length >= 3 &&
+              ((head[0] == 0x49 && head[1] == 0x44 && head[2] == 0x33) ||
+                  (head[0] == 0xFF && (head[1] & 0xE0) == 0xE0));
+          if (!isMp3) throw const QuranAudioException('invalid_mp3');
+          if (await file.exists()) await file.delete();
+          await part.rename(file.path);
+          try {
+            await QuranAudioStore.enforceCacheLimit(keepPaths: {file.path});
+          } catch (e) {
+            ErrorLog.instance.record(
+              'recitations: cache enforce after session download failed',
+              StackTrace.current,
+              kind: 'quran',
+              where: 'recitations:cache-enforce',
+              errorType: '${e.runtimeType}',
+            );
+          }
+          return;
+        } catch (e) {
+          lastError = e;
+          try {
+            if (await part.exists()) await part.delete();
+          } on FileSystemException {
+            // تنظيف لاحق؛ خطأ التنزيل الأصلي أهم.
+          }
+        }
+      }
+      throw lastError is QuranAudioException
+          ? lastError
+          : const QuranAudioException('download_failed');
+    } finally {
+      QuranAudioStore.unprotect(file);
+      QuranAudioStore.unprotect(part);
+      client.close(force: true);
     }
   }
 
@@ -2042,6 +2202,15 @@ class RecitationsController extends ChangeNotifier {
           }
         }
       }
+    }
+    for (final session in kMajlisSessions) {
+      if (kAllQuranReciters.any((r) => r.edition == session.edition)) {
+        continue;
+      }
+      final surahs = await QuranAudioStore.downloadedSurahs(
+        edition: session.edition,
+      );
+      out.addAll(surahs.map((s) => RecitationItem(session.edition, s)));
     }
     out.sort((a, b) => a.surah.compareTo(b.surah));
     return out;

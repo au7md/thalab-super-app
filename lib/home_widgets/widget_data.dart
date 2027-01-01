@@ -89,7 +89,6 @@ bool isWidgetPayload(String payload) {
     // تبقيان مقبولتين حتى لا تنكسر نية في الطريق.
     'music:ff',
     'music:rw',
-    'sadaqah',
     'rafiqi',
     'recitations',
     'alarm',

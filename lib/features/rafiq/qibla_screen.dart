@@ -53,13 +53,12 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   int? _lastCalibrationMs;
   double? _gpsAccuracyM;
 
-  /// الكعبة جالسة على حلقة الشرط نفسها: مركزها على بُعد 118
-  /// (شرط الحلقة بين 112 و124 من المركز في بوصلة 288)،
-  /// ورأس السهم الطويل يصل إلى حافتها الداخلية عند 101 دون
-  /// أن يغطيها عند الوصول.
-  static const double _needleTipRadius = 101;
-  static const double _kaabaRadius = 118;
-  static const double _compassSize = 288;
+  /// مشهد السجادة الحية (فكرة «شعاع إلى الكعبة»): كعبة ثابتة
+  /// أعلى المشهد، وسجادة زمردية تلف مع البوصلة، وشعاع نور
+  /// بينهما يقوى كلما صحّ الاتجاه. أبعاد المشهد ثابتة ويُصغَّر
+  /// كله عند ضيق الشاشة فلا يتشوّه تناسقه.
+  static const double _sceneWidth = 320;
+  static const double _sceneHeight = 392;
 
   /// Smoothed compass heading in true north; raw magnetometer
   /// readings jitter several degrees, which made the dial shake and
@@ -79,8 +78,6 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   bool get _isDark => Theme.of(context).brightness == Brightness.dark;
   Color get _cardBg => Theme.of(context).cardColor;
   Color get _innerBg => ThalabPalette.background(context);
-  Color get _textColor =>
-      _isDark ? ThalabTheme.darkTextPrimary : ThalabTheme.darkSlate;
 
   /// مدن سريعة: الاسم العربي هو التسمية القانونية المحفوظة في
   /// `saved_loc_name` كما كانت دائمًا، والإنجليزي للعرض فقط.
@@ -494,189 +491,29 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 16),
                   Semantics(
                     label: l10n.qiblaDialSemantics(
                       qiblaDirection.toStringAsFixed(0),
                       directionName,
                     ),
                     child: ExcludeSemantics(
-                      child: SizedBox(
-                        width: _compassSize + 12,
-                        height: _compassSize + 26,
-                        child: Stack(
-                          alignment: Alignment.center,
-                          children: [
-                            // سهم اتجاه الهاتف فوق، صغير وهادئ.
-                            Positioned(
-                              top: 0,
-                              child: Container(
-                                width: 4,
-                                height: 12,
-                                decoration: BoxDecoration(
-                                  color: isAligned
-                                      ? const Color(0xFF2E7D4F)
-                                      : _textColor,
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
-                            ),
-                            // حلقة وصول خضراء هادئة حول البوصلة.
-                            AnimatedContainer(
-                              duration: ThalabMotion.effective(
-                                context,
-                                const Duration(milliseconds: 400),
-                              ),
-                              width: _compassSize + 10,
-                              height: _compassSize + 10,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: isAligned
-                                      ? const Color(0xFFBFE6CD)
-                                      : Colors.transparent,
-                                  width: 5,
-                                ),
-                              ),
-                            ),
-                            Container(
-                              width: _compassSize,
-                              height: _compassSize,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                gradient: RadialGradient(
-                                  center: const Alignment(0, -0.16),
-                                  colors: _isDark
-                                      ? [_cardBg, _innerBg]
-                                      : const [
-                                          Color(0xFFFFFEF9),
-                                          Color(0xFFFFF6E3),
-                                          Color(0xFFF7E8CF),
-                                        ],
-                                  stops: _isDark ? null : const [0, 0.7, 1],
-                                ),
-                                border: Border.all(
-                                  color: _isDark
-                                      ? ThalabTheme.darkBorder
-                                      : const Color(0xFFECD9B8),
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color:
-                                        (isAligned
-                                                ? const Color(0xFF2E7D4F)
-                                                : const Color(0xFF784B14))
-                                            .withValues(alpha: 0.16),
-                                    blurRadius: 24,
-                                    offset: const Offset(0, 8),
-                                  ),
-                                ],
-                              ),
-                              child: CustomPaint(
-                                painter: _CompassDialPainter(
-                                  labels: {
-                                    0: l10n.qiblaDialN,
-                                    90: l10n.qiblaDialE,
-                                    180: l10n.qiblaDialS,
-                                    270: l10n.qiblaDialW,
-                                  },
-                                  headingDeg: hasCompass ? heading : 0.0,
-                                  textColor: _textColor,
-                                ),
-                              ),
-                            ),
-                            // سهم القبلة البرتقالي: يصل إلى حافة علامة
-                            // الكعبة، وتُرسم العلامة فوق رأسه.
-                            CustomPaint(
-                              size: const Size(_compassSize, _compassSize),
-                              painter: _QiblaNeedlePainter(
-                                angleRad: angleDiff,
-                                tipRadius: _needleTipRadius,
-                                color: isAligned
-                                    ? const Color(0xFF2E7D4F)
-                                    : ThalabPalette.accentReadable(context),
-                              ),
-                            ),
-                            // علامة الكعبة مرسومة فوق السهم عند جهة
-                            // القبلة، فتظل واضحة حتى مع امتداد الإبرة.
-                            Positioned(
-                              left:
-                                  (_compassSize + 12) / 2 +
-                                  _kaabaRadius * math.sin(angleDiff) -
-                                  22,
-                              top:
-                                  (_compassSize + 26) / 2 -
-                                  _kaabaRadius * math.cos(angleDiff) -
-                                  15,
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Container(
-                                    width: 30,
-                                    height: 30,
-                                    decoration: BoxDecoration(
-                                      color: const Color(0xFF2B2118),
-                                      borderRadius: BorderRadius.circular(7),
-                                      border: Border.all(
-                                        color: const Color(0xFF171310),
-                                      ),
-                                      boxShadow: [
-                                        BoxShadow(
-                                          color: Colors.black.withValues(
-                                            alpha: 0.28,
-                                          ),
-                                          blurRadius: 14,
-                                          offset: const Offset(0, 6),
-                                        ),
-                                      ],
-                                    ),
-                                    child: Align(
-                                      alignment: const Alignment(0, 0.35),
-                                      child: Container(
-                                        height: 4,
-                                        color: const Color(0xFFC9A24B),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 3),
-                                  Text(
-                                    l10n.qiblaKaabaMark,
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      fontWeight: FontWeight.w800,
-                                      color: _textColor,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Container(
-                              width: 18,
-                              height: 18,
-                              decoration: BoxDecoration(
-                                color: _isDark
-                                    ? _cardBg
-                                    : const Color(0xFFFFFDF7),
-                                shape: BoxShape.circle,
-                                border: Border.all(
-                                  color: ThalabPalette.accentReadable(context),
-                                  width: 3,
-                                ),
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: Colors.black.withValues(alpha: 0.18),
-                                    blurRadius: 10,
-                                    offset: const Offset(0, 4),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ],
-                        ),
+                      child: _QiblaRugScene(
+                        // بلا بوصلة: السجادة على زاوية القبلة من
+                        // الشمال (الأعلى = الشمال) مرجعًا ثابتًا،
+                        // والشعاع خافت حتى تردّ قراءة حقيقية.
+                        angleRad: angleDiff,
+                        headingDeg: hasCompass ? heading : 0.0,
+                        strength: hasCompass
+                            ? _QiblaRugScene.strengthFor(normalizedDiff)
+                            : 0.0,
+                        aligned: isAligned,
+                        kaabaLabel: l10n.qiblaKaabaMark,
+                        northLabel: l10n.qiblaDialN,
                       ),
                     ),
                   ),
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 16),
                   Row(
                     children: [
                       Expanded(
@@ -945,83 +782,469 @@ class _QiblaInfoTile extends StatelessWidget {
   }
 }
 
-class _CompassDialPainter extends CustomPainter {
-  final Map<int, String> labels;
-  final double headingDeg;
-  final Color textColor;
+/// مشهد السجادة الحية: كعبة ثابتة أعلى المشهد، سجادة صلاة
+/// زمردية بمحراب وكعبة وشراشيب تلف مع البوصلة (زاويتها هي
+/// الفرق بين القبلة واتجاه الهاتف، فتستقيم لأعلى عند
+/// المحاذاة)، وشعاع نور من محرابها إلى الكعبة يقوى ويتضح
+/// كلما صحّ الاتجاه، وعلامة شمال تدور حولها مرجعًا هادئًا.
+/// حركة طفو ونبض نور بطيئة، وتتوقف تمامًا عند تقليل الحركة
+/// (MediaQuery.disableAnimations) فيبقى المشهد ثابتًا بمعناه.
+class _QiblaRugScene extends StatefulWidget {
+  /// زاوية السجادة من الأعلى بالراديان (موجبة = يمين).
+  final double angleRad;
 
-  _CompassDialPainter({
-    required this.labels,
+  /// اتجاه الهاتف من الشمال بالدرجات؛ علامة الشمال عند عكسه.
+  final double headingDeg;
+
+  /// قوة الشعاع 0..1 من قرب الاتجاه؛ 1 عند الاستقامة.
+  final double strength;
+  final bool aligned;
+  final String kaabaLabel;
+  final String northLabel;
+
+  const _QiblaRugScene({
+    required this.angleRad,
     required this.headingDeg,
-    required this.textColor,
+    required this.strength,
+    required this.aligned,
+    required this.kaabaLabel,
+    required this.northLabel,
   });
+
+  /// قوة النور من باقي الدرجات: صفر عند 90° فأكثر، وتتصاعد
+  /// بمنحنى هادئ حتى تكتمل داخل حدّ المحاذاة نفسه، فلا يكتمل
+  /// النور قبل أن تتحقق حالة الوصول فعلًا.
+  static double strengthFor(double diffDeg) {
+    final abs = diffDeg.abs();
+    if (abs <= QiblaMath.alignedToleranceDeg) return 1;
+    final t = (1 - (abs / 90)).clamp(0.0, 1.0);
+    return math.pow(t, 1.6).toDouble();
+  }
+
+  @override
+  State<_QiblaRugScene> createState() => _QiblaRugSceneState();
+}
+
+class _QiblaRugSceneState extends State<_QiblaRugScene>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 3200),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ThalabMotion.reduced(context)) {
+      _controller.stop();
+    } else if (!_controller.isAnimating) {
+      _controller.repeat();
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final reduced = ThalabMotion.reduced(context);
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: isDark
+              ? const [Color(0xFF16211F), Color(0xFF101A24)]
+              : const [Color(0xFFFFF8E9), Color(0xFFF6EAD2)],
+        ),
+        borderRadius: BorderRadius.circular(28),
+        border: Border.all(
+          color: widget.aligned
+              ? const Color(0xFFC5A059).withValues(alpha: 0.75)
+              : (isDark ? ThalabTheme.darkBorder : const Color(0xFFECD9B8)),
+          width: widget.aligned ? 1.6 : 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color:
+                (widget.aligned
+                        ? const Color(0xFFC5A059)
+                        : const Color(0xFF784B14))
+                    .withValues(alpha: widget.aligned ? 0.30 : 0.12),
+            blurRadius: widget.aligned ? 30 : 18,
+            offset: const Offset(0, 8),
+          ),
+        ],
+      ),
+      child: FittedBox(
+        fit: BoxFit.scaleDown,
+        child: SizedBox(
+          width: _QiblaScreenState._sceneWidth,
+          height: _QiblaScreenState._sceneHeight,
+          child: Stack(
+            children: [
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) => CustomPaint(
+                  size: const Size(
+                    _QiblaScreenState._sceneWidth,
+                    _QiblaScreenState._sceneHeight,
+                  ),
+                  painter: _QiblaRugPainter(
+                    angleRad: widget.angleRad,
+                    headingDeg: widget.headingDeg,
+                    strength: widget.strength,
+                    aligned: widget.aligned,
+                    isDark: isDark,
+                    // عند تقليل الحركة: طور ثابت في المنتصف،
+                    // لا طفو ولا نبض، والنور بقوته الحقيقية فقط.
+                    phase: reduced ? 0.5 : _controller.value,
+                    motion: !reduced,
+                    northLabel: widget.northLabel,
+                    northColor: isDark
+                        ? ThalabTheme.darkTextPrimary
+                        : ThalabTheme.darkSlate,
+                  ),
+                ),
+              ),
+              // اسم الكعبة تحتها مباشرة، نص حقيقي لا رسم.
+              Positioned(
+                top: 62,
+                left: 0,
+                right: 0,
+                child: Text(
+                  widget.kaabaLabel,
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w800,
+                    color: isDark
+                        ? ThalabTheme.darkTextPrimary
+                        : ThalabTheme.darkSlate,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// رسم المشهد كله: هالة الكعبة، الشعاع، السجادة بشراشيبها،
+/// وعلامة الشمال. إحداثيات ثابتة على مقاس المشهد 320×392:
+/// الكعبة عند (160,38)، ومركز السجادة عند (160,240).
+class _QiblaRugPainter extends CustomPainter {
+  final double angleRad;
+  final double headingDeg;
+  final double strength;
+  final bool aligned;
+  final bool isDark;
+
+  /// طور الحركة 0..1؛ الطفو والنبض مشتقان منه بموجة جيبية.
+  final double phase;
+  final bool motion;
+  final String northLabel;
+  final Color northColor;
+
+  const _QiblaRugPainter({
+    required this.angleRad,
+    required this.headingDeg,
+    required this.strength,
+    required this.aligned,
+    required this.isDark,
+    required this.phase,
+    required this.motion,
+    required this.northLabel,
+    required this.northColor,
+  });
+
+  static const _gold = Color(0xFFC5A059);
+  static const _goldLight = Color(0xFFD9B36A);
+  static const _emeraldDeep = Color(0xFF123F3C);
+  static const _emerald = Color(0xFF1F5E5B);
+  static const _cream = Color(0xFFFDF6E3);
+  static const _kaabaBlack = Color(0xFF1C1C1E);
+
+  static const _kaabaCenter = Offset(160, 38);
+  static const _rugCenter = Offset(160, 240);
 
   @override
   void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2;
+    final wave = math.sin(phase * 2 * math.pi);
+    // نبض النور 0..1؛ ثابت في المنتصف عند تقليل الحركة.
+    final glow = motion ? 0.5 + 0.5 * wave : 0.5;
+    // طفو السجادة ±4px بهدوء؛ صفر عند تقليل الحركة.
+    final floatY = motion ? wave * -4 : 0.0;
 
+    _paintKaabaHalo(canvas, glow);
+    _paintBeam(canvas, glow, floatY);
+    _paintNorthMark(canvas);
+    _paintRug(canvas, floatY, glow);
+    _paintKaaba(canvas, _kaabaCenter, 44);
+  }
+
+  /// هالة ذهبية حول كعبة الأعلى تقوى مع صحة الاتجاه وتنبض.
+  void _paintKaabaHalo(Canvas canvas, double glow) {
+    final alpha = (0.05 + 0.30 * strength) * (0.75 + 0.25 * glow);
+    final radius = 46 + 10 * strength + (motion ? 3 * glow : 0);
+    canvas.drawCircle(
+      _kaabaCenter,
+      radius,
+      Paint()
+        ..shader = RadialGradient(
+          colors: [
+            _goldLight.withValues(alpha: alpha),
+            _goldLight.withValues(alpha: 0),
+          ],
+        ).createShader(Rect.fromCircle(center: _kaabaCenter, radius: radius)),
+    );
+  }
+
+  /// شعاع النور: مخروط متدرج من محراب السجادة (نقطة تدور معها)
+  /// إلى كعبة الأعلى، عرضه وسطوعه من قوة الاتجاه، وخط نور
+  /// مركزي يكتمل عند الاستقامة. عند البعد الكبير يكاد يختفي
+  /// فلا يدّعي قربًا غير موجود.
+  void _paintBeam(Canvas canvas, double glow, double floatY) {
+    if (strength <= 0.01) return;
+    // محراب السجادة محليًا عند (0,-72) من مركزها.
+    final origin = Offset(
+      _rugCenter.dx + 72 * math.sin(angleRad),
+      _rugCenter.dy + floatY - 72 * math.cos(angleRad),
+    );
+    // يقف الشعاع تحت اسم الكعبة فلا يمرّ خلف النص، والهالة
+    // حول الكعبة تكمل وصله بصريًا بها.
+    const target = Offset(160, 88);
+    final dir = target - origin;
+    final length = dir.distance;
+    if (length < 1) return;
+    final unit = dir / length;
+    final perp = Offset(-unit.dy, unit.dx);
+    final halfAtRug = 10 + 22 * strength;
+    final halfAtKaaba = 4 + 12 * strength;
+    final beam = Path()
+      ..moveTo(origin.dx + perp.dx * halfAtRug, origin.dy + perp.dy * halfAtRug)
+      ..lineTo(
+        target.dx + perp.dx * halfAtKaaba,
+        target.dy + perp.dy * halfAtKaaba,
+      )
+      ..lineTo(
+        target.dx - perp.dx * halfAtKaaba,
+        target.dy - perp.dy * halfAtKaaba,
+      )
+      ..lineTo(origin.dx - perp.dx * halfAtRug, origin.dy - perp.dy * halfAtRug)
+      ..close();
+    final alpha = (0.04 + 0.30 * strength) * (0.8 + 0.2 * glow);
+    canvas.drawPath(
+      beam,
+      Paint()
+        ..shader = LinearGradient(
+          begin: Alignment.bottomCenter,
+          end: Alignment.topCenter,
+          colors: [
+            _goldLight.withValues(alpha: alpha * 0.55),
+            _goldLight.withValues(alpha: alpha),
+          ],
+        ).createShader(Rect.fromPoints(origin, target)),
+    );
+    canvas.drawLine(
+      origin,
+      target,
+      Paint()
+        ..color = _goldLight.withValues(
+          alpha: (0.10 + 0.60 * strength) * (0.85 + 0.15 * glow),
+        )
+        ..strokeWidth = 1.6 + 2.6 * strength
+        ..strokeCap = StrokeCap.round,
+    );
+  }
+
+  /// علامة الشمال: نقطة وحرف يدوران حول السجادة عكس اتجاه
+  /// الهاتف، مرجع هادئ بلا قرص كامل يزاحم المشهد.
+  void _paintNorthMark(Canvas canvas) {
+    final rad = -headingDeg * math.pi / 180;
+    final pos = Offset(
+      _rugCenter.dx + 140 * math.sin(rad),
+      _rugCenter.dy - 140 * math.cos(rad),
+    );
+    canvas.drawCircle(
+      pos,
+      11,
+      Paint()
+        ..color = (isDark ? const Color(0xFF22303A) : _cream).withValues(
+          alpha: 0.92,
+        ),
+    );
+    canvas.drawCircle(
+      pos,
+      11,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1
+        ..color = _gold.withValues(alpha: 0.65),
+    );
+    final tp = TextPainter(
+      text: TextSpan(
+        text: northLabel,
+        style: TextStyle(
+          color: northColor.withValues(alpha: 0.85),
+          fontWeight: FontWeight.w800,
+          fontSize: 11,
+        ),
+      ),
+      textDirection: TextDirection.rtl,
+    )..layout();
+    tp.paint(canvas, pos - Offset(tp.width / 2, tp.height / 2));
+  }
+
+  /// السجادة نفسها: جسم زمردي بإطار ذهبي، محراب كريمي فيه
+  /// كعبة صغيرة، معينات زخرفية، وشراشيب ذهبية أسفلها — كلها
+  /// تلف كوحدة واحدة بزاوية البوصلة حول مركزها.
+  void _paintRug(Canvas canvas, double floatY, double glow) {
     canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(-headingDeg * math.pi / 180);
+    canvas.translate(_rugCenter.dx, _rugCenter.dy + floatY);
+    // ظل أرضي هادئ تحت السجادة لا يلف معها.
+    canvas.drawOval(
+      Rect.fromCenter(center: Offset(0, 128 - floatY), width: 150, height: 22),
+      Paint()
+        ..color = Colors.black.withValues(alpha: isDark ? 0.35 : 0.14)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8),
+    );
+    canvas.rotate(angleRad);
 
-    final tickPaint = Paint()..strokeCap = StrokeCap.round;
-
-    for (int deg = 0; deg < 360; deg += 5) {
-      final isMajor = deg % 90 == 0;
-      final isMid = deg % 30 == 0;
-      tickPaint.color = deg == 0
-          ? const Color(0xFFC0392B)
-          : isMid
-          ? const Color(0xFFB99C66)
-          : const Color(0xFFD9C49C);
-      tickPaint.strokeWidth = isMid ? 3 : 2;
-
-      // الشرط الصغيرة داخل حافة الدائرة تمامًا بلا خروج: طرفها
-      // الخارجي قبل الحافة بمسافة واضحة وطولها أقصر.
-      final outerR = radius - 20;
-      final innerR = outerR - (isMajor ? 12 : (isMid ? 11 : 7));
-      final rad = (deg - 90) * math.pi / 180;
-
-      canvas.drawLine(
-        Offset(math.cos(rad) * innerR, math.sin(rad) * innerR),
-        Offset(math.cos(rad) * outerR, math.sin(rad) * outerR),
-        tickPaint,
+    // توهج وصول حول السجادة عند الاستقامة فقط.
+    if (aligned) {
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          const Rect.fromLTWH(-70, -120, 140, 240),
+          const Radius.circular(22),
+        ),
+        Paint()
+          ..color = _goldLight.withValues(alpha: 0.16 + 0.10 * glow)
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 14),
       );
     }
 
-    labels.forEach((deg, text) {
-      final rad = (deg - 90) * math.pi / 180;
-      final rText = radius - 44;
-      final tp = TextPainter(
-        text: TextSpan(
-          text: text,
-          style: TextStyle(
-            color: deg == 0
-                ? const Color(0xFFC0392B)
-                : textColor.withValues(alpha: 0.72),
-            fontWeight: FontWeight.w800,
-            fontSize: 15,
-          ),
-        ),
-        textDirection: TextDirection.rtl,
-      )..layout();
+    // الجسم الخارجي والداخلي بإطار ذهبي.
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-64, -114, 128, 228),
+        const Radius.circular(18),
+      ),
+      Paint()..color = _emeraldDeep,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-54, -104, 108, 208),
+        const Radius.circular(13),
+      ),
+      Paint()
+        ..color = _emerald
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(
+        const Rect.fromLTWH(-54, -104, 108, 208),
+        const Radius.circular(13),
+      ),
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2.4
+        ..color = _gold,
+    );
 
-      canvas.save();
-      canvas.translate(math.cos(rad) * rText, math.sin(rad) * rText);
-      canvas.rotate(headingDeg * math.pi / 180);
-      tp.paint(canvas, Offset(-tp.width / 2, -tp.height / 2));
-      canvas.restore();
-    });
+    // المحراب: قوس كريمي أعلى السجادة، يضيء أكثر مع الاتجاه.
+    final mihrab = Path()
+      ..moveTo(-38, -6)
+      ..lineTo(-38, -52)
+      ..arcToPoint(const Offset(38, -52), radius: const Radius.circular(38))
+      ..lineTo(38, -6)
+      ..close();
+    canvas.drawPath(
+      mihrab,
+      Paint()
+        ..color = Color.lerp(
+          _cream,
+          const Color(0xFFFFE9B8),
+          0.25 + 0.75 * strength,
+        )!,
+    );
+    canvas.drawPath(
+      mihrab,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 2
+        ..color = _gold.withValues(alpha: 0.8),
+    );
+    _paintKaaba(canvas, const Offset(0, -52), 34);
+
+    // معينات زخرفية ذهبية تحت المحراب.
+    for (var k = 0; k < 3; k++) {
+      final cy = 22.0 + k * 32;
+      final diamond = Path()
+        ..moveTo(0, cy - 11)
+        ..lineTo(11, cy)
+        ..lineTo(0, cy + 11)
+        ..lineTo(-11, cy)
+        ..close();
+      canvas.drawPath(
+        diamond,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = _gold.withValues(alpha: 0.9),
+      );
+    }
+
+    // الشراشيب الذهبية أسفل السجادة.
+    final fringePaint = Paint()
+      ..color = _goldLight
+      ..strokeWidth = 2.4
+      ..strokeCap = StrokeCap.round;
+    for (var i = 0; i <= 16; i++) {
+      final x = -56.0 + i * (112 / 16);
+      canvas.drawLine(Offset(x, 114), Offset(x, 128), fringePaint);
+    }
 
     canvas.restore();
   }
 
+  /// كعبة مرسومة: جسم أسود بحزام ذهبي، كما في المحاكاة.
+  void _paintKaaba(Canvas canvas, Offset center, double size) {
+    final rect = Rect.fromCenter(center: center, width: size, height: size);
+    canvas.drawRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(size * 0.16)),
+      Paint()..color = _kaabaBlack,
+    );
+    canvas.save();
+    canvas.clipRRect(
+      RRect.fromRectAndRadius(rect, Radius.circular(size * 0.16)),
+    );
+    canvas.drawRect(
+      Rect.fromLTWH(rect.left, rect.top + size * 0.30, size, size * 0.15),
+      Paint()..color = _gold,
+    );
+    canvas.restore();
+  }
+
   @override
-  bool shouldRepaint(covariant _CompassDialPainter oldDelegate) =>
-      oldDelegate.labels != labels ||
+  bool shouldRepaint(covariant _QiblaRugPainter oldDelegate) =>
+      oldDelegate.angleRad != angleRad ||
       oldDelegate.headingDeg != headingDeg ||
-      oldDelegate.textColor != textColor;
+      oldDelegate.strength != strength ||
+      oldDelegate.aligned != aligned ||
+      oldDelegate.isDark != isDark ||
+      oldDelegate.phase != phase ||
+      oldDelegate.motion != motion ||
+      oldDelegate.northLabel != northLabel ||
+      oldDelegate.northColor != northColor;
 }
 
 /// شارة دقة هادئة (جيدة/متوسطة/منخفضة) لصف المعايرة وورقتها.
@@ -1047,53 +1270,6 @@ class _AccuracyBadge extends StatelessWidget {
       ),
     );
   }
-}
-
-/// سهم القبلة الطويل: رأس مثلث يقف على بُعد [tipRadius] من
-/// المركز عند حافة علامة الكعبة على حلقة الشرط، وساقه
-/// ممتدة للمركز، فلا يغطي العلامة عند الوصول.
-class _QiblaNeedlePainter extends CustomPainter {
-  final double angleRad;
-  final double tipRadius;
-  final Color color;
-
-  _QiblaNeedlePainter({
-    required this.angleRad,
-    required this.tipRadius,
-    required this.color,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    canvas.save();
-    canvas.translate(center.dx, center.dy);
-    canvas.rotate(angleRad);
-    // الساق: من المركز حتى قاعدة الرأس.
-    final shaft = Paint()
-      ..shader = LinearGradient(
-        begin: Alignment.bottomCenter,
-        end: Alignment.topCenter,
-        colors: [color.withValues(alpha: 0.45), color],
-      ).createShader(Rect.fromLTWH(-2, -tipRadius, 4, tipRadius))
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round;
-    canvas.drawLine(Offset.zero, Offset(0, -(tipRadius - 20)), shaft);
-    // الرأس: مثلث قمته عند tipRadius بالضبط.
-    final head = Path()
-      ..moveTo(0, -tipRadius)
-      ..lineTo(7, -(tipRadius - 22))
-      ..lineTo(-7, -(tipRadius - 22))
-      ..close();
-    canvas.drawPath(head, Paint()..color = color);
-    canvas.restore();
-  }
-
-  @override
-  bool shouldRepaint(covariant _QiblaNeedlePainter oldDelegate) =>
-      oldDelegate.angleRad != angleRad ||
-      oldDelegate.tipRadius != tipRadius ||
-      oldDelegate.color != color;
 }
 
 /// حركة ٨ متحركة لورقة المعايرة؛ ثابتة عند تقليل الحركة.

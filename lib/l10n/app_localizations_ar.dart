@@ -251,9 +251,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get widgetShortcutRecitations => 'التلاوات';
 
   @override
-  String get widgetShortcutSadaqah => 'صدقة جارية';
-
-  @override
   String get widgetShortcutAlarm => 'المنبّه';
 
   @override
@@ -2815,9 +2812,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get releaseNote2710Recitations => 'ركن جديد للتلاوات القرآنية.';
-
-  @override
-  String get releaseNote2710Radio => 'إذاعة دينية للاستماع إلى المحتوى الصوتي.';
 
   @override
   String get releaseNote2712Mushaf =>
@@ -6807,9 +6801,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rafiqHomeTileRafiqi => 'رفيقي';
 
   @override
-  String get rafiqHomeQuranRadioTitle => 'إذاعة القرآن الكريم';
-
-  @override
   String rafiqHomeUntilAdhan(String name, String time) {
     return 'حتى أذان $name • $time';
   }
@@ -8136,6 +8127,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get notifTapTimeChange => 'اضغط الوقت لتغييره';
 
   @override
+  String get notifFridayKahfTitle => 'سورة الكهف يوم الجمعة';
+
+  @override
+  String get notifFridayKahfSub =>
+      'تذكير أسبوعي صباح الجمعة • الضغط يفتح المصحف على الكهف';
+
+  @override
+  String notifFridayKahfNotifTitle(String name) {
+    return 'سورة الكهف$name';
+  }
+
+  @override
+  String get notifFridayKahfNotifBody =>
+      'جمعة مباركة — اقرأ سورة الكهف من المصحف';
+
+  @override
   String get ramadanGateTitle => 'رمضان';
 
   @override
@@ -8679,344 +8686,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get profileBirthdateOptionalHint => 'اختياري — أضفه لو حابب';
 
   @override
-  String get moreSadaqahTitle => 'صدقة جارية';
-
-  @override
-  String get moreSadaqahSubtitle => 'عمل خير يستمر أثره';
-
-  @override
-  String get moreSadaqahIdea1 => 'ابتسم في وجه من تقابله وسلّم عليه بحرارة';
-
-  @override
-  String get moreSadaqahIdea2 => 'اسقِ نبتة أو شجرة قريبة منك';
-
-  @override
-  String get moreSadaqahIdea3 => 'اتصل بقريب أو صديق لم تسأل عنه منذ زمن';
-
-  @override
-  String get moreSadaqahIdea4 => 'ساعد جارًا في حمل شيء ثقيل';
-
-  @override
-  String get moreSadaqahIdea5 => 'أزل ما يؤذي المارة من الطريق';
-
-  @override
-  String get moreSadaqahIdea6 => 'علّم شخصًا شيئًا تعرفه وينفعه';
-
-  @override
-  String get moreSadaqahIdea7 => 'اكتب كلمة طيبة لشخص يستحقها';
-
-  @override
-  String get moreSadaqahIdea8 => 'تبرّع بملابس لا تحتاجها لمن يحتاجها';
-
-  @override
-  String get moreSadaqahIdea9 => 'أطعم قطة أو طائرًا قريبًا منك';
-
-  @override
-  String get moreSadaqahIdea10 => 'نظّف مكانًا مشتركًا يستخدمه الجميع';
-
-  @override
-  String get moreSadaqahIdea11 => 'شارك معلومة نافعة مع من حولك';
-
-  @override
-  String get moreSadaqahIdea12 => 'استمع لشخص يحتاج من يسمعه';
-
-  @override
-  String get moreSadaqahIdea13 => 'اعتنِ بشتلة في حديقة أو مساحة مشتركة';
-
-  @override
-  String get moreSadaqahIdea14 => 'سامح شخصًا أخطأ في حقك';
-
-  @override
-  String get moreSadaqahIdea15 => 'اتصل بشخص يعيش وحده واطمئن عليه';
-
-  @override
-  String get moreSadaqahIdea16 => 'شارك وجبة مع جار أو زميل';
-
-  @override
-  String get moreSadaqahIdea17 => 'ساعد طالبًا في فهم درس';
-
-  @override
-  String get moreSadaqahIdea18 => 'أهدِ كتابًا نافعًا إلى مكتبة مجتمعية';
-
-  @override
-  String get moreSadaqahIdea19 => 'اعرض توصيل شخص لا يملك وسيلة مناسبة';
-
-  @override
-  String get moreSadaqahIdea20 => 'أعد غرضًا مفقودًا إلى صاحبه';
-
-  @override
-  String get moreSadaqahIdea21 => 'اترك ماءً لمن يعمل في الخارج';
-
-  @override
-  String get moreSadaqahIdea22 => 'رتّب مكانًا مشتركًا ليستفيد منه الجميع';
-
-  @override
-  String get moreSadaqahIdea23 => 'شجّع شخصًا يمر بوقت صعب بكلمة صادقة';
-
-  @override
-  String get moreSadaqahIdea24 => 'ساعد كبير سن في إنجاز مشوار';
-
-  @override
-  String get moreSadaqahIdea25 => 'خفف استهلاك الماء أثناء الاستخدام';
-
-  @override
-  String get moreSadaqahIdea26 => 'صِل بين شخصين انقطعت بينهما المودة';
-
-  @override
-  String get moreSadaqahIdea27 => 'شارك دليلًا عمليًا مفيدًا مع مجتمعك';
-
-  @override
-  String get moreSadaqahIdea28 => 'قدّم مستلزمات مدرسية جيدة لمن يحتاجها';
-
-  @override
-  String get moreSadaqahIdea29 => 'أصلح غرضًا مشتركًا ليستفيد منه الجميع';
-
-  @override
-  String get moreSadaqahIdea30 => 'أرسل رسالة إلى قريب لم تتواصل معه منذ مدة';
-
-  @override
-  String get moreSadaqahIdea31 => 'ساعد جارًا في حمل مشترياته';
-
-  @override
-  String get moreSadaqahIdea32 => 'ضع النفايات في مكانها المخصص';
-
-  @override
-  String get moreSadaqahIdea33 =>
-      'شارك دليلًا موثوقًا عن مهارة يحتاجها من حولك';
-
-  @override
-  String get moreSadaqahIdea34 => 'جهّز وجبة إضافية وشاركها مع محتاج';
-
-  @override
-  String get moreSadaqahIdea35 => 'اشكر عاملًا على جهده بكلمة طيبة';
-
-  @override
-  String get moreSadaqahIdea36 => 'اعتنِ بشجرة في الحي أو اسقِها';
-
-  @override
-  String get moreSadaqahIdea37 => 'اسأل قريبًا كبيرًا في السن عن احتياجه';
-
-  @override
-  String get moreSadaqahIdea38 => 'رافق جارًا إلى موعد إذا احتاج المساعدة';
-
-  @override
-  String get moreSadaqahIdea39 => 'فرز المواد القابلة لإعادة التدوير';
-
-  @override
-  String get moreSadaqahIdea40 => 'ساعد شخصًا على تعلّم استخدام هاتفه';
-
-  @override
-  String get moreSadaqahIdea41 => 'وفّر ماءً نظيفًا في مكان مشترك';
-
-  @override
-  String get moreSadaqahIdea42 => 'رحّب بشخص جديد في محيطك';
-
-  @override
-  String get moreSadaqahIdea43 => 'أعد استخدام غرض صالح بدل التخلص منه';
-
-  @override
-  String get moreSadaqahIdea44 => 'تواصل مع صديق قديم للاطمئنان عليه';
-
-  @override
-  String get moreSadaqahIdea45 => 'ساعد شخصًا في ترتيب موعد أو مشوار';
-
-  @override
-  String get moreSadaqahIdea46 => 'أبلغ عن عائق في طريق يستخدمه المشاة';
-
-  @override
-  String get moreSadaqahIdea47 => 'شارك موادًا تعليمية نافعة مع طالب';
-
-  @override
-  String get moreSadaqahIdea48 => 'شارك فائض طعام جيد مع من حولك';
-
-  @override
-  String get moreSadaqahIdea49 => 'أثنِ على جهد شخص بصدق';
-
-  @override
-  String get moreSadaqahIdea50 => 'خفف استهلاك الكهرباء عند مغادرة المكان';
-
-  @override
-  String get moreSadaqahIdea51 => 'زر قريبًا أو اتصل به لتقوية الصلة';
-
-  @override
-  String get moreSadaqahIdea52 => 'اعرض مساعدة عملية على جار جديد';
-
-  @override
-  String get moreSadaqahIdea53 => 'أزل غرضًا مؤذيًا من ممر عام بأمان';
-
-  @override
-  String get moreSadaqahIdea54 => 'علّم شخصًا مهارة بسيطة تتقنها';
-
-  @override
-  String get moreSadaqahIdea55 => 'ضع ماءً للحيوانات في مكان آمن';
-
-  @override
-  String get moreSadaqahIdea56 => 'أرسل رسالة تشجيع لشخص يمر بوقت صعب';
-
-  @override
-  String get moreSadaqahIdea57 => 'اسقِ شجرة عامة في الحي عند الحاجة';
-
-  @override
-  String get moreSadaqahIdea58 => 'شارك بذورًا مناسبة مع من يهتم بالحدائق';
-
-  @override
-  String get moreSadaqahIdea59 => 'أزل الأعشاب الضارة دون إيذاء النباتات';
-
-  @override
-  String get moreSadaqahIdea60 => 'اعتنِ بنبتة مشتركة في مكان العمل';
-
-  @override
-  String get moreSadaqahIdea61 => 'تواصل مع قريب لم تسمع صوته منذ فترة';
-
-  @override
-  String get moreSadaqahIdea62 => 'شارك ذكرى طيبة مع أحد أفراد أسرتك';
-
-  @override
-  String get moreSadaqahIdea63 => 'رتّب زيارة قصيرة لقريب يحتاج الصحبة';
-
-  @override
-  String get moreSadaqahIdea64 => 'اسأل قريبًا عمّا يفرحه أو يريحه';
-
-  @override
-  String get moreSadaqahIdea65 => 'ساعد فردًا من عائلتك في ترتيب أمر يحتاجه';
-
-  @override
-  String get moreSadaqahIdea66 => 'اعرض حمل شيء عن شخص منشغل';
-
-  @override
-  String get moreSadaqahIdea67 => 'ساعد زميلًا على فهم إجراء أو نموذج';
-
-  @override
-  String get moreSadaqahIdea68 => 'أعد كرسيًا مشتركًا إلى مكانه';
-
-  @override
-  String get moreSadaqahIdea69 => 'أبلغ عن تسرب ماء في مرفق عام';
-
-  @override
-  String get moreSadaqahIdea70 => 'أزل عائقًا صغيرًا من ممر آمن';
-
-  @override
-  String get moreSadaqahIdea71 => 'اترك المكان المشترك نظيفًا بعد استخدامه';
-
-  @override
-  String get moreSadaqahIdea72 =>
-      'أطفئ إنارة مكان فارغ إن كان ذلك آمنًا ومناسبًا';
-
-  @override
-  String get moreSadaqahIdea73 => 'اشرح خطوة بسيطة لشخص يتعلم مهارة جديدة';
-
-  @override
-  String get moreSadaqahIdea74 => 'شارك مرجعًا موثوقًا بدل معلومة غير متحققة';
-
-  @override
-  String get moreSadaqahIdea75 => 'ساعد طالبًا في وضع خطة مذاكرة قصيرة';
-
-  @override
-  String get moreSadaqahIdea76 => 'شارك فاكهة سليمة مع زميل';
-
-  @override
-  String get moreSadaqahIdea77 => 'املأ وعاء ماء للحيوانات بمكان آمن ونظيف';
-
-  @override
-  String get moreSadaqahIdea78 => 'احتفظ بطعام سليم فائضًا وشاركه';
-
-  @override
-  String get moreSadaqahIdea79 => 'قدّم كوب ماء لضيف أو عامل';
-
-  @override
-  String get moreSadaqahIdea80 => 'شارك مستلزمات غذائية أساسية مع جار يحتاجها';
-
-  @override
-  String get moreSadaqahIdea81 => 'أرسل شكرًا محددًا لمن ساعدك';
-
-  @override
-  String get moreSadaqahIdea82 => 'امدح جهد طفل أو طالب بصدق';
-
-  @override
-  String get moreSadaqahIdea83 => 'طمئن شخصًا بكلمة رقيقة بعد يوم متعب';
-
-  @override
-  String get moreSadaqahIdea84 => 'أخبر من يساند الآخرين أن جهده محل تقدير';
-
-  @override
-  String get moreSadaqahDoneButton => 'فعلت خيرًا اليوم';
-
-  @override
-  String get moreSadaqahReminderTime => 'وقت التذكير';
-
-  @override
-  String get moreSadaqahNotifBody => 'فكرة خير صغيرة لليوم بانتظارك 🌿';
-
-  @override
-  String get moreSadaqahChannelName => 'تذكير الصدقة الجارية';
-
-  @override
-  String get moreSadaqahNote =>
-      'لا جمع تبرعات هنا — فقط عادة خير يومية صغيرة، وبياناتها على جهازك.';
-
-  @override
-  String moreSadaqahStreakDays(int count) {
-    return '$count يوم متتالٍ';
-  }
-
-  @override
-  String moreSadaqahTotalDays(int count) {
-    return 'إجمالي أيام الإتمام: $count';
-  }
-
-  @override
-  String get moreSadaqahDoneUndo => 'أتممت عمل اليوم ✓ — اضغط للتراجع';
-
-  @override
-  String moreSadaqahDoneSnack(int count) {
-    return 'أتممت عمل اليوم — استمرارية $count يوم';
-  }
-
-  @override
-  String get moreSadaqahIntentionTitle => 'نيّتك وعملك';
-
-  @override
-  String get moreSadaqahIntentionSubtitle =>
-      'اكتب عمل الخير الذي تريد المداومة عليه';
-
-  @override
-  String get moreSadaqahSuggestionsTitle => 'اقتراحات لأعمال الخير';
-
-  @override
-  String get moreSadaqahIntentionHint => 'مثال: أتصدق بما أستطيع كل يوم';
-
-  @override
-  String get moreSadaqahIntentionSaved => 'حُفظت نيتك على جهازك ✓';
-
-  @override
-  String get moreSadaqahSuggestion1 => 'مساعدة شخص محتاج';
-
-  @override
-  String get moreSadaqahSuggestion2 => 'كلمة طيبة لشخص';
-
-  @override
-  String get moreSadaqahSuggestion3 => 'إزالة أذى عن الطريق';
-
-  @override
-  String get moreSadaqahSuggestion4 => 'تعليم معلومة نافعة';
-
-  @override
-  String get moreSadaqahSuggestion5 => 'إطعام أو سقي';
-
-  @override
-  String get moreSadaqahSuggestion6 => 'صلة رحم أو سؤال عن غائب';
-
-  @override
-  String get moreSadaqahReminderDaily => 'ذكّرني كل يوم';
-
-  @override
-  String get moreSadaqahReminderOptional => 'موقوف — فعّله ليصلك كل يوم';
-
-  @override
-  String get moreSadaqahReminderNoPermission =>
-      'لم يُفعَّل التذكير: إذن الإشعارات غير ممنوح';
-
-  @override
   String get developerAboutTitle => 'صانع «الثعلب» 🌿';
 
   @override
@@ -9203,74 +8872,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String mushafKhatmaCompleteWardBody(int start, int end) {
     return 'ستُعلَّم صفحات ورد اليوم ($start – $end) منجزة ويتقدم وردك لليوم التالي.';
-  }
-
-  @override
-  String get rafiqSearchKeywordsSadaqah =>
-      'sadaqah charity صدقة جارية خير بذرة';
-
-  @override
-  String get sadaqahBrowseTitle => 'تصفح الصدقات';
-
-  @override
-  String get sadaqahBrowseSubtitle => 'اختر ما يناسب يومك من كل الأفكار';
-
-  @override
-  String get sadaqahBrowseSearchHint => 'ابحث في الصدقات…';
-
-  @override
-  String get sadaqahBrowseAll => 'الكل';
-
-  @override
-  String get sadaqahBrowseEmpty => 'لا نتائج مطابقة، جرّب كلمة أخرى.';
-
-  @override
-  String get sadaqahBrowseChosen => 'اخترتها لبذرة اليوم';
-
-  @override
-  String get sadaqahSeedTitle => 'بذرة اليوم';
-
-  @override
-  String get sadaqahWeekPath => 'طريقك هذا الأسبوع';
-
-  @override
-  String get sadaqahKindKnowledge => 'علم ينتفع به';
-
-  @override
-  String get sadaqahKindDua => 'دعوة';
-
-  @override
-  String get sadaqahKindHelp => 'مساعدة';
-
-  @override
-  String get sadaqahKindHarm => 'إزالة أذى';
-
-  @override
-  String get sadaqahKindFeed => 'إطعام وسقي';
-
-  @override
-  String get sadaqahKindKinship => 'صلة رحم';
-
-  @override
-  String get sadaqahKindWord => 'كلمة طيبة';
-
-  @override
-  String get sadaqahKindPlant => 'غرس';
-
-  @override
-  String get sadaqahLogTitle => 'سجل أثرك';
-
-  @override
-  String get sadaqahLogEmpty => 'لسه ما زرعتش حاجة هنا؛ بذرة اليوم أول خطوة.';
-
-  @override
-  String sadaqahKindsPlanted(int count) {
-    return '$count أنواع خير زرعتها';
-  }
-
-  @override
-  String sadaqahAdherence(int percent) {
-    return 'مداومتك آخر ٣٠ يوم: $percent٪';
   }
 
   @override
@@ -9858,10 +9459,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'تلاوات تلاوة قراء استماع recitations';
 
   @override
-  String get rafiqSearchKeywordsRadio =>
-      'إذاعة راديو بث مباشر محطات radio live';
-
-  @override
   String get onboardingTourWelcomeTitle => 'أهلاً بيك في الثعلب';
 
   @override
@@ -9906,15 +9503,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get rafiqHomeRadioLive => 'مباشر';
-
-  @override
   String get rafiqBannerNotifUpcoming => 'الإشعارات — صلاة قادمة قريبًا';
-
-  @override
-  String rafiqHomeRamadanKhatmaProgress(int percent) {
-    return 'ختمة رمضان · $percent٪';
-  }
 
   @override
   String get onboardingFontAsil => 'خط الأصيل';
@@ -10172,9 +9761,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupInsidePlaylists => 'قوائم التلاوات والصوتيات';
-
-  @override
-  String get backupInsideSadaqah => 'صدقة جارية';
 
   @override
   String get backupOutsideTitle => 'برّه النسخة';

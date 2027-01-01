@@ -149,6 +149,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
                       _controller.pause();
                     } else {
                       _userPaused = false;
+                      _lifecycleGate.onExplicitUserPlay();
                       _controller.play();
                     }
                   },
@@ -162,6 +163,7 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
                   ),
                   onPressed: () {
                     _userPaused = false;
+                    _lifecycleGate.onExplicitUserPlay();
                     _controller.seekTo(
                       Duration(milliseconds: (_startSec * 1000).toInt()),
                     );

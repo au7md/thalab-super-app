@@ -67,7 +67,11 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   /// نيّة إيقاف صريحة من المستخدم: لا استئناف تلقائي بعدها عند
   /// التنقل بين الصفحات أو العودة من الخلفية أو إغلاق ورقة.
   bool _userPaused = false;
-  bool _resumeOnForeground = false;
+
+  /// مغادرة التطبيق توقف الفيديو فورًا ولا استئناف عند العودة
+  /// إلا بضغطة تشغيل (طلب أحمد)؛ البوابة تسدّ التشغيل التلقائي
+  /// في كل مساراته حتى تلك الضغطة.
+  final VideoBackgroundPauseGate _lifecycleGate = VideoBackgroundPauseGate();
   bool _completed = false;
 
   /// موضع السحب المحلي: الشريط يتحرك بلا seek لكل نبضة، والبحث
@@ -87,6 +91,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // صفحة تُنشأ والتطبيق أصلًا في الخلفية: لا تشغيل تلقائي
+    // عند اكتمال التهيئة ولا عند العودة، بل بضغطة المستخدم.
+    final lifecycle = WidgetsBinding.instance.lifecycleState;
+    if (lifecycle != null) _lifecycleGate.onLifecycle(lifecycle);
     _bootstrap();
   }
 
@@ -208,24 +216,12 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden ||
-        state == AppLifecycleState.detached) {
-      // إيقاف فعلي في الخلفية لا حفظ موضع فقط، مع تذكّر إن كان
-      // يعمل بنيّة المستخدم لاستئنافه عند العودة.
-      final c = _controller;
-      _resumeOnForeground = c != null && c.value.isPlaying && !_userPaused;
-      c?.pause();
+    // inactive/paused/hidden/detached: إيقاف فوري حتى والتطبيق
+    // باقٍ في الذاكرة، وحفظ الموضع. resumed لا تشغّل شيئًا:
+    // الاستئناف بضغطة تشغيل من المستخدم فقط (طلب أحمد).
+    if (_lifecycleGate.onLifecycle(state)) {
+      _controller?.pause();
       _persistPosition();
-    } else if (state == AppLifecycleState.resumed) {
-      if (_resumeOnForeground &&
-          widget.isActivePage &&
-          !widget.suspended &&
-          !_userPaused &&
-          !_completed) {
-        _controller?.play();
-      }
-      _resumeOnForeground = false;
     }
   }
 
@@ -237,7 +233,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
           widget.isActivePage &&
           !widget.suspended &&
           !_userPaused &&
-          !_completed;
+          !_completed &&
+          _lifecycleGate.allowsAutoPlay;
       if (!shouldPlay && _controller!.value.isPlaying) {
         _controller!.pause();
       } else if (shouldPlay && !_controller!.value.isPlaying) {
@@ -295,7 +292,10 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       _failed = false;
       _unsupportedFormat = false;
     });
-    if (widget.isActivePage && !widget.suspended && !_userPaused) {
+    if (widget.isActivePage &&
+        !widget.suspended &&
+        !_userPaused &&
+        _lifecycleGate.allowsAutoPlay) {
       await ctrl.play();
     }
   }
@@ -342,6 +342,8 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
   }
 
   Future<void> _retryInit() async {
+    // إعادة المحاولة ضغطة صريحة: نيتها التشغيل بعد الجاهزية.
+    _lifecycleGate.onExplicitUserPlay();
     final old = _controller;
     _controller = null;
     _restored = false;
@@ -365,6 +367,7 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
       await c.pause();
     } else {
       _userPaused = false;
+      _lifecycleGate.onExplicitUserPlay();
       if (_completed ||
           (c.value.duration.inMilliseconds > 0 &&
               c.value.position.inMilliseconds >=

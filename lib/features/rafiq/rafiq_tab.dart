@@ -35,10 +35,8 @@ import 'prayer_times_ui.dart';
 import 'ramadan_mode_screen.dart';
 import 'adhkar_hub_screen.dart';
 import 'notifications_hub_screen.dart';
-import 'sadaqah_screen.dart';
 import 'recitations_controller.dart';
 import 'recitations_screen.dart';
-import 'religious_radio_screen.dart';
 import '../../core/transitions.dart';
 
 part 'rafiq_tab_logic.dart';
@@ -82,11 +80,7 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
 
   int _adhkarTotal = 0;
 
-  int _sadaqahStreak = 0;
-
   int _khatmaPagesRead = 0;
-
-  bool _sadaqahDoneToday = false;
 
   final ScrollController _homeScroll = ScrollController();
 
@@ -259,7 +253,6 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                         icon: Icons.search_rounded,
                         label: l10n.rafiqBannerSearch,
                         isDark: isDark,
-                        gradient: const [Color(0xFFE8930C), Color(0xFFB45309)],
                         onTap: () => AppRoutes.push(context, AppRoute.search),
                       ),
                       const SizedBox(width: 8),
@@ -268,7 +261,6 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
                         icon: Icons.notifications_rounded,
                         label: l10n.notifHubTitle,
                         isDark: isDark,
-                        gradient: const [Color(0xFF3D7A63), Color(0xFF23473C)],
                         showBadge: _prayerSoon(nextTime),
                         onTap: () => _open(const NotificationsHubScreen()),
                       ),
@@ -564,16 +556,15 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
   }
 }
 
-/// زر بانر رفيق (بحث/إشعارات): بلاطة ملوّنة متدرجة متناسقة
-/// لكل زر، أيقونة بيضاء واضحة، ومؤشر حقيقي عند وجود جديد
-/// (صلاة قادمة خلال ساعة)، وهدف لمسه كامل رغم سطحه ٤٢.
+/// زر بانر رفيق (بحث/إشعارات) — خيار ٤ المعتمد: دائرة بيضاء
+/// بإطار ذهبي رفيع وأيقونة زمردية، ومؤشر أحمر حقيقي عند وجود
+/// جديد (صلاة قادمة خلال ساعة)، وهدف لمس ٤٨ رغم سطحه ٤٦.
 class _BannerActionButton extends StatelessWidget {
   const _BannerActionButton({
     super.key,
     required this.icon,
     required this.label,
     required this.isDark,
-    required this.gradient,
     required this.onTap,
     this.showBadge = false,
   });
@@ -583,8 +574,6 @@ class _BannerActionButton extends StatelessWidget {
   final String label;
 
   final bool isDark;
-
-  final List<Color> gradient;
 
   final VoidCallback onTap;
 
@@ -603,30 +592,21 @@ class _BannerActionButton extends StatelessWidget {
             clipBehavior: Clip.none,
             children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 46,
+                height: 46,
                 decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: AlignmentDirectional.topStart,
-                    end: AlignmentDirectional.bottomEnd,
-                    colors: gradient,
-                  ),
-                  borderRadius: BorderRadius.circular(14),
-                  border: Border.all(
-                    color: ThemeController.instance.accent.value
-                        .primaryOnSurface(isDark)
-                        .withValues(alpha: 0.55),
-                    width: 1.2,
-                  ),
+                  color: Colors.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: const Color(0xFFC5A059), width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: gradient.last.withValues(alpha: 0.35),
-                      blurRadius: 12,
-                      offset: const Offset(0, 5),
+                      color: const Color(0xFFC5A059).withValues(alpha: 0.25),
+                      blurRadius: 10,
+                      offset: const Offset(0, 3),
                     ),
                   ],
                 ),
-                child: Icon(icon, color: Colors.white, size: 21),
+                child: Icon(icon, color: const Color(0xFF1F5E5B), size: 21),
               ),
               if (showBadge)
                 PositionedDirectional(

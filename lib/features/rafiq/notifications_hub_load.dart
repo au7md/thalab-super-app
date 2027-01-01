@@ -89,6 +89,16 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
       _azkarWaking = prefs.getBool('notif_azkar_waking') ?? true;
       _wird = prefs.getBool('notif_quran_wird') ?? true;
       _hijriEvents = prefs.getBool('notif_hijri_events') ?? true;
+      _fridayKahf =
+          prefs.getBool(RafiqNotificationsService.fridayKahfEnabledKey) ?? true;
+      _kahfH =
+          (prefs.getInt(RafiqNotificationsService.fridayKahfHourKey) ??
+                  RafiqNotificationsService.fridayKahfDefaultHour)
+              .clamp(0, 23);
+      _kahfM =
+          (prefs.getInt(RafiqNotificationsService.fridayKahfMinuteKey) ??
+                  RafiqNotificationsService.fridayKahfDefaultMinute)
+              .clamp(0, 59);
       _wkH = (prefs.getInt('notif_waking_hour') ?? 5).clamp(0, 23);
       _wkM = (prefs.getInt('notif_waking_min') ?? 30).clamp(0, 59);
       _mH = (prefs.getInt('notif_morning_hour') ?? 6).clamp(0, 23);
@@ -210,6 +220,35 @@ extension _NotificationsHubLoad on _NotificationsHubScreenState {
     final first = _prayers.firstWhere((p) => _adhan[p.key] == true);
     final tomorrowTimes = _timesMap(_ptTomorrow);
     final t = tomorrowTimes?[first.key];
+    if (t == null) return l10n.notifActiveCount('$_activePrayers');
+    return l10n.notifNextAdhanTomorrow(
+      _prayerName(l10n, first.key),
+      _timeLabel(l10n, t.hour, t.minute),
+    );
+  }
+
+  /// العدّ التنازلي وحده لهيرو المركز (الاسم والوقت في
+  /// سطر الهيرو الكبير، فلا تكرار): «بعد س د»، أو غدًا،
+  /// أو حالة الإيقاف/العدد عند غياب أذان قادم اليوم.
+  String _nextAdhanRelative(AppLocalizations l10n) {
+    final times = _timesMap();
+    if (times == null) return l10n.notifActiveCount('$_activePrayers');
+    final now = DateTime.now();
+    for (final p in _prayers) {
+      if (_adhan[p.key] != true) continue;
+      final t = times[p.key]!;
+      if (t.isAfter(now)) {
+        final diff = t.difference(now);
+        final h = diff.inHours;
+        final m = diff.inMinutes % 60;
+        return h > 0
+            ? l10n.notifInHoursMinutes('$h', '$m')
+            : l10n.notifInMinutes('$m');
+      }
+    }
+    if (_activePrayers == 0) return l10n.notifAllAdhanOff;
+    final first = _prayers.firstWhere((p) => _adhan[p.key] == true);
+    final t = _timesMap(_ptTomorrow)?[first.key];
     if (t == null) return l10n.notifActiveCount('$_activePrayers');
     return l10n.notifNextAdhanTomorrow(
       _prayerName(l10n, first.key),

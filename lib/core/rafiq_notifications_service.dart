@@ -54,6 +54,25 @@ tz.TZDateTime nextDailyOccurrence(
   return first;
 }
 
+/// أول جمعة قادمة لتنبيه سورة الكهف بتوقيت الحائط المحلي.
+///
+/// البناء بالمكوّنات (يوم + إزاحة) لا بإضافة مدد مطلقة، فيثبت
+/// موعد الحائط عبر انتقالات التوقيت الصيفي، ومع التكرار
+/// الأسبوعي (dayOfWeekAndTime) يبقى كل جمعة في الوقت نفسه.
+/// الافتراضي ٨ صباحًا: بعد الفجر والاستيقاظ المعتاد وقبل
+/// انشغال النهار، ويغيّره المستخدم من حبة الوقت في المركز.
+@visibleForTesting
+DateTime nextFridayKahfOccurrence(DateTime now, int hour, int minute) {
+  final h = hour.clamp(0, 23);
+  final m = minute.clamp(0, 59);
+  final daysAhead = (DateTime.friday - now.weekday + 7) % 7;
+  var at = DateTime(now.year, now.month, now.day + daysAhead, h, m);
+  if (!at.isAfter(now)) {
+    at = DateTime(now.year, now.month, now.day + daysAhead + 7, h, m);
+  }
+  return at;
+}
+
 /// قيمة خاصة تُرسَل للنظام الأصلي عندما يكون الصوت «تنبيه النظام
 /// الافتراضي»: نغمة إشعار قصيرة بدل تسجيل أذان كامل.
 /// لازم تطابق DEFAULT_SOUND في AdhanSystem.kt.
@@ -607,9 +626,11 @@ class RafiqNotificationsService {
         1 => 'adhkar:sabah',
         2 => 'adhkar:masaa',
         3 => 'adhkar:nawm',
-        // الورد اليومي وجهته الختمة نفسها.
+        // الورد اليومي وجهته الختمة نفسها، والذكر اليومي
+        // يفتح مركز الإشعارات حيث يُضبط (لا شاشة «رفيقي»
+        // المحذوفة).
         4 => 'khatma',
-        _ => 'rafiqi',
+        _ => 'notifications',
       };
     }
     return switch (id) {
@@ -617,17 +638,18 @@ class RafiqNotificationsService {
       502 => 'adhkar:masaa',
       503 => 'adhkar:nawm',
       504 => 'khatma',
-      505 => 'rafiqi',
-      506 => 'rafiqi',
       507 => 'tasbih',
-      508 => 'sadaqah',
       509 => 'age',
       510 => 'adhkar:istiqaz',
+      // سورة الكهف: أول آية منها في المصحف مباشرة.
+      fridayKahfNotificationId => fridayKahfPayload,
       >= 700 && < 800 => 'calendar',
       >= 800 && < 900 => 'ramadan',
       >= 900 && < 1000 => 'adhkar:salah',
       >= 100 && < 500 => 'prayer',
-      _ => 'rafiqi',
+      // معرّف قديم/غير معروف: مركز الإشعارات وجهة آمنة
+      // باقية، لا شاشة محذوفة.
+      _ => 'notifications',
     };
   }
 
@@ -707,7 +729,19 @@ class RafiqNotificationsService {
   /// تاريخ الميلاد يلغي الجدولة فورًا.
   static const int birthdayNotificationId = 509;
 
-  static const int sadaqahReminderId = 508;
+  /// تنبيه سورة الكهف الأسبوعي: معرّف ثابت تالٍ للثابتة
+  /// القائمة (501–511)، وحمولته آية الكهف الأولى فيفتح
+  /// المصحف عليها بمسار verse: القائم في الواجهة الرئيسية.
+  static const int fridayKahfNotificationId = 512;
+  static const String fridayKahfPayload = 'verse:18:1';
+
+  /// مفاتيح تنبيه الكهف وافتراضياته (مفعّل، الجمعة ٨ صباحًا)
+  /// مصدر واحد تقرأه الجدولة والمركز والنسخة الاحتياطية.
+  static const String fridayKahfEnabledKey = 'notif_friday_kahf';
+  static const String fridayKahfHourKey = 'notif_friday_kahf_hour';
+  static const String fridayKahfMinuteKey = 'notif_friday_kahf_min';
+  static const int fridayKahfDefaultHour = 8;
+  static const int fridayKahfDefaultMinute = 0;
 
   /// نطاق معرّفات إشعارات الكبسولات: 2700–2899 (بعد المصروفات
   /// 2600–2699، وقبل أي نطاق آخر). المعرّف ثابت لكل كبسولة ما

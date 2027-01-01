@@ -305,19 +305,26 @@ void main() {
   });
 
   test('لا وجهة إشعار لمحذوف ولا مسار عادات', () {
-    expect(RafiqNotificationsService.payloadForId(2000), 'rafiqi');
-    expect(RafiqNotificationsService.payloadForId(2599), 'rafiqi');
-    expect(RafiqNotificationsService.payloadForId(2600), 'rafiqi');
-    expect(RafiqNotificationsService.payloadForId(2699), 'rafiqi');
+    expect(RafiqNotificationsService.payloadForId(2000), 'notifications');
+    expect(RafiqNotificationsService.payloadForId(2599), 'notifications');
+    expect(RafiqNotificationsService.payloadForId(2600), 'notifications');
+    expect(RafiqNotificationsService.payloadForId(2699), 'notifications');
     // الصلاة والأذكار كما هي.
     expect(RafiqNotificationsService.payloadForId(100), 'prayer');
     expect(RafiqNotificationsService.payloadForId(501), 'adhkar:sabah');
-    expect(RafiqNotificationsService.payloadForId(508), 'sadaqah');
+    // 508 معرّف تذكير الصدقة المحذوف: وجهة آمنة باقية.
+    expect(RafiqNotificationsService.payloadForId(508), 'notifications');
+    expect(
+      RafiqNotificationsService.payloadForId(
+        RafiqNotificationsService.fridayKahfNotificationId,
+      ),
+      'verse:18:1',
+    );
     expect(AppRoute.values.map((r) => r.name), isNot(contains('habits')));
     expect(AppRoute.values.map((r) => r.name), isNot(contains('pomodoro')));
     expect(AppRoute.values.map((r) => r.name), isNot(contains('studentHub')));
     // إشعار تركيز قديم (3900/3901) لا وجهة له بعد الحذف.
-    expect(RafiqNotificationsService.payloadForId(3900), 'rafiqi');
-    expect(RafiqNotificationsService.payloadForId(3901), 'rafiqi');
+    expect(RafiqNotificationsService.payloadForId(3900), 'notifications');
+    expect(RafiqNotificationsService.payloadForId(3901), 'notifications');
   });
 }

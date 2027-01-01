@@ -27,10 +27,10 @@ void main() {
       expect(RafiqNotificationsService.payloadForId(900), 'adhkar:salah');
       // نطاقات الأدوية/المصروفات المحذوفة: إشعار قديم يقع في
       // الافتراضي الآمن ولا يفتح شاشة محذوفة.
-      expect(RafiqNotificationsService.payloadForId(2000), 'rafiqi');
-      expect(RafiqNotificationsService.payloadForId(2599), 'rafiqi');
-      expect(RafiqNotificationsService.payloadForId(2600), 'rafiqi');
-      expect(RafiqNotificationsService.payloadForId(2699), 'rafiqi');
+      expect(RafiqNotificationsService.payloadForId(2000), 'notifications');
+      expect(RafiqNotificationsService.payloadForId(2599), 'notifications');
+      expect(RafiqNotificationsService.payloadForId(2600), 'notifications');
+      expect(RafiqNotificationsService.payloadForId(2699), 'notifications');
     });
   });
 

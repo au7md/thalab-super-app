@@ -110,6 +110,25 @@ void main() {
     expect(RecitationItem.fromKey('تالف'), isNull);
   });
 
+  test('تلاوات الكتالوج تُحل لشيخها ومصدرها لا لأول قارئ', () {
+    const murattal = RecitationItem('mp3quran.majlis.minshawi-murattal', 1);
+    expect(murattal.reciter.nameAr, 'محمد صديق المنشاوي');
+    expect(
+      recitationSurahAudioUrl(murattal),
+      'https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/001.mp3',
+    );
+    expect(murattal.reciter.mp3QuranCode, 'muhammad-minshawi/r1');
+    expect(
+      RecitationItem.fromKey('mp3quran.majlis.minshawi-1387|114')?.surah,
+      114,
+    );
+    expect(
+      recitationLabelAr('mp3quran.majlis.minshawi-1387'),
+      contains('1387'),
+    );
+    expect(recitationLabelAr('ar.husary'), 'المصحف المرتل كاملًا');
+  });
+
   test('المفضلة والقوائم والاستكمال تُحفظ محليًا', () async {
     SharedPreferences.setMockInitialValues({
       'recitations_resume':
@@ -134,12 +153,12 @@ void main() {
     expect(prefs.getString('recitations_playlists'), contains('تلاواتي'));
   });
 
-  testWidgets('قسم التلاوات: أركان ثلاثة وبطاقات شيوخ وبحث', (tester) async {
+  testWidgets('قسم التلاوات: تبويبان وبطاقات شيوخ وبحث', (tester) async {
     seedPreferences();
     await renderScreen(tester, const RecitationsScreen());
     expect(find.text('قسم تلاوات'), findsOneWidget);
-    expect(find.text('ركن القرآن'), findsOneWidget);
-    expect(find.text('ركن النوادر'), findsOneWidget);
+    expect(find.text('القرآن'), findsOneWidget);
+    expect(find.textContaining('ركن'), findsNothing);
     expect(find.text('المزيد'), findsOneWidget);
     expect(find.textContaining('العفاسي'), findsWidgets);
     expect(tester.takeException(), isNull);

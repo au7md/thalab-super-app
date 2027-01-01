@@ -105,7 +105,8 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                       Text(
                         l10n.notifFajrPreTitle,
                         style: const TextStyle(
-                          fontSize: 16,
+                          fontSize: 15.5,
+                          height: 1.35,
                           fontWeight: FontWeight.w900,
                         ),
                       ),
@@ -113,6 +114,7 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                         l10n.notifFajrPreSub,
                         style: TextStyle(
                           fontSize: 11.5,
+                          height: 1.5,
                           color: thalabMuted(context),
                         ),
                       ),
@@ -206,89 +208,112 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   if (chosen != null) apply(draft.copyWith(sound: chosen));
                 },
               ),
-            // الدقائق بخطوات مدمجة في صف واحد بدل شبكة شرائح
-            // من تسعة خيارات كانت تبتلع البطاقة: نفس القيم
-            // المحفوظة ونفس الجدولة، بلا تغيير في البيانات.
+            // الدقائق بخطوات مدمجة: العنوان في سطر والخطوات
+            // تحته متمركزة عند الضيق/الخط الكبير، وفي سطر
+            // واحد عند الاتساع — نفس القيم والجدولة تمامًا.
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Row(
-                children: [
-                  const Icon(
-                    Icons.schedule_rounded,
-                    size: 19,
-                    color: Color(0xFF5B4A8A),
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      l10n.notifFajrPreMinutes,
-                      style: const TextStyle(
-                        fontSize: 13.5,
-                        fontWeight: FontWeight.w800,
+              child: LayoutBuilder(
+                builder: (context, constraints) {
+                  final idx = minuteOptions.indexOf(draft.minutesBefore);
+                  final stepper = Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        key: const ValueKey('fajr_pre_minutes_down'),
+                        tooltip: l10n.notifFajrPreMinutes,
+                        onPressed: idx <= 0
+                            ? null
+                            : () {
+                                Haptics.selectionClick();
+                                apply(
+                                  draft.copyWith(
+                                    minutesBefore: minuteOptions[idx - 1],
+                                  ),
+                                );
+                              },
+                        icon: const Icon(Icons.remove_circle_outline_rounded),
                       ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('fajr_pre_minutes_down'),
-                    tooltip: l10n.notifFajrPreMinutes,
-                    onPressed: minuteOptions.indexOf(draft.minutesBefore) <= 0
-                        ? null
-                        : () {
-                            Haptics.selectionClick();
-                            apply(
-                              draft.copyWith(
-                                minutesBefore:
-                                    minuteOptions[minuteOptions.indexOf(
-                                          draft.minutesBefore,
-                                        ) -
-                                        1],
-                              ),
-                            );
-                          },
-                    icon: const Icon(Icons.remove_circle_outline_rounded),
-                  ),
-                  Container(
-                    constraints: const BoxConstraints(minWidth: 92),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 7,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF5B4A8A),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      l10n.notifFajrPreMinutesValue('${draft.minutesBefore}'),
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w900,
-                        fontSize: 13,
+                      Container(
+                        constraints: const BoxConstraints(minWidth: 92),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 10,
+                          vertical: 7,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF5B4A8A),
+                          borderRadius: BorderRadius.circular(999),
+                        ),
+                        child: Text(
+                          l10n.notifFajrPreMinutesValue(
+                            '${draft.minutesBefore}',
+                          ),
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w900,
+                            fontSize: 13,
+                            height: 1.35,
+                          ),
+                        ),
                       ),
-                    ),
-                  ),
-                  IconButton(
-                    key: const ValueKey('fajr_pre_minutes_up'),
-                    tooltip: l10n.notifFajrPreMinutes,
-                    onPressed:
-                        minuteOptions.indexOf(draft.minutesBefore) >=
-                            minuteOptions.length - 1
-                        ? null
-                        : () {
-                            Haptics.selectionClick();
-                            apply(
-                              draft.copyWith(
-                                minutesBefore:
-                                    minuteOptions[minuteOptions.indexOf(
-                                          draft.minutesBefore,
-                                        ) +
-                                        1],
-                              ),
-                            );
-                          },
-                    icon: const Icon(Icons.add_circle_outline_rounded),
-                  ),
-                ],
+                      IconButton(
+                        key: const ValueKey('fajr_pre_minutes_up'),
+                        tooltip: l10n.notifFajrPreMinutes,
+                        onPressed: idx >= minuteOptions.length - 1
+                            ? null
+                            : () {
+                                Haptics.selectionClick();
+                                apply(
+                                  draft.copyWith(
+                                    minutesBefore: minuteOptions[idx + 1],
+                                  ),
+                                );
+                              },
+                        icon: const Icon(Icons.add_circle_outline_rounded),
+                      ),
+                    ],
+                  );
+                  final title = Row(
+                    children: [
+                      const Icon(
+                        Icons.schedule_rounded,
+                        size: 19,
+                        color: Color(0xFF5B4A8A),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          l10n.notifFajrPreMinutes,
+                          style: const TextStyle(
+                            fontSize: 13.5,
+                            height: 1.35,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                  final stacked =
+                      constraints.maxWidth < 360 ||
+                      MediaQuery.textScalerOf(context).scale(1) > 1.15;
+                  if (stacked) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        title,
+                        const SizedBox(height: 4),
+                        Center(child: stepper),
+                      ],
+                    );
+                  }
+                  return Row(
+                    children: [
+                      Expanded(child: title),
+                      stepper,
+                    ],
+                  );
+                },
               ),
             ),
             ExpansionTile(
@@ -320,28 +345,18 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                   label: '${draft.volumePct}%',
                   onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    l10n.notifFajrPreVibrate,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
+                _switchRow(
+                  icon: Icons.vibration_rounded,
+                  accentColor: const Color(0xFF5B4A8A),
+                  title: l10n.notifFajrPreVibrate,
                   value: draft.vibrate,
                   onChanged: (v) => apply(draft.copyWith(vibrate: v)),
                 ),
-                SwitchListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(
-                    l10n.notifFajrPreRespectSilent,
-                    style: const TextStyle(
-                      fontSize: 13.5,
-                      fontWeight: FontWeight.w800,
-                    ),
-                  ),
-                  subtitle: Text(l10n.notifFajrPreRespectSilentSub),
+                _switchRow(
+                  icon: Icons.volume_off_rounded,
+                  accentColor: const Color(0xFF5B4A8A),
+                  title: l10n.notifFajrPreRespectSilent,
+                  subtitle: l10n.notifFajrPreRespectSilentSub,
                   value: draft.respectSilent,
                   onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
                 ),
@@ -601,42 +616,13 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                       ),
                       // أذكار بعد هذه الصلاة: تفعيلها ودقائقها
                       // هنا داخل تخصيصها، لا في تبويب الأذكار.
-                      SwitchListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 4,
-                        ),
-                        secondary: Container(
-                          width: 36,
-                          height: 36,
-                          decoration: BoxDecoration(
-                            color: p.color.withValues(alpha: 0.10),
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            Icons.self_improvement_rounded,
-                            size: 18,
-                            color: ThalabPalette.readable(context, p.color),
-                          ),
-                        ),
-                        title: Text(
-                          l10n.notifAfterPrayer,
-                          style: const TextStyle(
-                            fontSize: 13.5,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        value: _effectiveNotifValue(draftAdhkar),
-                        onChanged: (v) {
-                          if (!v || (_permChecked && _permOk)) {
-                            setSheet(() => draftAdhkar = v);
-                            return;
-                          }
-                          unawaited(() async {
-                            if (await _ensureNotificationPermission()) {
-                              setSheet(() => draftAdhkar = true);
-                            }
-                          }());
-                        },
+                      _switchRow(
+                        icon: Icons.self_improvement_rounded,
+                        accentColor: p.color,
+                        title: l10n.notifAfterPrayer,
+                        value: draftAdhkar,
+                        notification: true,
+                        onChanged: (v) => setSheet(() => draftAdhkar = v),
                       ),
                       _choiceRow(
                         icon: Icons.schedule_rounded,
@@ -658,34 +644,15 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                         },
                       ),
                       if (p.key == 'fajr')
-                        SwitchListTile(
-                          contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 4,
-                          ),
-                          title: Text(
-                            l10n.notifFajrSpecial,
-                            style: const TextStyle(
-                              fontSize: 13.5,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          subtitle: Text(l10n.notifFajrSpecialSub),
-                          // كسائر مفاتيح الإشعارات: الظاهر هو
-                          // التفضيل وإذن أندرويد معًا، والتفعيل
-                          // بلا إذن يطلبه/يوجّه للإعدادات ولا
-                          // يُطبَّق قبل المنح.
-                          value: _effectiveNotifValue(draftFajrSpecial),
-                          onChanged: (v) {
-                            if (!v || (_permChecked && _permOk)) {
-                              setSheet(() => draftFajrSpecial = v);
-                              return;
-                            }
-                            unawaited(() async {
-                              if (await _ensureNotificationPermission()) {
-                                setSheet(() => draftFajrSpecial = true);
-                              }
-                            }());
-                          },
+                        _switchRow(
+                          icon: Icons.alarm_rounded,
+                          accentColor: p.color,
+                          title: l10n.notifFajrSpecial,
+                          subtitle: l10n.notifFajrSpecialSub,
+                          value: draftFajrSpecial,
+                          notification: true,
+                          onChanged: (v) =>
+                              setSheet(() => draftFajrSpecial = v),
                         ),
                     ]),
                     if (p.key == 'fajr')
@@ -770,8 +737,10 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                             },
                             child: Text(
                               l10n.notifSavePrayer(_prayerName(l10n, p.key)),
+                              textAlign: TextAlign.center,
                               style: const TextStyle(
                                 fontWeight: FontWeight.w900,
+                                height: 1.4,
                               ),
                             ),
                           ),
@@ -786,7 +755,11 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
                               ),
                             ),
                             onPressed: () => Navigator.pop(sheetCtx),
-                            child: Text(l10n.commonCancel),
+                            child: Text(
+                              l10n.commonCancel,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(height: 1.4),
+                            ),
                           ),
                         ),
                       ],

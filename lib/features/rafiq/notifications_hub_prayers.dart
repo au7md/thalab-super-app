@@ -91,8 +91,6 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                                   Flexible(
                                     child: Text(
                                       _prayerName(l10n, p.key),
-                                      maxLines: 1,
-                                      overflow: TextOverflow.ellipsis,
                                       style: const TextStyle(
                                         fontWeight: FontWeight.w900,
                                         fontSize: 15.5,
@@ -161,8 +159,8 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
                   ),
                   const SizedBox(height: 10),
                   Wrap(
-                    spacing: 8,
-                    runSpacing: 8,
+                    spacing: 6,
+                    runSpacing: 6,
                     children: [
                       _infoChip(
                         icon: Icons.person_rounded,
@@ -308,7 +306,8 @@ extension _NotificationsHubPrayers on _NotificationsHubScreenState {
             ),
             child: Text(
               l10n.notifApplyMaghrib,
-              style: const TextStyle(fontWeight: FontWeight.w900),
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontWeight: FontWeight.w900, height: 1.4),
             ),
           ),
         ),

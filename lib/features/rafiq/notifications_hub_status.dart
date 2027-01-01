@@ -127,14 +127,15 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                     fontWeight: FontWeight.w800,
                   ),
                 ),
-                Text(
-                  subtitle,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    height: 1.5,
-                    color: thalabMuted(context),
+                if (subtitle.isNotEmpty)
+                  Text(
+                    subtitle,
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      height: 1.5,
+                      color: thalabMuted(context),
+                    ),
                   ),
-                ),
                 if (actionLabel != null && onAction != null) ...[
                   const SizedBox(height: 4),
                   OutlinedButton(
@@ -157,7 +158,11 @@ extension _NotificationsHubStatus on _NotificationsHubScreenState {
                     onPressed: onAction,
                     child: Text(
                       actionLabel,
-                      style: const TextStyle(fontWeight: FontWeight.w800),
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        fontWeight: FontWeight.w800,
+                        height: 1.4,
+                      ),
                     ),
                   ),
                 ],

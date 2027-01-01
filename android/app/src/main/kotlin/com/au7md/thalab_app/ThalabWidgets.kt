@@ -123,7 +123,7 @@ class ThalabShortcutsWidgetReceiver : ThalabWidgetBase() {
 // -----------------------------------------------------------------------------
 // كتالوج وجهات الاختصارات الواحد: تخدمه ويدجت الاختصارات ٢×٢
 // والاختصارات المفردة وقاعدة التخصيص، فلا وجهة في مكان وغائبة
-// في آخر. لا سبحة ولا رمضان ولا رفيقي اليوم.
+// في آخر. لا سبحة ولا رمضان ولا رفيقي اليوم ولا صدقة جارية.
 // -----------------------------------------------------------------------------
 data class ThalabShortcut(val label: String, val payload: String, val icon: Int)
 
@@ -152,10 +152,6 @@ object ThalabShortcutCatalog {
         "calendar" -> ThalabShortcut(
             ThalabLocale.pick(context, "التقويم", "Calendar"),
             "calendar", R.drawable.widget_navy_ic_calendar
-        )
-        "sadaqah" -> ThalabShortcut(
-            ThalabLocale.pick(context, "صدقة جارية", "Sadaqah"),
-            "sadaqah", R.drawable.widget_navy_ic_sadaqah
         )
         "alarm" -> ThalabShortcut(
             ThalabLocale.pick(context, "المنبّه", "Alarm"),
@@ -212,7 +208,6 @@ class ThalabRecitationsWidgetReceiver : ThalabSingleWidgetReceiver("recitations"
 class ThalabQiblaSingleWidgetReceiver : ThalabSingleWidgetReceiver("qibla")
 class ThalabCalendarWidgetReceiver : ThalabSingleWidgetReceiver("calendar")
 class ThalabGalleryWidgetReceiver : ThalabSingleWidgetReceiver("gallery")
-class ThalabSadaqahSingleWidgetReceiver : ThalabSingleWidgetReceiver("sadaqah")
 class ThalabAlarmWidgetReceiver : ThalabSingleWidgetReceiver("alarm")
 
 // -----------------------------------------------------------------------------
