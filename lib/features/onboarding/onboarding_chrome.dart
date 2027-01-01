@@ -148,7 +148,11 @@ extension _OnboardingChrome on _OnboardingScreenState {
           Semantics(
             container: true,
             button: true,
+            excludeSemantics: true,
             label: dark ? l10n.themeLight : l10n.themeDark,
+            onTap: () => ThemeController.instance.setTheme(
+              dark ? ThemeMode.light : ThemeMode.dark,
+            ),
             child: InkWell(
               borderRadius: BorderRadius.circular(999),
               onTap: () => ThemeController.instance.setTheme(
