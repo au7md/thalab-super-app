@@ -86,8 +86,11 @@ void main() {
     expect(share, contains('mushafCardShowApp'));
     expect(share, contains('mushafCardShowRef'));
     // الإطار لم يعد ذهبيًا دائمًا: لونه لون الزخرفة الذي
-    // يختاره المستخدم، فالتسمية «إطار حول الكارت» بلا ذهبي.
-    expect(share, contains('إطار حول الكارت'));
+    // يختاره المستخدم، فالتسمية بمفتاح التوطين
+    // mushafCardFrameAround («إطار حول الكارت») بلا ذهبي،
+    // ولا يستخدم المحرر مفتاح الإطار الذهبي القديم.
+    expect(share, contains('mushafCardFrameAround'));
+    expect(share, isNot(contains('mushafCardGoldFrame')));
     expect(share, contains('Border.all(color: accent, width: 2)'));
     expect(share, contains('_accentChoice'));
     expect(share, contains('mushafCardMedallion'));
