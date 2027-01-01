@@ -53,10 +53,9 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
   int? _lastCalibrationMs;
   double? _gpsAccuracyM;
 
-  /// هندسة محاكاة v2: رأس السهم البرتقالي يقف على بُعد 66 من المركز
-  /// ومركز علامة الكعبة على بُعد 88، فيبقى فراغ هادئ بينهما ولا
-  /// يغطي السهم الكعبة عند الوصول.
-  static const double _needleTipRadius = 66;
+  /// رأس السهم يصل إلى حافة علامة الكعبة (مركزها على بُعد 88)
+  /// دون أن يغطيها عند الوصول.
+  static const double _needleTipRadius = 72;
   static const double _kaabaRadius = 88;
   static const double _compassSize = 288;
 
@@ -584,8 +583,20 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 ),
                               ),
                             ),
-                            // علامة الكعبة عند زاوية القبلة: مركزها على
-                            // بُعد 88 من المركز، والسهم أطول قليلًا ويقف قبلها.
+                            // سهم القبلة البرتقالي: يصل إلى حافة علامة
+                            // الكعبة، وتُرسم العلامة فوق رأسه.
+                            CustomPaint(
+                              size: const Size(_compassSize, _compassSize),
+                              painter: _QiblaNeedlePainter(
+                                angleRad: angleDiff,
+                                tipRadius: _needleTipRadius,
+                                color: isAligned
+                                    ? const Color(0xFF2E7D4F)
+                                    : ThalabPalette.accentReadable(context),
+                              ),
+                            ),
+                            // علامة الكعبة مرسومة فوق السهم عند جهة
+                            // القبلة، فتظل واضحة حتى مع امتداد الإبرة.
                             Positioned(
                               left:
                                   (_compassSize + 12) / 2 +
@@ -628,25 +639,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                   const SizedBox(height: 3),
                                   Text(
                                     l10n.qiblaKaabaMark,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       fontSize: 10,
                                       fontWeight: FontWeight.w800,
-                                      color: Color(0xFF8A5A1D),
+                                      color: _textColor,
                                     ),
                                   ),
                                 ],
-                              ),
-                            ),
-                            // سهم القبلة البرتقالي: رأسه على بُعد
-                            // 66 من المركز فلا يغطي الكعبة أبدًا.
-                            CustomPaint(
-                              size: const Size(_compassSize, _compassSize),
-                              painter: _QiblaNeedlePainter(
-                                angleRad: angleDiff,
-                                tipRadius: _needleTipRadius,
-                                color: isAligned
-                                    ? const Color(0xFF2E7D4F)
-                                    : ThalabPalette.accentReadable(context),
                               ),
                             ),
                             Container(

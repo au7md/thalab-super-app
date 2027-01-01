@@ -2,8 +2,7 @@
 // أحمد 2026-12-23): بذرة خير يومية مصنفة بطابع لوني خفيف
 // متنوع كأبواب رفيق، مع بديلين حقيقيين من أفكار أخرى يقدر
 // يختار منهما ويُسجَّل اختياره فعلًا، وحفظ البذرة نيةً،
-// وازرع من داخل رفيق (مشاركة آية/دعاء للوالدين/إهداء
-// تسبيح)، وتقدم أسبوعي وأثر مصنف بعدّات حقيقية من السجل
+// وتقدم أسبوعي وأثر مصنف بعدّات حقيقية من السجل
 // وحده — بلا قائمة سجل تكرر طريق الأسبوع، وبلا صفّي تذكير
 // يكرران الوقت. لا جمع تبرعات ولا روابط دفع ولا عدّاد
 // «آمين» (حُذف نهائيًا بقراره).
@@ -34,10 +33,6 @@ import '../../core/rafiq_notifications_service.dart';
 import '../../core/ui_kit.dart';
 import '../../l10n/app_localizations.dart';
 import '../more/more_corner_design.dart';
-import 'adhkar_hub_screen.dart';
-import 'quran_screen.dart';
-import 'tasbih_screen.dart';
-import '../../core/transitions.dart';
 
 /// مفاتيح الحفظ الموحّدة (SharedPreferences).
 abstract final class SadaqahPrefs {
@@ -122,28 +117,100 @@ List<String> sadaqahIdeas(AppLocalizations l10n) => [
   l10n.moreSadaqahIdea12,
   l10n.moreSadaqahIdea13,
   l10n.moreSadaqahIdea14,
+  l10n.moreSadaqahIdea15,
+  l10n.moreSadaqahIdea16,
+  l10n.moreSadaqahIdea17,
+  l10n.moreSadaqahIdea18,
+  l10n.moreSadaqahIdea19,
+  l10n.moreSadaqahIdea20,
+  l10n.moreSadaqahIdea21,
+  l10n.moreSadaqahIdea22,
+  l10n.moreSadaqahIdea23,
+  l10n.moreSadaqahIdea24,
+  l10n.moreSadaqahIdea25,
+  l10n.moreSadaqahIdea26,
+  l10n.moreSadaqahIdea27,
+  l10n.moreSadaqahIdea28,
+  l10n.moreSadaqahIdea29,
+  l10n.moreSadaqahIdea30,
+  l10n.moreSadaqahIdea31,
+  l10n.moreSadaqahIdea32,
+  l10n.moreSadaqahIdea33,
+  l10n.moreSadaqahIdea34,
+  l10n.moreSadaqahIdea35,
+  l10n.moreSadaqahIdea36,
+  l10n.moreSadaqahIdea37,
+  l10n.moreSadaqahIdea38,
+  l10n.moreSadaqahIdea39,
+  l10n.moreSadaqahIdea40,
+  l10n.moreSadaqahIdea41,
+  l10n.moreSadaqahIdea42,
+  l10n.moreSadaqahIdea43,
+  l10n.moreSadaqahIdea44,
+  l10n.moreSadaqahIdea45,
+  l10n.moreSadaqahIdea46,
+  l10n.moreSadaqahIdea47,
+  l10n.moreSadaqahIdea48,
+  l10n.moreSadaqahIdea49,
+  l10n.moreSadaqahIdea50,
+  l10n.moreSadaqahIdea51,
+  l10n.moreSadaqahIdea52,
+  l10n.moreSadaqahIdea53,
+  l10n.moreSadaqahIdea54,
+  l10n.moreSadaqahIdea55,
+  l10n.moreSadaqahIdea56,
+  l10n.moreSadaqahIdea57,
+  l10n.moreSadaqahIdea58,
+  l10n.moreSadaqahIdea59,
+  l10n.moreSadaqahIdea60,
+  l10n.moreSadaqahIdea61,
+  l10n.moreSadaqahIdea62,
+  l10n.moreSadaqahIdea63,
+  l10n.moreSadaqahIdea64,
+  l10n.moreSadaqahIdea65,
+  l10n.moreSadaqahIdea66,
+  l10n.moreSadaqahIdea67,
+  l10n.moreSadaqahIdea68,
+  l10n.moreSadaqahIdea69,
+  l10n.moreSadaqahIdea70,
+  l10n.moreSadaqahIdea71,
+  l10n.moreSadaqahIdea72,
+  l10n.moreSadaqahIdea73,
+  l10n.moreSadaqahIdea74,
+  l10n.moreSadaqahIdea75,
+  l10n.moreSadaqahIdea76,
+  l10n.moreSadaqahIdea77,
+  l10n.moreSadaqahIdea78,
+  l10n.moreSadaqahIdea79,
+  l10n.moreSadaqahIdea80,
+  l10n.moreSadaqahIdea81,
+  l10n.moreSadaqahIdea82,
+  l10n.moreSadaqahIdea83,
+  l10n.moreSadaqahIdea84,
 ];
+
+const int sadaqahIdeaCount = 84;
 
 int sadaqahIdeaIndexOfDay(DateTime day) {
   final dayOfYear = _calendarDaysBetween(DateTime(day.year), day);
-  return dayOfYear % 14;
+  return dayOfYear % sadaqahIdeaCount;
 }
 
 String sadaqahIdeaOfDay(AppLocalizations l10n, DateTime day) =>
     sadaqahIdeas(l10n)[sadaqahIdeaIndexOfDay(day)];
 
-/// نوع كل فكرة من الأفكار الأربع عشرة بترتيبها، برقم ثابت:
+/// نوع كل فكرة بترتيبها، برقم ثابت:
 /// ٠ غرس، ١ صلة رحم، ٢ مساعدة، ٣ إزالة أذى، ٤ علم نافع،
 /// ٥ إطعام وسقي، ٦ كلمة طيبة — محاور الخير المترابطة بباقي
-/// رفيق، والدعوة محور فعل «ازرع من داخل رفيق». الرقم يربط
-/// الاسم واللون والأيقونة وعدّ الأثر المصنف بمصدر واحد.
-int sadaqahIdeaKind(int index) => switch (index % 14) {
-  1 || 12 => 0,
-  2 => 1,
-  3 || 7 || 9 => 2,
-  4 => 3,
-  5 || 10 => 4,
-  8 => 5,
+/// رفيق. الرقم يربط الاسم واللون والأيقونة وعدّ الأثر المصنف.
+int sadaqahIdeaKind(int index) => switch (index % sadaqahIdeaCount) {
+  1 || 12 || 25 || 29 || 36 || 43 || 50 || 56 || 57 || 58 || 59 || 60 => 0,
+  2 || 14 || 23 || 30 || 37 || 44 || 51 || 61 || 62 || 63 || 64 || 65 => 1,
+  66 || 67 || 3 || 7 || 9 || 18 || 19 || 24 || 31 || 38 || 45 || 52 => 2,
+  4 || 21 || 26 || 32 || 39 || 46 || 53 || 68 || 69 || 70 || 71 || 72 => 3,
+  5 || 10 || 16 || 17 || 27 || 33 || 40 || 47 || 54 || 73 || 74 || 75 => 4,
+  8 || 15 || 20 || 34 || 41 || 48 || 55 || 76 || 77 || 78 || 79 || 80 => 5,
+  81 || 82 || 83 => 6,
   _ => 6,
 };
 
@@ -164,8 +231,12 @@ List<int> sadaqahAlternativeIdeas(DateTime day) {
   final today = sadaqahIdeaIndexOfDay(day);
   final kinds = {sadaqahIdeaKind(today)};
   final alternatives = <int>[];
-  for (var offset = 1; offset < 14 && alternatives.length < 2; offset++) {
-    final index = (today + offset) % 14;
+  for (
+    var offset = 1;
+    offset < sadaqahIdeaCount && alternatives.length < 2;
+    offset++
+  ) {
+    final index = (today + offset) % sadaqahIdeaCount;
     if (kinds.add(sadaqahIdeaKind(index))) alternatives.add(index);
   }
   return alternatives;
@@ -191,7 +262,10 @@ Map<String, int> sadaqahParseLog(String? raw) {
     return {
       for (final e in decoded.entries)
         if (e.key is String && e.value is num)
-          e.key as String: (e.value as num).toInt().clamp(0, 13),
+          e.key as String: (e.value as num).toInt().clamp(
+            0,
+            sadaqahIdeaCount - 1,
+          ),
     };
   } catch (e) {
     ErrorLog.recordSwallowed(e, where: 'sadaqah:done-log-decode');
@@ -442,8 +516,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
           _ideaCard(l10n),
           moreCornerGap,
           _summaryCard(l10n),
-          moreCornerGap,
-          _plantFromRafiqCard(l10n),
           moreCornerGap,
           _intentionCard(l10n),
           moreCornerGap,
@@ -933,6 +1005,15 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
             ),
           ),
           const SizedBox(height: 10),
+          Text(
+            l10n.moreSadaqahSuggestionsTitle,
+            style: TextStyle(
+              fontSize: ThalabType.bodySm,
+              fontWeight: ThalabType.heavy,
+              color: ThalabPalette.muted(context),
+            ),
+          ),
+          const SizedBox(height: 7),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -1005,133 +1086,6 @@ class _SadaqahScreenState extends State<SadaqahScreen> {
                 ),
               ),
             ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  /// «ازرع من داخل رفيق»: الصدقة مربوطة بأقسام رفيق فعليًا —
-  /// مشاركة آية من المصحف (علم ينتفع به)، دعاء للوالدين من
-  /// الأذكار، وإهداء تسبيح من السبحة. الضغط يفتح القسم نفسه،
-  /// والإتمام يبقى بزر بذرة اليوم حتى لا يتكرر الإتمام.
-  Widget _plantFromRafiqCard(AppLocalizations l10n) {
-    Widget action(
-      IconData icon,
-      String title,
-      String sub,
-      Color accent,
-      Widget page,
-    ) {
-      return Expanded(
-        child: PressableScale(
-          semanticLabel: title,
-          onTap: () {
-            Haptics.selectionClick();
-            Navigator.push(context, ThalabPageRoute(builder: (_) => page));
-          },
-          child: Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(8, 12, 8, 12),
-            decoration: BoxDecoration(
-              color: accent.withValues(
-                alpha: ThalabPalette.isDark(context) ? 0.14 : 0.08,
-              ),
-              borderRadius: BorderRadius.circular(ThalabRadius.md),
-              border: Border.all(color: ThalabPalette.border(context)),
-            ),
-            child: Column(
-              children: [
-                Icon(
-                  icon,
-                  size: 24,
-                  color: ThalabPalette.readable(context, accent),
-                ),
-                const SizedBox(height: 7),
-                Text(
-                  title,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: ThalabType.bodySm,
-                    fontWeight: ThalabType.heavy,
-                    color: ThalabPalette.text(context),
-                    height: 1.4,
-                  ),
-                ),
-                const SizedBox(height: 3),
-                Text(
-                  sub,
-                  textAlign: TextAlign.center,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: ThalabType.medium,
-                    color: ThalabPalette.muted(context),
-                    height: 1.45,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Container(
-      decoration: moreCornerCardDecoration(context, accent: ThalabPalette.gold),
-      padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              const MoreCornerIcon(
-                icon: Icons.spa_rounded,
-                accent: ThalabPalette.gold,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Text(
-                  l10n.sadaqahPlantFromRafiq,
-                  style: TextStyle(
-                    fontSize: ThalabType.bodyLg,
-                    fontWeight: ThalabType.heavy,
-                    color: ThalabPalette.text(context),
-                  ),
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              action(
-                Icons.menu_book_rounded,
-                l10n.sadaqahPlantShareVerse,
-                l10n.sadaqahKindKnowledge,
-                ThalabPalette.gold,
-                const QuranScreen(),
-              ),
-              const SizedBox(width: 8),
-              action(
-                Icons.volunteer_activism_rounded,
-                l10n.sadaqahPlantDuaParents,
-                l10n.sadaqahKindDua,
-                ThalabPalette.sage,
-                const AdhkarHubScreen(),
-              ),
-              const SizedBox(width: 8),
-              action(
-                Icons.circle_outlined,
-                l10n.sadaqahPlantDedicateTasbih,
-                l10n.sadaqahKindDua,
-                ThalabPalette.accentClay(context),
-                const TasbihScreen(),
-              ),
-            ],
           ),
         ],
       ),

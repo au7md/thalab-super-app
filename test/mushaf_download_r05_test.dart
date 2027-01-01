@@ -52,6 +52,11 @@ void main() {
         mushafApproxDownloadBytes(604),
         mushafApproxDownloadBytes(302) * 2,
       );
+      final fullDownload = mushafApproxDownloadBytes(604);
+      final onePageRange = mushafApproxDownloadBytes(1);
+      expect(fullDownload, 185548800);
+      expect(onePageRange, 307200);
+      expect(onePageRange / fullDownload, lessThan(0.002));
       // مصحف كامل مئات الميجا لا كيلوبايتات ولا جيجا.
       final fullMb = mushafApproxDownloadBytes(604) / (1024 * 1024);
       expect(fullMb, greaterThan(50));

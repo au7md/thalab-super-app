@@ -221,6 +221,7 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                               firstDayGregorian.year,
                             )
                           : l10n.hijriMonthYear(monthName, viewYear),
+                      key: const ValueKey('hijri_calendar_month_title'),
                       style: const TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.w900,
@@ -264,6 +265,22 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                     },
             ),
           ],
+        ),
+        Align(
+          alignment: AlignmentDirectional.center,
+          child: TextButton.icon(
+            key: const ValueKey('hijri_calendar_back_to_today'),
+            onPressed: () {
+              Haptics.selectionClick();
+              setState(() {
+                _viewHijriYear = todayH.hYear;
+                _viewHijriMonth = todayH.hMonth;
+                _selectedHijriDay = todayH.hDay;
+              });
+            },
+            icon: const Icon(Icons.today_rounded, size: 18),
+            label: Text(l10n.calendarBackToToday),
+          ),
         ),
         const SizedBox(height: 10),
         Container(
@@ -405,30 +422,24 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                             ),
                             SizedBox(
                               height: 7,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  if (isWhite)
-                                    Container(
-                                      width: 5,
-                                      height: 5,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFFC9A24B),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                  if (isWhite && hasEvent)
-                                    const SizedBox(width: 3),
-                                  if (hasEvent)
-                                    Container(
-                                      width: 5,
-                                      height: 5,
-                                      decoration: const BoxDecoration(
-                                        color: Color(0xFF4C7A57),
-                                        shape: BoxShape.circle,
-                                      ),
-                                    ),
-                                ],
+                              child: Center(
+                                child: isWhite || hasEvent
+                                    ? Container(
+                                        key: ValueKey(
+                                          'hijri_day_marker_${viewYear}_'
+                                          '${viewMonth}_$hDay',
+                                        ),
+                                        width: 5,
+                                        height: 5,
+                                        decoration: BoxDecoration(
+                                          color: ThalabPalette.readable(
+                                            context,
+                                            ThalabPalette.accent(context),
+                                          ),
+                                          shape: BoxShape.circle,
+                                        ),
+                                      )
+                                    : null,
                               ),
                             ),
                           ],

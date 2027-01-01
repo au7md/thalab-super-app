@@ -213,47 +213,61 @@ extension _NotificationsHubPrayerSheet on _NotificationsHubScreenState {
               label: (v) => l10n.notifFajrPreMinutesValue('$v'),
               onPick: (v) => apply(draft.copyWith(minutesBefore: v)),
             ),
-            label(l10n.notifFajrPreRepeat),
-            chips<int>(
-              options: const [1, 2, 3, 4, 5],
-              selected: draft.repeatCount,
-              label: (v) => '$v×',
-              onPick: (v) => apply(draft.copyWith(repeatCount: v)),
-            ),
-            label('${l10n.notifFajrPreVolume} • ${draft.volumePct}%'),
-            Slider(
-              value: draft.volumePct.toDouble(),
-              min: 0,
-              max: 100,
-              divisions: 20,
-              activeColor: const Color(0xFF5B4A8A),
-              label: '${draft.volumePct}%',
-              onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
+            ExpansionTile(
+              key: const ValueKey('fajr_pre_advanced_options'),
+              tilePadding: EdgeInsets.zero,
+              childrenPadding: EdgeInsets.zero,
               title: Text(
-                l10n.notifFajrPreVibrate,
+                l10n.notifFajrPreAdvanced,
                 style: const TextStyle(
-                  fontSize: 13.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w800,
                 ),
               ),
-              value: draft.vibrate,
-              onChanged: (v) => apply(draft.copyWith(vibrate: v)),
-            ),
-            SwitchListTile(
-              contentPadding: EdgeInsets.zero,
-              title: Text(
-                l10n.notifFajrPreRespectSilent,
-                style: const TextStyle(
-                  fontSize: 13.5,
-                  fontWeight: FontWeight.w800,
+              children: [
+                label(l10n.notifFajrPreRepeat),
+                chips<int>(
+                  options: const [1, 2, 3, 4, 5],
+                  selected: draft.repeatCount,
+                  label: (v) => '$v×',
+                  onPick: (v) => apply(draft.copyWith(repeatCount: v)),
                 ),
-              ),
-              subtitle: Text(l10n.notifFajrPreRespectSilentSub),
-              value: draft.respectSilent,
-              onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
+                label('${l10n.notifFajrPreVolume} • ${draft.volumePct}%'),
+                Slider(
+                  value: draft.volumePct.toDouble(),
+                  min: 0,
+                  max: 100,
+                  divisions: 20,
+                  activeColor: const Color(0xFF5B4A8A),
+                  label: '${draft.volumePct}%',
+                  onChanged: (v) => apply(draft.copyWith(volumePct: v.round())),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.notifFajrPreVibrate,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  value: draft.vibrate,
+                  onChanged: (v) => apply(draft.copyWith(vibrate: v)),
+                ),
+                SwitchListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    l10n.notifFajrPreRespectSilent,
+                    style: const TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  subtitle: Text(l10n.notifFajrPreRespectSilentSub),
+                  value: draft.respectSilent,
+                  onChanged: (v) => apply(draft.copyWith(respectSilent: v)),
+                ),
+              ],
             ),
           ],
         ),
