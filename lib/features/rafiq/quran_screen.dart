@@ -8,6 +8,9 @@ import 'dart:ui' as ui;
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../core/labelled_switch.dart';
+
 import 'package:flutter/foundation.dart' show compute, kDebugMode;
 
 import '../../core/transitions.dart';

@@ -95,14 +95,20 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     _setState(() => _busy = true);
     _pauseLock = true;
     var picked = const <Vault2PickedFile>[];
+    var skipped = 0;
     try {
-      picked = await Vault2Picker.pick(
+      final result = await Vault2Picker.pickDetailed(
         imagesOnly: imagesOnly,
-        // سقف مطلق ضد ملف عملاق يملأ الكاش قبل رفض Dart له؛
-        // حد الجيب نفسه (40MB) يُفحص لكل ملف بعد الاختيار.
-        maxBytes: 200 * 1024 * 1024,
+        // حد الجيب نفسه (40MB) يفرضه الطرف الأصلي لكل ملف
+        // قبل النسخ وأثناءه، وميزانية إجمالية لنسخ الاختيار
+        // كله في الكاش؛ ما فوق أي حد يُتخطى ويُعدّ لا يُقصّ
+        // صامتًا ولا يُفشل بقية الملفات.
+        maxBytes: Vault2Store.maxFileBytes,
+        maxTotalBytes: 200 * 1024 * 1024,
       );
-      if (picked.isEmpty) return;
+      picked = result.files;
+      skipped = result.skipped;
+      if (picked.isEmpty && skipped == 0) return;
       var ok = 0;
       final errors = <String>[];
       for (final f in picked) {
@@ -122,17 +128,38 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
           );
           ok++;
         } catch (e) {
-          errors.add('${f.name}: $e');
+          // نص الاستثناء الخام لا يصل للمستخدم: رسالة عامة
+          // مترجمة، والتفاصيل في سجل الأخطاء.
+          ErrorLog.instance.record(
+            'vault import file failed: $e',
+            StackTrace.current,
+            kind: 'vault',
+            where: 'vault:import-file',
+            errorType: '${e.runtimeType}',
+          );
+          errors.add('${f.name}: ${l10n.vaultImportFailed}');
         }
       }
       if (!mounted) return;
-      if (ok > 0) {
-        Haptics.mediumImpact();
-        _toast(l10n.vaultImportedCount(ok));
-      }
-      if (errors.isNotEmpty) _toast(errors.first);
+      if (ok > 0) Haptics.mediumImpact();
+      final parts = <String>[
+        if (ok > 0) l10n.vaultImportedCount(ok),
+        if (skipped > 0) l10n.vaultImportSkipped(skipped),
+        if (errors.isNotEmpty) errors.first,
+      ];
+      if (parts.isNotEmpty) _toast(parts.join(' • '));
     } catch (e) {
-      if (mounted) _toast('$e');
+      ErrorLog.instance.record(
+        'vault import failed: $e',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:import',
+        errorType: '${e.runtimeType}',
+      );
+      if (mounted) {
+        // رسالة المنتقي مترجمة أصلًا؛ غيرها عام مترجم.
+        _toast(e is Vault2PickerException ? e.message : l10n.vaultImportFailed);
+      }
     } finally {
       await Vault2Picker.cleanup(picked);
       _pauseLock = false;
@@ -334,7 +361,7 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     if (value.isEmpty) return;
     // فشل الحافظة لا يرمي خطأ غير مُمسك ولا يدّعي نجاح النسخ.
     try {
-      await Clipboard.setData(ClipboardData(text: value));
+      await SensitiveClipboard.copy(value);
     } catch (e) {
       ErrorLog.instance.record(
         'vault: clipboard copy failed',

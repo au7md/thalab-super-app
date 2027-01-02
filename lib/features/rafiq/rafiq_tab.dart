@@ -18,6 +18,7 @@ import '../../main.dart';
 import '../../core/app_routes.dart';
 import '../../core/prayer_calc.dart';
 import '../../core/pausable_ticker.dart';
+import '../../core/double_push_guard.dart';
 import '../../core/locale_format.dart';
 import '../../l10n/app_localizations.dart';
 import '../../core/theme.dart';
@@ -59,6 +60,9 @@ class _RafiqTabState extends State<RafiqTab> with PausableTicker<RafiqTab> {
   /// إيقاف العدّاد لما التطبيق يغيب عن المقدمة بلا إتلاف حالته.
   @override
   void stopTicker() => _liveTimer?.cancel();
+
+  /// حارس الدفع المزدوج لأبواب رفيق (600ms كنمط main).
+  final _doorPushGuard = DoublePushGuard();
 
   int _lastMushafPage = 1;
 

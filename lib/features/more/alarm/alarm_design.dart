@@ -181,7 +181,9 @@ class AlarmOrangeButton extends StatelessWidget {
           minimumSize: const Size.fromHeight(54),
           backgroundColor: Colors.transparent,
           shadowColor: Colors.transparent,
-          foregroundColor: Colors.white,
+          // مقدمة حبر فوق التدرج البرتقالي: الأبيض كان
+          // 1.8–2.9:1، والحبر فوق طرفيه فوق AA.
+          foregroundColor: ThalabPalette.ink,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(20),
           ),

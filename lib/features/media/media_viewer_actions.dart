@@ -157,76 +157,27 @@ extension _MediaViewerActions on _MediaViewerScreenState {
 
   Future<void> _shareSafe(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
-    // فحص قبل جلب البايتات (GAL-10): الأبعاد وحجم الملف والنوع من
-    // البيانات الوصفية وحدها، فلا تُحمَّل صورة فوق السقف كاملة
-    // ثم تُرفض. فشل قراءة الحجم لا يمنع وحده — طول الملف الفعلي
-    // يُفحص قبل قراءته أدناه.
-    int? fileSizeBytes;
-    try {
-      fileSizeBytes = await asset.fileSize;
-    } catch (e) {
-      debugPrint('viewer safe share size: $e');
-    }
-    if (!mounted) return;
-    final preflight = safeSharePreflight(
-      width: asset.width,
-      height: asset.height,
-      fileSizeBytes: fileSizeBytes,
-      mimeType: asset.mimeType,
-      title: asset.title,
-    );
-    if (preflight.block == SafeShareBlock.tooLarge) {
-      _toast(l10n.galleryViewerShareSafeTooLarge);
-      return;
-    }
-    if (preflight.block == SafeShareBlock.animated) {
-      _toast(l10n.galleryViewerShareSafeUnavailableGif);
-      return;
-    }
     _toast(l10n.galleryViewerSharePreparing);
     File? temp;
     try {
-      final Uint8List? bytes;
-      if (preflight.needsSystemDecode) {
-        // HEIC/HEIF/AVIF لا تفكّها حزمة image: النظام يفكّها JPEG
-        // بالحجم الكامل، ثم نزع البيانات بإعادة الترميز كالمعتاد —
-        // فلا يخرج الأصل ولا موقعه. جودة 95 قرب الأصل.
-        bytes = await asset.thumbnailDataWithOption(
-          ThumbnailOption(
-            size: ThumbnailSize(asset.width, asset.height),
-            format: ThumbnailFormat.jpeg,
-            quality: 95,
-          ),
-        );
-      } else {
-        // ملف النظام أولًا: طوله يُفحص قبل قراءة بايت واحد، بدل
-        // originBytes التي تجلب الكل عبر المنصة قبل أي فحص.
-        final file = await asset.originFile ?? await asset.file;
-        if (file != null) {
-          if (await file.length() > kSafeShareMaxBytes) {
-            if (mounted) _toast(l10n.galleryViewerShareSafeTooLarge);
-            return;
-          }
-          bytes = await file.readAsBytes();
-        } else {
-          // لا ملف نظامي: الجلب عبر المنصة آخر حل، والسقف المسبق
-          // من حجم البيانات الوصفية حكم عليه قبل الوصول هنا.
-          bytes = await asset.originBytes;
-        }
-      }
-      if (bytes == null || bytes.length > kSafeShareMaxBytes) {
-        throw StateError('no safe-share bytes within cap');
-      }
-      final safe = await compute(stripImageMetadataIsolate, bytes);
-      if (safe == null) throw StateError('strip failed');
       final dir = await getTemporaryDirectory();
-      temp = File(
-        '${dir.path}/${safeShareFileName(asset.title, safe.extension)}',
-      );
-      await temp.writeAsBytes(safe.bytes, flush: true);
+      // تجهيز مشترك مع المشاركة الجماعية: فحص مسبق وفك
+      // نظامي عند الحاجة ونزع EXIF بإعادة الترميز، والأصل
+      // لا يخرج عند أي منع أو فشل.
+      final prepared = await prepareSafeShareFile(asset, dir);
       if (!mounted) return;
+      if (prepared.block == SafeShareBlock.tooLarge) {
+        _toast(l10n.galleryViewerShareSafeTooLarge);
+        return;
+      }
+      if (prepared.block == SafeShareBlock.animated) {
+        _toast(l10n.galleryViewerShareSafeUnavailableGif);
+        return;
+      }
+      temp = prepared.file;
+      if (temp == null) throw StateError('strip failed');
       ScaffoldMessenger.of(context).hideCurrentSnackBar();
-      await Share.shareXFiles([XFile(temp.path, mimeType: safe.mimeType)]);
+      await Share.shareXFiles([XFile(temp.path, mimeType: prepared.mimeType)]);
     } catch (e) {
       debugPrint('viewer safe share: $e');
       if (mounted) _toast(l10n.galleryViewerShareSafeFailed);

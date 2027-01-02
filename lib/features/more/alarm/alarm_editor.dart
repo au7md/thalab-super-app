@@ -3,6 +3,8 @@ import 'dart:async';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/labelled_switch.dart';
+
 import 'package:adhan/adhan.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -745,7 +747,8 @@ class _AlarmEditorScreenState extends State<AlarmEditorScreen> {
                 AlarmVibration.strong => l10n.alarmVibrationStrong,
               },
               onTap: _vibrationSheet,
-              trailing: Switch(
+              trailing: LabelledSwitch(
+                label: l10n.alarmVibration,
                 value: _alarm.vibration != AlarmVibration.off,
                 onChanged: (value) => _update(
                   _alarm.copyWith(
@@ -1555,7 +1558,8 @@ class _AlarmWakeScreenState extends State<AlarmWakeScreen> {
               AlarmRow(
                 icon: Icons.trending_up_rounded,
                 title: l10n.alarmGradualShort,
-                trailing: Switch(
+                trailing: LabelledSwitch(
+                  label: l10n.alarmGradualShort,
                   value: _alarm.gradualVolume,
                   onChanged: (value) => setState(
                     () => _alarm = _alarm.copyWith(gradualVolume: value),
@@ -1565,7 +1569,8 @@ class _AlarmWakeScreenState extends State<AlarmWakeScreen> {
               AlarmRow(
                 icon: Icons.wb_sunny_rounded,
                 title: l10n.alarmSunriseShort,
-                trailing: Switch(
+                trailing: LabelledSwitch(
+                  label: l10n.alarmSunriseShort,
                   value: _alarm.sunrise,
                   onChanged: (value) =>
                       setState(() => _alarm = _alarm.copyWith(sunrise: value)),
@@ -1590,7 +1595,8 @@ class _AlarmWakeScreenState extends State<AlarmWakeScreen> {
               AlarmRow(
                 icon: Icons.how_to_reg_rounded,
                 title: l10n.alarmWakeConfirm,
-                trailing: Switch(
+                trailing: LabelledSwitch(
+                  label: l10n.alarmWakeConfirm,
                   value: _alarm.wakeConfirmation,
                   onChanged: (value) => setState(
                     () => _alarm = _alarm.copyWith(wakeConfirmation: value),
@@ -1600,7 +1606,8 @@ class _AlarmWakeScreenState extends State<AlarmWakeScreen> {
               AlarmRow(
                 icon: Icons.celebration_rounded,
                 title: l10n.alarmSkipHolidaysShort,
-                trailing: Switch(
+                trailing: LabelledSwitch(
+                  label: l10n.alarmSkipHolidaysShort,
                   value: _alarm.skipHolidays,
                   onChanged: (value) => setState(
                     () => _alarm = _alarm.copyWith(skipHolidays: value),

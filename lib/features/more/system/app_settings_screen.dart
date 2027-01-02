@@ -14,6 +14,7 @@ import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/screen_secure.dart';
 import '../../../core/theme.dart';
 import '../../../core/ui_kit.dart';
+import '../../../core/labelled_switch.dart';
 import '../../../core/update_checker.dart';
 import '../../../core/vault_visibility.dart';
 import '../../../home_widgets/widget_customization.dart';
@@ -256,7 +257,8 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       accent: accent,
       title: title,
       subtitle: subtitle,
-      trailing: Switch(
+      trailing: LabelledSwitch(
+        label: title,
         value: value,
         onChanged: (v) {
           // اهتزاز تبديل فعلي يحترم مفتاح الاهتزاز نفسه.

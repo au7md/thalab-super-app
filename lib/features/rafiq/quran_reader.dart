@@ -1384,7 +1384,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
           return stale;
         }
         final chunks = <int>[];
-        await for (final chunk in response) {
+        await for (final chunk in response.timeout(
+          const Duration(seconds: 20),
+        )) {
           chunks.addAll(chunk);
           if (chunks.length > 1024 * 1024) return stale;
         }
@@ -2344,6 +2346,8 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
                       child: Slider(
                         value: total > 0 ? value : 0,
                         max: total > 0 ? total : 1,
+                        semanticFormatterCallback: (v) =>
+                            '${_instantClock(Duration(milliseconds: v.round()))} / ${_instantClock(duration ?? Duration.zero)}',
                         activeColor: violet,
                         inactiveColor: Colors.white.withValues(alpha: 0.28),
                         onChanged: total > 0

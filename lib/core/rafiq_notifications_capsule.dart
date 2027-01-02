@@ -225,21 +225,9 @@ extension RafiqNotificationsCapsule on RafiqNotificationsService {
         final last = lastMs == null
             ? null
             : DateTime.fromMillisecondsSinceEpoch(lastMs);
-        final now = DateTime.now();
-        var next = DateTime(
-          (last ?? now).year,
-          (last ?? now).month,
-          (last ?? now).day,
-          10,
-        ).add(const Duration(days: 30));
-        if (!next.isAfter(now)) {
-          next = DateTime(
-            now.year,
-            now.month,
-            now.day,
-            10,
-          ).add(const Duration(days: 30));
-        }
+        // نفس حساب شاشة النسخ من مصدره الواحد: المتأخر
+        // لغد 10 صباحًا لا مرحَّلًا شهرًا عند كل مزامنة.
+        final next = backupReminderNext(DateTime.now(), last);
         await syncBackupReminder(
           enabled: true,
           title: _l10n.backupReminderTitle,

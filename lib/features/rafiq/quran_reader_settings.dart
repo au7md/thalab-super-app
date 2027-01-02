@@ -77,7 +77,8 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
                   ),
                 ),
               ),
-              Switch(
+              LabelledSwitch(
+                label: l10n.mushafKeepAwake,
                 activeThumbColor: ThalabPalette.orange,
                 value: _keepAwake,
                 onChanged: (value) async {
@@ -210,7 +211,9 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
             throw const FileSystemException('mushaf page share download');
           }
           final bytes = <int>[];
-          await for (final chunk in response) {
+          await for (final chunk in response.timeout(
+            const Duration(seconds: 20),
+          )) {
             bytes.addAll(chunk);
             if (bytes.length > kMushafPageMaxBytes) {
               throw const FileSystemException('mushaf page share too large');

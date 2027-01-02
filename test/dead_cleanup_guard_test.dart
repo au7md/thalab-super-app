@@ -44,7 +44,7 @@ void main() {
     }
   });
 
-  test('strings أندرويد غير المستخدمة محذوفة من القيم الثلاث', () {
+  test('strings أندرويد غير المستخدمة محذوفة من القيمتين', () {
     const dead = [
       'widget_maghrib',
       'widget_qibla',
@@ -52,7 +52,9 @@ void main() {
       'widget_calendar',
       'widget_single_notes_desc',
     ];
-    for (final dir in ['values', 'values-ar', 'values-en']) {
+    // values-en/strings.xml حُذف: الافتراضي values إنجليزي
+    // حرفيًا فلا نسخة مكررة تنحرف عنه.
+    for (final dir in ['values', 'values-ar']) {
       final text = File('android/app/src/main/res/$dir/strings.xml')
           .readAsStringSync();
       for (final name in dead) {

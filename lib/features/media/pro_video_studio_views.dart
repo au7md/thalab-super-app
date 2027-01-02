@@ -375,7 +375,9 @@ extension _ProVideoStudioViews on _ProVideoStudioScreenState {
               label: Text(
                 aspectLabels[idx],
                 style: TextStyle(
-                  color: active ? Colors.white : Colors.white70,
+                  color: active
+                      ? ThalabPalette.onAccent(context)
+                      : Colors.white70,
                   fontSize: 12,
                   fontWeight: FontWeight.bold,
                 ),

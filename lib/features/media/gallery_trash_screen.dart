@@ -4,6 +4,7 @@ import 'dart:io' show Platform;
 import 'package:flutter/material.dart';
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../core/error_log.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/ui_kit.dart';
@@ -92,7 +93,14 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
             : l10n.galleryRestoredNone,
       );
     } catch (e) {
-      _snack('${l10n.galleryRestoredNone} ($e)');
+      ErrorLog.instance.record(
+        'gallery trash restore failed: $e',
+        StackTrace.current,
+        kind: 'media',
+        where: 'gallery:trash-restore',
+        errorType: '${e.runtimeType}',
+      );
+      _snack(l10n.galleryRestoredNone);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -153,7 +161,14 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
             : l10n.galleryDeletedNone,
       );
     } catch (e) {
-      _snack('${l10n.galleryDeletedNone} ($e)');
+      ErrorLog.instance.record(
+        'gallery trash delete failed: $e',
+        StackTrace.current,
+        kind: 'media',
+        where: 'gallery:trash-delete',
+        errorType: '${e.runtimeType}',
+      );
+      _snack(l10n.galleryDeletedNone);
     } finally {
       if (mounted) setState(() => _busy = false);
     }
@@ -190,7 +205,14 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
     try {
       _records = await _store.removeIds([record.id]);
     } catch (e) {
-      _snack('${l10n.galleryDeletedNone} ($e)');
+      ErrorLog.instance.record(
+        'gallery trash delete failed: $e',
+        StackTrace.current,
+        kind: 'media',
+        where: 'gallery:trash-delete',
+        errorType: '${e.runtimeType}',
+      );
+      _snack(l10n.galleryDeletedNone);
       return;
     }
     if (mounted) setState(() {});

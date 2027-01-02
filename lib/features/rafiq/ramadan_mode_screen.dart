@@ -7,6 +7,8 @@ import 'package:adhan/adhan.dart';
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../core/labelled_switch.dart';
+
 import '../../core/transitions.dart';
 import '../../core/pausable_ticker.dart';
 

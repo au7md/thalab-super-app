@@ -1,10 +1,11 @@
 // حارس توطين أندرويد الأصلي (U11): الأسطح التي تعمل والتطبيق
 // مقفول (الأذان/التشغيل/التسجيل/الودجات) تقرأ لغة التطبيق نفسها
 // من تفضيل Flutter، وموارد المانيفست/الودجات تتبع لغة الجهاز:
-// values-ar عربي كامل، وvalues الافتراضية وvalues-en إنجليزي
-// كامل (اسم التطبيق «الثعلب» عربيًا وAlthalab إنجليزيًا). أي نص
+// values-ar عربي كامل، وvalues الافتراضية إنجليزي كامل
+// (اسم التطبيق «الثعلب» عربيًا وAlthalab إنجليزيًا) فلا
+// values-en/strings.xml مكررًا حرفيًا ينحرف عنه. أي نص
 // عربي أصلي جديد لازم يمر بـ ThalabLocale.pick أو مورد
-// values-ar + values-en، لا يرجع صلبًا في Kotlin/XML.
+// values-ar + values، لا يرجع صلبًا في Kotlin/XML.
 
 import 'dart:io';
 
@@ -14,9 +15,12 @@ final _arabic = RegExp(r'[\u0600-\u06FF]');
 final _stringEntry = RegExp(r'<string name="([^"]+)">([^<]*)</string>');
 final _kotlinLiteral = RegExp(r'"((?:\\.|[^"\\])*)"');
 
-Map<String, String> _resources(String dir) {
+Map<String, String> _resources(
+  String dir, [
+  List<String> names = const ['strings.xml', 'widget_strings.xml'],
+]) {
   final out = <String, String>{};
-  for (final name in ['strings.xml', 'widget_strings.xml']) {
+  for (final name in names) {
     final file = File('$dir/$name');
     expect(file.existsSync(), isTrue, reason: 'missing ${file.path}');
     for (final match in _stringEntry.allMatches(file.readAsStringSync())) {
@@ -30,7 +34,18 @@ void main() {
   group('U11 native Android localization', () {
     test('Arabic and English Android resources have identical keys', () {
       final arabic = _resources('android/app/src/main/res/values-ar');
-      final english = _resources('android/app/src/main/res/values-en');
+      // الإنجليزية هي الافتراضية values نفسها؛ values-en
+      // يحمل widget_strings فقط ولا strings مكررًا.
+      expect(
+        File('android/app/src/main/res/values-en/strings.xml').existsSync(),
+        isFalse,
+      );
+      final english = {
+        ..._resources('android/app/src/main/res/values'),
+        ..._resources('android/app/src/main/res/values-en', [
+          'widget_strings.xml',
+        ]),
+      };
       final fallback = _resources('android/app/src/main/res/values');
 
       expect(english.keys.toSet(), arabic.keys.toSet());
@@ -40,9 +55,9 @@ void main() {
       // English/default resources carry no Arabic at all.
       expect(english.values.any((v) => _arabic.hasMatch(v)), isFalse);
       expect(fallback.values.any((v) => _arabic.hasMatch(v)), isFalse);
-      // The default fallback is the English set verbatim, so a
+      // The default fallback is the English set itself, so a
       // non-Arabic device never falls back to Arabic labels.
-      expect(fallback, english);
+      expect(fallback.entries.every((e) => english[e.key] == e.value), isTrue);
 
       // App name follows the device language: الثعلب / Althalab.
       expect(arabic['app_name'], 'الثعلب');
@@ -71,7 +86,7 @@ void main() {
 
       // تخطيطات الويدجت الثلاث ومعايناتها بلا نص عربي صلب؛
       // النصوص من Kotlin عبر ThalabLocale.pick أو موارد
-      // values-ar/values-en، فتتناسق العربية والإنجليزية.
+      // values-ar/values، فتتناسق العربية والإنجليزية.
       for (final layout in [
         'widget_prayer_wide.xml',
         'widget_prayer_square.xml',

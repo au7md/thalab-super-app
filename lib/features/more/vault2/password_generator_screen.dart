@@ -2,6 +2,10 @@ import 'dart:async';
 
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../../core/labelled_switch.dart';
+import '../../../core/sensitive_clipboard.dart';
+
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -73,7 +77,7 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
   /// المرور نفسها فيها (لا نمسح ما نسخه المستخدم بعدها).
   Future<void> _copyPassword() async {
     final copied = _password;
-    await Clipboard.setData(ClipboardData(text: copied));
+    await SensitiveClipboard.copy(copied);
     Haptics.lightImpact();
     if (mounted) {
       ScaffoldMessenger.of(context)
@@ -153,7 +157,8 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
       icon: icon,
       accent: MoreCornerColors.password,
       title: title,
-      trailing: Switch(
+      trailing: LabelledSwitch(
+        label: title,
         value: value,
         onChanged: locked
             ? null
@@ -203,7 +208,10 @@ class _PasswordGeneratorBodyState extends State<_PasswordGeneratorBody> {
             Expanded(
               child: FilledButton.icon(
                 style: FilledButton.styleFrom(
-                  backgroundColor: MoreCornerColors.password,
+                  // تعميق محلي لخلفية الزر وحده يحقق AA
+                  // مع الأبيض (5.9:1)؛ لون الهوية الخام
+                  // 4.15:1 والحبر فوقه 4.31:1، كلاهما دون AA.
+                  backgroundColor: const Color(0xFF256F66),
                   foregroundColor: Colors.white,
                   padding: const EdgeInsets.symmetric(vertical: 14),
                   shape: RoundedRectangleBorder(

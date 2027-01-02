@@ -232,8 +232,8 @@ class SourcesRightsScreen extends StatelessWidget {
           _body(
             context,
             arabic
-                ? 'المجالس: 9 تسجيلات/كتالوجات (المنشاوي مجوّد وتسجيل 1387هـ، الحصري، عبد الباسط، مصطفى إسماعيل، البنا، الطبلاوي، رفعت، الصياد). كل جلسة تعرض السور المتاحة فقط حسب API، ومصدر كل عنصر MP3Quran. شعيشع والبهتيمي والشحات أنور مستبعدون لعدم ظهورهم في الكتالوج المتحقق.'
-                : 'Majlis: nine verified catalogs (Minshawi mujawwad and 1387 AH, Husary, Abdul Basit, Mustafa Ismail, Banna, Tablawi, Refaat, and Sayyad). Each session exposes only the API-listed surahs; MP3Quran is shown per item. Shusha, Bahteemi, and El-Shahat Anwar are excluded because they were absent from the verified catalog.',
+                ? 'المجالس: 10 تسجيلات/كتالوجات (المنشاوي مرتل ومجوّد وتسجيل 1387هـ، الحصري، عبد الباسط، مصطفى إسماعيل، البنا، الطبلاوي، رفعت، الصياد). كل جلسة تعرض السور المتاحة فقط حسب API، ومصدر كل عنصر MP3Quran. شعيشع والبهتيمي والشحات أنور مستبعدون لعدم ظهورهم في الكتالوج المتحقق.'
+                : 'Majlis: ten verified catalogs (Minshawi murattal, mujawwad and 1387 AH, Husary, Abdul Basit, Mustafa Ismail, Banna, Tablawi, Refaat, and Sayyad). Each session exposes only the API-listed surahs; MP3Quran is shown per item. Shusha, Bahteemi, and El-Shahat Anwar are excluded because they were absent from the verified catalog.',
           ),
           _link(
             context,
@@ -243,8 +243,8 @@ class SourcesRightsScreen extends StatelessWidget {
           _body(
             context,
             arabic
-                ? 'التواشيح تعرض بثوثًا حيّة موضوعية من QuranGo، لا تسجيلات فردية منسوبة لمنشد. لا تُعرض كلمات غير موثقة ولا يُتاح تنزيل لبث حي.'
-                : 'Tawashih currently lists thematic live QuranGo streams, not tracks attributed to individual performers. No unverified lyrics or live-stream downloads are offered.',
+                ? 'بثوث هادئة ستة بثوث حيّة: إذاعة القرآن الكريم من القاهرة ببثها المباشر عبر RadioJar أولًا، ثم خمسة بثوث موضوعية من QuranGo (أذكار الصباح والمساء، الرقية الشرعية، تكبيرات العيد، إذاعة متنوعة)، لا تسجيلات فردية منسوبة لمنشد. لا تُعرض كلمات غير موثقة ولا يُتاح تنزيل لبث حي، ولا جداول برامج منشورة موثقة فتُعرض «بث متواصل».'
+                : 'Calm streams are six live broadcasts: Quran Radio from Cairo via RadioJar first, then five thematic QuranGo streams (morning/evening athkar, ruqyah, Eid takbeers, and a Quran radio mix), not tracks attributed to individual performers. No unverified lyrics or live-stream downloads are offered, and no verified programme schedules exist, so broadcasts are shown as continuous.',
           ),
           _link(
             context,
@@ -255,6 +255,13 @@ class SourcesRightsScreen extends StatelessWidget {
             context,
             label: '${l10n.sourcesAudioSourceLink} · QuranGo Radio',
             url: kQuranGoRadioSourceUrl,
+          ),
+          _link(
+            context,
+            label: arabic
+                ? 'إذاعة القرآن الكريم من القاهرة · RadioJar'
+                : 'Quran Radio from Cairo · RadioJar',
+            url: kCairoQuranRadioStreamUrl,
           ),
           _body(
             context,

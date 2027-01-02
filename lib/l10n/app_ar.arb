@@ -49,7 +49,6 @@
       "city": {}
     }
   },
-  "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
   "settingsFollowRinger": "الأذان يحترم وضع الصامت",
@@ -59,7 +58,6 @@
   "settingsVaultSecureSub": "منع لقطات الشاشة وإخفاء الخزنة في قائمة التطبيقات الأخيرة",
   "settingsVaultHidden": "إخفاء الخزنة من «المزيد»",
   "settingsVaultHiddenSub": "تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي",
-  "settingsSearchHint": "ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)",
   "settingsThemeModeTitle": "وضع المظهر",
   "settingsAccentTitle": "لون الثيم",
   "settingsFontTitle": "خط التطبيق",
@@ -98,7 +96,6 @@
   "settingsAboutDeveloperTitle": "عن المطوّر",
   "settingsAboutDeveloperSub": "بطاقة تعريف المطوّر ووسائل التواصل وإصدار التطبيق",
   "settingsSourcesRightsTitle": "المصادر والحقوق",
-  "settingsSourcesRightsSub": "المؤذنون ونص التفسير ومصادرها وحقوقها",
   "sourcesSubtitle": "كل محتوى في التطبيق من مصدره، ومعاه حقوقه",
   "sourcesAdhanSection": "أصوات الأذان",
   "sourcesAdhanNote": "التطبيق مجاني وغير ربحي. تسجيلات الأذان تُستخدم لتشغيل الأذان جوّه التطبيق بس، وحقوق كل تسجيل لأصحابه.",
@@ -1508,7 +1505,6 @@
   "videoStudioExportProgress": "تقدم التصدير",
   "trimmerTitle": "قص وتحرير",
   "trimmerLoadError": "تعذر فتح هذا الملف الصوتي أو معرفة مدته",
-  "trimmerRetry": "حاول مرة أخرى",
   "trimmerUndo": "تراجع",
   "trimmerEditsCount": "تعديلات: {count}",
   "@trimmerEditsCount": {
@@ -2364,7 +2360,6 @@
   "vaultTitle": "خزنة الثعلب السرية",
   "vaultBiometricReason": "افتح الخزنة",
   "vaultEnterPinToOpen": "اكتب الرقم السري لفتح الخزنة",
-  "vaultPinReenter": "أعد إدخال الرقم للتأكيد",
   "vaultAlreadyExistsExplain": "توجد خزنة مُنشأة أصلًا على هذا الجهاز. افتحها برقمها الحالي، أو امسحها من الإعدادات إن كنت متأكدًا.",
   "vaultCryptoVerifyFailed": "تعذّر التحقق من تشفير الخزنة قبل الحفظ، فلم يُحفظ شيء. حاول مرة أخرى.",
   "vaultIndexSaveFailedExplain": "تعذّر حفظ فهرس الخزنة على الجهاز، فلم تُنشأ الخزنة. تأكد من مساحة التخزين وحاول مرة أخرى.",
@@ -2455,6 +2450,14 @@
   "vaultCodeMismatch": "الرمزان غير متطابقين، ابدأ من جديد",
   "vaultCodeReenter": "أعد إدخال الرمز للتأكيد",
   "vaultDrawPatternHint": "ارسم النمط بتمرير إصبعك على النقاط",
+  "vaultPatternPoint": "نقطة النمط صف {row} عمود {column}",
+  "@vaultPatternPoint": {"placeholders": {"row": {"type": "int"}, "column": {"type": "int"}}},
+  "vaultPatternCount": "اختيرت {count} نقاط من النمط",
+  "@vaultPatternCount": {"placeholders": {"count": {"type": "int"}}},
+  "vaultPatternConfirm": "تأكيد النمط",
+  "vaultPatternClear": "مسح النمط",
+  "vaultPinEnteredCount": "أُدخل {count} من {total} أرقام",
+  "@vaultPinEnteredCount": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "vaultTextCodeHint": "اكتب النص أو العبارة السرية",
   "vaultSearchInsideHint": "ابحث داخل الخزنة…",
   "vaultItemsInDrawers": "{count} عنصرًا محفوظًا في ٤ أدراج",
@@ -2532,6 +2535,7 @@
   "vaultAddFileSub": "حتى 40 ميجا للملف الواحد",
   "vaultNewNote": "ملاحظة جديدة",
   "vaultCapsuleSub": "رسالة لنفسك تُفتح في تاريخ تحدده",
+  "vaultImportFailed": "تعذّر الاستيراد. حاول مرة أخرى",
   "vaultImportTooBig": "{name}: أكبر من 40 ميجا",
   "@vaultImportTooBig": {
     "placeholders": {
@@ -2542,6 +2546,14 @@
   },
   "vaultImportedCount": "تم تشفير وحفظ {count} ملف ✓",
   "@vaultImportedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultImportSkipped": "تُخطّي {count} ملف (فوق الحد المسموح)",
+  "@vaultImportSkipped": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -2735,14 +2747,6 @@
     }
   },
   "mushafSharePageTooltip": "مشاركة الصفحة",
-  "mushafPageOf": "صفحة ⁦{page} / 604⁩",
-  "@mushafPageOf": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafPageImageError": "تعذر تحميل صورة الصفحة لعدم توفر اتصال بالإنترنت.\nأعد المحاولة، أو نزّل صفحات المصحف المصوّر عند توفر الشبكة للقراءة بدون إنترنت.",
   "mushafMakki": "مكية",
   "mushafMadani": "مدنية",
@@ -3196,9 +3200,7 @@
     }
   },
   "qiblaDialN": "ش",
-  "qiblaDialE": "ق",
   "qiblaDialS": "ج",
-  "qiblaDialW": "غ",
   "rafiqHomeTimelyAfterPrayerTitle": "أذكار بعد الصلاة",
   "rafiqHomeTimelyAfterPrayerSubtitle": "دُبُر صلاة {prayer} — استغفر الله ثلاثاً وسبّح",
   "@rafiqHomeTimelyAfterPrayerSubtitle": {
@@ -3376,12 +3378,16 @@
   "galleryViewerForward10": "تقدّم 10 ثوانٍ",
   "galleryViewerPlaybackSpeed": "سرعة التشغيل",
   "galleryViewerLoopVideo": "تكرار الفيديو",
+  "galleryViewerLoopVideoSub": "يعيد الفيديو من البداية عند انتهائه",
   "galleryViewerFillScreen": "ملء الشاشة (قص الأطراف الزائدة)",
+  "galleryViewerFillScreenSub": "يكبّر الصورة لتملأ الشاشة مع قصّ الأطراف",
   "galleryViewerTouchLock": "قفل اللمس",
+  "galleryViewerTouchLockSub": "يمنع اللمس من إيقاف الفيديو أو تغييره",
   "galleryViewerDeviceVolume": "صوت الجهاز",
   "galleryViewerDeviceVolumeSub": "نفس صوت أزرار الجهاز",
   "galleryViewerMuted": "كتم",
   "galleryViewerResetZoom": "إعادة الحجم الطبيعي",
+  "galleryViewerResetZoomSub": "يرجع الفيديو لحجمه الطبيعي بلا تكبير",
   "musicRadioTitle": "محطة مكتبتي",
   "musicRadioEntrySub": "طابور مولّد بقواعد معلنة من مكتبتك",
   "musicRadioIntro": "قواعد صريحة من مكتبتك وإحصاء استماعك على جهازك فقط — لا توصيات سحابية ولا «ذكاء» مخفي. اختر وضعًا وسترى قاعدته وطابوره قبل التشغيل.",
@@ -4048,7 +4054,6 @@
     }
   },
   "musicSleepWillStopAtEnd": "سيتوقف التشغيل عند نهاية المقطع الحالي",
-  "agePickHint": "اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.",
   "ageNowTitle": "عمرك الآن",
   "ageValue": "{years} سنة  •  {months} شهر  •  {days} يوم",
   "@ageValue": {
@@ -4214,24 +4219,14 @@
   "backupImportTooLarge": "محتوى النسخة أكبر من الحد المسموح (10 ميجابايت) — لم تُستعد أي بيانات",
   "backupNotThalab": "هذا الملف ليس نسخة احتياطية من تطبيق الثعلب",
   "backupRestoreTitle": "استعادة النسخة؟",
-  "backupRestoreBody": "ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.",
-  "@backupRestoreBody": {
-    "placeholders": {
-      "summary": {
-        "type": "String"
-      }
-    }
-  },
   "backupRestoreFailed": "فشلت الاستعادة، تأكد من محتوى الملف",
   "backupTitle": "النسخ الاحتياطي",
   "backupDataSafe": "بياناتك في أمان",
   "backupNoneThisSession": "لم تُنشأ نسخة في هذه الجلسة بعد",
-  "backupIncludes": "يشمل: الملف الشخصي، الإحصائيات، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل خزنة الثعلب السرية: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للخزنة تصديرها المشفر المستقل.",
   "backupUnencryptedWarning": "\nتنبيه: النسخة غير مشفّرة، وقد تشمل موقعك المحفوظ وتاريخ ميلادك إن أدخلته. احفظها في مكان آمن ولا تشاركها إلا مع نفسك.",
   "backupShareFile": "مشاركة ملف",
   "backupCopyToClipboard": "نسخ للحافظة",
   "backupRestoreSection": "استعادة نسخة",
-  "backupRestoreHint": "افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.",
   "backupCryptoOutOfRange": "خارج الحدود",
   "releaseNote120Sky": "خلفية «تدرّج سماوي» هادئة ووضع داكن متناسق في كل الأقسام.",
   "releaseNote120Fajr": "منبّه قبل الفجر بثلاثة أصوات، وأذان يحترم الصامت وزر الصوت.",
@@ -5114,8 +5109,6 @@
   "mushafSearchQuickPages": "صفحات سريعة",
   "mushafSettingsTitle": "إعدادات المصحف",
   "mushafKeepAwake": "إبقاء الشاشة مضيئة أثناء القراءة",
-  "mushafPageVersesStrip": "آيات الصفحة",
-  "mushafCompletePage": "إتمام الصفحة ✓",
   "mushafCompleteWard": "إتمام الورد ✓",
   "mushafICompletedPage": "أكملت الصفحة",
   "mushafGoToPageTitle": "الانتقال لصفحة",
@@ -5134,7 +5127,6 @@
   "mushafAlignCenter": "في النص",
   "mushafAlignStart": "يمين",
   "mushafAlignJustify": "مضبوطة",
-  "mushafCardGoldFrame": "إطار ذهبي حول الكارت",
   "mushafCardMedallion": "ميدالية رقم الآية",
   "mushafCardShowRef": "إظهار مرجع الآية",
   "mushafCardShowApp": "إظهار اسم التطبيق «الثعلب»",
@@ -5692,14 +5684,6 @@
       }
     }
   },
-  "mushafCompletePageNumber": "إتمام الصفحة {page}",
-  "@mushafCompletePageNumber": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafKhatmaWardProgress": "ورد اليوم: {done} من {total} • متبقي {remaining}",
   "@mushafKhatmaWardProgress": {
     "placeholders": {
@@ -5817,8 +5801,6 @@
   "mushafCardAddTafsir": "إضافة تفسير الآية",
   "mushafCardAddTafsirSub": "يظهر التفسير داخل الكارت كما في المعاينة",
   "mushafSharePageFailed": "تعذّرت مشاركة الصفحة، جرّب تاني",
-  "quranAudioRangeVerse": "آية",
-  "quranAudioRangeJuz": "جزء",
   "moreToolAlarmTitle": "منبّه الثعلب",
   "moreToolAlarmSubtitle": "استيقاظ دقيق بأصوات قوية وتحدّيات",
   "alarmNextShort": "القادم",

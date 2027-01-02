@@ -225,7 +225,8 @@ extension _RamadanCrescent on _RamadanModeScreenState {
               ],
             ),
           ),
-          Switch(
+          LabelledSwitch(
+            label: title,
             value: value,
             activeThumbColor: Colors.white,
             activeTrackColor: const Color(0xFF2E9E62),

@@ -1129,7 +1129,9 @@ class RecitationsController extends ChangeNotifier {
           if (response.statusCode == 200) {
             final chunks = <int>[];
             var oversized = false;
-            await for (final chunk in response) {
+            await for (final chunk in response.timeout(
+              const Duration(seconds: 20),
+            )) {
               chunks.addAll(chunk);
               if (chunks.length > 1024 * 1024) {
                 oversized = true;

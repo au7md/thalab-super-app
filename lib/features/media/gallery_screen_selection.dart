@@ -94,9 +94,112 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     );
   }
 
+  /// المشاركة الجماعية بنفس حوار العارض الفردي: أصل بتحذير
+  /// صريح من بيانات الموقع/الجهاز، أو نسخ آمنة منزوعة
+  /// EXIF لكل صورة. الفيديو والمتحرك لا نسخة آمنة لهما:
+  /// يُتخطيان في الآمنة ويُقال العدد، ولا يخرج أصل صامتًا.
   Future<void> _shareSelected() async {
     final items = _selected.values.toList();
     if (items.isEmpty) return;
+    final l10n = AppLocalizations.of(context);
+    bool safeEligible(AssetEntity a) =>
+        a.type == AssetType.image && !isAnimatedImageName(a.title);
+    final anySafe = items.any(safeEligible);
+    final choice = await showModalBottomSheet<String>(
+      context: context,
+      backgroundColor: ThalabPalette.card(context),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(26)),
+      ),
+      builder: (ctx) => SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(8, 14, 8, 14),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+                child: Semantics(
+                  header: true,
+                  child: Text(
+                    l10n.galleryViewerShare,
+                    style: TextStyle(
+                      color: ThalabPalette.text(ctx),
+                      fontSize: 17,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+              ListTile(
+                key: const ValueKey('gallery-share-original'),
+                leading: CircleAvatar(
+                  backgroundColor: ThalabPalette.accent(ctx)
+                      .withValues(alpha: 0.12),
+                  child: Icon(
+                    Icons.share_outlined,
+                    color: ThalabPalette.accentIcon(ctx),
+                  ),
+                ),
+                title: Text(
+                  l10n.galleryViewerShareOriginal,
+                  style: TextStyle(
+                    color: ThalabPalette.text(ctx),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  l10n.galleryViewerShareOriginalSub,
+                  style: TextStyle(color: ThalabPalette.muted(ctx)),
+                ),
+                onTap: () => Navigator.pop(ctx, 'original'),
+              ),
+              ListTile(
+                key: const ValueKey('gallery-share-safe'),
+                enabled: anySafe,
+                leading: CircleAvatar(
+                  backgroundColor: anySafe
+                      ? ThalabPalette.accent(ctx)
+                      : ThalabPalette.border(ctx),
+                  child: Icon(
+                    Icons.shield_outlined,
+                    color: anySafe
+                        ? ThalabPalette.onAccent(ctx)
+                        : ThalabPalette.muted(ctx),
+                  ),
+                ),
+                title: Text(
+                  l10n.galleryViewerShareSafe,
+                  style: TextStyle(
+                    color: anySafe
+                        ? ThalabPalette.text(ctx)
+                        : ThalabPalette.muted(ctx),
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  anySafe
+                      ? l10n.galleryViewerShareSafeSub
+                      : l10n.galleryViewerShareSafeUnavailableVideo,
+                  style: TextStyle(color: ThalabPalette.muted(ctx)),
+                ),
+                onTap: anySafe ? () => Navigator.pop(ctx, 'safe') : null,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    if (choice == null || !mounted) return;
+    if (choice == 'safe') {
+      await _shareSelectedSafe(items, safeEligible);
+    } else {
+      await _shareSelectedOriginal(items);
+    }
+  }
+
+  Future<void> _shareSelectedOriginal(List<AssetEntity> items) async {
     final l10n = AppLocalizations.of(context);
     _snack(l10n.gallerySharePreparing);
     final files = <XFile>[];
@@ -117,13 +220,69 @@ extension _GalleryScreenSelection on _GalleryScreenState {
     try {
       await Share.shareXFiles(files);
     } catch (e) {
-      _snack('${l10n.galleryShareFailed}: $e');
+      debugPrint('share selected: $e');
+      _snack(l10n.galleryShareFailed);
       return;
     }
     if (files.length < items.length) {
       _snack(l10n.gallerySharePartial(files.length, items.length));
     }
     _clearSelection();
+  }
+
+  Future<void> _shareSelectedSafe(
+    List<AssetEntity> items,
+    bool Function(AssetEntity) safeEligible,
+  ) async {
+    final l10n = AppLocalizations.of(context);
+    _snack(l10n.gallerySharePreparing);
+    final temps = <File>[];
+    final files = <XFile>[];
+    Directory? dir;
+    try {
+      final base = await getTemporaryDirectory();
+      dir = await Directory(
+        '${base.path}/thalab_safe_share_${DateTime.now().microsecondsSinceEpoch}',
+      ).create(recursive: true);
+      for (final a in items) {
+        if (!safeEligible(a)) continue;
+        try {
+          final prepared = await prepareSafeShareFile(a, dir);
+          final file = prepared.file;
+          if (file != null) {
+            temps.add(file);
+            files.add(XFile(file.path, mimeType: prepared.mimeType));
+          }
+        } catch (e) {
+          debugPrint('safe share prepare ${a.id}: $e');
+        }
+      }
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).hideCurrentSnackBar();
+      if (files.isEmpty) {
+        _snack(l10n.galleryViewerShareSafeFailed);
+        return;
+      }
+      await Share.shareXFiles(files);
+      if (files.length < items.length) {
+        _snack(l10n.gallerySharePartial(files.length, items.length));
+      }
+      _clearSelection();
+    } catch (e) {
+      debugPrint('safe share selected: $e');
+      if (mounted) _snack(l10n.galleryViewerShareSafeFailed);
+    } finally {
+      for (final f in temps) {
+        try {
+          if (await f.exists()) await f.delete();
+        } catch (_) {}
+      }
+      try {
+        if (dir != null && await dir.exists()) {
+          await dir.delete(recursive: true);
+        }
+      } catch (_) {}
+    }
   }
 
   Future<void> _deleteSelected() async {

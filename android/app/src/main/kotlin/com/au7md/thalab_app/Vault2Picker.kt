@@ -22,6 +22,12 @@ object Vault2Picker {
 
     private var pending: MethodChannel.Result? = null
     private var pendingMaxBytes: Long = 0L
+    private var pendingMaxTotalBytes: Long = 0L
+    private var pendingMultiple: Boolean = true
+
+    // سقف مطلق لميزانية نسخ اختيار واحد في الكاش مهما طلب
+    // Dart: حد الملف الواحد وحده لا يمنع 100 ملف × 40MB.
+    private const val MAX_TOTAL_COPY_BYTES: Long = 200L * 1024 * 1024
 
     fun register(engine: FlutterEngine, activity: Activity) {
         MethodChannel(engine.dartExecutor.binaryMessenger, CHANNEL)
@@ -38,6 +44,9 @@ object Vault2Picker {
                         // قبل النسخ وأثناءه حتى لا يملأ ملف ضخم الكاش.
                         pendingMaxBytes =
                             (call.argument<Number>("maxBytes"))?.toLong() ?: 0L
+                        pendingMaxTotalBytes =
+                            (call.argument<Number>("maxTotalBytes"))?.toLong() ?: 0L
+                        pendingMultiple = multiple
                         try {
                             val intent = Intent(Intent.ACTION_OPEN_DOCUMENT).apply {
                                 addCategory(Intent.CATEGORY_OPENABLE)
@@ -49,6 +58,7 @@ object Vault2Picker {
                         } catch (e: Exception) {
                             pending = null
                             pendingMaxBytes = 0L
+                            pendingMaxTotalBytes = 0L
                             result.error(
                                 "launch_failed",
                                 e.message ?: ThalabLocale.pick(activity, "تعذّر فتح مستكشف الملفات", "Could not open the file explorer"),
@@ -73,8 +83,18 @@ object Vault2Picker {
         pending = null
         val maxBytes = pendingMaxBytes
         pendingMaxBytes = 0L
+        val requestedTotal = pendingMaxTotalBytes
+        pendingMaxTotalBytes = 0L
+        val multiple = pendingMultiple
+        // ميزانية النسخ الإجمالية: المطلوب من Dart بسقف
+        // مطلق، وبلا طلب فالسقف المطلق نفسه.
+        val maxTotalBytes = if (requestedTotal > 0) {
+            minOf(requestedTotal, MAX_TOTAL_COPY_BYTES)
+        } else {
+            MAX_TOTAL_COPY_BYTES
+        }
         if (resultCode != Activity.RESULT_OK || data == null) {
-            res.success(ArrayList<Map<String, Any>>())
+            res.success(mapOf("files" to ArrayList<Map<String, Any>>(), "skipped" to 0))
             return true
         }
         val uris = ArrayList<Uri>()
@@ -89,8 +109,10 @@ object Vault2Picker {
             if (single != null) uris.add(single)
         }
         // سقف عدد سخي: اختيار آلاف الملفات دفعة يملأ الكاش ويعلّق
-        // الاستيراد؛ ما فوقه يُترك بلا نسخ.
+        // الاستيراد؛ ما فوقه يُتخطى ويُعدّ ليُقال للمستخدم،
+        // لا يُقصّ صامتًا.
         val picked = uris.take(100)
+        var skipped = uris.size - picked.size
 
         // النسخ قد يبلغ عشرات الميجا؛ على الخيط الرئيسي كان يجمّد
         // الواجهة (وخطر ANR). ننسخ في الخلفية ونسلّم النتيجة على
@@ -98,6 +120,7 @@ object Vault2Picker {
         Thread {
             val out = ArrayList<Map<String, Any>>()
             var tooLarge = false
+            var totalCopied = 0L
             try {
                 val cacheDir = File(activity.cacheDir, "vault2_import")
                 cacheDir.mkdirs()
@@ -120,6 +143,23 @@ object Vault2Picker {
                             }
                         }
                         if (maxBytes > 0 && declaredSize > maxBytes) {
+                            // ملف واحد فوق الحد لا يُفشل الكل في
+                            // الاختيار المتعدد: يُتخطى ويُعدّ.
+                            // المفرد يبقى خطأ too_large الصريح.
+                            if (multiple) {
+                                skipped++
+                                continue
+                            }
+                            tooLarge = true
+                            break
+                        }
+                        if (declaredSize > 0 &&
+                            totalCopied + declaredSize > maxTotalBytes
+                        ) {
+                            if (multiple) {
+                                skipped++
+                                continue
+                            }
                             tooLarge = true
                             break
                         }
@@ -138,8 +178,12 @@ object Vault2Picker {
                             UUID.randomUUID().toString() + "_" + stem + ext
                         )
                         val input = activity.contentResolver.openInputStream(uri)
-                        if (input == null) continue
+                        if (input == null) {
+                            skipped++
+                            continue
+                        }
                         var copied = 0L
+                        var overLimit = false
                         input.use { inp ->
                             dest.outputStream().use { outp ->
                                 val buffer = ByteArray(64 * 1024)
@@ -147,18 +191,26 @@ object Vault2Picker {
                                     val read = inp.read(buffer)
                                     if (read < 0) break
                                     copied += read
-                                    if (maxBytes > 0 && copied > maxBytes) {
-                                        tooLarge = true
+                                    if ((maxBytes > 0 && copied > maxBytes) ||
+                                        totalCopied + copied > maxTotalBytes
+                                    ) {
+                                        overLimit = true
                                         break
                                     }
                                     outp.write(buffer, 0, read)
                                 }
                             }
                         }
-                        if (tooLarge) {
+                        if (overLimit) {
                             try { dest.delete() } catch (_: Exception) {}
+                            if (multiple) {
+                                skipped++
+                                continue
+                            }
+                            tooLarge = true
                             break
                         }
+                        totalCopied += copied
                         val mime = activity.contentResolver.getType(uri) ?: ""
                         val entry = HashMap<String, Any>()
                         entry["path"] = dest!!.absolutePath
@@ -167,8 +219,9 @@ object Vault2Picker {
                         entry["mime"] = mime
                         out.add(entry)
                     } catch (e: Exception) {
-                        // ملف تعذّرت قراءته: نتخطاه، ونحذف النسخة الجزئية
-                        // الصريحة بدل تركها في الكاش.
+                        // ملف تعذّرت قراءته: نتخطاه ونعدّه، ونحذف
+                        // النسخة الجزئية الصريحة بدل تركها في الكاش.
+                        skipped++
                         try { dest?.delete() } catch (_: Exception) {}
                     }
                 }
@@ -187,7 +240,9 @@ object Vault2Picker {
                     res.error("too_large", ThalabLocale.pick(activity, "الملف أكبر من الحد المسموح", "File is larger than the allowed limit"), null)
                 }
             } else {
-                activity.runOnUiThread { res.success(out) }
+                activity.runOnUiThread {
+                    res.success(mapOf("files" to out, "skipped" to skipped))
+                }
             }
         }.start()
         return true

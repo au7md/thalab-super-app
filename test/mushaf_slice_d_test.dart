@@ -29,8 +29,6 @@ void main() {
     final en = lookupAppLocalizations(const Locale('en'));
     expect(ar.mushafCompleteWard, 'إتمام الورد ✓');
     expect(en.mushafCompleteWard, 'Complete wird ✓');
-    expect(ar.mushafCompletePage, 'إتمام الصفحة ✓');
-    expect(ar.mushafCompletePageNumber(20), 'إتمام الصفحة 20');
     expect(ar.mushafICompletedPage, 'أكملت الصفحة');
     expect(en.mushafICompletedPage, 'I completed the page');
     expect(ar.mushafHizbTitle(2), 'الحزب 2');

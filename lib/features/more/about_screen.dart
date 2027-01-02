@@ -3,6 +3,9 @@
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+
+import '../../core/labelled_switch.dart';
+
 import 'package:flutter/services.dart';
 import 'package:qr/qr.dart';
 import 'package:share_plus/share_plus.dart';
@@ -633,8 +636,9 @@ class _UpdatePrivacyScreenState extends State<UpdatePrivacyScreen> {
               color: const Color(0xFF4A90C4),
               title: l10n.updateAutoTitle,
               subtitle: l10n.updateAutoSub,
-              trailing: Switch(
+              trailing: LabelledSwitch(
                 key: const ValueKey('update-auto-switch'),
+                label: l10n.updateAutoTitle,
                 value: _enabled,
                 onChanged: (v) {
                   Haptics.selectionClick();

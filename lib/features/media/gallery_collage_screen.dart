@@ -217,6 +217,8 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
             value: _gap,
             min: 0,
             max: 0.04,
+            semanticFormatterCallback: (v) =>
+                '${l10n.collageGap} ${(v * 100).toStringAsFixed(1)}%',
             onChanged: (v) => setState(() => _gap = v),
           ),
           Text(
@@ -227,6 +229,8 @@ class _GalleryCollageScreenState extends State<GalleryCollageScreen> {
             value: _radius,
             min: 0,
             max: 0.08,
+            semanticFormatterCallback: (v) =>
+                '${l10n.collageRadius} ${(v * 100).toStringAsFixed(1)}%',
             onChanged: (v) => setState(() => _radius = v),
           ),
           Text(

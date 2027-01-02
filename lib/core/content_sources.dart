@@ -48,6 +48,11 @@ const String kMp3QuranRadiosApiUrl =
     'https://www.mp3quran.net/api/v3/radios?language=ar';
 const String kQuranGoRadioSourceUrl = 'https://qurango.net/radio';
 
+/// بث إذاعة القرآن الكريم من القاهرة عبر RadioJar: أول بثوث
+/// «بثوث هادئة» الستة، ورابطه كما في كتالوج التلاوات.
+const String kCairoQuranRadioStreamUrl =
+    'https://stream.radiojar.com/8s5u5tpdtwzuv';
+
 /// استضافة صور صفحات المصحف: تُنزَّل عند الطلب من GitHub Pages
 /// وتُحفظ على الجهاز. لازم يطابق kMushafPagesBaseUrl في
 /// quran_screen.dart — ده رابط الإفصاح في شاشة المصادر.

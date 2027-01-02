@@ -580,7 +580,8 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                     ),
                     ValueListenableBuilder<bool>(
                       valueListenable: ThemeController.instance.reduceMotion,
-                      builder: (_, reduceMotion, __) => Switch(
+                      builder: (_, reduceMotion, __) => LabelledSwitch(
+                        label: l10n.settingsReduceMotion,
                         value: reduceMotion,
                         onChanged: (v) {
                           Haptics.selectionClick();

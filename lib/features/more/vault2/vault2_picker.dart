@@ -21,6 +21,15 @@ class Vault2PickedFile {
   });
 }
 
+/// نتيجة اختيار مفصّلة: الملفات المنسوخة وعدد ما تُخطّي
+/// (فوق سقف العدد 100 أو فوق حد الحجم/الميزانية) حتى يُقال
+/// للمستخدم بدل القص الصامت.
+class Vault2PickResult {
+  final List<Vault2PickedFile> files;
+  final int skipped;
+  const Vault2PickResult({required this.files, required this.skipped});
+}
+
 class Vault2PickerException implements Exception {
   final String message;
 
@@ -46,9 +55,24 @@ class Vault2Picker {
     bool multiple = true,
     String? mimeType,
     int? maxBytes,
+    int? maxTotalBytes,
+  }) async => (await pickDetailed(
+    imagesOnly: imagesOnly,
+    multiple: multiple,
+    mimeType: mimeType,
+    maxBytes: maxBytes,
+    maxTotalBytes: maxTotalBytes,
+  )).files;
+
+  static Future<Vault2PickResult> pickDetailed({
+    required bool imagesOnly,
+    bool multiple = true,
+    String? mimeType,
+    int? maxBytes,
+    int? maxTotalBytes,
   }) async {
     try {
-      final raw = await _channel.invokeMethod<List<dynamic>>('pick', {
+      final raw = await _channel.invokeMethod<dynamic>('pick', {
         // mimeType صريح (مثل audio/* لاستيراد صوت أذان) يتقدّم على
         // imagesOnly؛ القناة الأصلية تمرّره كما هو لنافذة النظام.
         'mime': mimeType ?? (imagesOnly ? 'image/*' : '*/*'),
@@ -56,9 +80,24 @@ class Vault2Picker {
         // سقف حجم اختياري يفرضه الطرف الأصلي قبل النسخ وأثناءه،
         // حتى لا يبتلع ملف ضخم الكاش قبل أن يرفضه Dart.
         if (maxBytes != null) 'maxBytes': maxBytes,
+        // ميزانية إجمالية لنسخ الاختيار كله في الكاش، فوق
+        // حد الملف الواحد: 100 ملف × 40MB كانت تملأ الجهاز.
+        if (maxTotalBytes != null) 'maxTotalBytes': maxTotalBytes,
       });
+      // العقد الحالي خريطة {files, skipped}؛ قائمة خام
+      // (طرف أصلي أقدم) تُقرأ كما هي بلا متخطى.
+      final List<dynamic> entries;
+      var skipped = 0;
+      if (raw is Map) {
+        entries = (raw['files'] as List<dynamic>?) ?? const <dynamic>[];
+        skipped = (raw['skipped'] as num?)?.toInt() ?? 0;
+      } else if (raw is List) {
+        entries = raw;
+      } else {
+        entries = const <dynamic>[];
+      }
       final out = <Vault2PickedFile>[];
-      for (final e in raw ?? const <dynamic>[]) {
+      for (final e in entries) {
         if (e is! Map) continue;
         final m = Map<String, dynamic>.from(e);
         final path = '${m['path'] ?? ''}';
@@ -72,7 +111,7 @@ class Vault2Picker {
           ),
         );
       }
-      return out;
+      return Vault2PickResult(files: out, skipped: skipped);
     } on MissingPluginException {
       throw Vault2PickerException(vaultL10n().vaultPickerUnavailable);
     } on PlatformException catch (e) {

@@ -74,7 +74,9 @@ class Vault2PhotoViewer extends StatelessWidget {
         child: InteractiveViewer(
           minScale: 0.8,
           maxScale: 5,
-          child: Image.memory(bytes),
+          // فك ترميز بسقف 2048: صورة أصلية عملاقة كانت
+          // تُفك كاملة في الذاكرة لمجرد المعاينة.
+          child: Image.memory(bytes, cacheWidth: 2048),
         ),
       ),
     );

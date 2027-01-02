@@ -168,6 +168,27 @@ void main() {
       expect(sheet, isNot(contains('pause()')));
     });
 
+    test('ورقة خيارات التشغيل بلا سرعة وقفل اللمس كامل بوصفه', () {
+      final sheet = options.substring(
+        options.indexOf('Future<void> _showPlayerOptions'),
+      );
+      // السرعة من زرها بجانب التنقل فقط، لا من ورقة الخيارات.
+      expect(sheet, isNot(contains('galleryViewerPlaybackSpeed')));
+      expect(sheet, isNot(contains('kVideoPlaybackSpeeds')));
+      expect(sheet, isNot(contains('ChoiceChip')));
+      // العناصر الأربعة بعناوينها وأوصافها داخل بطاقات هادئة.
+      expect(sheet, contains('galleryViewerDeviceVolume'));
+      expect(sheet, contains('galleryViewerLoopVideoSub'));
+      expect(sheet, contains('galleryViewerFillScreenSub'));
+      expect(sheet, contains('galleryViewerTouchLock'));
+      expect(sheet, contains('galleryViewerTouchLockSub'));
+      expect(sheet, contains('widget.onToggleLock()'));
+      // لا قص: ارتفاع مقيّد وتمرير ومقبض سحب وصفوف بلمس واسع.
+      expect(sheet, contains('SingleChildScrollView'));
+      expect(sheet, contains('showDragHandle: true'));
+      expect(sheet, contains('minHeight: 60'));
+    });
+
     test('ورقة الإعدادات فاتح/ليلي لا ليلية ثابتة', () {
       expect(options, contains('ThalabPalette.background(context)'));
       expect(options, contains('ThalabPalette.text(ctx)'));

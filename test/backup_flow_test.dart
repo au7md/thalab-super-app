@@ -56,10 +56,11 @@ void main() {
       DateTime(2027, 1, 24, 10),
     );
     expect(backupReminderNext(now, null), DateTime(2027, 1, 25, 10));
-    // نسخة قديمة فات موعدها: من الآن لا في الماضي.
+    // نسخة قديمة فات موعدها: غدًا 10 صباحًا، لا ترحيل شهر
+    // كامل عند كل مزامنة متأخرة.
     expect(
       backupReminderNext(now, DateTime(2026, 1, 1)),
-      DateTime(2027, 1, 25, 10),
+      DateTime(2026, 12, 27, 10),
     );
   });
 

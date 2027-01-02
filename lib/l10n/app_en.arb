@@ -46,7 +46,6 @@
       "city": {}
     }
   },
-  "settingsLanguageGroup": "اللغة / Language",
   "settingsLanguageArabic": "العربية",
   "settingsLanguageEnglish": "English",
   "settingsFollowRinger": "Adhan respects silent mode",
@@ -56,7 +55,6 @@
   "settingsVaultSecureSub": "Block screenshots and hide the vault in the recent-apps list",
   "settingsVaultHidden": "Hide the vault from More",
   "settingsVaultHiddenSub": "Its card disappears from the More screen; open it by long-pressing the More tab in the bottom bar",
-  "settingsSearchHint": "Search all settings… (e.g. muezzin, backup, الليلي)",
   "settingsThemeModeTitle": "Appearance mode",
   "settingsAccentTitle": "Theme color",
   "settingsFontTitle": "App font",
@@ -95,7 +93,6 @@
   "settingsAboutDeveloperTitle": "About the developer",
   "settingsAboutDeveloperSub": "The developer card, contact options, and app version",
   "settingsSourcesRightsTitle": "Sources and credits",
-  "settingsSourcesRightsSub": "The muezzins, the tafsir text, and where each comes from",
   "sourcesSubtitle": "Every piece of content comes from a named source, with its rights",
   "sourcesAdhanSection": "Adhan recordings",
   "sourcesAdhanNote": "The app is free and non-profit. Adhan recordings are used to play the adhan inside the app only, and each recording belongs to its owner.",
@@ -897,7 +894,6 @@
   "videoStudioExportProgress": "Export progress",
   "trimmerTitle": "Trim & edit",
   "trimmerLoadError": "Could not open this audio file or read its duration",
-  "trimmerRetry": "Try again",
   "trimmerUndo": "Undo",
   "trimmerEditsCount": "Edits: {count}",
   "trimmerStart": "Start",
@@ -1409,7 +1405,6 @@
   "vaultTitle": "Secret Fox Vault",
   "vaultBiometricReason": "Unlock the vault",
   "vaultEnterPinToOpen": "Enter your PIN to open the vault",
-  "vaultPinReenter": "Re-enter the PIN to confirm",
   "vaultAlreadyExistsExplain": "A vault already exists on this device. Open it with its current PIN, or wipe it in settings if you are sure.",
   "vaultCryptoVerifyFailed": "Vault encryption could not be verified before saving, so nothing was saved. Try again.",
   "vaultIndexSaveFailedExplain": "The vault index could not be saved on this device, so the vault was not created. Check storage space and try again.",
@@ -1500,6 +1495,14 @@
   "vaultCodeMismatch": "The codes do not match. Start again",
   "vaultCodeReenter": "Re-enter the code to confirm",
   "vaultDrawPatternHint": "Draw the pattern by sliding your finger over the dots",
+  "vaultPatternPoint": "Pattern dot row {row}, column {column}",
+  "@vaultPatternPoint": {"placeholders": {"row": {"type": "int"}, "column": {"type": "int"}}},
+  "vaultPatternCount": "{count} pattern dots selected",
+  "@vaultPatternCount": {"placeholders": {"count": {"type": "int"}}},
+  "vaultPatternConfirm": "Confirm pattern",
+  "vaultPatternClear": "Clear pattern",
+  "vaultPinEnteredCount": "{count} of {total} digits entered",
+  "@vaultPinEnteredCount": {"placeholders": {"count": {"type": "int"}, "total": {"type": "int"}}},
   "vaultTextCodeHint": "Type your secret text or phrase",
   "vaultSearchInsideHint": "Search inside the vault…",
   "vaultItemsInDrawers": "{count} items saved in 4 drawers",
@@ -1577,6 +1580,7 @@
   "vaultAddFileSub": "Up to 40 MB per file",
   "vaultNewNote": "New note",
   "vaultCapsuleSub": "A message to yourself that opens on a date you choose",
+  "vaultImportFailed": "Could not import. Try again",
   "vaultImportTooBig": "{name}: larger than 40 MB",
   "@vaultImportTooBig": {
     "placeholders": {
@@ -1587,6 +1591,14 @@
   },
   "vaultImportedCount": "{count, plural, =1{{count} file} other{{count} files}} encrypted and saved ✓",
   "@vaultImportedCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "vaultImportSkipped": "{count, plural, =1{{count} file} other{{count} files}} skipped (over the limit)",
+  "@vaultImportSkipped": {
     "placeholders": {
       "count": {
         "type": "int"
@@ -1780,14 +1792,6 @@
     }
   },
   "mushafSharePageTooltip": "Share page",
-  "mushafPageOf": "Page ⁦{page} / 604⁩",
-  "@mushafPageOf": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafPageImageError": "Could not load the page image because there is no internet connection.\nRetry, or download the scanned Mushaf pages when a network is available to read offline.",
   "mushafMakki": "Makki",
   "mushafMadani": "Madani",
@@ -2241,9 +2245,7 @@
     }
   },
   "qiblaDialN": "N",
-  "qiblaDialE": "E",
   "qiblaDialS": "S",
-  "qiblaDialW": "W",
   "rafiqHomeTimelyAfterPrayerTitle": "Adhkar after prayer",
   "rafiqHomeTimelyAfterPrayerSubtitle": "After {prayer} prayer — seek Allah's forgiveness three times and glorify Him",
   "@rafiqHomeTimelyAfterPrayerSubtitle": {
@@ -2421,12 +2423,16 @@
   "galleryViewerForward10": "Forward 10 seconds",
   "galleryViewerPlaybackSpeed": "Playback speed",
   "galleryViewerLoopVideo": "Loop video",
+  "galleryViewerLoopVideoSub": "Restarts the video when it ends",
   "galleryViewerFillScreen": "Fill screen (crop extra edges)",
+  "galleryViewerFillScreenSub": "Zooms the picture to fill the screen, cropping the edges",
   "galleryViewerTouchLock": "Touch lock",
+  "galleryViewerTouchLockSub": "Stops touches from pausing or changing the video",
   "galleryViewerDeviceVolume": "Device volume",
   "galleryViewerDeviceVolumeSub": "Same as your device volume buttons",
   "galleryViewerMuted": "Muted",
   "galleryViewerResetZoom": "Reset zoom",
+  "galleryViewerResetZoomSub": "Returns the video to its normal size, unzoomed",
   "musicRadioTitle": "My library radio",
   "musicRadioEntrySub": "A queue generated by declared rules from your library",
   "musicRadioIntro": "Explicit rules from your library and listening stats, on your device only — no cloud recommendations and no hidden \"AI\". Pick a mode and you will see its rule and queue before playing.",
@@ -3080,7 +3086,6 @@
     }
   },
   "musicSleepWillStopAtEnd": "Playback will stop at the end of the current track",
-  "agePickHint": "Pick your birth date; it will be saved on your device for next time and included in your backup if you export one yourself.",
   "ageNowTitle": "Your age now",
   "ageValue": "{years} years  •  {months} months  •  {days} days",
   "@ageValue": {
@@ -3246,24 +3251,14 @@
   "backupImportTooLarge": "The backup content is larger than the allowed limit (10 MB) — nothing was restored",
   "backupNotThalab": "This file is not a Thalab backup",
   "backupRestoreTitle": "Restore backup?",
-  "backupRestoreBody": "Your current data will be replaced by the backup:\n{summary}\n\nThis cannot be undone.",
-  "@backupRestoreBody": {
-    "placeholders": {
-      "summary": {
-        "type": "String"
-      }
-    }
-  },
   "backupRestoreFailed": "Restore failed; check the file content",
   "backupTitle": "Backup",
   "backupDataSafe": "Your data is safe",
   "backupNoneThisSession": "No backup created in this session yet",
-  "backupIncludes": "Includes: profile, statistics, Quran, and all app settings (prayer times, calculation method and adjustments, muezzin per prayer, sound, adhkar, wird, appearance).\nDoes not include the Secret Fox Vault: it is encrypted with your PIN, and the backup uses its own password. The vault has its own encrypted export.",
   "backupUnencryptedWarning": "\nWarning: the backup is unencrypted and may include your saved location and birth date if you entered them. Keep it somewhere safe and share it only with yourself.",
   "backupShareFile": "Share file",
   "backupCopyToClipboard": "Copy to clipboard",
   "backupRestoreSection": "Restore a backup",
-  "backupRestoreHint": "Open the backup file (JSON) in any text editor, copy its content, and paste it here.",
   "backupCryptoOutOfRange": "Out of range",
   "releaseNote120Sky": "A calm sky-gradient background and a consistent dark mode across all sections.",
   "releaseNote120Fajr": "A pre-Fajr alarm with three sounds, and adhan that respects silent mode and the volume button.",
@@ -4146,8 +4141,6 @@
   "mushafSearchQuickPages": "Quick pages",
   "mushafSettingsTitle": "Mushaf settings",
   "mushafKeepAwake": "Keep the screen on while reading",
-  "mushafPageVersesStrip": "Verses on this page",
-  "mushafCompletePage": "Complete page ✓",
   "mushafCompleteWard": "Complete wird ✓",
   "mushafICompletedPage": "I completed the page",
   "mushafGoToPageTitle": "Go to page",
@@ -4166,7 +4159,6 @@
   "mushafAlignCenter": "Center",
   "mushafAlignStart": "Right",
   "mushafAlignJustify": "Justified",
-  "mushafCardGoldFrame": "Gold frame around the card",
   "mushafCardMedallion": "Verse number medallion",
   "mushafCardShowRef": "Show verse reference",
   "mushafCardShowApp": "Show the app name “Thalab”",
@@ -4645,14 +4637,6 @@
       }
     }
   },
-  "mushafCompletePageNumber": "Complete page {page}",
-  "@mushafCompletePageNumber": {
-    "placeholders": {
-      "page": {
-        "type": "int"
-      }
-    }
-  },
   "mushafKhatmaWardProgress": "Today's ward: {done} of {total} • {remaining} left",
   "@mushafKhatmaWardProgress": {
     "placeholders": {
@@ -4770,8 +4754,6 @@
   "mushafCardAddTafsir": "Add verse tafsir",
   "mushafCardAddTafsirSub": "The tafsir appears inside the card as previewed",
   "mushafSharePageFailed": "Couldn't share the page, try again",
-  "quranAudioRangeVerse": "Verse",
-  "quranAudioRangeJuz": "Juz’",
   "moreToolAlarmTitle": "Fox Alarm",
   "moreToolAlarmSubtitle": "Precise wake-ups with strong sounds and challenges",
   "alarmNextShort": "Next",

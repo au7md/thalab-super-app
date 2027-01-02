@@ -30,6 +30,7 @@ import 'system/profile_and_settings.dart';
 import 'system/report_problem.dart';
 import 'system/update_banner.dart';
 import '../../core/error_log.dart';
+import '../../core/double_push_guard.dart';
 
 /// رئيسية «المزيد» بشكل ١ وبلا دفتر (2026-12-26): عنوان
 /// وزر الوضع فقط، ملف شخصي «دفترك الأنيق»، ثم ثلاثة أقسام
@@ -199,7 +200,12 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     );
   }
 
+  /// حارس الدفع المزدوج لبطاقات المزيد (600ms كنمط main):
+  /// ضغطة مزدوجة كانت تدفع الشاشة مرتين فوق بعضها.
+  final _cardPushGuard = DoublePushGuard();
+
   Future<void> _openTool(MoreTool tool) async {
+    if (!_cardPushGuard.allow()) return;
     await tool.open(context);
     if (mounted) {
       _hub.refresh();
@@ -208,6 +214,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
   }
 
   Future<void> _pushAndRefresh(Widget page) async {
+    if (!_cardPushGuard.allow()) return;
     await Navigator.push(context, ThalabPageRoute(builder: (_) => page));
     if (mounted) {
       _hub.refresh();
@@ -491,6 +498,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     return PressableScale(
       key: const ValueKey('more-identity'),
       onTap: () async {
+        if (!_cardPushGuard.allow()) return;
         await Navigator.push(
           context,
           ThalabPageRoute(builder: (_) => const UserProfileScreen()),
