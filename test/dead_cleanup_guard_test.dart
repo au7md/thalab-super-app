@@ -103,9 +103,9 @@ void main() {
     expect(quranSource, isNot(contains('لا حاجة\nلإحداثيات')));
     expect(quranSource, contains('يظلّلها'));
 
-    final releaseNotes = File('release-notes/27.1.2.md').readAsStringSync();
+    final releaseNotes = File('release-notes/27.1.0.md').readAsStringSync();
     expect(releaseNotes, isNot(contains('لم يُنشر بعد')));
     expect(releaseNotes, isNot(contains('not yet published')));
-    expect(releaseNotes, contains('2026-12-30'));
+    expect(releaseNotes, contains('2027-01-02'));
   });
 }
