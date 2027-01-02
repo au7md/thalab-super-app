@@ -58,7 +58,10 @@ void main() {
     expect(find.textContaining('أحدث نسخة'), findsOneWidget);
     expect(find.byKey(const ValueKey('update-check-now')), findsOneWidget);
     final toggle = t.widget<Switch>(
-      find.byKey(const ValueKey('update-auto-switch')),
+      find.descendant(
+        of: find.byKey(const ValueKey('update-auto-switch')),
+        matching: find.byType(Switch),
+      ),
     );
     expect(toggle.value, isTrue);
     expect(find.textContaining('مرة كل شهر'), findsOneWidget);

@@ -19,6 +19,7 @@ import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/haptics.dart';

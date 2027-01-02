@@ -275,13 +275,17 @@ extension _GalleryScreenSelection on _GalleryScreenState {
       for (final f in temps) {
         try {
           if (await f.exists()) await f.delete();
-        } catch (_) {}
+        } catch (e) {
+          ErrorLog.recordSwallowed(e, where: 'media:bulk-share-temp-cleanup');
+        }
       }
       try {
         if (dir != null && await dir.exists()) {
           await dir.delete(recursive: true);
         }
-      } catch (_) {}
+      } catch (e) {
+        ErrorLog.recordSwallowed(e, where: 'media:bulk-share-dir-cleanup');
+      }
     }
   }
 

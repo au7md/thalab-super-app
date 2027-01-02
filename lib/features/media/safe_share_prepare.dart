@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:photo_manager/photo_manager.dart';
 
+import '../../core/error_log.dart';
 import 'media_file_info.dart';
 
 /// نتيجة تجهيز نسخة آمنة واحدة: ملف مؤقت جاهز للمشاركة،
@@ -26,7 +27,8 @@ Future<SafeSharePrepared> prepareSafeShareFile(
   int? fileSizeBytes;
   try {
     fileSizeBytes = await asset.fileSize;
-  } catch (_) {
+  } catch (e) {
+    ErrorLog.recordSwallowed(e, where: 'media:safe-share-size');
     // فشل قراءة الحجم لا يمنع وحده: طول الملف الفعلي
     // يُفحص قبل قراءته أدناه.
   }
