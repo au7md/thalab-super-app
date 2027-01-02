@@ -488,7 +488,6 @@ class _MoreHubScreenState extends State<MoreHubScreen>
     final greeting = LocaleFormat.greeting(l10n, DateTime.now().hour);
     final bio = _hub.profileBio.trim();
     final dark = ThalabPalette.isDark(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return PressableScale(
       key: const ValueKey('more-identity'),
       onTap: () async {
@@ -577,9 +576,7 @@ class _MoreHubScreenState extends State<MoreHubScreen>
                     ),
                   ),
                   Icon(
-                    rtl
-                        ? Icons.chevron_left_rounded
-                        : Icons.chevron_right_rounded,
+                    Icons.chevron_right_rounded,
                     size: 13,
                     color: dark
                         ? const Color(0xFFFFD98A)

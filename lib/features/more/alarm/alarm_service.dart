@@ -113,21 +113,27 @@ class AlarmService {
 
   /// يحفظ ويعيد القائمة بعد تثبيت مواعيد «مرة واحدة» حتى تعرض
   /// الواجهة اليوم المثبّت نفسه لا حسابًا يزحف.
+  ///
+  /// الحفظ كله (كتابة prefs + المزامنة الأصلية) داخل الطابور
+  /// نفسه: كتابة prefs قبل الطابور كانت تسمح لحفظين سريعين أن
+  /// يصلا للمزامنة بترتيب معكوس فيفوز الأقدم على الأحدث.
   static Future<List<FoxAlarm>> save({
     required List<FoxAlarm> alarms,
     Set<String> cancelTransientIds = const {},
-  }) async {
-    final normalized = [for (final a in alarms) anchorOnceAlarm(a)];
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(
-      alarmsKey,
-      jsonEncode(normalized.map((a) => a.toJson()).toList()),
-    );
-    await syncNative(
-      alarms: normalized,
-      cancelTransientIds: cancelTransientIds,
-    );
-    return normalized;
+  }) {
+    return _enqueue(() async {
+      final normalized = [for (final a in alarms) anchorOnceAlarm(a)];
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString(
+        alarmsKey,
+        jsonEncode(normalized.map((a) => a.toJson()).toList()),
+      );
+      await _syncNativeNow(
+        alarms: normalized,
+        cancelTransientIds: cancelTransientIds,
+      );
+      return normalized;
+    });
   }
 
   static int _occurrenceId(String alarmId, DateTime when, String kind) {
@@ -143,22 +149,30 @@ class AlarmService {
 
   static Future<void> _syncQueue = Future<void>.value();
 
+  /// طابور واحد للحفظ والمزامنة معًا بترتيب وصول الطلبات.
+  static Future<T> _enqueue<T>(Future<T> Function() op) {
+    final run = _syncQueue.then((_) => op());
+    _syncQueue = run.then<void>(
+      (_) {},
+      onError: (Object e) {
+        ErrorLog.recordSwallowed(e, where: 'alarm:sync-queue');
+      },
+    );
+    return run;
+  }
+
   /// المزامنات متسلسلة: حفظان متزامنان (تبديل سريع/حذف وتراجع)
   /// كانا يتسابقان فيكتب الأقدم فوق الأحدث في النظام الأصلي.
   static Future<void> syncNative({
     required List<FoxAlarm> alarms,
     Set<String> cancelTransientIds = const {},
   }) {
-    final run = _syncQueue.then(
-      (_) => _syncNativeNow(
+    return _enqueue(
+      () => _syncNativeNow(
         alarms: alarms,
         cancelTransientIds: cancelTransientIds,
       ),
     );
-    _syncQueue = run.catchError((Object e) {
-      ErrorLog.recordSwallowed(e, where: 'alarm:sync-queue');
-    });
-    return run;
   }
 
   static Future<void> _syncNativeNow({

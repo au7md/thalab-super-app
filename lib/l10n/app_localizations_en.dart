@@ -37,12 +37,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get commonDecrease => 'Decrease';
 
   @override
-  String get commonMoveUp => 'Move up';
-
-  @override
-  String get commonMoveDown => 'Move down';
-
-  @override
   String get commonShow => 'Show';
 
   @override
@@ -1946,7 +1940,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorSave => 'Save';
 
   @override
-  String get editorSaving => 'Saving...';
+  String get editorSaving => 'Saving…';
 
   @override
   String get editorUndo => 'Undo';
@@ -2033,7 +2027,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get editorSaveFailed => 'Couldn\'t save the photo. Try again.';
 
   @override
-  String get editorSavingWait => 'Saving... one moment';
+  String get editorSavingWait => 'Saving… one moment';
 
   @override
   String get editorTabCrop => 'Crop & rotate';
@@ -2359,10 +2353,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoStudioTooShort => 'The selected duration is too short';
 
   @override
-  String get videoStudioProcessing => 'Processing video...';
+  String get videoStudioProcessing => 'Processing video…';
 
   @override
-  String get videoStudioExtractingAudio => 'Extracting audio...';
+  String get videoStudioExtractingAudio => 'Extracting audio…';
 
   @override
   String get videoStudioSaved =>
@@ -2406,7 +2400,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get videoStudioDiscard => 'Discard';
 
   @override
-  String get videoStudioPreparing => 'Preparing...';
+  String get videoStudioPreparing => 'Preparing…';
 
   @override
   String get videoStudioPause => 'Pause';
@@ -3760,22 +3754,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Source: Tafsir al-Muyassar by the King Fahd Complex, via QUL/Tarteel, unmodified.';
 
   @override
-  String quranAudioReciterLine(String name) {
-    return 'Reciter: $name';
-  }
-
-  @override
-  String quranAudioCachedTotal(String size) {
-    return 'On device: $size';
-  }
-
-  @override
-  String get quranAudioMegabyte => 'MB';
-
-  @override
-  String get quranAudioKilobyte => 'KB';
-
-  @override
   String get quranAudioPlay => 'Play';
 
   @override
@@ -3784,12 +3762,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get quranAudioPlayFailed =>
       'Couldn\'t play — check your connection or download the surah';
-
-  @override
-  String get quranAudioModeAyah => 'Verse by verse';
-
-  @override
-  String get quranAudioModeSurah => 'Whole surah';
 
   @override
   String get quranAudioAyahPrev => 'Previous verse';
@@ -4043,7 +4015,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get vaultVerifying => 'Verifying...';
+  String get vaultVerifying => 'Verifying…';
 
   @override
   String get vaultUnlockBiometric => 'Unlock with biometrics';
@@ -4425,9 +4397,6 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get mushafDownloadStartedBg =>
       'Mushaf pages started downloading in the background';
-
-  @override
-  String get mushafDownloadNow => 'Download now';
 
   @override
   String get mushafPageAppearance => 'Page appearance';
@@ -5132,7 +5101,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get gallerySharePreparing => 'Preparing files to share...';
+  String get gallerySharePreparing => 'Preparing files to share…';
 
   @override
   String galleryPdfMaxImages(int count) {
@@ -5256,7 +5225,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerOpenWithFailed => 'Couldn\'t open the file';
 
   @override
-  String get galleryViewerPdfCreating => 'Creating PDF...';
+  String get galleryViewerPdfCreating => 'Creating PDF…';
 
   @override
   String get galleryViewerPdfReadFailed => 'Couldn\'t read the photo';
@@ -5286,10 +5255,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get galleryViewerCreate => 'Create';
 
   @override
-  String get galleryViewerMoving => 'Moving...';
+  String get galleryViewerMoving => 'Moving…';
 
   @override
-  String get galleryViewerCopying => 'Copying...';
+  String get galleryViewerCopying => 'Copying…';
 
   @override
   String get galleryViewerTransferFailed => 'Couldn\'t complete the operation';
@@ -5944,11 +5913,11 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String musicSearchInFolder(String folder) {
-    return 'Search in $folder...';
+    return 'Search in $folder…';
   }
 
   @override
-  String get musicSearchHint => 'Search by name, folder, or artist...';
+  String get musicSearchHint => 'Search by name, folder, or artist…';
 
   @override
   String get musicClearSearch => 'Clear search';
@@ -7879,7 +7848,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get mushafSearchFieldScanned =>
-      'Search by surah, page, or a word from a verse...';
+      'Search by surah, page, or a word from a verse…';
 
   @override
   String mushafSearchPageResult(int page) {
@@ -8858,27 +8827,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String get mushafCardCopyText => 'Copy text';
 
   @override
-  String get quranAudioSpeed => 'Recitation speed';
-
-  @override
-  String get quranAudioRepeat => 'Repeat';
-
-  @override
-  String get quranAudioRepeatNone => 'No repeat';
-
-  @override
-  String get quranAudioRepeatAyah => 'Repeat ayah';
-
-  @override
-  String get quranAudioRepeatSurah => 'Repeat surah';
-
-  @override
-  String get quranAudioBack => 'Back 10 seconds';
-
-  @override
-  String get quranAudioForward => 'Forward 10 seconds';
-
-  @override
   String get mushafKhatmaActive => 'Active';
 
   @override
@@ -9042,12 +8990,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get quranAudioRangeVerse => 'Verse';
-
-  @override
-  String get quranAudioRangePage => 'Page';
-
-  @override
-  String get quranAudioRangeSurah => 'Surah';
 
   @override
   String get quranAudioRangeJuz => 'Juz’';
@@ -9332,160 +9274,8 @@ class AppLocalizationsEn extends AppLocalizations {
   String get recitationsBrand => 'Thalab Rafiq';
 
   @override
-  String get recitationsSearchHint => 'Search a reciter or surah…';
-
-  @override
-  String get recitationsContinue => 'Continue listening';
-
-  @override
-  String get recitationsReciters => 'Reciters';
-
-  @override
-  String get recitationsAllReciters => 'All reciters';
-
-  @override
-  String get recitationsExplore => 'Explore';
-
-  @override
-  String get recitationsFavorites => 'My favorites';
-
-  @override
-  String get recitationsPlaylists => 'Playlists';
-
-  @override
-  String get recitationsDownloaded => 'Downloaded';
-
-  @override
-  String get recitationsFeatured => 'Featured recitation';
-
-  @override
-  String get recitationsMurattalHafs => 'Murattal · Hafs';
-
-  @override
-  String get recitationsAyahAndSurah => 'Verse by verse and full surah';
-
-  @override
-  String get recitationsAyahOnly => 'Verse by verse';
-
-  @override
-  String get recitationsLibrary => 'Reciter library';
-
-  @override
-  String get recitationsSortedNote => 'Alphabetical · Hafs narration';
-
-  @override
-  String get recitationsPendingNote =>
-      'Yasser Al-Dosari, Nasser Al-Qatami, Abu Bakr Al-Shatri and Saad Al-Ghamdi come from the official MP3Quran catalogue, whose rights statement allows copying its material and using its links; recordings remain their reciters’ property.';
-
-  @override
-  String get recitationsPlayAll => 'Play all';
-
-  @override
-  String get recitationsSurahsAvailable => '114 surahs actually available';
-
-  @override
-  String get recitationsSurahs => 'Surahs';
-
-  @override
-  String get recitationsSurahsNote =>
-      'From Al-Fatiha to An-Nas · choose a reciter per surah';
-
-  @override
-  String get recitationsSearchSurah => 'Search a surah…';
-
-  @override
-  String get recitationsDownloadedMark => 'Downloaded ✓';
-
-  @override
-  String get recitationsDownload => 'Download';
-
-  @override
-  String get recitationsStorageNote =>
-      'On-device storage is shown at its real size; downloads are complete or nothing, with a clear storage cap.';
-
-  @override
-  String recitationsVersesCount(String count) {
-    return '$count verses';
-  }
-
-  @override
-  String get recitationsMakki => 'Makki';
-
-  @override
-  String get recitationsMadani => 'Madani';
-
-  @override
-  String get recitationsRecitersCount => '9 reciters';
-
-  @override
-  String get recitationsNoResults => 'No matching results';
-
-  @override
-  String get recitationsUpNext => 'Up next';
-
-  @override
-  String get recitationsQueue => 'Queue';
-
-  @override
-  String get recitationsRangeComfort => 'Range & comfort';
-
-  @override
-  String get recitationsSleepTimer => 'Sleep timer';
-
-  @override
-  String get recitationsShuffle => 'Shuffle';
-
-  @override
-  String recitationsMinutes(String count) {
-    return '$count min';
-  }
-
-  @override
-  String get recitationsOff => 'Off';
-
-  @override
-  String get recitationsAddToPlaylist => 'Add to playlist';
-
-  @override
-  String get recitationsNewPlaylist => 'New playlist';
-
-  @override
-  String get recitationsPlaylistName => 'Playlist name';
-
-  @override
-  String get recitationsEmptyPlaylists =>
-      'No playlists yet — create the first one';
-
-  @override
-  String get recitationsEmptyFavorites =>
-      'No favorites yet — tap the heart on a reciter or recitation';
-
-  @override
-  String get recitationsEmptyDownloaded => 'No downloads yet';
-
-  @override
-  String get recitationsDeleteDownload => 'Delete download';
-
-  @override
   String get recitationsDownloadFailed =>
       'Download change failed. Please try again.';
-
-  @override
-  String get recitationsImageMode => 'Image mode';
-
-  @override
-  String get recitationsTextMode => 'Text mode';
-
-  @override
-  String get recitationsFontSize => 'Font size';
-
-  @override
-  String get recitationsAutoScroll => 'Auto-scroll with recitation';
-
-  @override
-  String recitationsPageJuz(String page, String juz) {
-    return 'Page $page · Juz $juz';
-  }
 
   @override
   String recitationsVerseOf(String verse, String total) {
@@ -9497,9 +9287,6 @@ class AppLocalizationsEn extends AppLocalizations {
       'Verse by verse — progress is for the current verse';
 
   @override
-  String get recitationsPlayingBackground => 'Playing in background';
-
-  @override
   String recitationsCardSub(String surah, String reciter) {
     return 'Continue $surah · $reciter';
   }
@@ -9509,24 +9296,7 @@ class AppLocalizationsEn extends AppLocalizations {
       'Nine reciters · continuous full surah and verse by verse';
 
   @override
-  String get recitationsSourceNote =>
-      'Audio comes from AlQuran Cloud and MP3Quran and is kept on your device; recordings belong to their reciters. Reciter photos come from Wikimedia Commons under documented free licences; a reciter without a verified photo is shown by his initial.';
-
-  @override
-  String get recitationsMyLibrary => 'My Library';
-
-  @override
-  String get recitationsWirdToday => 'Today\'s Wird';
-
-  @override
   String get recitationsListen => 'Listen';
-
-  @override
-  String get recitationsFilterAll => 'All';
-
-  @override
-  String get recitationsAdhanNote =>
-      'At adhan time the recitation pauses, then resumes where it stopped';
 
   @override
   String get rafiqSearchKeywordsRecitations =>
@@ -9576,10 +9346,6 @@ class AppLocalizationsEn extends AppLocalizations {
   String onboardingNameGreeting(String name) {
     return 'Welcome, $name';
   }
-
-  @override
-  String get rafiqBannerNotifUpcoming =>
-      'Notifications — a prayer is coming soon';
 
   @override
   String get onboardingFontAsil => 'Al-Asil';

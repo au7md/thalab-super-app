@@ -106,29 +106,36 @@ extension _RamadanGate on _RamadanModeScreenState {
                             );
                             return Directionality(
                               textDirection: TextDirection.ltr,
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  _countCell(parts.days, l10n.ramadanCountDay),
-                                  const SizedBox(width: 8),
-                                  _countCell(
-                                    parts.hours,
-                                    l10n.ramadanCountHour,
-                                    pad: true,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _countCell(
-                                    parts.minutes,
-                                    l10n.ramadanCountMinute,
-                                    pad: true,
-                                  ),
-                                  const SizedBox(width: 8),
-                                  _countCell(
-                                    parts.seconds,
-                                    l10n.ramadanCountSecond,
-                                    pad: true,
-                                  ),
-                                ],
+                              // ٤ خلايا ثابتة (296px) تفيض بشاشة 320 مع الحشوة.
+                              child: FittedBox(
+                                fit: BoxFit.scaleDown,
+                                child: Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    _countCell(
+                                      parts.days,
+                                      l10n.ramadanCountDay,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _countCell(
+                                      parts.hours,
+                                      l10n.ramadanCountHour,
+                                      pad: true,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _countCell(
+                                      parts.minutes,
+                                      l10n.ramadanCountMinute,
+                                      pad: true,
+                                    ),
+                                    const SizedBox(width: 8),
+                                    _countCell(
+                                      parts.seconds,
+                                      l10n.ramadanCountSecond,
+                                      pad: true,
+                                    ),
+                                  ],
+                                ),
                               ),
                             );
                           },

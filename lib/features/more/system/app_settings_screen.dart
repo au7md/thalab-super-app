@@ -275,7 +275,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
     VoidCallback onTap, {
     String? valueLabel,
   }) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return _organizedRow(
       icon: icon,
       accent: accent,
@@ -285,7 +284,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
       trailing: valueLabel != null
           ? _valuePill(valueLabel, accent)
           : Icon(
-              rtl ? Icons.chevron_left_rounded : Icons.chevron_right_rounded,
+              Icons.chevron_right_rounded,
               size: 20,
               color: ThalabPalette.muted(context),
             ),
@@ -371,7 +370,6 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     final dark = ThalabPalette.isDark(context);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     return Scaffold(
       backgroundColor: Colors.transparent,
       body: SafeArea(
@@ -410,9 +408,7 @@ class _AppSettingsScreenState extends State<AppSettingsScreen> {
                         ),
                       ),
                       child: Icon(
-                        rtl
-                            ? Icons.arrow_forward_rounded
-                            : Icons.arrow_back_rounded,
+                        Icons.arrow_back_rounded,
                         size: 18,
                         color: ThalabPalette.text(context),
                       ),

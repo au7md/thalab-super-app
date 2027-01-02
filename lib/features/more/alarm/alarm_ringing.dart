@@ -235,6 +235,9 @@ class _AlarmRingingScreenState extends State<AlarmRingingScreen>
                     padding: const EdgeInsets.all(16),
                     child: Image.asset(
                       'assets/images/onboarding/fox_wave.webp',
+                      cacheWidth: (100 * MediaQuery.devicePixelRatioOf(context))
+                          .ceil()
+                          .clamp(1, 294),
                     ),
                   ),
                 ),

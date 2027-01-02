@@ -375,9 +375,10 @@ class _RecitationsScreenState extends State<RecitationsScreen> {
               crossAxisCount: 2,
               mainAxisSpacing: 14,
               crossAxisSpacing: 14,
-              // خط أكبر = بطاقة أطول حتى لا يفيض الاسم والتلاوات.
+              // خط أكبر = بطاقة أطول حتى لا يفيض الاسم والتلاوات،
+              // وشاشة ضيقة مع خط كبير تحتاج أطول بعد (فيض 13px عند 320).
               childAspectRatio: MediaQuery.textScalerOf(context).scale(1) > 1.3
-                  ? 0.50
+                  ? (MediaQuery.sizeOf(context).width < 360 ? 0.44 : 0.50)
                   : 0.60,
             ),
             itemCount: sheikhs.length,
@@ -407,8 +408,8 @@ InputDecoration _searchDecoration(BuildContext context, String hint) =>
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(
-          color: RecitationsPalette.emerald,
+        borderSide: BorderSide(
+          color: RecitationsPalette.emeraldOn(context),
           width: 1.4,
         ),
       ),
@@ -447,7 +448,9 @@ class _SheikhCard extends StatelessWidget {
           children: [
             LayoutBuilder(
               builder: (context, constraints) {
-                final size = constraints.maxWidth.clamp(72.0, 104.0);
+                // شاشة ضيقة (320): صورة أصغر بدل فيض البطاقة 15px؛
+                // بالمقاس العادي تبقى 104 كما هي.
+                final size = (constraints.maxWidth * 0.74).clamp(64.0, 104.0);
                 return CircleArtwork(
                   title: sheikh.name(context),
                   asset: sheikh.photoAsset,
@@ -494,10 +497,10 @@ class _SheikhCard extends StatelessWidget {
               ),
               child: Text(
                 arabic ? 'افتح الفهرس ‹' : 'Open index ›',
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 11.5,
                   fontWeight: FontWeight.w800,
-                  color: RecitationsPalette.emerald,
+                  color: RecitationsPalette.emeraldOn(context),
                 ),
               ),
             ),
@@ -819,7 +822,7 @@ class _RoundButton extends StatelessWidget {
     tooltip: tooltip,
     style: IconButton.styleFrom(
       backgroundColor: RecitationsPalette.card(context),
-      foregroundColor: RecitationsPalette.emerald,
+      foregroundColor: RecitationsPalette.emeraldOn(context),
       minimumSize: Size(size, size),
       shape: const CircleBorder(),
       shadowColor: Colors.black.withValues(alpha: 0.12),
@@ -932,10 +935,10 @@ Future<void> _sleepSheet(BuildContext context, RecitationsController c) async {
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.bedtime_rounded,
                     size: 20,
-                    color: RecitationsPalette.emerald,
+                    color: RecitationsPalette.emeraldOn(context),
                   ),
                   const SizedBox(width: 8),
                   Text(
@@ -1234,7 +1237,7 @@ class _DownloadIconButtonState extends State<_DownloadIconButton> {
             downloaded ? Icons.download_done_rounded : Icons.download_rounded,
             size: 20,
             color: downloaded
-                ? RecitationsPalette.emerald
+                ? RecitationsPalette.emeraldOn(context)
                 : RecitationsPalette.muted(context),
           ),
         );
@@ -1748,11 +1751,13 @@ class RecitationsPlayerScreen extends StatelessWidget {
                         SliderTheme(
                           data: SliderTheme.of(context).copyWith(
                             trackHeight: 5,
-                            activeTrackColor: RecitationsPalette.emerald,
+                            activeTrackColor: RecitationsPalette.emeraldOn(
+                              context,
+                            ),
                             inactiveTrackColor: RecitationsPalette.soft(
                               context,
                             ),
-                            thumbColor: RecitationsPalette.emerald,
+                            thumbColor: RecitationsPalette.emeraldOn(context),
                             thumbShape: const RoundSliderThumbShape(
                               enabledThumbRadius: 7.5,
                             ),
@@ -2023,7 +2028,7 @@ class _PlayerAction extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final accent = activeColor ?? RecitationsPalette.emerald;
+    final accent = activeColor ?? RecitationsPalette.emeraldOn(context);
     final dark = Theme.of(context).brightness == Brightness.dark;
     final circleColor = filled
         ? null
@@ -2036,7 +2041,7 @@ class _PlayerAction extends StatelessWidget {
         ? accent
         : RecitationsPalette.text(context);
     final labelColor = filled || active
-        ? (filled ? RecitationsPalette.emerald : accent)
+        ? (filled ? RecitationsPalette.emeraldOn(context) : accent)
         : RecitationsPalette.muted(context);
     return Semantics(
       button: onTap != null,

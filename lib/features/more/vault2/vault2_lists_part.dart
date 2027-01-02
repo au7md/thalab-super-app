@@ -130,7 +130,7 @@ extension _Vault2ListsPart on _Vault2ScreenState {
                 )
               else
                 Icon(
-                  Icons.chevron_left_rounded,
+                  Icons.chevron_right_rounded,
                   size: 20,
                   color: ThalabPalette.muted(context),
                 ),
@@ -238,102 +238,109 @@ extension _Vault2ListsPart on _Vault2ScreenState {
     // ثانية يُسقط showDatePicker بتأكيد.
     final today = DateTime.now();
     var openAt = DateTime(today.year, today.month, today.day);
-    _vaultSheet<void>(
-      context,
-      title: l10n.vaultKindCapsule,
-      drawerTab: 3,
-      children: [
-        StatefulBuilder(
-          builder: (ctx, setS) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: title,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultTitleLabel,
-                  prefixIcon: Icons.hourglass_empty_rounded,
+    unawaited(
+      _vaultSheet<void>(
+        context,
+        title: l10n.vaultKindCapsule,
+        drawerTab: 3,
+        children: [
+          StatefulBuilder(
+            builder: (ctx, setS) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: title,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultTitleLabel,
+                    prefixIcon: Icons.hourglass_empty_rounded,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: body,
-                maxLines: 5,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultMessageLabel,
+                const SizedBox(height: 10),
+                TextField(
+                  controller: body,
+                  maxLines: 5,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultMessageLabel,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              _vaultActionRow(
-                ctx,
-                icon: Icons.event_outlined,
-                title: l10n.vaultCapsuleOpensAtLabel,
-                subtitle:
-                    '${openAt.day}/${openAt.month}/${openAt.year} · '
-                    '${openAt.hour.toString().padLeft(2, '0')}:'
-                    '${openAt.minute.toString().padLeft(2, '0')}',
-                drawerTab: 3,
-                onTap: () async {
-                  final now = DateTime.now();
-                  final first = DateTime(now.year, now.month, now.day);
-                  final date = await showDatePicker(
-                    context: ctx,
-                    initialDate: openAt.isBefore(first) ? first : openAt,
-                    firstDate: first,
-                    lastDate: DateTime.now().add(const Duration(days: 3650)),
-                  );
-                  if (date == null || !ctx.mounted) return;
-                  final time = await showTimePicker(
-                    context: ctx,
-                    initialTime: TimeOfDay.fromDateTime(openAt),
-                  );
-                  if (!ctx.mounted) return;
-                  setS(() {
-                    openAt = DateTime(
-                      date.year,
-                      date.month,
-                      date.day,
-                      time?.hour ?? openAt.hour,
-                      time?.minute ?? openAt.minute,
+                const SizedBox(height: 10),
+                _vaultActionRow(
+                  ctx,
+                  icon: Icons.event_outlined,
+                  title: l10n.vaultCapsuleOpensAtLabel,
+                  subtitle:
+                      '${openAt.day}/${openAt.month}/${openAt.year} · '
+                      '${openAt.hour.toString().padLeft(2, '0')}:'
+                      '${openAt.minute.toString().padLeft(2, '0')}',
+                  drawerTab: 3,
+                  onTap: () async {
+                    final now = DateTime.now();
+                    final first = DateTime(now.year, now.month, now.day);
+                    final date = await showDatePicker(
+                      context: ctx,
+                      initialDate: openAt.isBefore(first) ? first : openAt,
+                      firstDate: first,
+                      lastDate: DateTime.now().add(const Duration(days: 3650)),
                     );
-                  });
-                },
-              ),
-              const SizedBox(height: 14),
-              _vaultPrimaryButton(
-                ctx,
-                label: l10n.vaultSaveCapsule,
-                icon: Icons.lock_clock_rounded,
-                onPressed: () async {
-                  if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
-                    return;
-                  }
-                  Navigator.pop(ctx);
-                  final item = await _store.addCapsule(
-                    title.text,
-                    body.text,
-                    openAtMs: openAt.millisecondsSinceEpoch,
-                  );
-                  if (item != null) {
-                    await _syncCapsuleReminders().timeout(
-                      const Duration(seconds: 10),
-                      onTimeout: () {},
+                    if (date == null || !ctx.mounted) return;
+                    final time = await showTimePicker(
+                      context: ctx,
+                      initialTime: TimeOfDay.fromDateTime(openAt),
                     );
-                  }
-                  if (mounted) {
-                    _toast(
-                      item == null
-                          ? l10n.vaultCapsuleSaveFailed
-                          : l10n.vaultCapsuleSaved,
+                    if (!ctx.mounted) return;
+                    setS(() {
+                      openAt = DateTime(
+                        date.year,
+                        date.month,
+                        date.day,
+                        time?.hour ?? openAt.hour,
+                        time?.minute ?? openAt.minute,
+                      );
+                    });
+                  },
+                ),
+                const SizedBox(height: 14),
+                _vaultPrimaryButton(
+                  ctx,
+                  label: l10n.vaultSaveCapsule,
+                  icon: Icons.lock_clock_rounded,
+                  onPressed: () async {
+                    if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
+                      return;
+                    }
+                    Navigator.pop(ctx);
+                    final item = await _store.addCapsule(
+                      title.text,
+                      body.text,
+                      openAtMs: openAt.millisecondsSinceEpoch,
                     );
-                  }
-                },
-              ),
-            ],
+                    if (item != null) {
+                      await _syncCapsuleReminders().timeout(
+                        const Duration(seconds: 10),
+                        onTimeout: () {},
+                      );
+                    }
+                    if (mounted) {
+                      _toast(
+                        item == null
+                            ? l10n.vaultCapsuleSaveFailed
+                            : l10n.vaultCapsuleSaved,
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ).whenComplete(() {
+        Future<void>.delayed(const Duration(milliseconds: 350), () {
+          title.dispose();
+          body.dispose();
+        });
+      }),
     );
   }
 }

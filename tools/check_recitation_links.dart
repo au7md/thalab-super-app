@@ -5,7 +5,8 @@ import 'package:thalab_app/features/rafiq/quran_screen.dart';
 import 'package:thalab_app/features/rafiq/recitations_catalog.dart';
 
 Future<void> main(List<String> args) async {
-  final timeoutSeconds = int.tryParse(
+  final timeoutSeconds =
+      int.tryParse(
         args.isEmpty ? '' : args.first.replaceFirst('--timeout=', ''),
       ) ??
       12;

@@ -262,6 +262,27 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                   ),
                 ),
                 onPressed: () async {
+                  // الإزالة تفقد موضع الاستئناف والسرعة والعلامات
+                  // والملاحظات المرتبطة، لا الملف: تأكيد بعنوانه
+                  // أولًا بدل ضغطة واحدة بلا تراجع.
+                  final ok = await showDialog<bool>(
+                    context: context,
+                    builder: (dCtx) => AlertDialog(
+                      title: Text(l10n.musicShelfRemove),
+                      content: Text(item.title),
+                      actions: [
+                        TextButton(
+                          onPressed: () => Navigator.pop(dCtx, false),
+                          child: Text(l10n.commonCancel),
+                        ),
+                        FilledButton(
+                          onPressed: () => Navigator.pop(dCtx, true),
+                          child: Text(l10n.commonDelete),
+                        ),
+                      ],
+                    ),
+                  );
+                  if (ok != true || !mounted) return;
                   await widget.onRemoveItem(item.key);
                   _snack(l10n.musicShelfRemoved(item.title));
                 },
@@ -401,8 +422,35 @@ class _LongAudioShelfViewState extends State<LongAudioShelfView> {
                         ThalabPalette.accentReadable(context),
                       ),
                     ),
-                    onPressed: () =>
-                        widget.onDeleteBookmark(item, bookmark.positionSeconds),
+                    onPressed: () async {
+                      // العلامة قد تحمل ملاحظة المستخدم: حذفها
+                      // بضغطة واحدة بلا تراجع كان يفقدها فورًا.
+                      final ok = await showDialog<bool>(
+                        context: context,
+                        builder: (dCtx) => AlertDialog(
+                          title: Text(
+                            l10n.musicShelfBookmarkDelete(
+                              fmtClockSeconds(bookmark.positionSeconds),
+                            ),
+                          ),
+                          content: bookmark.note.isEmpty
+                              ? null
+                              : Text(bookmark.note),
+                          actions: [
+                            TextButton(
+                              onPressed: () => Navigator.pop(dCtx, false),
+                              child: Text(l10n.commonCancel),
+                            ),
+                            FilledButton(
+                              onPressed: () => Navigator.pop(dCtx, true),
+                              child: Text(l10n.commonDelete),
+                            ),
+                          ],
+                        ),
+                      );
+                      if (ok != true || !mounted) return;
+                      widget.onDeleteBookmark(item, bookmark.positionSeconds);
+                    },
                   ),
                   onTap: resolved == null
                       ? null

@@ -186,6 +186,7 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
   /// وإلا تُجلب مرة واحدة لملف مؤقت ثم تُشارك، بلا نص بديل.
   Future<void> _shareCurrentPageImage() async {
     final l10n = AppLocalizations.of(context);
+    File? tempFile;
     try {
       File? file;
       if (_localPages.contains(_currentPage) && _docsPath.isNotEmpty) {
@@ -220,6 +221,7 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
           }
           final temp = await getTemporaryDirectory();
           file = File('${temp.path}/thalab_mushaf_page_$_currentPage.webp');
+          tempFile = file;
           await file.writeAsBytes(bytes, flush: true);
         } finally {
           client.close(force: true);
@@ -229,6 +231,16 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
     } catch (e) {
       debugPrint('mushaf page share: $e');
       if (mounted) thalabToast(context, l10n.mushafSharePageFailed);
+    } finally {
+      // المؤقت وحده يُحذف (اسم لكل صفحة: بلا حذف يتراكم حتى
+      // ٦٠٤ ملفات)؛ الصفحة المنزّلة في المستندات لا تُمسّ.
+      try {
+        if (tempFile != null && await tempFile.exists()) {
+          await tempFile.delete();
+        }
+      } catch (e) {
+        debugPrint('mushaf page temp delete: $e');
+      }
     }
   }
 
@@ -385,6 +397,11 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
     required String title,
   }) async {
     if (pages.isEmpty || _docsPath.isEmpty) return false;
+    // حذف أثناء جولة تنزيل من سطح آخر سباق على الملفات نفسها:
+    // المحرك قد يعيد كتابة صفحة حُذفت للتو أو يحذف الحذفُ
+    // صفحة اكتملت للتو. الانتظار لانتهاء الجولة هو السلوك
+    // الوحيد الصادق، ويُفحص قبل الحوار وبعده.
+    if (MushafDownloadEngine.status.value?.running ?? false) return false;
     final l10n = AppLocalizations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
@@ -423,9 +440,22 @@ extension _QuranReaderSettings on _QuranPageReaderScreenState {
       ),
     );
     if (confirmed != true || !mounted) return false;
-    await MushafDownloadEngine.deletePages(_docsPath, pages);
+    if (MushafDownloadEngine.status.value?.running ?? false) return false;
+    final deleted = await MushafDownloadEngine.deletePages(_docsPath, pages);
     await _refreshLocalPages();
-    if (mounted) thalabToast(context, '${l10n.commonDelete} ✓');
+    if (mounted) {
+      // نجاح كامل وحده يحمل علامة الصح؛ الحذف الجزئي يُعدّ
+      // كما هو فلا يُعلن اكتمال ما بقي منه صفحات.
+      thalabToast(
+        context,
+        deleted >= pages.toSet().length
+            ? '${l10n.commonDelete} ✓'
+            : _uiDigits(
+                context,
+                '${l10n.commonDelete}: $deleted/${pages.toSet().length}',
+              ),
+      );
+    }
     return true;
   }
 

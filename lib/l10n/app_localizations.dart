@@ -149,18 +149,6 @@ abstract class AppLocalizations {
   /// **'إنقاص'**
   String get commonDecrease;
 
-  /// No description provided for @commonMoveUp.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقل لأعلى'**
-  String get commonMoveUp;
-
-  /// No description provided for @commonMoveDown.
-  ///
-  /// In ar, this message translates to:
-  /// **'نقل لأسفل'**
-  String get commonMoveDown;
-
   /// No description provided for @commonShow.
   ///
   /// In ar, this message translates to:
@@ -1094,7 +1082,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihCustomHint.
   ///
   /// In ar, this message translates to:
-  /// **'اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...'**
+  /// **'اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)…'**
   String get tasbihCustomHint;
 
   /// No description provided for @tasbihSaveAndStart.
@@ -1124,7 +1112,7 @@ abstract class AppLocalizations {
   /// No description provided for @tasbihCustomTargetHint.
   ///
   /// In ar, this message translates to:
-  /// **'أو اكتب هدفاً مخصصاً (مثل 70)...'**
+  /// **'أو اكتب هدفاً مخصصاً (مثل 70)…'**
   String get tasbihCustomTargetHint;
 
   /// No description provided for @tasbihCompletedNext.
@@ -3409,7 +3397,7 @@ abstract class AppLocalizations {
   /// No description provided for @editorSaving.
   ///
   /// In ar, this message translates to:
-  /// **'جاري الحفظ...'**
+  /// **'جاري الحفظ…'**
   String get editorSaving;
 
   /// No description provided for @editorUndo.
@@ -3559,7 +3547,7 @@ abstract class AppLocalizations {
   /// No description provided for @editorSavingWait.
   ///
   /// In ar, this message translates to:
-  /// **'جاري الحفظ... انتظر لحظة'**
+  /// **'جاري الحفظ… انتظر لحظة'**
   String get editorSavingWait;
 
   /// No description provided for @editorTabCrop.
@@ -4153,13 +4141,13 @@ abstract class AppLocalizations {
   /// No description provided for @videoStudioProcessing.
   ///
   /// In ar, this message translates to:
-  /// **'جاري معالجة الفيديو...'**
+  /// **'جاري معالجة الفيديو…'**
   String get videoStudioProcessing;
 
   /// No description provided for @videoStudioExtractingAudio.
   ///
   /// In ar, this message translates to:
-  /// **'جاري استخراج الصوت...'**
+  /// **'جاري استخراج الصوت…'**
   String get videoStudioExtractingAudio;
 
   /// No description provided for @videoStudioSaved.
@@ -4237,7 +4225,7 @@ abstract class AppLocalizations {
   /// No description provided for @videoStudioPreparing.
   ///
   /// In ar, this message translates to:
-  /// **'يتم التحضير...'**
+  /// **'يتم التحضير…'**
   String get videoStudioPreparing;
 
   /// No description provided for @videoStudioPause.
@@ -6539,30 +6527,6 @@ abstract class AppLocalizations {
   /// **'المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.'**
   String get mushafTafsirRights;
 
-  /// No description provided for @quranAudioReciterLine.
-  ///
-  /// In ar, this message translates to:
-  /// **'القارئ: {name}'**
-  String quranAudioReciterLine(String name);
-
-  /// No description provided for @quranAudioCachedTotal.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحفوظ على الجهاز: {size}'**
-  String quranAudioCachedTotal(String size);
-
-  /// No description provided for @quranAudioMegabyte.
-  ///
-  /// In ar, this message translates to:
-  /// **'ميجا'**
-  String get quranAudioMegabyte;
-
-  /// No description provided for @quranAudioKilobyte.
-  ///
-  /// In ar, this message translates to:
-  /// **'كيلو'**
-  String get quranAudioKilobyte;
-
   /// No description provided for @quranAudioPlay.
   ///
   /// In ar, this message translates to:
@@ -6580,18 +6544,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة'**
   String get quranAudioPlayFailed;
-
-  /// No description provided for @quranAudioModeAyah.
-  ///
-  /// In ar, this message translates to:
-  /// **'آية بآية'**
-  String get quranAudioModeAyah;
-
-  /// No description provided for @quranAudioModeSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'السورة كاملة'**
-  String get quranAudioModeSurah;
 
   /// No description provided for @quranAudioAyahPrev.
   ///
@@ -7040,7 +6992,7 @@ abstract class AppLocalizations {
   /// No description provided for @vaultVerifying.
   ///
   /// In ar, this message translates to:
-  /// **'جارٍ التحقق...'**
+  /// **'جارٍ التحقق…'**
   String get vaultVerifying;
 
   /// No description provided for @vaultUnlockBiometric.
@@ -7702,12 +7654,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'بدأ تنزيل صفحات المصحف في الخلفية بنجاح'**
   String get mushafDownloadStartedBg;
-
-  /// No description provided for @mushafDownloadNow.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل الآن'**
-  String get mushafDownloadNow;
 
   /// No description provided for @mushafPageAppearance.
   ///
@@ -8378,7 +8324,7 @@ abstract class AppLocalizations {
   /// No description provided for @adhkarSearchHint.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث في الأذكار أو الأدعية أو الأبواب...'**
+  /// **'ابحث في الأذكار أو الأدعية أو الأبواب…'**
   String get adhkarSearchHint;
 
   /// No description provided for @adhkarFavoritesEmpty.
@@ -8816,7 +8762,7 @@ abstract class AppLocalizations {
   /// No description provided for @gallerySharePreparing.
   ///
   /// In ar, this message translates to:
-  /// **'جاري تجهيز الملفات للمشاركة...'**
+  /// **'جاري تجهيز الملفات للمشاركة…'**
   String get gallerySharePreparing;
 
   /// No description provided for @galleryPdfMaxImages.
@@ -9014,7 +8960,7 @@ abstract class AppLocalizations {
   /// No description provided for @galleryViewerPdfCreating.
   ///
   /// In ar, this message translates to:
-  /// **'جاري إنشاء ملف PDF...'**
+  /// **'جاري إنشاء ملف PDF…'**
   String get galleryViewerPdfCreating;
 
   /// No description provided for @galleryViewerPdfReadFailed.
@@ -9068,13 +9014,13 @@ abstract class AppLocalizations {
   /// No description provided for @galleryViewerMoving.
   ///
   /// In ar, this message translates to:
-  /// **'جاري النقل...'**
+  /// **'جاري النقل…'**
   String get galleryViewerMoving;
 
   /// No description provided for @galleryViewerCopying.
   ///
   /// In ar, this message translates to:
-  /// **'جاري النسخ...'**
+  /// **'جاري النسخ…'**
   String get galleryViewerCopying;
 
   /// No description provided for @galleryViewerTransferFailed.
@@ -10172,13 +10118,13 @@ abstract class AppLocalizations {
   /// No description provided for @musicSearchInFolder.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث داخل {folder}...'**
+  /// **'ابحث داخل {folder}…'**
   String musicSearchInFolder(String folder);
 
   /// No description provided for @musicSearchHint.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث بالاسم أو المجلد أو المؤدي...'**
+  /// **'ابحث بالاسم أو المجلد أو المؤدي…'**
   String get musicSearchHint;
 
   /// No description provided for @musicClearSearch.
@@ -13448,7 +13394,7 @@ abstract class AppLocalizations {
   /// No description provided for @mushafSearchFieldScanned.
   ///
   /// In ar, this message translates to:
-  /// **'ابحث بسورة أو صفحة أو كلمة من آية...'**
+  /// **'ابحث بسورة أو صفحة أو كلمة من آية…'**
   String get mushafSearchFieldScanned;
 
   /// No description provided for @mushafSearchPageResult.
@@ -15155,48 +15101,6 @@ abstract class AppLocalizations {
   /// **'نسخ النص'**
   String get mushafCardCopyText;
 
-  /// No description provided for @quranAudioSpeed.
-  ///
-  /// In ar, this message translates to:
-  /// **'سرعة التلاوة'**
-  String get quranAudioSpeed;
-
-  /// No description provided for @quranAudioRepeat.
-  ///
-  /// In ar, this message translates to:
-  /// **'التكرار'**
-  String get quranAudioRepeat;
-
-  /// No description provided for @quranAudioRepeatNone.
-  ///
-  /// In ar, this message translates to:
-  /// **'بلا تكرار'**
-  String get quranAudioRepeatNone;
-
-  /// No description provided for @quranAudioRepeatAyah.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار الآية'**
-  String get quranAudioRepeatAyah;
-
-  /// No description provided for @quranAudioRepeatSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'تكرار السورة'**
-  String get quranAudioRepeatSurah;
-
-  /// No description provided for @quranAudioBack.
-  ///
-  /// In ar, this message translates to:
-  /// **'تأخير ١٠ ثوانٍ'**
-  String get quranAudioBack;
-
-  /// No description provided for @quranAudioForward.
-  ///
-  /// In ar, this message translates to:
-  /// **'تقديم ١٠ ثوانٍ'**
-  String get quranAudioForward;
-
   /// No description provided for @mushafKhatmaActive.
   ///
   /// In ar, this message translates to:
@@ -15460,18 +15364,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'آية'**
   String get quranAudioRangeVerse;
-
-  /// No description provided for @quranAudioRangePage.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة'**
-  String get quranAudioRangePage;
-
-  /// No description provided for @quranAudioRangeSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'سورة'**
-  String get quranAudioRangeSurah;
 
   /// No description provided for @quranAudioRangeJuz.
   ///
@@ -15995,293 +15887,11 @@ abstract class AppLocalizations {
   /// **'الثعلب رفيق'**
   String get recitationsBrand;
 
-  /// No description provided for @recitationsSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن قارئ أو سورة…'**
-  String get recitationsSearchHint;
-
-  /// No description provided for @recitationsContinue.
-  ///
-  /// In ar, this message translates to:
-  /// **'استكمل الاستماع'**
-  String get recitationsContinue;
-
-  /// No description provided for @recitationsReciters.
-  ///
-  /// In ar, this message translates to:
-  /// **'القرّاء'**
-  String get recitationsReciters;
-
-  /// No description provided for @recitationsAllReciters.
-  ///
-  /// In ar, this message translates to:
-  /// **'كل القرّاء'**
-  String get recitationsAllReciters;
-
-  /// No description provided for @recitationsExplore.
-  ///
-  /// In ar, this message translates to:
-  /// **'استكشف'**
-  String get recitationsExplore;
-
-  /// No description provided for @recitationsFavorites.
-  ///
-  /// In ar, this message translates to:
-  /// **'مفضلتي'**
-  String get recitationsFavorites;
-
-  /// No description provided for @recitationsPlaylists.
-  ///
-  /// In ar, this message translates to:
-  /// **'قوائم التشغيل'**
-  String get recitationsPlaylists;
-
-  /// No description provided for @recitationsDownloaded.
-  ///
-  /// In ar, this message translates to:
-  /// **'المُنزّلة'**
-  String get recitationsDownloaded;
-
-  /// No description provided for @recitationsFeatured.
-  ///
-  /// In ar, this message translates to:
-  /// **'تلاوة مميزة'**
-  String get recitationsFeatured;
-
-  /// No description provided for @recitationsMurattalHafs.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرتّل · حفص'**
-  String get recitationsMurattalHafs;
-
-  /// No description provided for @recitationsAyahAndSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'آية بآية وسورة كاملة'**
-  String get recitationsAyahAndSurah;
-
-  /// No description provided for @recitationsAyahOnly.
-  ///
-  /// In ar, this message translates to:
-  /// **'آية بآية'**
-  String get recitationsAyahOnly;
-
-  /// No description provided for @recitationsLibrary.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتبة القرّاء'**
-  String get recitationsLibrary;
-
-  /// No description provided for @recitationsSortedNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'مرتّبون أبجديًا · الرواية حفص'**
-  String get recitationsSortedNote;
-
-  /// No description provided for @recitationsPendingNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'ياسر الدوسري وناصر القطامي وأبو بكر الشاطري وسعد الغامدي من كتالوج MP3Quran الرسمي، وبيان حقوقه يسمح بنسخ مواده واستعمال روابطه؛ التسجيلات تبقى ملك قرّائها.'**
-  String get recitationsPendingNote;
-
-  /// No description provided for @recitationsPlayAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل الكل'**
-  String get recitationsPlayAll;
-
-  /// No description provided for @recitationsSurahsAvailable.
-  ///
-  /// In ar, this message translates to:
-  /// **'١١٤ سورة متاحة فعليًا'**
-  String get recitationsSurahsAvailable;
-
-  /// No description provided for @recitationsSurahs.
-  ///
-  /// In ar, this message translates to:
-  /// **'السور'**
-  String get recitationsSurahs;
-
-  /// No description provided for @recitationsSurahsNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'من الفاتحة إلى الناس · اختر القارئ لكل سورة'**
-  String get recitationsSurahsNote;
-
-  /// No description provided for @recitationsSearchSurah.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث عن سورة…'**
-  String get recitationsSearchSurah;
-
-  /// No description provided for @recitationsDownloadedMark.
-  ///
-  /// In ar, this message translates to:
-  /// **'مُنزّلة ✓'**
-  String get recitationsDownloadedMark;
-
-  /// No description provided for @recitationsDownload.
-  ///
-  /// In ar, this message translates to:
-  /// **'تنزيل'**
-  String get recitationsDownload;
-
-  /// No description provided for @recitationsStorageNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.'**
-  String get recitationsStorageNote;
-
-  /// No description provided for @recitationsVersesCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} آية'**
-  String recitationsVersesCount(String count);
-
-  /// No description provided for @recitationsMakki.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكية'**
-  String get recitationsMakki;
-
-  /// No description provided for @recitationsMadani.
-  ///
-  /// In ar, this message translates to:
-  /// **'مدنية'**
-  String get recitationsMadani;
-
-  /// No description provided for @recitationsRecitersCount.
-  ///
-  /// In ar, this message translates to:
-  /// **'٩ قرّاء'**
-  String get recitationsRecitersCount;
-
-  /// No description provided for @recitationsNoResults.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا نتائج مطابقة'**
-  String get recitationsNoResults;
-
-  /// No description provided for @recitationsUpNext.
-  ///
-  /// In ar, this message translates to:
-  /// **'التالي'**
-  String get recitationsUpNext;
-
-  /// No description provided for @recitationsQueue.
-  ///
-  /// In ar, this message translates to:
-  /// **'قائمة الانتظار'**
-  String get recitationsQueue;
-
-  /// No description provided for @recitationsRangeComfort.
-  ///
-  /// In ar, this message translates to:
-  /// **'النطاق والراحة'**
-  String get recitationsRangeComfort;
-
-  /// No description provided for @recitationsSleepTimer.
-  ///
-  /// In ar, this message translates to:
-  /// **'مؤقّت النوم'**
-  String get recitationsSleepTimer;
-
-  /// No description provided for @recitationsShuffle.
-  ///
-  /// In ar, this message translates to:
-  /// **'تشغيل عشوائي'**
-  String get recitationsShuffle;
-
-  /// No description provided for @recitationsMinutes.
-  ///
-  /// In ar, this message translates to:
-  /// **'{count} دقيقة'**
-  String recitationsMinutes(String count);
-
-  /// No description provided for @recitationsOff.
-  ///
-  /// In ar, this message translates to:
-  /// **'إيقاف'**
-  String get recitationsOff;
-
-  /// No description provided for @recitationsAddToPlaylist.
-  ///
-  /// In ar, this message translates to:
-  /// **'أضف لقائمة تشغيل'**
-  String get recitationsAddToPlaylist;
-
-  /// No description provided for @recitationsNewPlaylist.
-  ///
-  /// In ar, this message translates to:
-  /// **'قائمة جديدة'**
-  String get recitationsNewPlaylist;
-
-  /// No description provided for @recitationsPlaylistName.
-  ///
-  /// In ar, this message translates to:
-  /// **'اسم القائمة'**
-  String get recitationsPlaylistName;
-
-  /// No description provided for @recitationsEmptyPlaylists.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا قوائم بعد، أنشئ أول قائمة'**
-  String get recitationsEmptyPlaylists;
-
-  /// No description provided for @recitationsEmptyFavorites.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة'**
-  String get recitationsEmptyFavorites;
-
-  /// No description provided for @recitationsEmptyDownloaded.
-  ///
-  /// In ar, this message translates to:
-  /// **'لا تنزيلات بعد'**
-  String get recitationsEmptyDownloaded;
-
-  /// No description provided for @recitationsDeleteDownload.
-  ///
-  /// In ar, this message translates to:
-  /// **'حذف التنزيل'**
-  String get recitationsDeleteDownload;
-
   /// No description provided for @recitationsDownloadFailed.
   ///
   /// In ar, this message translates to:
   /// **'تعذّر تغيير التنزيل. حاول مرة أخرى.'**
   String get recitationsDownloadFailed;
-
-  /// No description provided for @recitationsImageMode.
-  ///
-  /// In ar, this message translates to:
-  /// **'وضع الصورة'**
-  String get recitationsImageMode;
-
-  /// No description provided for @recitationsTextMode.
-  ///
-  /// In ar, this message translates to:
-  /// **'وضع النص'**
-  String get recitationsTextMode;
-
-  /// No description provided for @recitationsFontSize.
-  ///
-  /// In ar, this message translates to:
-  /// **'حجم الخط'**
-  String get recitationsFontSize;
-
-  /// No description provided for @recitationsAutoScroll.
-  ///
-  /// In ar, this message translates to:
-  /// **'تمرير تلقائي مع التلاوة'**
-  String get recitationsAutoScroll;
-
-  /// No description provided for @recitationsPageJuz.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة {page} · جزء {juz}'**
-  String recitationsPageJuz(String page, String juz);
 
   /// No description provided for @recitationsVerseOf.
   ///
@@ -16295,12 +15905,6 @@ abstract class AppLocalizations {
   /// **'آية بآية — التقدّم للآية الحالية'**
   String get recitationsNotificationAyahProgress;
 
-  /// No description provided for @recitationsPlayingBackground.
-  ///
-  /// In ar, this message translates to:
-  /// **'يعمل في الخلفية'**
-  String get recitationsPlayingBackground;
-
   /// No description provided for @recitationsCardSub.
   ///
   /// In ar, this message translates to:
@@ -16313,41 +15917,11 @@ abstract class AppLocalizations {
   /// **'تسعة قرّاء · سورة كاملة متصلة وآية بآية'**
   String get recitationsCardSubEmpty;
 
-  /// No description provided for @recitationsSourceNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها. صور القرّاء من Wikimedia Commons بتراخيص حرة موثقة، ومن تعذّرت صورته يظهر بحرفه الأول.'**
-  String get recitationsSourceNote;
-
-  /// No description provided for @recitationsMyLibrary.
-  ///
-  /// In ar, this message translates to:
-  /// **'مكتبتي'**
-  String get recitationsMyLibrary;
-
-  /// No description provided for @recitationsWirdToday.
-  ///
-  /// In ar, this message translates to:
-  /// **'ورد اليوم'**
-  String get recitationsWirdToday;
-
   /// No description provided for @recitationsListen.
   ///
   /// In ar, this message translates to:
   /// **'استمع'**
   String get recitationsListen;
-
-  /// No description provided for @recitationsFilterAll.
-  ///
-  /// In ar, this message translates to:
-  /// **'الكل'**
-  String get recitationsFilterAll;
-
-  /// No description provided for @recitationsAdhanNote.
-  ///
-  /// In ar, this message translates to:
-  /// **'عند الأذان تقف التلاوة مؤقتًا ثم تستكمل من موضعها'**
-  String get recitationsAdhanNote;
 
   /// No description provided for @rafiqSearchKeywordsRecitations.
   ///
@@ -16432,12 +16006,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'أهلًا بك يا {name}'**
   String onboardingNameGreeting(String name);
-
-  /// No description provided for @rafiqBannerNotifUpcoming.
-  ///
-  /// In ar, this message translates to:
-  /// **'الإشعارات — صلاة قادمة قريبًا'**
-  String get rafiqBannerNotifUpcoming;
 
   /// No description provided for @onboardingFontAsil.
   ///

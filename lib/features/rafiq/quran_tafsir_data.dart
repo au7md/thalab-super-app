@@ -17,18 +17,30 @@ const String kTafsirAssetPath = 'assets/tafsir/ar-tafsir-muyassar.json';
 /// بيان حقوق مجمع الملك فهد — يُعرض مع أي نص تفسير
 /// ([kQuranComplexRightsUrl] في core/content_sources.dart).
 
-/// الملف الكامل بعد فكّه مرة واحدة فقط (٦٢٣٦ آية)؛ يُعاد استخدامه.
-Map<String, dynamic>? _tafsirCache;
+/// فكّ JSON التفسير داخل عزلة خلفية: الملف ٢٫٤MB و٦٢٣٦ مدخلًا،
+/// وفكّه المتزامن على خيط الواجهة كان يجمّد الإطار عند أول فتح
+/// للتفسير — وطلبات الصفحة المتوازية كانت تكرّره معًا.
+Map<String, dynamic>? _decodeTafsirJson(String raw) {
+  final decoded = jsonDecode(raw);
+  return decoded is Map<String, dynamic> ? decoded : null;
+}
 
-Future<Map<String, dynamic>?> _tafsirAll() async {
-  final cached = _tafsirCache;
-  if (cached != null) return cached;
+/// تحميل جارٍ واحد مشترك: تفسير صفحة كاملة يطلب آياته بالتوازي،
+/// فبلا هذا كان كل طلب يقرأ الملف ويفكّه من الصفر في اللحظة نفسها.
+/// الفشل لا يُحفظ: يُصفَّر التحميل فيُعاد المحاولة عند الطلب التالي.
+Future<Map<String, dynamic>?>? _tafsirFuture;
+
+Future<Map<String, dynamic>?> _tafsirAll() {
+  return _tafsirFuture ??= _loadTafsirAsset().then((value) {
+    if (value == null) _tafsirFuture = null;
+    return value;
+  });
+}
+
+Future<Map<String, dynamic>?> _loadTafsirAsset() async {
   try {
-    final raw = jsonDecode(await rootBundle.loadString(kTafsirAssetPath));
-    if (raw is Map<String, dynamic>) {
-      _tafsirCache = raw;
-      return raw;
-    }
+    final raw = await rootBundle.loadString(kTafsirAssetPath);
+    return await compute(_decodeTafsirJson, raw);
   } catch (e) {
     ErrorLog.instance.record(
       'quran: tafsir asset unreadable',
@@ -41,6 +53,49 @@ Future<Map<String, dynamic>?> _tafsirAll() async {
   return null;
 }
 
+/// نسخة المستندات بعد فكّها، بمفتاح مسارها وختمها (حجم + تعديل):
+/// تغيير الملف على القرص يبطل الكاش، وثباته يعني فكًّا واحدًا
+/// مهما تكرر الطلب. سقف الحجم حماية من ملف غريب يخنق الذاكرة؛
+/// المحزَّم نفسه ٢٫٤MB فالسقف واسع ولا يمسّ نسخة سليمة.
+const int _kDocsTafsirMaxBytes = 32 * 1024 * 1024;
+String? _docsTafsirKey;
+Map<String, dynamic>? _docsTafsirCache;
+Future<Map<String, dynamic>?>? _docsTafsirFuture;
+String? _docsTafsirFutureKey;
+
+Future<Map<String, dynamic>?> _docsTafsirAll(String docsPath) async {
+  final file = File('$docsPath/$kTafsirFileName');
+  final stat = await file.stat();
+  if (stat.type != FileSystemEntityType.file ||
+      stat.size <= 0 ||
+      stat.size > _kDocsTafsirMaxBytes) {
+    return null;
+  }
+  final key =
+      '${file.path}|${stat.size}|${stat.modified.millisecondsSinceEpoch}';
+  if (_docsTafsirKey == key) return _docsTafsirCache;
+  final inFlight = _docsTafsirFuture;
+  if (inFlight != null && _docsTafsirFutureKey == key) return inFlight;
+  final future = () async {
+    final decoded = await compute(_decodeTafsirJson, await file.readAsString());
+    if (decoded != null) {
+      _docsTafsirKey = key;
+      _docsTafsirCache = decoded;
+    }
+    return decoded;
+  }();
+  _docsTafsirFuture = future;
+  _docsTafsirFutureKey = key;
+  try {
+    return await future;
+  } finally {
+    if (identical(_docsTafsirFuture, future)) {
+      _docsTafsirFuture = null;
+      _docsTafsirFutureKey = null;
+    }
+  }
+}
+
 /// نص تفسير آية من الملف المحزَّم. [docsPath] اختياري: لو فيه ملف
 /// `tafsir_muyassar.json` في مستندات التطبيق (نسخة يوفّرها المستخدم
 /// بنفسه) يُقرأ منه الأول، وإلا فالمحزَّم، وإلا العيّنة الاحتياطية.
@@ -49,11 +104,8 @@ Future<String?> loadTafsirText(String docsPath, int surah, int verse) async {
   final key = '$surah:$verse';
   if (docsPath.isNotEmpty) {
     try {
-      final file = File('$docsPath/$kTafsirFileName');
-      if (await file.exists()) {
-        final text = _tafsirEntry(jsonDecode(await file.readAsString()), key);
-        if (text != null) return text;
-      }
+      final text = _tafsirEntry(await _docsTafsirAll(docsPath), key);
+      if (text != null) return text;
     } catch (e) {
       ErrorLog.instance.record(
         'quran: tafsir docs file unreadable',

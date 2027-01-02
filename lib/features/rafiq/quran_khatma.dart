@@ -675,6 +675,10 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
   String? _selectedId;
   bool _loaded = false;
 
+  /// إتمام ورد جارٍ: ضغطة ثانية أثناء الحفظ كانت تفتح تأكيدًا
+  /// بجسم الورد القديم ثم تُكمل الورد التالي بعد إعادة التحميل.
+  bool _completingWard = false;
+
   _KhatmaPlan? get _selected {
     for (final plan in _plans) {
       if (plan.id == _selectedId) return plan;
@@ -788,6 +792,16 @@ class _KhatmaDetailsScreenState extends State<_KhatmaDetailsScreen> {
   /// الورد المتبقية منجزة ويُختم الورد بعدّاده وتاريخه، فيتقدم
   /// الورد الحالي لليوم التالي. القراءة صفحةً صفحة تبقى كما هي.
   Future<void> _completeWard(_KhatmaPlan plan) async {
+    if (_completingWard) return;
+    _completingWard = true;
+    try {
+      await _completeWardNow(plan);
+    } finally {
+      _completingWard = false;
+    }
+  }
+
+  Future<void> _completeWardNow(_KhatmaPlan plan) async {
     final l10n = AppLocalizations.of(context);
     final ward = plan.currentWardChunkPages;
     if (ward.isEmpty) return;

@@ -96,14 +96,23 @@ Future<void> showM3uExportDialog(
           onPressed: canExport
               ? () async {
                   Navigator.pop(ctx);
-                  final dir = await getTemporaryDirectory();
-                  final file = File(
-                    '${dir.path}/${m3uFileNameFor(playlistName)}',
-                  );
-                  await file.writeAsString(result.content, flush: true);
-                  await Share.shareXFiles([
-                    XFile(file.path, mimeType: 'audio/x-mpegurl'),
-                  ], subject: l.musicM3uExportTitle(playlistName));
+                  File? file;
+                  try {
+                    final dir = await getTemporaryDirectory();
+                    file = File('${dir.path}/${m3uFileNameFor(playlistName)}');
+                    await file.writeAsString(result.content, flush: true);
+                    await Share.shareXFiles([
+                      XFile(file.path, mimeType: 'audio/x-mpegurl'),
+                    ], subject: l.musicM3uExportTitle(playlistName));
+                  } finally {
+                    try {
+                      if (file != null && await file.exists()) {
+                        await file.delete();
+                      }
+                    } on FileSystemException {
+                      // ملف مؤقت صغير؛ فشل حذفه لا يخفي نتيجة المشاركة.
+                    }
+                  }
                 }
               : null,
           icon: const Icon(Icons.share_rounded, size: 18),

@@ -9,8 +9,6 @@
   "commonPrevious": "Previous",
   "commonIncrease": "Increase",
   "commonDecrease": "Decrease",
-  "commonMoveUp": "Move up",
-  "commonMoveDown": "Move down",
   "commonShow": "Show",
   "commonHide": "Hide",
   "commonPlay": "Play",
@@ -749,7 +747,7 @@
   },
   "editorTitle": "Photo editor studio",
   "editorSave": "Save",
-  "editorSaving": "Saving...",
+  "editorSaving": "Saving…",
   "editorUndo": "Undo",
   "editorRedo": "Redo",
   "editorReset": "Reset",
@@ -774,7 +772,7 @@
   "editorSavedDownscaled": "The copy was saved at smaller dimensions than the original because the photo exceeds the editing limit.",
   "editorSavedFormatChanged": "The copy was saved as JPEG because the original format isn't kept here.",
   "editorSaveFailed": "Couldn't save the photo. Try again.",
-  "editorSavingWait": "Saving... one moment",
+  "editorSavingWait": "Saving… one moment",
   "editorTabCrop": "Crop & rotate",
   "editorTabAdjust": "Light",
   "editorTabFilters": "Filters",
@@ -856,8 +854,8 @@
   "videoStudioOpenFailed": "This video could not be opened for editing",
   "videoStudioNoEdits": "There are no edits to save",
   "videoStudioTooShort": "The selected duration is too short",
-  "videoStudioProcessing": "Processing video...",
-  "videoStudioExtractingAudio": "Extracting audio...",
+  "videoStudioProcessing": "Processing video…",
+  "videoStudioExtractingAudio": "Extracting audio…",
   "videoStudioSaved": "Edited video saved as a new copy in the Thalab album ✓",
   "videoStudioSaveFailed": "The video could not be saved",
   "videoStudioAudioSaved": "Audio extracted and saved in the Audio section ✓",
@@ -870,7 +868,7 @@
   "videoStudioDiscardBody": "You have unsaved edits that will be lost if you leave now.",
   "videoStudioKeepEditing": "Keep editing",
   "videoStudioDiscard": "Discard",
-  "videoStudioPreparing": "Preparing...",
+  "videoStudioPreparing": "Preparing…",
   "videoStudioPause": "Pause",
   "videoStudioPlay": "Play",
   "videoStudioRestartSelection": "Restart from selection start",
@@ -1425,29 +1423,9 @@
   "mushafActionShare": "Share",
   "mushafTafsirTitle": "Tafsir al-Muyassar",
   "mushafTafsirRights": "Source: Tafsir al-Muyassar by the King Fahd Complex, via QUL/Tarteel, unmodified.",
-  "quranAudioReciterLine": "Reciter: {name}",
-  "@quranAudioReciterLine": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioCachedTotal": "On device: {size}",
-  "@quranAudioCachedTotal": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioMegabyte": "MB",
-  "quranAudioKilobyte": "KB",
   "quranAudioPlay": "Play",
   "quranAudioPause": "Pause",
   "quranAudioPlayFailed": "Couldn't play — check your connection or download the surah",
-  "quranAudioModeAyah": "Verse by verse",
-  "quranAudioModeSurah": "Whole surah",
   "quranAudioAyahPrev": "Previous verse",
   "quranAudioAyahNext": "Next verse",
   "searchHint": "Search in Rafiq…",
@@ -1577,7 +1555,7 @@
       }
     }
   },
-  "vaultVerifying": "Verifying...",
+  "vaultVerifying": "Verifying…",
   "vaultUnlockBiometric": "Unlock with biometrics",
   "vaultDeleteDigit": "Delete digit",
   "vaultCancelPinChange": "Cancel PIN change",
@@ -1774,7 +1752,6 @@
   "mushafOfflineBody": "Would you like to download the imaged mushaf pages (604 pages) to your device now so you can read anytime without internet?",
   "mushafOfflineLater": "Later (read online)",
   "mushafDownloadStartedBg": "Mushaf pages started downloading in the background",
-  "mushafDownloadNow": "Download now",
   "mushafPageAppearance": "Page appearance",
   "mushafAppearanceLight": "Light",
   "mushafAppearanceDark": "Dark",
@@ -2309,7 +2286,7 @@
       }
     }
   },
-  "gallerySharePreparing": "Preparing files to share...",
+  "gallerySharePreparing": "Preparing files to share…",
   "galleryPdfMaxImages": "Maximum {count} images in one PDF; select fewer and try again",
   "@galleryPdfMaxImages": {
     "placeholders": {
@@ -2384,7 +2361,7 @@
   "galleryViewerDeleteFailed": "The file was not deleted",
   "galleryViewerSlideshowRunning": "Slideshow running — tap the screen to stop",
   "galleryViewerOpenWithFailed": "Couldn't open the file",
-  "galleryViewerPdfCreating": "Creating PDF...",
+  "galleryViewerPdfCreating": "Creating PDF…",
   "galleryViewerPdfReadFailed": "Couldn't read the photo",
   "galleryViewerPdfSavedTo": "PDF saved to: {path}",
   "@galleryViewerPdfSavedTo": {
@@ -2400,8 +2377,8 @@
   "galleryViewerNewAlbumName": "New album name",
   "galleryViewerNewAlbumHint": "e.g. Summer trip",
   "galleryViewerCreate": "Create",
-  "galleryViewerMoving": "Moving...",
-  "galleryViewerCopying": "Copying...",
+  "galleryViewerMoving": "Moving…",
+  "galleryViewerCopying": "Copying…",
   "galleryViewerTransferFailed": "Couldn't complete the operation",
   "galleryViewerMovedTo": "Moved to \"{name}\"",
   "@galleryViewerMovedTo": {
@@ -2877,7 +2854,7 @@
   "musicRecorderTitle": "Voice recorder",
   "musicRecorderSub": "Record, trim, and edit",
   "musicRelaxMode": "Relax mode",
-  "musicSearchInFolder": "Search in {folder}...",
+  "musicSearchInFolder": "Search in {folder}…",
   "@musicSearchInFolder": {
     "placeholders": {
       "folder": {
@@ -2885,7 +2862,7 @@
       }
     }
   },
-  "musicSearchHint": "Search by name, folder, or artist...",
+  "musicSearchHint": "Search by name, folder, or artist…",
   "musicClearSearch": "Clear search",
   "musicSummaryTracks": "{count} tracks",
   "@musicSummaryTracks": {
@@ -4149,7 +4126,7 @@
   "mushafBookmarksFavoritesTitle": "My bookmarks & favorites",
   "mushafSearchTitle": "Search the Mushaf",
   "mushafSearchScannedNote": "Search by surah, page, or a word from a verse — reading is from the scanned Mushaf, and tapping a result opens its scanned page with the verse card.",
-  "mushafSearchFieldScanned": "Search by surah, page, or a word from a verse...",
+  "mushafSearchFieldScanned": "Search by surah, page, or a word from a verse…",
   "mushafSearchPageResult": "Page {page}",
   "@mushafSearchPageResult": {
     "placeholders": {
@@ -4691,13 +4668,6 @@
     }
   },
   "mushafCardCopyText": "Copy text",
-  "quranAudioSpeed": "Recitation speed",
-  "quranAudioRepeat": "Repeat",
-  "quranAudioRepeatNone": "No repeat",
-  "quranAudioRepeatAyah": "Repeat ayah",
-  "quranAudioRepeatSurah": "Repeat surah",
-  "quranAudioBack": "Back 10 seconds",
-  "quranAudioForward": "Forward 10 seconds",
   "mushafKhatmaActive": "Active",
   "mushafKhatmaCompletedSection": "Completed",
   "mushafKhatmaLate": "Late",
@@ -4801,8 +4771,6 @@
   "mushafCardAddTafsirSub": "The tafsir appears inside the card as previewed",
   "mushafSharePageFailed": "Couldn't share the page, try again",
   "quranAudioRangeVerse": "Verse",
-  "quranAudioRangePage": "Page",
-  "quranAudioRangeSurah": "Surah",
   "quranAudioRangeJuz": "Juz’",
   "moreToolAlarmTitle": "Fox Alarm",
   "moreToolAlarmSubtitle": "Precise wake-ups with strong sounds and challenges",
@@ -4942,78 +4910,7 @@
   "alarmSourceNote": "The five alarm tones are from Clipabay under CC0 (public domain): one is built in and four download once, then work offline.",
   "recitationsTitle": "Quran Recitations",
   "recitationsBrand": "Thalab Rafiq",
-  "recitationsSearchHint": "Search a reciter or surah…",
-  "recitationsContinue": "Continue listening",
-  "recitationsReciters": "Reciters",
-  "recitationsAllReciters": "All reciters",
-  "recitationsExplore": "Explore",
-  "recitationsFavorites": "My favorites",
-  "recitationsPlaylists": "Playlists",
-  "recitationsDownloaded": "Downloaded",
-  "recitationsFeatured": "Featured recitation",
-  "recitationsMurattalHafs": "Murattal · Hafs",
-  "recitationsAyahAndSurah": "Verse by verse and full surah",
-  "recitationsAyahOnly": "Verse by verse",
-  "recitationsLibrary": "Reciter library",
-  "recitationsSortedNote": "Alphabetical · Hafs narration",
-  "recitationsPendingNote": "Yasser Al-Dosari, Nasser Al-Qatami, Abu Bakr Al-Shatri and Saad Al-Ghamdi come from the official MP3Quran catalogue, whose rights statement allows copying its material and using its links; recordings remain their reciters’ property.",
-  "recitationsPlayAll": "Play all",
-  "recitationsSurahsAvailable": "114 surahs actually available",
-  "recitationsSurahs": "Surahs",
-  "recitationsSurahsNote": "From Al-Fatiha to An-Nas · choose a reciter per surah",
-  "recitationsSearchSurah": "Search a surah…",
-  "recitationsDownloadedMark": "Downloaded ✓",
-  "recitationsDownload": "Download",
-  "recitationsStorageNote": "On-device storage is shown at its real size; downloads are complete or nothing, with a clear storage cap.",
-  "recitationsVersesCount": "{count} verses",
-  "@recitationsVersesCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "recitationsMakki": "Makki",
-  "recitationsMadani": "Madani",
-  "recitationsRecitersCount": "9 reciters",
-  "recitationsNoResults": "No matching results",
-  "recitationsUpNext": "Up next",
-  "recitationsQueue": "Queue",
-  "recitationsRangeComfort": "Range & comfort",
-  "recitationsSleepTimer": "Sleep timer",
-  "recitationsShuffle": "Shuffle",
-  "recitationsMinutes": "{count} min",
-  "@recitationsMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "recitationsOff": "Off",
-  "recitationsAddToPlaylist": "Add to playlist",
-  "recitationsNewPlaylist": "New playlist",
-  "recitationsPlaylistName": "Playlist name",
-  "recitationsEmptyPlaylists": "No playlists yet — create the first one",
-  "recitationsEmptyFavorites": "No favorites yet — tap the heart on a reciter or recitation",
-  "recitationsEmptyDownloaded": "No downloads yet",
-  "recitationsDeleteDownload": "Delete download",
   "recitationsDownloadFailed": "Download change failed. Please try again.",
-  "recitationsImageMode": "Image mode",
-  "recitationsTextMode": "Text mode",
-  "recitationsFontSize": "Font size",
-  "recitationsAutoScroll": "Auto-scroll with recitation",
-  "recitationsPageJuz": "Page {page} · Juz {juz}",
-  "@recitationsPageJuz": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      },
-      "juz": {
-        "type": "String"
-      }
-    }
-  },
   "recitationsVerseOf": "Verse {verse} of {total}",
   "@recitationsVerseOf": {
     "placeholders": {
@@ -5026,7 +4923,6 @@
     }
   },
   "recitationsNotificationAyahProgress": "Verse by verse — progress is for the current verse",
-  "recitationsPlayingBackground": "Playing in background",
   "recitationsCardSub": "Continue {surah} · {reciter}",
   "@recitationsCardSub": {
     "placeholders": {
@@ -5039,12 +4935,7 @@
     }
   },
   "recitationsCardSubEmpty": "Nine reciters · continuous full surah and verse by verse",
-  "recitationsSourceNote": "Audio comes from AlQuran Cloud and MP3Quran and is kept on your device; recordings belong to their reciters. Reciter photos come from Wikimedia Commons under documented free licences; a reciter without a verified photo is shown by his initial.",
-  "recitationsMyLibrary": "My Library",
-  "recitationsWirdToday": "Today's Wird",
   "recitationsListen": "Listen",
-  "recitationsFilterAll": "All",
-  "recitationsAdhanNote": "At adhan time the recitation pauses, then resumes where it stopped",
   "rafiqSearchKeywordsRecitations": "recitations reciter listen تلاوات",
   "onboardingTourWelcomeTitle": "Welcome to Thalab",
   "onboardingTourWelcomeSub": "I'm the fox. I'll show you the app in four small steps, then everything is ready your way.",
@@ -5066,7 +4957,6 @@
       }
     }
   },
-  "rafiqBannerNotifUpcoming": "Notifications — a prayer is coming soon",
   "onboardingFontAsil": "Al-Asil",
   "onboardingFontWaraqa": "Al-Waraqa",
   "onboardingTourPermsBubble": "Last step before entering! Tap Next and I will open them with you one by one",

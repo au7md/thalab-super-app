@@ -21,7 +21,7 @@ void main() {
     expect(ar.musicQueueTitle(5), 'قائمة التشغيل الحالية (5)');
     expect(ar.musicAudioTitleCount(12), 'الصوتيات (12)');
     expect(ar.musicSelectedCount(2), 'تم تحديد 2');
-    expect(ar.musicSearchHint, 'ابحث بالاسم أو المجلد أو المؤدي...');
+    expect(ar.musicSearchHint, 'ابحث بالاسم أو المجلد أو المؤدي…');
     expect(ar.musicEmptyFavoritesTitle, 'لا توجد مقاطع مفضلة بعد');
     expect(
       ar.musicPlaylistSemanticsFull('قائمة تشغيل س', '3 مقاطع'),

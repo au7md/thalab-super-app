@@ -255,11 +255,20 @@ class AdhanScreen extends StatefulWidget {
   /// والإشعار كما كانا. بلا معالج: رجوع مسار عادي.
   final VoidCallback? onClose;
 
+  /// معالج أذكار خاص من مالك الشاشة عند غياب قشرة تحتها
+  /// (أذان الإقلاع البارد جذرًا وحيدًا): الاستبدال المباشر
+  /// هناك كان يترك الأذكار بلا رئيسية تحتها ووضع فوق القفل
+  /// مفعّلًا عليها. المالك يطفئ فوق القفل ويبني القشرة ثم
+  /// يفتح الأذكار فوقها، فيطابق سلوك الأذان داخل التطبيق.
+  /// بلا معالج: استبدال المسار الحالي كما كان.
+  final VoidCallback? onAdhkar;
+
   const AdhanScreen({
     super.key,
     required this.prayerKey,
     required this.startedAt,
     this.onClose,
+    this.onAdhkar,
   });
 
   @override
@@ -535,6 +544,14 @@ class _AdhanScreenState extends State<AdhanScreen>
   }
 
   void _onAdhkar() {
+    if (_closeRequested) return;
+    final onAdhkar = widget.onAdhkar;
+    if (onAdhkar != null) {
+      // مرة واحدة: لمس مزدوج لا يبني قشرتين ولا يكرر الحمولة.
+      setState(() => _closeRequested = true);
+      onAdhkar();
+      return;
+    }
     // أذكار بعد الصلاة هي قسم «salah» نفسه الذي تفتحه إشعارات
     // ما بعد الصلاة (adhkar:salah) — وجهة واحدة لا نسخة ثانية،
     // وبفرض هذا الأذان نفسه حتى يأخذ العدد سياقه (المعوذات
@@ -960,7 +977,14 @@ class _AdhanScreenViewState extends State<AdhanScreenView>
       height: 48,
       child: Row(
         children: [
-          Image.asset(foxTransparentAsset, width: 38, height: 38),
+          Image.asset(
+            foxTransparentAsset,
+            width: 38,
+            height: 38,
+            cacheWidth: (38 * MediaQuery.devicePixelRatioOf(context))
+                .ceil()
+                .clamp(1, 512),
+          ),
           const SizedBox(width: 10),
           // Expanded (لا Flexible الرخو) حتى لا تتجمع المساحة
           // غير المستخدمة عند طرف الموقع والإغلاق وتتركهما

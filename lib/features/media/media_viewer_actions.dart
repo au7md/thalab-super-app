@@ -15,14 +15,36 @@ extension _MediaViewerActions on _MediaViewerScreenState {
       return;
     }
     if (!mounted) return;
+    final wasFavorite = _favoriteIds.contains(asset.id);
     _refresh(() {
-      if (_favoriteIds.contains(asset.id)) {
+      if (wasFavorite) {
         _favoriteIds.remove(asset.id);
       } else {
         _favoriteIds.add(asset.id);
       }
     });
-    await prefs.setStringList('gallery_favorite_ids', _favoriteIds.toList());
+    // كتابة فاشلة كانت تترك الواجهة تعرض حالة لم تُحفظ؛ تُراجَع
+    // الحالة ويُقال للمستخدم بدل نجاح صامت كاذب.
+    bool saved;
+    try {
+      saved = await prefs.setStringList(
+        'gallery_favorite_ids',
+        _favoriteIds.toList(),
+      );
+    } catch (e) {
+      debugPrint('viewer favorite save: $e');
+      saved = false;
+    }
+    if (!saved && mounted) {
+      _refresh(() {
+        if (wasFavorite) {
+          _favoriteIds.add(asset.id);
+        } else {
+          _favoriteIds.remove(asset.id);
+        }
+      });
+      _toast(AppLocalizations.of(context).galleryViewerTransferFailed);
+    }
   }
 
   Future<void> _shareCurrent(AssetEntity asset) async {
@@ -220,6 +242,13 @@ extension _MediaViewerActions on _MediaViewerScreenState {
   /// لا حذف نهائي مباشر من العارض ولا تنظيف ناقص.
   Future<void> _deleteCurrent(AssetEntity asset) async {
     final l10n = AppLocalizations.of(context);
+    // نفس بوابة المعرض (GAL-16): السلة من API 30 فقط، وتحت
+    // ذلك أو عند جهل SDK يُخفى الخيار بدل وعد بنقل يفشل حتمًا.
+    final showTrash = galleryTrashSupported(
+      isAndroid: Platform.isAndroid,
+      sdkInt: Platform.isAndroid ? await galleryAndroidSdkInt() : null,
+    );
+    if (!mounted) return;
     final choice = await showDialog<String>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -236,7 +265,7 @@ extension _MediaViewerActions on _MediaViewerScreenState {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (Platform.isAndroid) ...[
+            if (showTrash) ...[
               FilledButton.icon(
                 onPressed: () => Navigator.pop(ctx, 'trash'),
                 icon: const Icon(Icons.delete_outline_rounded),

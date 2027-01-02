@@ -31,6 +31,7 @@ import 'widgets/quick_actions_sheet.dart';
 import 'features/onboarding/splash_screen.dart';
 import 'core/fox_mascot.dart';
 import 'features/onboarding/onboarding_screen.dart';
+import 'features/onboarding/onboarding_state.dart';
 import 'features/rafiq/tasbih_screen.dart';
 import 'features/rafiq/prayer_times_screen.dart';
 import 'features/rafiq/quran_screen.dart';
@@ -284,6 +285,12 @@ class _ThalabAppState extends State<ThalabApp> {
   String? _adhanPayload;
   String? _alarmPayload;
 
+  /// دخول القشرة مباشرة بلا افتتاحية: أذكار بعد صلاة من أذان
+  /// بارد اختارها المستخدم صراحة، فلا لمحة افتتاحية بين
+  /// ضغطته ووجهته. أول تشغيل وحده يمر بالافتتاحية/الترحيب
+  /// كما كان، والحمولة المعلّقة تصل القشرة بعد إتمامه.
+  bool _enterShellDirectly = false;
+
   @override
   void initState() {
     super.initState();
@@ -337,6 +344,34 @@ class _ThalabAppState extends State<ThalabApp> {
     // لا تظهر شاشة أذان قديمة عند فتح مقصود لاحق، وعند
     // البقاء ليدخل فتح التطبيق الطبيعي (افتتاحية ثم رئيسية).
     if (mounted) setState(() => _adhanPayload = null);
+  }
+
+  /// «أذكار بعد الصلاة» من أذان جذر بلا قشرة تحته (بارد من
+  /// قفل/رئيسية/تطبيق آخر، أو دافئ أثناء الافتتاحية): ضغطة
+  /// صريحة لدخول التطبيق، فتُطفأ فوق القفل (لا closeAdhanScreen
+  /// الذي يرجع بالمهمة لما قبل الأذان — ذاك مسار X وحده)،
+  /// وتُبنى القشرة وتفتح الأذكار فوقها بحمولتها المعلّقة
+  /// نفسها التي تفتحها إشعارات ما بعد الصلاة، فيرجع زر
+  /// الرجوع لرئيسية رفيق كما داخل التطبيق تمامًا، وتُبنى
+  /// القشرة فتُستهلك الحمولات المعلّقة ويظهر «ما الجديد».
+  Future<void> _openRootAdhkar(String prayerKey) async {
+    _openPayloadChannel.invokeMethod('clearAdhanLock').catchError((Object e) {
+      ErrorLog.recordSwallowed(e, where: 'app:clear-adhan-lock-adhkar');
+      return null;
+    });
+    RafiqNotificationsService.pendingPayload = 'adhkar:salah:$prayerKey';
+    var firstLaunch = true;
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      firstLaunch = OnboardingState.isFirstLaunch(prefs);
+    } catch (e) {
+      ErrorLog.recordSwallowed(e, where: 'app:root-adhkar-first-launch');
+    }
+    if (!mounted) return;
+    setState(() {
+      _adhanPayload = null;
+      _enterShellDirectly = !firstLaunch;
+    });
   }
 
   @override
@@ -404,7 +439,12 @@ class _ThalabAppState extends State<ThalabApp> {
                               parseAdhanPayload(_adhanPayload!)!.startedMs,
                             ),
                             onClose: _closeRootAdhan,
+                            onAdhkar: () => _openRootAdhkar(
+                              parseAdhanPayload(_adhanPayload!)!.prayerKey,
+                            ),
                           )
+                        : _enterShellDirectly
+                        ? const MainShellScreen()
                         : SplashScreen(
                             boot: widget.boot,
                             homeBuilder: (_) => const MainShellScreen(),

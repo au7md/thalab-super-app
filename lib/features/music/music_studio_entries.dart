@@ -64,7 +64,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_left_rounded,
+                  Icons.chevron_right_rounded,
                   color: ThalabPalette.muted(context),
                 ),
               ],
@@ -155,7 +155,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_left_rounded,
+                  Icons.chevron_right_rounded,
                   color: ThalabPalette.muted(context),
                 ),
               ],
@@ -246,7 +246,7 @@ extension _MusicStudioEntries on _MusicStudioScreenState {
                   ),
                 ),
                 Icon(
-                  Icons.chevron_left_rounded,
+                  Icons.chevron_right_rounded,
                   color: ThalabPalette.muted(context),
                 ),
               ],

@@ -603,7 +603,7 @@ extension _Vault2LockPart on _Vault2ScreenState {
     );
     if (ok != true) return;
     _autoLockTimer?.cancel();
-    await _store.wipe();
+    final wipeComplete = await _store.wipe();
     // إلغاء إشعارات الكبسولات المجدولة نفسها، لا مفاتيحها فقط.
     if (mounted) {
       await RafiqNotificationsService.instance.syncPocketCapsuleReminders(
@@ -613,6 +613,13 @@ extension _Vault2LockPart on _Vault2ScreenState {
       );
     }
     if (!mounted) return;
+    // مسح جزئي فاشل لا يُعلن نجاحًا: الحالة تُعاد قراءتها
+    // من المخزن فلا تظهر شاشة إنشاء فوق بقايا قائمة.
+    if (!wipeComplete) {
+      _toast(l10n.vaultDeleteFailed);
+      await _init();
+      return;
+    }
     _setState(() {
       _hasPin = false;
       _unlocked = false;

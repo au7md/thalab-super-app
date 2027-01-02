@@ -15,7 +15,9 @@ extension _RamadanLogic on _RamadanModeScreenState {
 
   Future<void> _load() async {
     final prefs = await SharedPreferences.getInstance();
-    final offset = prefs.getInt('hijri_day_offset') ?? 0;
+    // نفس حصر بقية الشاشات (-2..2): قيمة تالفة/مستعادة كبيرة
+    // كانت تنقل حساب رمضان بعيدًا عن أي شهر حقيقي.
+    final offset = (prefs.getInt('hijri_day_offset') ?? 0).clamp(-2, 2);
     final savedLat =
         prefs.getDouble('saved_lat') ?? prefs.getDouble('prayer_lat');
     final savedLng =

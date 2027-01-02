@@ -407,8 +407,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
     try {
       final dir = await getTemporaryDirectory();
       // اسم واحد للملف المؤقت وللعنوان المحفوظ، بلا تصادم مع ملف قائم.
-      final existing = dir
-          .listSync()
+      final existing = await dir
+          .list()
           .map((e) => e.path.split(Platform.pathSeparator).last)
           .toSet();
       final name = VideoStudioLogic.exportFileName(
@@ -473,8 +473,8 @@ class _ProVideoStudioScreenState extends State<_ProVideoStudioScreen>
       final dir = await getApplicationDocumentsDirectory();
       final audioDir = Directory('${dir.path}/extracted_audios');
       if (!await audioDir.exists()) await audioDir.create(recursive: true);
-      final existing = audioDir
-          .listSync()
+      final existing = await audioDir
+          .list()
           .map((e) => e.path.split(Platform.pathSeparator).last)
           .toSet();
       final name = VideoStudioLogic.exportFileName(

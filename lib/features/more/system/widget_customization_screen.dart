@@ -449,6 +449,10 @@ class _WidgetCustomizationScreenState extends State<WidgetCustomizationScreen> {
                           width: 34,
                           height: 34,
                           fit: BoxFit.contain,
+                          cacheWidth:
+                              (34 * MediaQuery.devicePixelRatioOf(context))
+                                  .ceil()
+                                  .clamp(1, 512),
                         ),
                       ],
                     ],

@@ -640,7 +640,26 @@ class _LibraryRadioViewState extends State<LibraryRadioView> {
                     ),
                   ),
                   onPressed: () async {
+                    // محطة أنشأها المستخدم: حذفها بضغطة واحدة
+                    // بلا تأكيد ولا تراجع كان يفقدها فورًا.
                     final messenger = ScaffoldMessenger.of(context);
+                    final ok = await showDialog<bool>(
+                      context: context,
+                      builder: (dCtx) => AlertDialog(
+                        title: Text(l.musicRadioDeleteStation(station.name)),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(dCtx, false),
+                            child: Text(l.commonCancel),
+                          ),
+                          FilledButton(
+                            onPressed: () => Navigator.pop(dCtx, true),
+                            child: Text(l.commonDelete),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (ok != true || !mounted) return;
                     await widget.onDeleteStation(station.name);
                     if (!mounted) return;
                     messenger.showSnackBar(

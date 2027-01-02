@@ -360,8 +360,9 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
   Future<void> _shareCard() async {
     if (_busy) return;
     setState(() => _busy = true);
+    File? file;
     try {
-      final file = await _capturePngFile();
+      file = await _capturePngFile();
       if (file == null) {
         _cardFailedSnack();
         return;
@@ -371,6 +372,13 @@ class _VerseShareEditorState extends State<_VerseShareEditor> {
       debugPrint('verse card share: $e');
       _cardFailedSnack();
     } finally {
+      // كارت PNG مؤقت بختم زمني: بلا حذف كانت نسخة تتراكم مع
+      // كل مشاركة في مجلد verse_cards بلا سقف.
+      try {
+        if (file != null && await file.exists()) await file.delete();
+      } catch (e) {
+        debugPrint('verse card temp delete: $e');
+      }
       if (mounted) setState(() => _busy = false);
     }
   }

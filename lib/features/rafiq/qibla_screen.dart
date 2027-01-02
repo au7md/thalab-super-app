@@ -601,11 +601,13 @@ class _QiblaScreenState extends State<QiblaScreen> with WidgetsBindingObserver {
                                 size: 20,
                               ),
                               const SizedBox(width: 8),
-                              Text(
-                                l10n.qiblaNoCompassTitle,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14,
+                              Expanded(
+                                child: Text(
+                                  l10n.qiblaNoCompassTitle,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                    fontSize: 14,
+                                  ),
                                 ),
                               ),
                             ],

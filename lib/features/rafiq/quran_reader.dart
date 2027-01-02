@@ -2077,6 +2077,9 @@ class _QuranPageReaderScreenState extends State<QuranPageReaderScreen>
         child: Image.asset(
           asset,
           fit: BoxFit.cover,
+          cacheWidth: (52 * MediaQuery.devicePixelRatioOf(context))
+              .ceil()
+              .clamp(1, 384),
           errorBuilder: (_, _, _) => fallback,
         ),
       ),

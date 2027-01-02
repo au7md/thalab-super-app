@@ -147,7 +147,7 @@ extension _NotificationsHubSounds on _NotificationsHubScreenState {
     Haptics.selectionClick();
     if (_previewing == muezzinId) {
       await RafiqNotificationsService.instance.nativeAction('stop');
-      setState(() => _previewing = null);
+      if (mounted) setState(() => _previewing = null);
       return;
     }
     // لا معاينة وهمية: اختيار بلا تسجيل على الجهاز (كتالوج غير

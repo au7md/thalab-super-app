@@ -198,120 +198,133 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     var expiry = _expiryHoursOf(existing);
     var showPass = false;
     String tag = vaultTagCode(existing?.tag ?? vaultTagAccountsCode);
-    _vaultSheet<void>(
-      context,
-      title: l10n.vaultAccountDataTitle,
-      drawerTab: 0,
-      children: [
-        StatefulBuilder(
-          builder: (ctx, setS) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: title,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultTitleLabel,
-                  prefixIcon: Icons.key_rounded,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: user,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultUsernameLabel,
-                  prefixIcon: Icons.person_outline_rounded,
-                ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: pass,
-                obscureText: !showPass,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultPasswordLabel,
-                  prefixIcon: Icons.password_rounded,
-                  suffixIcon: IconButton(
-                    tooltip: showPass ? l10n.vaultHide : l10n.vaultShow,
-                    icon: Icon(
-                      showPass
-                          ? Icons.visibility_off_rounded
-                          : Icons.visibility_rounded,
-                    ),
-                    onPressed: () => setS(() => showPass = !showPass),
+    // المتحكمات تُحرَّر بعد إغلاق الورقة وانتهاء حركتها: بلا هذا
+    // كانت تتسرب بمستمعيها ونص السر فيها مع كل فتح للمحرر.
+    unawaited(
+      _vaultSheet<void>(
+        context,
+        title: l10n.vaultAccountDataTitle,
+        drawerTab: 0,
+        children: [
+          StatefulBuilder(
+            builder: (ctx, setS) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: title,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultTitleLabel,
+                    prefixIcon: Icons.key_rounded,
                   ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: note,
-                maxLines: 2,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultContentLabel,
+                const SizedBox(height: 10),
+                TextField(
+                  controller: user,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultUsernameLabel,
+                    prefixIcon: Icons.person_outline_rounded,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in const [
-                    vaultTagAccountsCode,
-                    vaultTagStudyCode,
-                    vaultTagPersonalCode,
-                  ])
-                    _vaultChip(
-                      ctx,
-                      label: vaultTagLabel(l10n, t),
-                      selected: tag == t,
-                      onTap: () => setS(() => tag = t),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: pass,
+                  obscureText: !showPass,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultPasswordLabel,
+                    prefixIcon: Icons.password_rounded,
+                    suffixIcon: IconButton(
+                      tooltip: showPass ? l10n.vaultHide : l10n.vaultShow,
+                      icon: Icon(
+                        showPass
+                            ? Icons.visibility_off_rounded
+                            : Icons.visibility_rounded,
+                      ),
+                      onPressed: () => setS(() => showPass = !showPass),
                     ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
-              const SizedBox(height: 14),
-              _vaultPrimaryButton(
-                ctx,
-                label: existing == null ? l10n.commonSave : l10n.vaultUpdate,
-                icon: Icons.check_rounded,
-                onPressed: () async {
-                  if (title.text.trim().isEmpty &&
-                      user.text.trim().isEmpty &&
-                      pass.text.isEmpty) {
-                    return;
-                  }
-                  Navigator.pop(ctx);
-                  final ok = existing == null
-                      ? await _store.addAccount(
-                              title: title.text,
-                              user: user.text,
-                              pass: pass.text,
-                              note: note.text,
-                              expiresAtMs: _expiryMs(expiry),
-                              tag: tag,
-                            ) !=
-                            null
-                      : await _store.updateAccount(
-                          existing.id,
-                          title: title.text,
-                          user: user.text,
-                          pass: pass.text,
-                          note: note.text,
-                          expiresAtMs: _expiryMs(expiry),
-                          tag: tag,
-                        );
-                  if (mounted) {
-                    _toast(ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed);
-                  }
-                },
-              ),
-            ],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  controller: note,
+                  maxLines: 2,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultContentLabel,
+                  ),
+                ),
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final t in const [
+                      vaultTagAccountsCode,
+                      vaultTagStudyCode,
+                      vaultTagPersonalCode,
+                    ])
+                      _vaultChip(
+                        ctx,
+                        label: vaultTagLabel(l10n, t),
+                        selected: tag == t,
+                        onTap: () => setS(() => tag = t),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
+                const SizedBox(height: 14),
+                _vaultPrimaryButton(
+                  ctx,
+                  label: existing == null ? l10n.commonSave : l10n.vaultUpdate,
+                  icon: Icons.check_rounded,
+                  onPressed: () async {
+                    if (title.text.trim().isEmpty &&
+                        user.text.trim().isEmpty &&
+                        pass.text.isEmpty) {
+                      return;
+                    }
+                    Navigator.pop(ctx);
+                    final ok = existing == null
+                        ? await _store.addAccount(
+                                title: title.text,
+                                user: user.text,
+                                pass: pass.text,
+                                note: note.text,
+                                expiresAtMs: _expiryMs(expiry),
+                                tag: tag,
+                              ) !=
+                              null
+                        : await _store.updateAccount(
+                            existing.id,
+                            title: title.text,
+                            user: user.text,
+                            pass: pass.text,
+                            note: note.text,
+                            expiresAtMs: _expiryMs(expiry),
+                            tag: tag,
+                          );
+                    if (mounted) {
+                      _toast(
+                        ok ? l10n.vaultNoteSaved : l10n.vaultNoteSaveFailed,
+                      );
+                    }
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ).whenComplete(() {
+        Future<void>.delayed(const Duration(milliseconds: 350), () {
+          title.dispose();
+          user.dispose();
+          pass.dispose();
+          note.dispose();
+        });
+      }),
     );
   }
 
@@ -546,94 +559,101 @@ extension _Vault2ActionsPart on _Vault2ScreenState {
     final body = TextEditingController(text: existing?.text ?? '');
     String tag = vaultTagCode(existing?.tag ?? vaultTagPersonalCode);
     var expiry = _expiryHoursOf(existing);
-    _vaultSheet<void>(
-      context,
-      title: existing == null ? l10n.vaultNewNote : l10n.vaultTabNotes,
-      drawerTab: 1,
-      children: [
-        StatefulBuilder(
-          builder: (ctx, setS) => Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              TextField(
-                controller: title,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultTitleLabel,
-                  prefixIcon: Icons.sticky_note_2_rounded,
+    unawaited(
+      _vaultSheet<void>(
+        context,
+        title: existing == null ? l10n.vaultNewNote : l10n.vaultTabNotes,
+        drawerTab: 1,
+        children: [
+          StatefulBuilder(
+            builder: (ctx, setS) => Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                TextField(
+                  controller: title,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultTitleLabel,
+                    prefixIcon: Icons.sticky_note_2_rounded,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: body,
-                maxLines: 5,
-                decoration: _vaultFieldDecoration(
-                  ctx,
-                  label: l10n.vaultContentLabel,
+                const SizedBox(height: 10),
+                TextField(
+                  controller: body,
+                  maxLines: 5,
+                  decoration: _vaultFieldDecoration(
+                    ctx,
+                    label: l10n.vaultContentLabel,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final t in const [
-                    vaultTagPersonalCode,
-                    vaultTagAccountsCode,
-                    vaultTagStudyCode,
-                  ])
-                    _vaultChip(
-                      ctx,
-                      label: vaultTagLabel(l10n, t),
-                      selected: tag == t,
-                      onTap: () => setS(() => tag = t),
-                    ),
-                ],
-              ),
-              const SizedBox(height: 10),
-              _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
-              const SizedBox(height: 14),
-              _vaultPrimaryButton(
-                ctx,
-                label: existing == null ? l10n.commonSave : l10n.vaultUpdate,
-                icon: Icons.check_rounded,
-                onPressed: () async {
-                  if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
-                    return;
-                  }
-                  Navigator.pop(ctx);
-                  if (existing == null) {
-                    final item = await _store.addNote(
-                      title.text,
-                      body.text,
-                      tag: tag,
-                      expiresAtMs: _expiryMs(expiry),
-                    );
-                    if (mounted) {
-                      _toast(
-                        item == null
-                            ? l10n.vaultNoteSaveFailed
-                            : l10n.vaultNoteSaved,
+                const SizedBox(height: 12),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final t in const [
+                      vaultTagPersonalCode,
+                      vaultTagAccountsCode,
+                      vaultTagStudyCode,
+                    ])
+                      _vaultChip(
+                        ctx,
+                        label: vaultTagLabel(l10n, t),
+                        selected: tag == t,
+                        onTap: () => setS(() => tag = t),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 10),
+                _expiryChips(ctx, l10n, expiry, (h) => setS(() => expiry = h)),
+                const SizedBox(height: 14),
+                _vaultPrimaryButton(
+                  ctx,
+                  label: existing == null ? l10n.commonSave : l10n.vaultUpdate,
+                  icon: Icons.check_rounded,
+                  onPressed: () async {
+                    if (title.text.trim().isEmpty && body.text.trim().isEmpty) {
+                      return;
+                    }
+                    Navigator.pop(ctx);
+                    if (existing == null) {
+                      final item = await _store.addNote(
+                        title.text,
+                        body.text,
+                        tag: tag,
+                        expiresAtMs: _expiryMs(expiry),
                       );
+                      if (mounted) {
+                        _toast(
+                          item == null
+                              ? l10n.vaultNoteSaveFailed
+                              : l10n.vaultNoteSaved,
+                        );
+                      }
+                    } else {
+                      final ok = await _store.updateNote(
+                        existing.id,
+                        title: title.text,
+                        body: body.text,
+                        tag: tag,
+                        expiresAtMs: _expiryMs(expiry),
+                      );
+                      if (mounted) {
+                        _toast(ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed);
+                      }
                     }
-                  } else {
-                    final ok = await _store.updateNote(
-                      existing.id,
-                      title: title.text,
-                      body: body.text,
-                      tag: tag,
-                      expiresAtMs: _expiryMs(expiry),
-                    );
-                    if (mounted) {
-                      _toast(ok ? l10n.vaultUpdated : l10n.vaultUpdateFailed);
-                    }
-                  }
-                },
-              ),
-            ],
+                  },
+                ),
+              ],
+            ),
           ),
-        ),
-      ],
+        ],
+      ).whenComplete(() {
+        Future<void>.delayed(const Duration(milliseconds: 350), () {
+          title.dispose();
+          body.dispose();
+        });
+      }),
     );
   }
 

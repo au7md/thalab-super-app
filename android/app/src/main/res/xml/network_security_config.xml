@@ -5,5 +5,12 @@
     <domain-config cleartextTrafficPermitted="true">
         <domain includeSubdomains="true">radiojar.com</domain>
     </domain-config>
-    <base-config cleartextTrafficPermitted="false" />
+    <!-- شهادات النظام فقط صراحةً: لا شهادات مستخدم مثبّتة
+         تُوثق بها اتصالات التطبيق (الافتراضي نفسه على
+         targetSdk حديث، والتثبيت الصريح يمنع انزلاقًا مستقبليًا). -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
 </network-security-config>

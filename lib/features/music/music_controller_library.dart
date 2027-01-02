@@ -305,14 +305,18 @@ extension MusicControllerLibrary on MusicController {
       }) async {
         final localDir = Directory('${dir.path}/$name');
         if (!await localDir.exists()) return;
-        for (final f in localDir.listSync().whereType<File>()) {
+        // إدراج وفحص غير متزامنين: listSync/statSync على خيط
+        // الواجهة كانا يجمّدانه بقدر عدد ملفات المجلد.
+        await for (final entity in localDir.list()) {
+          if (entity is! File) continue;
+          final f = entity;
           try {
             if (!seenPaths.add(f.path)) continue;
             final key = AudioStudioUtils.bookmarkKey(f.path);
             if (skipDeviceRecordings && deviceRecNames.contains(key)) {
               continue;
             }
-            final st = f.statSync();
+            final st = await f.stat();
             collected.add(
               ThalabAudioTrack(
                 id: f.path,
