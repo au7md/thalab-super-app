@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io' show File, Platform;
+import 'dart:io' show Directory, File, Platform;
 
 import '../../core/pdf_export.dart';
 
@@ -16,8 +16,10 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:photo_manager/photo_manager.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:path_provider/path_provider.dart';
 
 import '../../core/design/thalab_design.dart';
+import '../../core/error_log.dart';
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/haptics.dart';
@@ -38,6 +40,7 @@ import 'gallery_permission_resume.dart';
 import 'gallery_paging.dart';
 import 'gallery_refresh_diff.dart';
 import 'media_file_info.dart';
+import 'safe_share_prepare.dart';
 import 'media_events.dart';
 import 'media_thumb_cache.dart';
 import 'media_viewer_screen.dart';

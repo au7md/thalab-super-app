@@ -8,6 +8,7 @@ import 'vault2_helpers.dart';
 // two TextTheme/localizations classes collide. Revisit when they migrate.
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
+import 'package:flutter/semantics.dart' show CustomSemanticsAction;
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:share_plus/share_plus.dart';
@@ -28,6 +29,8 @@ import 'password_generator_screen.dart';
 import 'vault2_picker.dart';
 import '../../../core/design/thalab_design.dart';
 import '../../../core/error_log.dart';
+import '../../../core/labelled_switch.dart';
+import '../../../core/sensitive_clipboard.dart';
 
 part 'vault2_design_part.dart';
 part 'vault2_lock_part.dart';

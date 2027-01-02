@@ -1,90 +1,64 @@
 #!/usr/bin/env python3
-"""Check the seeded radio streams and any additional live-catalog streams."""
+"""Check the six calm streams the app actually ships.
 
-import json
+The religious-radio corner was deleted; what remains is the
+calm-streams tab in recitations: Quran Radio from Cairo via
+RadioJar first, then five thematic QuranGo streams. This
+checker mirrors `kTawashihRadios` in
+lib/features/rafiq/recitations_catalog.dart exactly -- no
+catalog fetch, no stations the app does not show.
+
+Streams are checked with a bounded GET (HEAD does not work
+for the Cairo stream: it redirects 302 to a RadioJar node).
+Only the first bytes are read, then the connection closes.
+The Cairo https URL redirects to an http RadioJar node, so
+http is allowed for radiojar.com hosts only -- the same
+cleartext exception as the app's network security config.
+"""
+
 import ipaddress
 import socket
-import sys
 import urllib.error
 import urllib.request
 from urllib.parse import urlparse
 
-CATALOG_URL = "https://www.mp3quran.net/api/v3/radios?language=ar"
 TIMEOUT_SECONDS = 12
-SEED_STATIONS = (
-    ("إذاعة إبراهيم الأخضر", "ibrahim_akhdar"),
-    ("أحمد الطرابلسي", "ahmad_trabulsi"),
-    ("أحمد بن علي العجمي", "ahmed_ajmy"),
-    ("أحمد حواشي", "ahmed_hawashi"),
-    ("أحمد خضر الطرابلسي", "ahmed_khader_tarabulsi"),
-    ("أحمد صابر", "ahmed_saber"),
-    ("أحمد عامر", "ahmed_amer"),
-    ("أحمد نعينع", "ahmed_nauina"),
-    ("أذكار الصباح", "athkar_sabah"),
-    ("أذكار المساء", "athkar_masa"),
-    ("الرقية الشرعية", "roqiah"),
-    ("تكبيرات العيد", "eid"),
-    ("إذاعة متنوعة", "mix"),
-    ("تلاوات خاشعة", "khushu"),
-    ("الحرم المكي", "makkah"),
-    ("الحرم النبوي", "madinah"),
-    ("ترجمة معاني القرآن الكريم", "translation"),
-    ("تفسير", "tafsir"),
-    ("فتاوى", "fatwa"),
-    ("السيرة النبوية", "seera"),
-    ("صحيح البخاري", "bukhari"),
-    ("صحيح مسلم", "muslim"),
-    ("رياض الصالحين", "riyad"),
-    ("في ظلال السيرة", "fi_zilal_alsiyra"),
-    ("صوتيات منوعة", "sawtiat"),
-    ("محمود علي البنا مجود", "mahmoud_ali__albanna_mojawwad"),
-    ("محمود علي البنا", "mahmoud_ali__albanna"),
-    ("محمد رفعت", "mohammad_refaat"),
-    ("محمد صديق المنشاوي", "mohammed_siddiq_alminshawi"),
-    ("محمد صديق المنشاوي مجود", "mohammed_siddiq_alminshawi_mojawwad"),
-    ("مصطفى إسماعيل", "mostafa_ismaeel"),
-    ("عبد الباسط عبد الصمد", "abdulbasit_abdulsamad"),
-    ("عبد الباسط عبد الصمد مجود", "abdulbasit_abdulsamad_mojawwad"),
-    ("محمود خليل الحصري", "mahmoud_khalil_alhussary"),
-    ("محمود خليل الحصري مجود", "mahmoud_khalil_alhussary_mojawwad"),
-    ("مشاري راشد العفاسي", "mishary_alafasi"),
-    ("ماهر المعيقلي", "maher_almuaiqly"),
-    ("سعد الغامدي", "saad_alghamdi"),
-    ("عبد الرحمن السديس", "abdulrahman_alsudaes"),
-    ("سعود الشريم", "saud_alshuraim"),
-    ("خالد الجليل", "khaled_aljaleel"),
-    ("ياسر الدوسري", "yasser_aldosari"),
-    ("ناصر القطامي", "nasser_alqatami"),
-    ("إدريس أبكر", "idrees_abkr"),
-    ("فارس عباد", "fares_abbad"),
-    ("هزاع البلوشي", "hazza_albalushi"),
-    ("علي جابر", "ali_jaber"),
-    ("محمد أيوب", "mohammed_ayyub"),
-    ("محمد جبريل", "mohamed_gibreel"),
-    ("أبو بكر الشاطري", "abu_bakr_alshatri"),
-    ("توفيق الصايغ", "tawfeeq_alsayegh"),
+READ_LIMIT = 4096
+
+# (name, url) -- keep in sync with kTawashihRadios.
+STREAMS = (
+    (
+        "Quran Radio from Cairo (RadioJar)",
+        "https://stream.radiojar.com/8s5u5tpdtwzuv",
+    ),
+    ("Morning Athkar (QuranGo)", "https://backup.qurango.net/radio/athkar_sabah"),
+    ("Evening Athkar (QuranGo)", "https://backup.qurango.net/radio/athkar_masa"),
+    ("Ruqyah (QuranGo)", "https://backup.qurango.net/radio/roqiah"),
+    ("Eid Takbeers (QuranGo)", "https://backup.qurango.net/radio/eid"),
+    ("Quran Radio Mix (QuranGo)", "https://backup.qurango.net/radio/mix"),
 )
 
 
-def is_allowed_radio_url(url):
+def is_allowed_stream_url(url):
     try:
         parsed = urlparse(url)
         port = parsed.port
     except ValueError:
         return False
     host = parsed.hostname
-    return (
-        parsed.scheme == "https"
-        and host is not None
-        and not parsed.username
-        and not parsed.password
-        and (port is None or port == 443)
-        and (
-            host == "backup.qurango.net"
-            or host == "mp3quran.net"
-            or host.endswith(".mp3quran.net")
+    if host is None or parsed.username or parsed.password:
+        return False
+    if host == "backup.qurango.net":
+        return parsed.scheme == "https" and port in (None, 443)
+    if host == "radiojar.com" or host.endswith(".radiojar.com"):
+        # https entry point, http redirect node (app exception).
+        return (parsed.scheme, port) in (
+            ("https", None),
+            ("https", 443),
+            ("http", None),
+            ("http", 80),
         )
-    )
+    return False
 
 
 def has_only_public_addresses(hostname):
@@ -94,8 +68,8 @@ def has_only_public_addresses(hostname):
     )
 
 
-def is_safe_radio_url(url):
-    if not is_allowed_radio_url(url):
+def is_safe_stream_url(url):
+    if not is_allowed_stream_url(url):
         return False
     try:
         return has_only_public_addresses(urlparse(url).hostname)
@@ -105,9 +79,9 @@ def is_safe_radio_url(url):
 
 class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, request, file_pointer, code, message, headers, url):
-        if not is_safe_radio_url(url):
+        if not is_safe_stream_url(url):
             raise urllib.error.HTTPError(
-                url, code, "Unsafe radio-stream redirect", headers, file_pointer
+                url, code, "Unsafe stream redirect", headers, file_pointer
             )
         return super().redirect_request(
             request, file_pointer, code, message, headers, url
@@ -117,66 +91,40 @@ class SafeRedirectHandler(urllib.request.HTTPRedirectHandler):
 OPENER = urllib.request.build_opener(SafeRedirectHandler)
 
 
-def fetch(url, method="GET", ranged=False):
-    if not is_allowed_radio_url(url):
-        raise ValueError(f"URL is not an allowed HTTPS radio URL: {url}")
-    if not has_only_public_addresses(urlparse(url).hostname):
-        raise ValueError(f"URL resolved to a non-public address: {url}")
-    headers = {"User-Agent": "ThalabRadioLinkCheck/1.0"}
-    if ranged:
-        headers["Range"] = "bytes=0-0"
+def check(url):
+    if not is_safe_stream_url(url):
+        raise ValueError(f"URL is not an allowed stream URL: {url}")
     request = urllib.request.Request(
         url,
-        method=method,
-        headers=headers,
+        method="GET",
+        headers={
+            "User-Agent": "ThalabStreamLinkCheck/1.0",
+            "Range": f"bytes=0-{READ_LIMIT - 1}",
+        },
     )
-    return OPENER.open(request, timeout=TIMEOUT_SECONDS)
+    with OPENER.open(request, timeout=TIMEOUT_SECONDS) as response:
+        if response.status not in (200, 206):
+            raise urllib.error.HTTPError(
+                url, response.status, "HTTP error", response.headers, None
+            )
+        content_type = response.headers.get_content_type()
+        first = response.read(READ_LIMIT)
+        if not first:
+            raise ValueError("empty stream body")
+        return response.status, content_type, len(first)
 
 
 def main():
-    targets = {
-        f"https://backup.qurango.net/radio/{slug}": name
-        for name, slug in SEED_STATIONS
-    }
-    try:
-        with fetch(CATALOG_URL) as response:
-            payload = json.loads(response.read())
-    except (OSError, ValueError, urllib.error.URLError) as error:
-        print(
-            f"Catalog fetch failed; continuing with seed URLs: {error}",
-            file=sys.stderr,
-        )
-        payload = {}
-
-    records = payload.get("radios", []) if isinstance(payload, dict) else []
-    for record in records:
-        if not isinstance(record, dict):
-            continue
-        url = record.get("url")
-        if isinstance(url, str) and is_allowed_radio_url(url):
-            targets.setdefault(url, record.get("name", "(unnamed)"))
-
-    checked = passed = failed = 0
-    for url, name in targets.items():
-        checked += 1
+    passed = failed = 0
+    for name, url in STREAMS:
         try:
-            try:
-                response = fetch(url, method="HEAD")
-            except urllib.error.HTTPError as error:
-                if error.code not in (400, 403, 405, 501):
-                    raise
-                response = fetch(url, ranged=True)
-            with response:
-                if response.status >= 400:
-                    raise urllib.error.HTTPError(
-                        url, response.status, "HTTP error", response.headers, None
-                    )
+            status, content_type, read = check(url)
             passed += 1
-            print(f"PASS: {name}: {url}")
-        except (OSError, urllib.error.URLError) as error:
+            print(f"PASS: {name}: {url} [{status} {content_type} {read}B]")
+        except (OSError, ValueError, urllib.error.URLError) as error:
             failed += 1
             print(f"FAIL: {name}: {url}: {error}")
-    print(f"Checked: {checked}; passed: {passed}; failed: {failed}.")
+    print(f"Checked: {len(STREAMS)}; passed: {passed}; failed: {failed}.")
     return 1 if failed else 0
 
 

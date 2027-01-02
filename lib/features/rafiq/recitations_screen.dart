@@ -1767,6 +1767,8 @@ class RecitationsPlayerScreen extends StatelessWidget {
                           ),
                           child: Slider(
                             value: fraction,
+                            semanticFormatterCallback: (v) =>
+                                '${_clock(Duration(milliseconds: (duration.inMilliseconds * v).round()))} / ${_clock(duration)}',
                             onChanged: duration == Duration.zero
                                 ? null
                                 : (v) => c.seekTo(

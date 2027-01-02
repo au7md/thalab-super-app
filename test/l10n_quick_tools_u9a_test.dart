@@ -16,11 +16,7 @@ void main() {
   });
 
   test('الإنجليزية بلا عربية', () {
-    for (final text in [
-      en.agePickHint,
-      en.passwordExcludeAmbiguous,
-      en.percentValue('50'),
-    ]) {
+    for (final text in [en.passwordExcludeAmbiguous, en.percentValue('50')]) {
       expect(arabic.hasMatch(text), isFalse, reason: text);
     }
     expect(en.percentValue('50'), '50%');

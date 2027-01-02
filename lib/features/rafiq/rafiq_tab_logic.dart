@@ -142,6 +142,9 @@ extension _RafiqTabLogic on _RafiqTabState {
 
   Future<void> _open(Widget screen) async {
     if (!mounted) return;
+    // حارس دفع مزدوج (نمط main 600ms): ضغطة مزدوجة على باب
+    // كانت تدفع الشاشة مرتين فوق بعضها.
+    if (!_doorPushGuard.allow()) return;
     await Navigator.push(context, ThalabPageRoute(builder: (_) => screen));
     _refreshWidgets();
   }

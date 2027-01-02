@@ -175,7 +175,8 @@ extension _Vault2SetupPart on _Vault2ScreenState {
                         ],
                       ),
                     ),
-                    Switch(
+                    LabelledSwitch(
+                      label: l10n.vaultUnlockBiometric,
                       value: _bioWanted,
                       onChanged: (v) => _setState(() => _bioWanted = v),
                     ),
@@ -455,25 +456,33 @@ extension _Vault2SetupPart on _Vault2ScreenState {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              for (var i = 0; i < method.pinLength; i++) ...[
-                AnimatedContainer(
-                  duration: const Duration(milliseconds: 160),
-                  width: i < _entered.length ? 15 : 12,
-                  height: i < _entered.length ? 15 : 12,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: i < _entered.length
-                        ? accent
-                        : accent.withValues(alpha: 0.18),
-                  ),
-                ),
-                if (i < method.pinLength - 1) const SizedBox(width: 12),
-              ],
-            ],
+          // نقاط الرقم السري لقارئ الشاشة: منطقة حية تعلن
+          // العدد المُدخل فقط، لا الأرقام نفسها أبدًا.
+          child: Semantics(
+            liveRegion: true,
+            label: l10n.vaultPinEnteredCount(_entered.length, method.pinLength),
+            child: ExcludeSemantics(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  for (var i = 0; i < method.pinLength; i++) ...[
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 160),
+                      width: i < _entered.length ? 15 : 12,
+                      height: i < _entered.length ? 15 : 12,
+                      decoration: BoxDecoration(
+                        shape: BoxShape.circle,
+                        color: i < _entered.length
+                            ? accent
+                            : accent.withValues(alpha: 0.18),
+                      ),
+                    ),
+                    if (i < method.pinLength - 1) const SizedBox(width: 12),
+                  ],
+                ],
+              ),
+            ),
           ),
         ),
         const SizedBox(height: 18),
@@ -566,6 +575,22 @@ class _PatternPad extends StatefulWidget {
 class _PatternPadState extends State<_PatternPad> {
   final List<int> _points = [];
 
+  /// بديل قارئ الشاشة: نقر متسلسل على نقاط مسماة بدل
+  /// التمرير. النقطة المختارة تُعلَّم selected، والتأكيد/
+  /// المسح فعلان دلاليان مخصصان على اللوحة، وعدد النقاط
+  /// يُعلن حيًا بلا كشف النمط نفسه.
+  void _tapPoint(int point) {
+    if (_points.contains(point)) return;
+    Haptics.selectionClick();
+    setState(() => _points.add(point));
+  }
+
+  void _confirmPattern() {
+    if (_points.length < Vault2Credential.patternMinPoints) return;
+    widget.onDone(_points.join());
+    setState(_points.clear);
+  }
+
   void _hit(Offset local, double size) {
     final cell = size / 3;
     final col = (local.dx / cell).floor().clamp(0, 2);
@@ -582,6 +607,7 @@ class _PatternPadState extends State<_PatternPad> {
   @override
   Widget build(BuildContext context) {
     final accent = ThalabPalette.accent(context);
+    final l10n = AppLocalizations.of(context);
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -595,37 +621,92 @@ class _PatternPadState extends State<_PatternPad> {
                 borderRadius: BorderRadius.circular(24),
                 border: Border.all(color: ThalabPalette.border(context)),
               ),
-              child: GestureDetector(
-                onPanStart: (d) {
-                  _points.clear();
-                  _hit(d.localPosition, size);
+              child: Semantics(
+                customSemanticsActions: {
+                  CustomSemanticsAction(label: l10n.vaultPatternConfirm):
+                      _confirmPattern,
+                  CustomSemanticsAction(label: l10n.vaultPatternClear): () =>
+                      setState(_points.clear),
                 },
-                onPanUpdate: (d) => _hit(d.localPosition, size),
-                onPanEnd: (_) {
-                  if (_points.length >= Vault2Credential.patternMinPoints) {
-                    widget.onDone(_points.join());
-                  }
-                  setState(_points.clear);
-                },
-                child: SizedBox(
-                  width: size,
-                  height: size,
-                  child: CustomPaint(
-                    painter: _PatternPainter(
-                      points: List.of(_points),
-                      accent: accent,
-                      border: ThalabPalette.border(context),
+                child: Stack(
+                  children: [
+                    GestureDetector(
+                      onPanStart: (d) {
+                        _points.clear();
+                        _hit(d.localPosition, size);
+                      },
+                      onPanUpdate: (d) => _hit(d.localPosition, size),
+                      onPanEnd: (_) {
+                        if (_points.length >=
+                            Vault2Credential.patternMinPoints) {
+                          widget.onDone(_points.join());
+                        }
+                        setState(_points.clear);
+                      },
+                      child: SizedBox(
+                        width: size,
+                        height: size,
+                        child: CustomPaint(
+                          painter: _PatternPainter(
+                            points: List.of(_points),
+                            accent: accent,
+                            border: ThalabPalette.border(context),
+                          ),
+                        ),
+                      ),
                     ),
-                  ),
+                    // نقاط مسماة لقارئ الشاشة فوق الرسم: دلالات
+                    // فقط بلا مستقبِل لمس، فتمرير الإصبع كما هو.
+                    Positioned.fill(
+                      child: Column(
+                        children: [
+                          for (var row = 0; row < 3; row++)
+                            Expanded(
+                              child: Row(
+                                children: [
+                                  for (var col = 0; col < 3; col++)
+                                    Expanded(
+                                      child: Semantics(
+                                        container: true,
+                                        button: true,
+                                        selected: _points.contains(
+                                          row * 3 + col,
+                                        ),
+                                        label: l10n.vaultPatternPoint(
+                                          row + 1,
+                                          col + 1,
+                                        ),
+                                        onTap: () => _tapPoint(row * 3 + col),
+                                        child: const SizedBox.expand(),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             );
           },
         ),
         const SizedBox(height: 14),
-        Text(
-          widget.hint,
-          style: TextStyle(fontSize: 12.5, color: ThalabPalette.muted(context)),
+        Semantics(
+          liveRegion: true,
+          label: _points.isEmpty
+              ? widget.hint
+              : l10n.vaultPatternCount(_points.length),
+          child: ExcludeSemantics(
+            child: Text(
+              widget.hint,
+              style: TextStyle(
+                fontSize: 12.5,
+                color: ThalabPalette.muted(context),
+              ),
+            ),
+          ),
         ),
       ],
     );

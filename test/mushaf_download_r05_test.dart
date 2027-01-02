@@ -66,11 +66,16 @@ void main() {
       expect(mushafApproxDownloadBytes(20) / (1024 * 1024), lessThan(3));
     });
 
-    test('مساحة مجهولة لا تمنع، وناقصة تمنع، وكافية تمر', () {
+    test('مساحة مجهولة لا تمنع، وناقصة تمنع، وكافية بهامشها تمر', () {
       final need = mushafApproxDownloadBytes(604);
       expect(mushafDownloadFits(null, need), isTrue);
       expect(mushafDownloadFits(need - 1, need), isFalse);
-      expect(mushafDownloadFits(need, need), isTrue);
+      // التقريبي وحده لا يكفي: هامش أمان 10% فوقه قبل البدء.
+      expect(mushafDownloadFits(need, need), isFalse);
+      expect(
+        mushafDownloadFits(mushafDownloadRequiredBytes(need), need),
+        isTrue,
+      );
       expect(mushafDownloadFits(0, 0), isTrue);
     });
   });

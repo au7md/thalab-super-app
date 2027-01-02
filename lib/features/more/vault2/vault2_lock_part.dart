@@ -808,7 +808,14 @@ extension _Vault2LockPart on _Vault2ScreenState {
         _armAutoLock();
       }
     } catch (e) {
-      if (mounted) _toast('$e');
+      ErrorLog.instance.record(
+        'vault export failed: $e',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:export',
+        errorType: '${e.runtimeType}',
+      );
+      if (mounted) _toast(l10n.vaultFilePrepareFailed);
     } finally {
       // ملف الظرف المؤقت لا يبقى في الكاش بعد المشاركة (M-06).
       await _store.clearExportTemp();
@@ -842,7 +849,16 @@ extension _Vault2LockPart on _Vault2ScreenState {
     } on BackupCryptoException {
       if (mounted) _toast(l10n.vaultWrongPin);
     } catch (e) {
-      if (mounted) _toast('$e');
+      ErrorLog.instance.record(
+        'vault pocket import failed: $e',
+        StackTrace.current,
+        kind: 'vault',
+        where: 'vault:pocket-import',
+        errorType: '${e.runtimeType}',
+      );
+      if (mounted) {
+        _toast(e is Vault2PickerException ? e.message : l10n.vaultImportFailed);
+      }
     } finally {
       await Vault2Picker.cleanup(picked);
       _pauseLock = false;

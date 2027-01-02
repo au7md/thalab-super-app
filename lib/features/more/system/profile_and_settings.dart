@@ -224,9 +224,23 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       setState(() => _photoB64 = base64Encode(thumb));
       _markDirty();
     } catch (e) {
+      ErrorLog.instance.record(
+        'profile photo pick failed: $e',
+        StackTrace.current,
+        kind: 'profile',
+        where: 'profile:photo-pick',
+        errorType: '${e.runtimeType}',
+      );
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text('$e')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              e is Vault2PickerException
+                  ? e.message
+                  : l10n.vaultPhotoDecryptFailed,
+            ),
+          ),
+        );
       }
     } finally {
       await Vault2Picker.cleanup(picked);

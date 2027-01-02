@@ -63,7 +63,6 @@ void main() {
       final arb = File(path).readAsStringSync();
       for (final key in [
         'settingsSourcesRightsTitle',
-        'settingsSourcesRightsSub',
         'sourcesAdhanNote',
         'sourcesAdhanCount',
         'sourcesFallbackNote',

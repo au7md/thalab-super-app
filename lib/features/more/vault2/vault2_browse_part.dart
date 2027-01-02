@@ -381,7 +381,10 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
                   ],
                 ),
               ),
-              Switch(
+              LabelledSwitch(
+                label: _bioEnabled
+                    ? l10n.vaultDisableBiometric
+                    : l10n.vaultEnableBiometric,
                 value: _bioEnabled,
                 onChanged: (_) async {
                   Navigator.pop(context);
@@ -525,7 +528,8 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
                     ],
                   ),
                 ),
-                Switch(
+                LabelledSwitch(
+                  label: l10n.settingsVaultSecure,
                   value: screenSecure,
                   onChanged: (v) async {
                     await ScreenSecure.setEnabled(v);
@@ -584,7 +588,8 @@ extension _Vault2BrowsePart on _Vault2ScreenState {
                     ],
                   ),
                 ),
-                Switch(
+                LabelledSwitch(
+                  label: l10n.settingsVaultHidden,
                   value: hidden,
                   onChanged: (v) => VaultVisibility.setHidden(v),
                 ),

@@ -14,6 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../l10n/app_localizations.dart';
 import 'adhan_sounds.dart';
 import 'birthday_reminder.dart';
+import 'backup_reminder.dart';
 import 'fajr_pre_alarm.dart';
 import 'muezzin_catalog.dart';
 import 'locale_controller.dart';

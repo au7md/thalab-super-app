@@ -16,11 +16,6 @@ void main() {
     expect(ar.licensesAdhanBody, contains('17 صوتًا مدمجًا'));
     expect(ar.licensesAdhanBody, contains('تنبيه النظام القياسي'));
     expect(ar.backupTitle, 'النسخ الاحتياطي');
-    expect(ar.backupIncludes, contains('لا يشمل خزنة الثعلب السرية'));
-    expect(
-      ar.backupRestoreBody('العادات: 3'),
-      'ستُستبدل بياناتك الحالية بالنسخة:\nالعادات: 3\n\nلا يمكن التراجع.',
-    );
   });
 
   test('الإنجليزية بلا عربية مع بقاء الإسناد الصادق', () {
@@ -31,9 +26,7 @@ void main() {
     for (final text in [
       en.profileTitle,
       en.licensesLegalese,
-      en.backupIncludes,
       en.backupUnencryptedWarning,
-      en.backupRestoreHint,
     ]) {
       expect(arabic.hasMatch(text), isFalse, reason: text);
     }

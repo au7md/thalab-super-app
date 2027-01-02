@@ -1,6 +1,8 @@
 // ignore: deprecated_member_use
 import 'package:flutter/material.dart';
 
+import '../../../core/labelled_switch.dart';
+
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/transitions.dart';
 import '../../../core/ui_kit.dart';
@@ -432,7 +434,10 @@ class _AlarmScreenState extends State<AlarmScreen> {
                     ),
                     padding: EdgeInsets.zero,
                   ),
-                  Switch(
+                  LabelledSwitch(
+                    label: alarm.label.isEmpty
+                        ? '${l10n.alarmTitle} ${alarmTimeLabel(context, alarm.hour, alarm.minute)}'
+                        : '${alarm.label} ${alarmTimeLabel(context, alarm.hour, alarm.minute)}',
                     value: alarm.enabled,
                     onChanged: (value) async {
                       _alarms = [

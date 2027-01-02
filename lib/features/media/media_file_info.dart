@@ -329,6 +329,13 @@ String safeShareFileName(String? originalName, String extension) {
   if (dot > 0) base = base.substring(0, dot);
   base = base.replaceAll(RegExp(r'[\\/:*?"<>|\s]+'), '_');
   base = base.replaceAll(RegExp(r'^[_.]+|[_.]+$'), '');
+  // قص الأساس لحد آمن قبل _safe والامتداد: اسم أصلي طويل
+  // كان يتجاوز حد 255 بايت لاسم الملف فيفشل إنشاء النسخة
+  // الآمنة. 80 حرفًا يبقي الاسم الكلي بعيدًا عن الحد حتى
+  // مع حروف متعددة البايتات.
+  if (base.length > 80) {
+    base = base.substring(0, 80).replaceAll(RegExp(r'[_.]+$'), '');
+  }
   if (base.isEmpty) base = 'thalab_image';
   return '${base}_safe.$extension';
 }

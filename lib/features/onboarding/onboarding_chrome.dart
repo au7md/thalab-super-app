@@ -252,7 +252,9 @@ extension _OnboardingChrome on _OnboardingScreenState {
                 child: FilledButton(
                   style: FilledButton.styleFrom(
                     backgroundColor: const Color(0xFFC96F2E),
-                    foregroundColor: Colors.white,
+                    // مقدمة داكنة: الأبيض فوق هذا البرتقالي
+                    // 3.6:1 والحبر 4.9:1 (AA).
+                    foregroundColor: ThalabPalette.ink,
                     minimumSize: const Size(48, 56),
                     textStyle: const TextStyle(
                       inherit: false,

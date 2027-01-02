@@ -25,6 +25,7 @@ import 'core/motion.dart';
 import 'core/theme.dart';
 import 'core/thalab_background.dart';
 import 'core/tab_back_guard.dart';
+import 'core/payload_route_guard.dart';
 import 'core/rafiq_notifications_service.dart';
 import 'widgets/floating_nav_bar.dart';
 import 'widgets/quick_actions_sheet.dart';
@@ -415,6 +416,7 @@ class _ThalabAppState extends State<ThalabApp> {
                     // الإعدادات): بعض الشاشات ثابتة المقاسات،
                     // فالسقف 1.6 يحفظ التكبير المفيد ويمنع الفيض.
                     builder: buildAppShell,
+                    navigatorObservers: [PayloadRouteGuard.instance],
                     locale: currentLocale,
                     supportedLocales: LocaleController.supported,
                     localizationsDelegates: const [
@@ -676,7 +678,10 @@ class _MainShellScreenState extends State<MainShellScreen>
         !isAfterPrayerPayload &&
         !isWidgetPayload(payload)) {
       // إشعار قديم/غير معروف: رئيسية رفيق وحدها، بلا شاشة
-      // «رفيقي» المحذوفة.
+      // «رفيقي» المحذوفة. أثناء تحرير غير محفوظ أو حوار
+      // مفتوح لا نمسح المكدس متجاوزين PopScope: الحمولة
+      // المجهولة تُترك وعمل المستخدم يبقى كما هو.
+      if (PayloadRouteGuard.instance.shouldPushAbove) return;
       _select(0);
       Navigator.of(context).popUntil((route) => route.isFirst);
       return;
@@ -723,7 +728,12 @@ class _MainShellScreenState extends State<MainShellScreen>
       _ when payload.startsWith('verse:') => _verseScreen(payload),
       _ => const AdhkarHubScreen(),
     };
-    Navigator.of(context).popUntil((route) => route.isFirst);
+    // تحرير غير محفوظ أو حوار مفتوح فوق الجذر: الوجهة
+    // تُدفع فوق الحالي بدل popUntil يمسح المكدس متجاوزًا
+    // PopScope، فيرجع المستخدم لعمله بعد الوجهة.
+    if (!PayloadRouteGuard.instance.shouldPushAbove) {
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    }
     _openScreen(screen, fromPayload: true);
   }
 

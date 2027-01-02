@@ -482,18 +482,25 @@ class MushafDownloadResult {
 /// الكلي ويبقى معلنًا «تقريبًا» وبوابة مساحة لا وعدًا دقيقًا.
 const int kMushafFullDownloadBytes = 88916808;
 
-/// متوسط الصفحة الواحدة من الحجم الحقيقي الكلي.
-const int kMushafPageApproxBytes = kMushafFullDownloadBytes ~/ 604;
-
 int mushafApproxDownloadBytes(int pages) => pages <= 0
     ? 0
     : (kMushafFullDownloadBytes * pages.clamp(0, 604) / 604).round();
 
-/// هل تكفي المساحة الحرة للحجم التقريبي؟ مساحة مجهولة
-/// (منصة بلا قناة) لا تمنع التنزيل: المنع عند اليقين بالنقص
-/// فقط، والفشل الحقيقي يبقى نقصًا صريحًا كما كان.
+/// هامش أمان فوق الحجم التقريبي قبل بدء التنزيل: المضلعات
+/// وملفات `.part` المؤقتة وتفاوت الصفحات عن المتوسط تأكل
+/// فوق التقدير، فبوابة على الرقم التقريبي وحده كانت تبدأ
+/// تنزيلًا يمتلئ به الجهاز في المنتصف. الهامش 10% من
+/// التقريبي وبحد أدنى 1MiB للنطاقات الصغيرة.
+int mushafDownloadRequiredBytes(int approxBytes) => approxBytes <= 0
+    ? 0
+    : approxBytes +
+          (approxBytes ~/ 10 > 1024 * 1024 ? approxBytes ~/ 10 : 1024 * 1024);
+
+/// هل تكفي المساحة الحرة للحجم التقريبي وهامش أمانه؟
+/// مساحة مجهولة (منصة بلا قناة) لا تمنع التنزيل: المنع عند
+/// اليقين بالنقص فقط، والفشل الحقيقي يبقى نقصًا صريحًا.
 bool mushafDownloadFits(int? freeBytes, int approxBytes) =>
-    freeBytes == null || freeBytes >= approxBytes;
+    freeBytes == null || freeBytes >= mushafDownloadRequiredBytes(approxBytes);
 
 /// تنسيق حجم بوحدات التطبيق القائمة (م.ب/ك.ب).
 String mushafFormatSize(AppLocalizations l10n, int bytes) {

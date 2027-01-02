@@ -664,7 +664,9 @@ class _StreamHero extends StatelessWidget {
                           onPressed: onPlayPause,
                           style: IconButton.styleFrom(
                             backgroundColor: RecitationsPalette.gold,
-                            foregroundColor: Colors.white,
+                            // أيقونة حبر فوق الذهبي: الأبيض
+                            // فوقه دون AA والحبر فوقه بوضوح.
+                            foregroundColor: RecitationsPalette.ink,
                             minimumSize: const Size(54, 54),
                             shape: const CircleBorder(),
                           ),

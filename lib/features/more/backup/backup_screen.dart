@@ -14,6 +14,14 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../core/app_routes.dart';
 import '../../../core/backup_crypto.dart';
+import '../../../core/labelled_switch.dart';
+import '../../../core/sensitive_clipboard.dart';
+import '../../../core/locale_controller.dart';
+import '../../../core/theme.dart';
+import '../../../home_widgets/widget_snapshot_service.dart';
+import '../../../core/backup_reminder.dart';
+
+export '../../../core/backup_reminder.dart' show backupReminderNext;
 import '../../../core/haptics.dart';
 import '../../../core/rafiq_notifications_service.dart';
 import '../../../core/thalab_hub_service.dart';
@@ -47,28 +55,6 @@ int backupPasswordStrength(String password) {
   if (password.length >= 12 && classes >= 3) return 3;
   if (password.length >= 10 || classes >= 3) return 2;
   return 1;
-}
-
-/// موعد تذكير النسخ الشهري: بعد 30 يومًا من آخر نسخة
-/// (أو من الآن بلا نسخة)، وإن فات الموعد فبعد 30 يومًا من الآن.
-@visibleForTesting
-DateTime backupReminderNext(DateTime now, DateTime? lastBackup) {
-  final base = lastBackup ?? now;
-  var next = DateTime(
-    base.year,
-    base.month,
-    base.day,
-    10,
-  ).add(const Duration(days: 30));
-  if (!next.isAfter(now)) {
-    next = DateTime(
-      now.year,
-      now.month,
-      now.day,
-      10,
-    ).add(const Duration(days: 30));
-  }
-  return next;
 }
 
 enum _BackupView { home, create, ready, contents, restore, success }
@@ -385,7 +371,13 @@ class _BackupScreenState extends State<BackupScreen> {
           }
         }
       } else {
-        await Clipboard.setData(ClipboardData(text: json));
+        // نسخة غير مشفرة سر كامل: علم حساسية الحافظة حتى
+        // لا تعرض معاينة النظام محتواها.
+        if (encrypted) {
+          await Clipboard.setData(ClipboardData(text: json));
+        } else {
+          await SensitiveClipboard.copy(json);
+        }
         await _recordLastBackup(
           encrypted: encrypted,
           jsonLength: json.length,
@@ -666,11 +658,21 @@ class _BackupScreenState extends State<BackupScreen> {
       password: restorePassword,
     );
     if (!mounted) return;
-    setState(() => _busy = false);
     if (done) {
+      // إعدادات النسخة تسري فورًا بلا إعادة تشغيل: الثيم
+      // ولونه وخطه وحجم الخط وتقليل الحركة من متحكم الثيم،
+      // واللغة من متحكمها، ثم لقطة ودجت طازجة بما استُعيد.
+      await ThemeController.instance.load();
+      await LocaleController.instance.load();
+      await WidgetSnapshotService.push();
+      if (!mounted) return;
       _pasteCtrl.clear();
-      setState(() => _view = _BackupView.success);
+      setState(() {
+        _busy = false;
+        _view = _BackupView.success;
+      });
     } else {
+      setState(() => _busy = false);
       _toast(l10n.backupRestoreFailed);
     }
   }
@@ -844,7 +846,11 @@ class _BackupScreenState extends State<BackupScreen> {
       title: l10n.backupReminderTitle,
       subtitle: l10n.backupReminderSub,
       onTap: () => _setReminder(!_reminderOn),
-      trailing: Switch(value: _reminderOn, onChanged: (v) => _setReminder(v)),
+      trailing: LabelledSwitch(
+        label: l10n.backupReminderTitle,
+        value: _reminderOn,
+        onChanged: (v) => _setReminder(v),
+      ),
     ),
     moreCornerGap,
     Padding(
@@ -934,7 +940,8 @@ class _BackupScreenState extends State<BackupScreen> {
                 _passwordConfirmCtrl.clear();
               }
             }),
-      trailing: Switch(
+      trailing: LabelledSwitch(
+        label: l10n.backupEncryptTitle,
         value: _encrypt,
         onChanged: _busy
             ? null

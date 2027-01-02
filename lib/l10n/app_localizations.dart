@@ -341,12 +341,6 @@ abstract class AppLocalizations {
   /// **'الموقع معتمد: {city}'**
   String onboardingLocationApplied(Object city);
 
-  /// No description provided for @settingsLanguageGroup.
-  ///
-  /// In ar, this message translates to:
-  /// **'اللغة / Language'**
-  String get settingsLanguageGroup;
-
   /// No description provided for @settingsLanguageArabic.
   ///
   /// In ar, this message translates to:
@@ -400,12 +394,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي'**
   String get settingsVaultHiddenSub;
-
-  /// No description provided for @settingsSearchHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)'**
-  String get settingsSearchHint;
 
   /// No description provided for @settingsThemeModeTitle.
   ///
@@ -634,12 +622,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'المصادر والحقوق'**
   String get settingsSourcesRightsTitle;
-
-  /// No description provided for @settingsSourcesRightsSub.
-  ///
-  /// In ar, this message translates to:
-  /// **'المؤذنون ونص التفسير ومصادرها وحقوقها'**
-  String get settingsSourcesRightsSub;
 
   /// No description provided for @sourcesSubtitle.
   ///
@@ -4348,12 +4330,6 @@ abstract class AppLocalizations {
   /// **'تعذر فتح هذا الملف الصوتي أو معرفة مدته'**
   String get trimmerLoadError;
 
-  /// No description provided for @trimmerRetry.
-  ///
-  /// In ar, this message translates to:
-  /// **'حاول مرة أخرى'**
-  String get trimmerRetry;
-
   /// No description provided for @trimmerUndo.
   ///
   /// In ar, this message translates to:
@@ -6443,12 +6419,6 @@ abstract class AppLocalizations {
   /// **'اكتب الرقم السري لفتح الخزنة'**
   String get vaultEnterPinToOpen;
 
-  /// No description provided for @vaultPinReenter.
-  ///
-  /// In ar, this message translates to:
-  /// **'أعد إدخال الرقم للتأكيد'**
-  String get vaultPinReenter;
-
   /// No description provided for @vaultAlreadyExistsExplain.
   ///
   /// In ar, this message translates to:
@@ -6845,6 +6815,36 @@ abstract class AppLocalizations {
   /// **'ارسم النمط بتمرير إصبعك على النقاط'**
   String get vaultDrawPatternHint;
 
+  /// No description provided for @vaultPatternPoint.
+  ///
+  /// In ar, this message translates to:
+  /// **'نقطة النمط صف {row} عمود {column}'**
+  String vaultPatternPoint(int row, int column);
+
+  /// No description provided for @vaultPatternCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'اختيرت {count} نقاط من النمط'**
+  String vaultPatternCount(int count);
+
+  /// No description provided for @vaultPatternConfirm.
+  ///
+  /// In ar, this message translates to:
+  /// **'تأكيد النمط'**
+  String get vaultPatternConfirm;
+
+  /// No description provided for @vaultPatternClear.
+  ///
+  /// In ar, this message translates to:
+  /// **'مسح النمط'**
+  String get vaultPatternClear;
+
+  /// No description provided for @vaultPinEnteredCount.
+  ///
+  /// In ar, this message translates to:
+  /// **'أُدخل {count} من {total} أرقام'**
+  String vaultPinEnteredCount(int count, int total);
+
   /// No description provided for @vaultTextCodeHint.
   ///
   /// In ar, this message translates to:
@@ -7121,6 +7121,12 @@ abstract class AppLocalizations {
   /// **'رسالة لنفسك تُفتح في تاريخ تحدده'**
   String get vaultCapsuleSub;
 
+  /// No description provided for @vaultImportFailed.
+  ///
+  /// In ar, this message translates to:
+  /// **'تعذّر الاستيراد. حاول مرة أخرى'**
+  String get vaultImportFailed;
+
   /// No description provided for @vaultImportTooBig.
   ///
   /// In ar, this message translates to:
@@ -7132,6 +7138,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تم تشفير وحفظ {count} ملف ✓'**
   String vaultImportedCount(int count);
+
+  /// No description provided for @vaultImportSkipped.
+  ///
+  /// In ar, this message translates to:
+  /// **'تُخطّي {count} ملف (فوق الحد المسموح)'**
+  String vaultImportSkipped(int count);
 
   /// No description provided for @vaultPickerUnavailable.
   ///
@@ -7720,12 +7732,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مشاركة الصفحة'**
   String get mushafSharePageTooltip;
-
-  /// No description provided for @mushafPageOf.
-  ///
-  /// In ar, this message translates to:
-  /// **'صفحة ⁦{page} / 604⁩'**
-  String mushafPageOf(int page);
 
   /// No description provided for @mushafPageImageError.
   ///
@@ -8615,23 +8621,11 @@ abstract class AppLocalizations {
   /// **'ش'**
   String get qiblaDialN;
 
-  /// No description provided for @qiblaDialE.
-  ///
-  /// In ar, this message translates to:
-  /// **'ق'**
-  String get qiblaDialE;
-
   /// No description provided for @qiblaDialS.
   ///
   /// In ar, this message translates to:
   /// **'ج'**
   String get qiblaDialS;
-
-  /// No description provided for @qiblaDialW.
-  ///
-  /// In ar, this message translates to:
-  /// **'غ'**
-  String get qiblaDialW;
 
   /// No description provided for @rafiqHomeTimelyAfterPrayerTitle.
   ///
@@ -9149,17 +9143,35 @@ abstract class AppLocalizations {
   /// **'تكرار الفيديو'**
   String get galleryViewerLoopVideo;
 
+  /// No description provided for @galleryViewerLoopVideoSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يعيد الفيديو من البداية عند انتهائه'**
+  String get galleryViewerLoopVideoSub;
+
   /// No description provided for @galleryViewerFillScreen.
   ///
   /// In ar, this message translates to:
   /// **'ملء الشاشة (قص الأطراف الزائدة)'**
   String get galleryViewerFillScreen;
 
+  /// No description provided for @galleryViewerFillScreenSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يكبّر الصورة لتملأ الشاشة مع قصّ الأطراف'**
+  String get galleryViewerFillScreenSub;
+
   /// No description provided for @galleryViewerTouchLock.
   ///
   /// In ar, this message translates to:
   /// **'قفل اللمس'**
   String get galleryViewerTouchLock;
+
+  /// No description provided for @galleryViewerTouchLockSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يمنع اللمس من إيقاف الفيديو أو تغييره'**
+  String get galleryViewerTouchLockSub;
 
   /// No description provided for @galleryViewerDeviceVolume.
   ///
@@ -9184,6 +9196,12 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'إعادة الحجم الطبيعي'**
   String get galleryViewerResetZoom;
+
+  /// No description provided for @galleryViewerResetZoomSub.
+  ///
+  /// In ar, this message translates to:
+  /// **'يرجع الفيديو لحجمه الطبيعي بلا تكبير'**
+  String get galleryViewerResetZoomSub;
 
   /// No description provided for @musicRadioTitle.
   ///
@@ -10685,12 +10703,6 @@ abstract class AppLocalizations {
   /// **'سيتوقف التشغيل عند نهاية المقطع الحالي'**
   String get musicSleepWillStopAtEnd;
 
-  /// No description provided for @agePickHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.'**
-  String get agePickHint;
-
   /// No description provided for @ageNowTitle.
   ///
   /// In ar, this message translates to:
@@ -11069,12 +11081,6 @@ abstract class AppLocalizations {
   /// **'استعادة النسخة؟'**
   String get backupRestoreTitle;
 
-  /// No description provided for @backupRestoreBody.
-  ///
-  /// In ar, this message translates to:
-  /// **'ستُستبدل بياناتك الحالية بالنسخة:\n{summary}\n\nلا يمكن التراجع.'**
-  String backupRestoreBody(String summary);
-
   /// No description provided for @backupRestoreFailed.
   ///
   /// In ar, this message translates to:
@@ -11099,12 +11105,6 @@ abstract class AppLocalizations {
   /// **'لم تُنشأ نسخة في هذه الجلسة بعد'**
   String get backupNoneThisSession;
 
-  /// No description provided for @backupIncludes.
-  ///
-  /// In ar, this message translates to:
-  /// **'يشمل: الملف الشخصي، الإحصائيات، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل خزنة الثعلب السرية: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للخزنة تصديرها المشفر المستقل.'**
-  String get backupIncludes;
-
   /// No description provided for @backupUnencryptedWarning.
   ///
   /// In ar, this message translates to:
@@ -11128,12 +11128,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'استعادة نسخة'**
   String get backupRestoreSection;
-
-  /// No description provided for @backupRestoreHint.
-  ///
-  /// In ar, this message translates to:
-  /// **'افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.'**
-  String get backupRestoreHint;
 
   /// No description provided for @backupCryptoOutOfRange.
   ///
@@ -13469,18 +13463,6 @@ abstract class AppLocalizations {
   /// **'إبقاء الشاشة مضيئة أثناء القراءة'**
   String get mushafKeepAwake;
 
-  /// No description provided for @mushafPageVersesStrip.
-  ///
-  /// In ar, this message translates to:
-  /// **'آيات الصفحة'**
-  String get mushafPageVersesStrip;
-
-  /// No description provided for @mushafCompletePage.
-  ///
-  /// In ar, this message translates to:
-  /// **'إتمام الصفحة ✓'**
-  String get mushafCompletePage;
-
   /// No description provided for @mushafCompleteWard.
   ///
   /// In ar, this message translates to:
@@ -13588,12 +13570,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'مضبوطة'**
   String get mushafAlignJustify;
-
-  /// No description provided for @mushafCardGoldFrame.
-  ///
-  /// In ar, this message translates to:
-  /// **'إطار ذهبي حول الكارت'**
-  String get mushafCardGoldFrame;
 
   /// No description provided for @mushafCardMedallion.
   ///
@@ -15083,12 +15059,6 @@ abstract class AppLocalizations {
   /// **'حان وقت صلاة {prayer} — لا تنسَ صلاتك'**
   String adhanLaterBody(String prayer);
 
-  /// No description provided for @mushafCompletePageNumber.
-  ///
-  /// In ar, this message translates to:
-  /// **'إتمام الصفحة {page}'**
-  String mushafCompletePageNumber(int page);
-
   /// No description provided for @mushafKhatmaWardProgress.
   ///
   /// In ar, this message translates to:
@@ -15358,18 +15328,6 @@ abstract class AppLocalizations {
   /// In ar, this message translates to:
   /// **'تعذّرت مشاركة الصفحة، جرّب تاني'**
   String get mushafSharePageFailed;
-
-  /// No description provided for @quranAudioRangeVerse.
-  ///
-  /// In ar, this message translates to:
-  /// **'آية'**
-  String get quranAudioRangeVerse;
-
-  /// No description provided for @quranAudioRangeJuz.
-  ///
-  /// In ar, this message translates to:
-  /// **'جزء'**
-  String get quranAudioRangeJuz;
 
   /// No description provided for @moreToolAlarmTitle.
   ///

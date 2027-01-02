@@ -573,7 +573,6 @@ void main() {
     test('العربي مطابق للنصوص الأصلية والإنجليزي بلا عربية', () {
       expect(ar.vaultTitle, 'خزنة الثعلب السرية');
       expect(ar.vaultWipeTitle, 'مسح الخزنة؟');
-      expect(ar.vaultPinReenter, 'أعد إدخال الرقم للتأكيد');
       expect(ar.vaultWrongPinAttempts(3), 'الرقم غير صحيح (3 محاولات متبقية)');
       expect(
         ar.vaultDeleteBody('سرّي'),

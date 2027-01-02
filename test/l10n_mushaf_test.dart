@@ -40,8 +40,6 @@ void main() {
       expect(ar.mushafOfflineTitle, 'تنزيل المصحف المصور أوفلاين');
       expect(ar.mushafOfflineLater, 'لاحقاً (قراءة بالإنترنت)');
       expect(ar.mushafSettingsTitle, 'إعدادات المصحف');
-      expect(ar.mushafPageVersesStrip, 'آيات الصفحة');
-      expect(ar.mushafPageOf(5), 'صفحة \u20665 / 604\u2069');
     });
 
     test('الشاشة والبحث', () {

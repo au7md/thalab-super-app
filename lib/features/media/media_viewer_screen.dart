@@ -11,6 +11,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 
 import '../../core/haptics.dart';
+import '../../core/labelled_switch.dart';
 import '../../core/screen_awake.dart';
 
 import 'package:flutter/services.dart';
@@ -19,13 +20,13 @@ import 'package:video_player/video_player.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:share_plus/share_plus.dart';
 import 'package:path_provider/path_provider.dart';
-import 'package:flutter/foundation.dart' show compute;
 
 import '../../core/fox_mascot.dart';
 import '../../core/motion.dart';
 import '../../core/locale_format.dart';
 import '../../l10n/app_localizations.dart';
 import 'media_file_info.dart';
+import 'safe_share_prepare.dart';
 import 'video_studio_logic.dart';
 import 'viewer_decode_logic.dart';
 

@@ -12,7 +12,8 @@ import android.content.Context
  * كما كان والإنجليزي بجانبه في موضع الاستعمال عبر [pick]. أسماء القنوات
  * تُحدَّث عند إعادة إنشائها، واسم التطبيق/عناوين الودجات في المانيفست
  * تتبع لغة الجهاز عبر الموارد: values-ar عربي «الثعلب»، وvalues
- * الافتراضية وvalues-en إنجليزي Althalab، لأن أندرويد لا يسمح بغير ذلك.
+ * الافتراضية إنجليزي Althalab (لا values-en/strings مكرر)، لأن
+ * أندرويد لا يسمح بغير ذلك.
  */
 object ThalabLocale {
     fun isEnglish(context: Context): Boolean = try {

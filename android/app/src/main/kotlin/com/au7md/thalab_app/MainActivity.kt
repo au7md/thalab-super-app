@@ -6,6 +6,9 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
+import android.content.ClipData
+import android.content.ClipDescription
+import android.content.ClipboardManager
 import android.content.ContentValues
 import android.content.Context
 import android.content.Intent
@@ -29,6 +32,7 @@ import android.media.session.MediaSession
 import android.media.session.PlaybackState
 import android.net.Uri
 import android.os.Build
+import android.os.PersistableBundle
 import android.os.Environment
 import android.os.Handler
 import android.os.Looper
@@ -345,6 +349,32 @@ class MainActivity : FlutterFragmentActivity() {
                         result.success(StatFs(filesDir.path).availableBytes)
                     } catch (e: Exception) {
                         result.error("statfs_failed", e.message, null)
+                    }
+                } else {
+                    result.notImplemented()
+                }
+            }
+
+        // نسخ سر للحافظة بعلم EXTRA_IS_SENSITIVE (أندرويد
+        // 13+): معاينة حافظة النظام لا تعرض السر. قبل 13
+        // نسخ عادي، والمسح المؤقّت في Dart حمايته.
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "com.au7md.thalab_app/sensitive_clipboard")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "copy") {
+                    try {
+                        val text = call.argument<String>("text") ?: ""
+                        val clip = ClipData.newPlainText("", text)
+                        if (Build.VERSION.SDK_INT >= 33) {
+                            clip.description.extras = PersistableBundle().apply {
+                                putBoolean(ClipDescription.EXTRA_IS_SENSITIVE, true)
+                            }
+                        }
+                        val clipboard =
+                            getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                        clipboard.setPrimaryClip(clip)
+                        result.success(null)
+                    } catch (e: Exception) {
+                        result.error("clipboard_failed", e.message, null)
                     }
                 } else {
                     result.notImplemented()

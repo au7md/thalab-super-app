@@ -167,14 +167,8 @@ void main() {
 
   group('القبلة ورئيسية رفيق', () {
     test('حروف البوصلة وتسميات الموقع المحفوظة', () {
-      expect(
-        [ar.qiblaDialN, ar.qiblaDialE, ar.qiblaDialS, ar.qiblaDialW],
-        ['ش', 'ق', 'ج', 'غ'],
-      );
-      expect(
-        [en.qiblaDialN, en.qiblaDialE, en.qiblaDialS, en.qiblaDialW],
-        ['N', 'E', 'S', 'W'],
-      );
+      expect([ar.qiblaDialN, ar.qiblaDialS], ['ش', 'ج']);
+      expect([en.qiblaDialN, en.qiblaDialS], ['N', 'S']);
       // تسمية مدينة قبلة مختصرة وتسمية GPS محفوظة تُعرضان بالإنجليزية.
       expect(resolveLocationLabel(ar, 'المنصورة، مصر'), 'المنصورة، مصر');
       expect(resolveLocationLabel(en, 'المنصورة، مصر'), 'Mansoura, Egypt');

@@ -141,9 +141,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get settingsLanguageGroup => 'اللغة / Language';
-
-  @override
   String get settingsLanguageArabic => 'العربية';
 
   @override
@@ -172,10 +169,6 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String get settingsVaultHiddenSub =>
       'تختفي بطاقتها من شاشة المزيد، وتُفتح بالضغط المطوّل على تبويب المزيد في الشريط السفلي';
-
-  @override
-  String get settingsSearchHint =>
-      'ابحث في كل الإعدادات… (مثال: المؤذن، النسخ الاحتياطي، dark)';
 
   @override
   String get settingsThemeModeTitle => 'وضع المظهر';
@@ -293,10 +286,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get settingsSourcesRightsTitle => 'المصادر والحقوق';
-
-  @override
-  String get settingsSourcesRightsSub =>
-      'المؤذنون ونص التفسير ومصادرها وحقوقها';
 
   @override
   String get sourcesSubtitle => 'كل محتوى في التطبيق من مصدره، ومعاه حقوقه';
@@ -2453,9 +2442,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get trimmerLoadError => 'تعذر فتح هذا الملف الصوتي أو معرفة مدته';
 
   @override
-  String get trimmerRetry => 'حاول مرة أخرى';
-
-  @override
   String get trimmerUndo => 'تراجع';
 
   @override
@@ -3679,9 +3665,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultEnterPinToOpen => 'اكتب الرقم السري لفتح الخزنة';
 
   @override
-  String get vaultPinReenter => 'أعد إدخال الرقم للتأكيد';
-
-  @override
   String get vaultAlreadyExistsExplain =>
       'توجد خزنة مُنشأة أصلًا على هذا الجهاز. افتحها برقمها الحالي، أو امسحها من الإعدادات إن كنت متأكدًا.';
 
@@ -3901,6 +3884,27 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultDrawPatternHint => 'ارسم النمط بتمرير إصبعك على النقاط';
 
   @override
+  String vaultPatternPoint(int row, int column) {
+    return 'نقطة النمط صف $row عمود $column';
+  }
+
+  @override
+  String vaultPatternCount(int count) {
+    return 'اختيرت $count نقاط من النمط';
+  }
+
+  @override
+  String get vaultPatternConfirm => 'تأكيد النمط';
+
+  @override
+  String get vaultPatternClear => 'مسح النمط';
+
+  @override
+  String vaultPinEnteredCount(int count, int total) {
+    return 'أُدخل $count من $total أرقام';
+  }
+
+  @override
   String get vaultTextCodeHint => 'اكتب النص أو العبارة السرية';
 
   @override
@@ -4048,6 +4052,9 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vaultCapsuleSub => 'رسالة لنفسك تُفتح في تاريخ تحدده';
 
   @override
+  String get vaultImportFailed => 'تعذّر الاستيراد. حاول مرة أخرى';
+
+  @override
   String vaultImportTooBig(String name) {
     return '$name: أكبر من 40 ميجا';
   }
@@ -4055,6 +4062,11 @@ class AppLocalizationsAr extends AppLocalizations {
   @override
   String vaultImportedCount(int count) {
     return 'تم تشفير وحفظ $count ملف ✓';
+  }
+
+  @override
+  String vaultImportSkipped(int count) {
+    return 'تُخطّي $count ملف (فوق الحد المسموح)';
   }
 
   @override
@@ -4391,11 +4403,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafSharePageTooltip => 'مشاركة الصفحة';
-
-  @override
-  String mushafPageOf(int page) {
-    return 'صفحة ⁦$page / 604⁩';
-  }
 
   @override
   String get mushafPageImageError =>
@@ -5003,13 +5010,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get qiblaDialN => 'ش';
 
   @override
-  String get qiblaDialE => 'ق';
-
-  @override
   String get qiblaDialS => 'ج';
-
-  @override
-  String get qiblaDialW => 'غ';
 
   @override
   String get rafiqHomeTimelyAfterPrayerTitle => 'أذكار بعد الصلاة';
@@ -5321,10 +5322,21 @@ class AppLocalizationsAr extends AppLocalizations {
   String get galleryViewerLoopVideo => 'تكرار الفيديو';
 
   @override
+  String get galleryViewerLoopVideoSub => 'يعيد الفيديو من البداية عند انتهائه';
+
+  @override
   String get galleryViewerFillScreen => 'ملء الشاشة (قص الأطراف الزائدة)';
 
   @override
+  String get galleryViewerFillScreenSub =>
+      'يكبّر الصورة لتملأ الشاشة مع قصّ الأطراف';
+
+  @override
   String get galleryViewerTouchLock => 'قفل اللمس';
+
+  @override
+  String get galleryViewerTouchLockSub =>
+      'يمنع اللمس من إيقاف الفيديو أو تغييره';
 
   @override
   String get galleryViewerDeviceVolume => 'صوت الجهاز';
@@ -5337,6 +5349,10 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get galleryViewerResetZoom => 'إعادة الحجم الطبيعي';
+
+  @override
+  String get galleryViewerResetZoomSub =>
+      'يرجع الفيديو لحجمه الطبيعي بلا تكبير';
 
   @override
   String get musicRadioTitle => 'محطة مكتبتي';
@@ -6232,10 +6248,6 @@ class AppLocalizationsAr extends AppLocalizations {
       'سيتوقف التشغيل عند نهاية المقطع الحالي';
 
   @override
-  String get agePickHint =>
-      'اختر تاريخ ميلادك وسيُحفظ على جهازك للمرات القادمة، ويدخل نسختك الاحتياطية إن صدّرتها بنفسك.';
-
-  @override
   String get ageNowTitle => 'عمرك الآن';
 
   @override
@@ -6457,11 +6469,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupRestoreTitle => 'استعادة النسخة؟';
 
   @override
-  String backupRestoreBody(String summary) {
-    return 'ستُستبدل بياناتك الحالية بالنسخة:\n$summary\n\nلا يمكن التراجع.';
-  }
-
-  @override
   String get backupRestoreFailed => 'فشلت الاستعادة، تأكد من محتوى الملف';
 
   @override
@@ -6472,10 +6479,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupNoneThisSession => 'لم تُنشأ نسخة في هذه الجلسة بعد';
-
-  @override
-  String get backupIncludes =>
-      'يشمل: الملف الشخصي، الإحصائيات، القرآن، وكل إعدادات التطبيق (مواقيت الصلاة وطريقة الحساب والتعديلات، المؤذن لكل صلاة، الصوت، الأذكار، الورد، المظهر).\nلا يشمل خزنة الثعلب السرية: هو مشفّر برقمك، والنسخة بكلمة مرورها المستقلة. للخزنة تصديرها المشفر المستقل.';
 
   @override
   String get backupUnencryptedWarning =>
@@ -6489,10 +6492,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get backupRestoreSection => 'استعادة نسخة';
-
-  @override
-  String get backupRestoreHint =>
-      'افتح ملف النسخة (JSON) في أي محرر نصوص، انسخ محتواه، والصقه هنا.';
 
   @override
   String get backupCryptoOutOfRange => 'خارج الحدود';
@@ -7849,12 +7848,6 @@ class AppLocalizationsAr extends AppLocalizations {
   String get mushafKeepAwake => 'إبقاء الشاشة مضيئة أثناء القراءة';
 
   @override
-  String get mushafPageVersesStrip => 'آيات الصفحة';
-
-  @override
-  String get mushafCompletePage => 'إتمام الصفحة ✓';
-
-  @override
   String get mushafCompleteWard => 'إتمام الورد ✓';
 
   @override
@@ -7907,9 +7900,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafAlignJustify => 'مضبوطة';
-
-  @override
-  String get mushafCardGoldFrame => 'إطار ذهبي حول الكارت';
 
   @override
   String get mushafCardMedallion => 'ميدالية رقم الآية';
@@ -8751,11 +8741,6 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String mushafCompletePageNumber(int page) {
-    return 'إتمام الصفحة $page';
-  }
-
-  @override
   String mushafKhatmaWardProgress(int done, int total, int remaining) {
     return 'ورد اليوم: $done من $total • متبقي $remaining';
   }
@@ -8924,12 +8909,6 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get mushafSharePageFailed => 'تعذّرت مشاركة الصفحة، جرّب تاني';
-
-  @override
-  String get quranAudioRangeVerse => 'آية';
-
-  @override
-  String get quranAudioRangeJuz => 'جزء';
 
   @override
   String get moreToolAlarmTitle => 'منبّه الثعلب';
