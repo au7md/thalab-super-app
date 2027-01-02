@@ -297,6 +297,8 @@ void main() {
       'lib/features/more/developer_sheet.dart': ['tools:open-external-url'],
       'lib/features/more/system/report_problem.dart': ['support:open-mailto'],
       'lib/features/more/vault2/vault2_actions_part.dart': [
+        'vault:import-file',
+        'vault:import',
         'vault:copy-clipboard',
       ],
       'lib/features/rafiq/adhkar_reader_screen.dart': ['adhkar:copy-clipboard'],
