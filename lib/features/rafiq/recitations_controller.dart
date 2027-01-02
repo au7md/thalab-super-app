@@ -463,6 +463,26 @@ class RecitationsController extends ChangeNotifier {
   /// فينتقل المشغّل بينها بلا فجوة تحميل بين آية والتالية.
   List<(int, int)> _playlistVerses = const [];
 
+  /// ملفات محلية في مصدر المشغّل الحالي محمية من إخلاء
+  /// الكاش (QuranAudioStore.protect): تنزيل آخر يفرض سقف
+  /// 200MB كان قد يخلي ملف السورة/الآية الجاري إن لم يكن
+  /// الأحدث. تُستبدل كاملة عند كل تعيين مصدر وتُحرَّر عند
+  /// البث الحي والإيقاف النهائي، فلا حماية يتيمة تكدّس.
+  final Set<String> _protectedPlaybackPaths = <String>{};
+
+  void _setProtectedPlayback(Iterable<String> paths) {
+    final next = paths.toSet();
+    for (final old in _protectedPlaybackPaths.difference(next)) {
+      QuranAudioStore.unprotect(File(old));
+    }
+    for (final path in next.difference(_protectedPlaybackPaths)) {
+      QuranAudioStore.protect(File(path));
+    }
+    _protectedPlaybackPaths
+      ..clear()
+      ..addAll(next);
+  }
+
   /// توقيتات آيات ملف السورة الكاملة الحالي من mp3quran،
   /// فتتزامن الآية المكتوبة مع الصوت. فارغة في آية بآية
   /// (هناك الآية معروفة من عنصر القائمة نفسه).
@@ -974,6 +994,13 @@ class RecitationsController extends ChangeNotifier {
     queueIndex = -1;
     radioQueue = inQueue ?? [item];
     radioQueueIndex = radioQueue.indexOf(item);
+    if (radioQueueIndex < 0) {
+      // عنصر خارج طابوره الممرَّر: خطوة/تكرار بمؤشر سالب
+      // كانا يقفزان لعنصر غير مقصود. الطابور هو وحده.
+      radioQueue = [item];
+      radioQueueIndex = 0;
+    }
+    _setProtectedPlayback(const []);
     loadingSource = true;
     _currentSourceReady = false;
     lastErrorCode = null;
@@ -1229,10 +1256,12 @@ class RecitationsController extends ChangeNotifier {
         );
         if (gen != _gen) return;
         if (downloaded) {
+          _setProtectedPlayback([file.path]);
           await player.setFilePath(file.path);
           if (gen != _gen) return;
           unawaited(QuranAudioStore.markUsed(file));
         } else {
+          _setProtectedPlayback(const []);
           await player.setUrl(recitationSurahAudioUrl(item));
           if (gen != _gen) return;
         }
@@ -1292,10 +1321,12 @@ class RecitationsController extends ChangeNotifier {
           await file.length() >= kQuranAyahAudioMinValidBytes;
       if (gen != _gen) return;
       if (usable) {
+        _setProtectedPlayback([file.path]);
         await player.setFilePath(file.path);
         if (gen != _gen) return;
         unawaited(QuranAudioStore.markUsed(file));
       } else {
+        _setProtectedPlayback(const []);
         await player.setUrl(
           quranMp3QuranAyahUrl(
                 item.surah,
@@ -1324,6 +1355,7 @@ class RecitationsController extends ChangeNotifier {
     }
     _playlistVerses = verses;
     final sources = <AudioSource>[];
+    final localPaths = <String>[];
     for (final (surah, verse) in verses) {
       final global = quranGlobalAyahNumber(surah, verse);
       final file = await QuranAudioStore.fileForAyah(
@@ -1336,6 +1368,7 @@ class RecitationsController extends ChangeNotifier {
           await file.length() >= kQuranAyahAudioMinValidBytes;
       if (gen != _gen) return;
       if (usable) {
+        localPaths.add(file.path);
         sources.add(AudioSource.file(file.path));
       } else {
         sources.add(
@@ -1349,6 +1382,7 @@ class RecitationsController extends ChangeNotifier {
       }
     }
     if (gen != _gen) return;
+    _setProtectedPlayback(localPaths);
     await player.setAudioSource(
       ConcatenatingAudioSource(children: sources),
       initialIndex: 0,
@@ -1647,11 +1681,13 @@ class RecitationsController extends ChangeNotifier {
         return;
       }
       _lastMediaPush = DateTime.now();
+      // إشعار الوسائط بلغة الواجهة كفرع التلاوة أسفله، لا عربيًا دائمًا.
+      final ar = LocaleController.instance.locale.value.languageCode == 'ar';
       _hub.invoke<bool>('updateMediaNotification', <String, dynamic>{
-        'title': radio.title,
-        'subtitle': '${radio.performer} · بث مباشر',
-        'artist': radio.performer,
-        'album': radio.source,
+        'title': ar ? radio.title : radio.titleEn ?? radio.title,
+        'subtitle': ar ? '${radio.performer} · بث مباشر' : 'Live radio',
+        'artist': ar ? radio.performer : radio.performerEn ?? 'Live radio',
+        'album': ar ? radio.source : radio.titleEn ?? radio.source,
         'path': '',
         'uri': '',
         'artAsset': radio.artworkAsset ?? '',
@@ -1747,6 +1783,7 @@ class RecitationsController extends ChangeNotifier {
     _gen++;
     _playIntent++;
     loadingSource = false;
+    _setProtectedPlayback(const []);
     await player.pause();
     await _saveResumeNow();
     // بفحص مالك وتحريره: لا يقتل إشعار موسيقى جارية.

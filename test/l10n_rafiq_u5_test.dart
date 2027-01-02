@@ -141,7 +141,7 @@ void main() {
 
     test('نصوص المركز والقارئ العربية كما كانت', () {
       expect(ar.adhkarHubStats(8, 300), '8 أقسام · 300 ذكرًا');
-      expect(ar.adhkarSearchHint, 'ابحث في الأذكار أو الأدعية أو الأبواب...');
+      expect(ar.adhkarSearchHint, 'ابحث في الأذكار أو الأدعية أو الأبواب…');
       expect(
         ar.adhkarOpenSemantic('أذكار الصباح', 2, 10),
         'فتح أذكار الصباح، أُنجز 2 من 10',

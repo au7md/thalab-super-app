@@ -23,6 +23,40 @@ extension Vault2StoreExport on Vault2Store {
     }
   }
 
+  /// كنس بلوبات/مصغّرات يتيمة: حذف عنصر حفظ فهرسه ثم فشل
+  /// حذف ملفه، أو إضافة انقطعت بين كتابة البلوب وحفظ الفهرس،
+  /// يتركان ملفًا مشفّرًا بلا عنصر. يُكنس عند فتح ناجح بفهرس
+  /// مقروء فقط — الفهرس غير المقروء (استرداد) عناصره مجهولة
+  /// فلا يُمسّ ملف قد يخصّه. لا سباق إضافة: الفتح لم يرجع
+  /// للواجهة بعد.
+  Future<void> _sweepOrphanBlobs() async {
+    if (_key == null || _indexUnreadable) return;
+    final keep = {
+      for (final i in items) i.id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_'),
+    };
+    try {
+      final root = await _rootDir();
+      for (final name in ['files', 'thumbs']) {
+        final dir = Directory('${root.path}/$name');
+        if (!await dir.exists()) continue;
+        await for (final entry in dir.list()) {
+          if (entry is! File) continue;
+          final fileName = entry.path.split('/').last;
+          if (!fileName.endsWith('.bin')) continue;
+          final id = fileName.substring(0, fileName.length - 4);
+          if (keep.contains(id)) continue;
+          try {
+            await entry.delete();
+          } catch (e) {
+            debugPrint('pocket orphan sweep: $e');
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('pocket orphan sweep: $e');
+    }
+  }
+
   /// بايتات العنصر بعد فك التشفير، أو null لو الملف تالف/مفقود.
   Future<Uint8List?> readItemBytes(String id) async {
     final key = _key;
@@ -101,7 +135,13 @@ extension Vault2StoreExport on Vault2Store {
     final base = await getTemporaryDirectory();
     final dir = Directory('${base.path}/thalab_vault2_export');
     if (!await dir.exists()) await dir.create(recursive: true);
-    final f = File('${dir.path}/$fileName');
+    // اسم الملف من مستدعٍ داخلي ثابت، لكن دفاعًا: لا فواصل
+    // مسارات ولا صعود لمجلد أعلى مهما وصل هنا مستقبلًا.
+    var safeName = fileName.replaceAll(RegExp(r'[\\/:*?"<>|]'), '_').trim();
+    if (safeName.isEmpty || safeName == '.' || safeName == '..') {
+      safeName = 'thalab-export.json';
+    }
+    final f = File('${dir.path}/$safeName');
     await f.writeAsString(text, flush: true);
     return f.path;
   }

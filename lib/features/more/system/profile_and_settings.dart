@@ -485,6 +485,10 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                         width: 40,
                         height: 40,
                         fit: BoxFit.cover,
+                        cacheWidth:
+                            (40 * MediaQuery.devicePixelRatioOf(context))
+                                .ceil()
+                                .clamp(1, 256),
                       ),
                     )
                   : Icon(Icons.photo_camera_rounded, size: 26, color: primary),

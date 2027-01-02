@@ -45,7 +45,7 @@ void main() {
     await tester.tap(search);
     await tester.pump();
     expect(find.byType(TextField), findsOneWidget);
-    expect(find.text('ابحث بالاسم أو المجلد أو المؤدي...'), findsOneWidget);
+    expect(find.text('ابحث بالاسم أو المجلد أو المؤدي…'), findsOneWidget);
     await tester.enterText(find.byType(TextField), 'أذان');
     await tester.pump();
     expect(find.byIcon(Icons.clear_rounded), findsOneWidget);

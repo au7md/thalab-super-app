@@ -518,11 +518,17 @@ extension _QuranReaderLogic on _QuranPageReaderScreenState {
 
   /// خطة الختمة الجارية لهذا القارئ: بالمعرّف الممرَّر إن وُجد،
   /// وإلا أول خطة غير مكتملة — بلا اختراع خطة جديدة هنا.
+  /// معرّف صريح لا يوجد (حُذفت خطته) لا يُحتسب لخطة بديلة:
+  /// قراءة عادية خير من تقدّم يُنسب لختمة لم يقصدها.
   Future<_KhatmaPlan?> _resolveKhatmaPlan(SharedPreferences prefs) async {
     final plans = await _MushafStore.loadKhatmas(prefs);
     if (plans.isEmpty) return null;
-    for (final plan in plans) {
-      if (plan.id == widget.khatmaPlanId) return plan;
+    final wantedId = widget.khatmaPlanId;
+    if (wantedId != null && wantedId.isNotEmpty) {
+      for (final plan in plans) {
+        if (plan.id == wantedId) return plan;
+      }
+      return null;
     }
     for (final plan in plans) {
       if (!plan.finished) return plan;

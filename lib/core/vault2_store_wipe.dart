@@ -12,7 +12,10 @@ extension Vault2StoreWipe on Vault2Store {
   /// كبسولاته وبقايا القديمة وعلامات الترحيل الميتة — يصفّر كل شيء
   /// فيبدأ الجيب من إنشاء رقم جديد. إلغاء الإشعارات المجدولة نفسها
   /// مسؤولية الواجهة عبر خدمة الإشعارات (sync بقائمة فارغة).
-  Future<void> wipe() {
+  /// يعيد true إن اكتمل المسح كله (مفاتيح وملفات ومفاتيح
+  /// Keystore)، وfalse إن بقيت بقايا: الواجهة لا تعلن نجاحًا
+  /// كاملًا فوق مسح جزئي فاشل.
+  Future<bool> wipe() {
     // إلغاء فوري لهجرة/لفّ بصمة/إكمال بصمة جارٍ قبل أن يبدأ
     // المسح المتسلسل، فلا يبعث أيٌّ منها ظرفًا أو ملفوفًا بعده.
     _maintenanceEpoch++;
@@ -20,7 +23,8 @@ extension Vault2StoreWipe on Vault2Store {
     return _serialized(_wipe);
   }
 
-  Future<void> _wipe() async {
+  Future<bool> _wipe() async {
+    var complete = true;
     final prefs = await _prefs;
     for (final k in <String>[
       Vault2Store.kPinHash,
@@ -44,23 +48,26 @@ extension Vault2StoreWipe on Vault2Store {
       Vault2Store.kCapsuleNotif,
       ...Vault2Store._deadMigrationKeys,
     ]) {
-      await prefs.remove(k);
+      if (!await prefs.remove(k)) complete = false;
     }
     await Vault2Store.purgeOldVaultRemnants();
     await clearKeyForBiometrics();
-    await Vault2Keystore.deleteKeys();
+    if (!await Vault2Keystore.deleteKeys()) complete = false;
     await clearExportTemp();
     try {
       final root = await _rootDir();
       if (await root.exists()) await root.delete(recursive: true);
+      if (await root.exists()) complete = false;
     } catch (e) {
       debugPrint('pocket wipe dir: $e');
+      complete = false;
     }
     _generation++;
     _key = null;
     items = [];
     _thumbs.clear();
     notifyListeners();
+    return complete;
   }
 
   // ------------------------------------------------------------ الصور المصغّرة

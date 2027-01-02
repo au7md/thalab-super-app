@@ -53,9 +53,10 @@ extension _VoiceRecorderFlowPart on _VoiceRecorderScreenState {
         r.title,
         AudioStudioUtils.bookmarkKey(r.path),
       ],
-      for (final f in recDir.listSync().whereType<File>())
-        AudioStudioUtils.bookmarkKey(f.path),
     };
+    await for (final entity in recDir.list()) {
+      if (entity is File) taken.add(AudioStudioUtils.bookmarkKey(entity.path));
+    }
     final label = uniqueRecordingLabel(DateTime.now(), taken);
     final path = '${recDir.path}/$label.m4a';
     final q = _VoiceRecorderScreenState._qualities[_qualityIdx];

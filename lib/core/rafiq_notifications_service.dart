@@ -519,7 +519,7 @@ class RafiqNotificationsService {
         {'slots': slots},
       );
     } catch (e) {
-      debugPrint('widget push prayers: $e');
+      await _logError('widget prayers', e);
     }
   }
 
@@ -758,6 +758,12 @@ class RafiqNotificationsService {
       final id = int.tryParse(parts[1]);
       final at = int.tryParse(parts[2]);
       if (id == null || at == null) continue;
+      // خريطة تالفة/معدّلة بمعرّف خارج نطاق الكبسولات كانت
+      // تجعل مزامنة الكبسولة تلغي/تستبدل إشعار صلاة أو الكهف.
+      if (id < pocketCapsuleIdBase ||
+          id >= pocketCapsuleIdBase + pocketCapsuleIdCount) {
+        continue;
+      }
       out[parts[0]] = (id, at);
     }
     return out;

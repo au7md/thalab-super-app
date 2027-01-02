@@ -538,7 +538,9 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                       },
                 style: FilledButton.styleFrom(
                   backgroundColor: ThalabPalette.accent(context),
-                  foregroundColor: Colors.white,
+                  // مقدمة لون الثيم الآمنة: الأبيض فوق البرتقالي
+                  // 3.23:1 وفوق الزمردي 3.77:1.
+                  foregroundColor: ThalabPalette.onAccent(context),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(999),
                   ),
@@ -548,12 +550,12 @@ class _ProPhotoEditorScreenState extends State<ProPhotoEditorScreen> {
                   ),
                 ),
                 icon: _saving
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 16,
                         height: 16,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          color: Colors.white,
+                          color: ThalabPalette.onAccent(context),
                         ),
                       )
                     : const Icon(Icons.check_rounded, size: 18),

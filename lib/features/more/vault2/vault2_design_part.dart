@@ -864,7 +864,7 @@ extension _Vault2DesignPart on _Vault2ScreenState {
                 ),
               ),
               Icon(
-                Icons.chevron_left_rounded,
+                Icons.chevron_right_rounded,
                 size: 20,
                 color: ThalabPalette.muted(context),
               ),

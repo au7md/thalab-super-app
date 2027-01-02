@@ -269,7 +269,7 @@ extension _Vault2SetupPart on _Vault2ScreenState {
               Icon(
                 selected
                     ? Icons.check_circle_rounded
-                    : Icons.chevron_left_rounded,
+                    : Icons.chevron_right_rounded,
                 size: 20,
                 color: selected ? accent : ThalabPalette.muted(context),
               ),

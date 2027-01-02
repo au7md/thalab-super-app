@@ -78,6 +78,7 @@ extension Vault2StoreUnlockFlow on Vault2Store {
       // فيبقى مؤقتًا كمسار انتقالي حتى ينجح اللف.
       await _withinCleanupBudget(_dropLegacySecureDek);
     }
+    await _sweepOrphanBlobs();
     notifyListeners();
   }
 

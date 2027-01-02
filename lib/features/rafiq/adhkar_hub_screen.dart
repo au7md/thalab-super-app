@@ -504,30 +504,33 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                             ),
                           ],
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Icon(
-                              Icons.favorite_rounded,
-                              size: 20,
-                              color: ThalabPalette.readable(
-                                context,
-                                const Color(0xFFD94F16),
-                              ),
-                            ),
-                            Text(
-                              l10n.adhkarCatFavoritesTitle,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: TextStyle(
-                                fontSize: 11,
-                                fontWeight: FontWeight.w800,
-                                color: theme.colorScheme.onSurface.withValues(
-                                  alpha: 0.62,
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Icon(
+                                Icons.favorite_rounded,
+                                size: 20,
+                                color: ThalabPalette.readable(
+                                  context,
+                                  const Color(0xFFD94F16),
                                 ),
                               ),
-                            ),
-                          ],
+                              Text(
+                                l10n.adhkarCatFavoritesTitle,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
+                                  color: theme.colorScheme.onSurface.withValues(
+                                    alpha: 0.62,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
@@ -1085,27 +1088,29 @@ class _AdhkarHubScreenState extends State<AdhkarHubScreen> {
                       color: ThalabPalette.readable(context, c.color),
                     ),
                   ),
-                  const Spacer(),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 8,
-                      vertical: 2,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFFFF3E2)
-                          .withValues(alpha: isDark ? 0.25 : 1),
-                      borderRadius: BorderRadius.circular(999),
-                    ),
-                    child: Text(
-                      l10n.adhkarDiverseCount(c.items.length),
-                      maxLines: 1,
-                      softWrap: false,
-                      style: TextStyle(
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w900,
-                        color: ThalabPalette.readable(
-                          context,
-                          const Color(0xFFA34D16),
+                  const SizedBox(width: 8),
+                  Flexible(
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF3E2)
+                            .withValues(alpha: isDark ? 0.25 : 1),
+                        borderRadius: BorderRadius.circular(999),
+                      ),
+                      child: Text(
+                        l10n.adhkarDiverseCount(c.items.length),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          fontWeight: FontWeight.w900,
+                          color: ThalabPalette.readable(
+                            context,
+                            const Color(0xFFA34D16),
+                          ),
                         ),
                       ),
                     ),

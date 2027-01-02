@@ -38,12 +38,20 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
   Future<void> _load() async {
     // GAL-15: حسم أي سجل معلّق نجا من انقطاع قبل العرض — حيّ غير
     // منقول يُنظَّف، ومنقول/مجهول يُؤكَّد، فلا فقد ولا تكرار.
-    final records = await _store.recoverPending(
-      isTrashedLookup: (id) async {
-        final asset = await AssetEntity.fromId(id);
-        return asset?.isTrashed;
-      },
-    );
+    // فشل حفظ الحسم لا يعلّق الشاشة في التحميل: تُعرض السجلات
+    // كما هي ويُعاد الحسم عند الفتح التالي.
+    List<TrashRecord> records;
+    try {
+      records = await _store.recoverPending(
+        isTrashedLookup: (id) async {
+          final asset = await AssetEntity.fromId(id);
+          return asset?.isTrashed;
+        },
+      );
+    } catch (e) {
+      debugPrint('gallery trash recover: $e');
+      records = await _store.load();
+    }
     if (!mounted) return;
     setState(() {
       _records = records;
@@ -179,7 +187,12 @@ class _GalleryTrashScreenState extends State<GalleryTrashScreen> {
       ),
     );
     if (ok != true || !mounted) return;
-    _records = await _store.removeIds([record.id]);
+    try {
+      _records = await _store.removeIds([record.id]);
+    } catch (e) {
+      _snack('${l10n.galleryDeletedNone} ($e)');
+      return;
+    }
     if (mounted) setState(() {});
   }
 

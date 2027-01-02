@@ -72,18 +72,28 @@ extension Vault2StoreSetup on Vault2Store {
     return dir;
   }
 
+  /// معرّفات العناصر مولّدة داخليًا دائمًا ([_newId])، لكن
+  /// الفهرس بيانات قابلة للعبث نظريًا: أي حرف خارج أبجدية
+  /// المعرّفات (فواصل مسارات خصوصًا) يُستبدل حتى لا يخرج
+  /// مسار البلوب/المصغّرة من مجلده أبدًا. المعرّفات الشرعية
+  /// لا تتغير حرفًا.
+  static String _safeBlobId(String id) {
+    final safe = id.replaceAll(RegExp(r'[^A-Za-z0-9_-]'), '_');
+    return safe.isEmpty ? '_' : safe;
+  }
+
   Future<File> _blobFile(String id) async {
     final root = await _rootDir();
     final dir = Directory('${root.path}/files');
     if (!await dir.exists()) await dir.create(recursive: true);
-    return File('${dir.path}/$id.bin');
+    return File('${dir.path}/${_safeBlobId(id)}.bin');
   }
 
   Future<File> _thumbFile(String id) async {
     final root = await _rootDir();
     final dir = Directory('${root.path}/thumbs');
     if (!await dir.exists()) await dir.create(recursive: true);
-    return File('${dir.path}/$id.bin');
+    return File('${dir.path}/${_safeBlobId(id)}.bin');
   }
 
   /// طريقة قفل الخزنة الحالية؛ القائمة بلا مفتاح = ٦ أرقام.

@@ -110,20 +110,32 @@ extension Vault2StoreKeys on Vault2Store {
     return true;
   }
 
-  Future<bool> _saveIndex(SharedPreferences prefs, Uint8List key) async {
-    if (_indexUnreadable) return false;
-    try {
-      final plain = jsonEncode(Vault2Index(items: items).toJson());
-      final enc = await Vault2Crypto.encryptTextAsync(plain, key);
-      if (await Vault2Crypto.decryptTextAsync(enc, key) == null) {
+  Future<bool> _saveIndex(SharedPreferences prefs, Uint8List key) {
+    // الكتابات متسلسلة بترتيب الطلب فالأحدث يفوز أخيرًا، لكن لقطة
+    // النص تُلتقط متزامنًا عند الطلب: قفلٌ يصفّر items أثناء انتظار
+    // كتابة في الطابور لا يجعلها تكتب فهرسًا فارغًا فوق الخزنة.
+    // وحارس حقبة الصيانة يلغي كتابة منتظرة عبر مسح/إعداد جديد فلا
+    // تبعث فهرسًا بعد حذفه ولا تكتب فوق فهرس خزنة لاحقة.
+    final plain = jsonEncode(Vault2Index(items: List.of(items)).toJson());
+    final epoch = _maintenanceEpoch;
+    final run = _indexTail.then((_) async {
+      if (_indexUnreadable) return false;
+      if (epoch != _maintenanceEpoch) return false;
+      try {
+        final enc = await Vault2Crypto.encryptTextAsync(plain, key);
+        if (await Vault2Crypto.decryptTextAsync(enc, key) == null) {
+          return false;
+        }
+        if (epoch != _maintenanceEpoch) return false;
+        return await prefs.setString(Vault2Store.kIndex, enc);
+      } on TimeoutException {
+        // فهرس ضخم عالق في isolate: فشل حفظ صريح قابل للمحاولة
+        // بدل انتظار بلا نهاية في أي مسار.
         return false;
       }
-      return await prefs.setString(Vault2Store.kIndex, enc);
-    } on TimeoutException {
-      // فهرس ضخم عالق في isolate: فشل حفظ صريح قابل للمحاولة
-      // بدل انتظار بلا نهاية في أي مسار.
-      return false;
-    }
+    });
+    _indexTail = run.then<void>((_) {}, onError: (_) {});
+    return run;
   }
 
   Future<bool> saveIndex() async {

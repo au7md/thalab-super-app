@@ -484,6 +484,9 @@ class _AlarmScreenState extends State<AlarmScreen> {
             'assets/images/onboarding/fox_wave.webp',
             width: 120,
             height: 120,
+            cacheWidth: (120 * MediaQuery.devicePixelRatioOf(context))
+                .ceil()
+                .clamp(1, 294),
           ),
         ),
         const SizedBox(height: 14),

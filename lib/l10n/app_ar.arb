@@ -12,8 +12,6 @@
   "commonPrevious": "السابق",
   "commonIncrease": "زيادة",
   "commonDecrease": "إنقاص",
-  "commonMoveUp": "نقل لأعلى",
-  "commonMoveDown": "نقل لأسفل",
   "commonShow": "إظهار",
   "commonHide": "إخفاء",
   "commonPlay": "تشغيل",
@@ -202,12 +200,12 @@
   "tasbihEditCustom": "تحرير الذكر المخصص",
   "tasbihCustomSheetTitle": "إضافة ذكر",
   "tasbihCustomEditTitle": "تحرير الذكر المخصص",
-  "tasbihCustomHint": "اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)...",
+  "tasbihCustomHint": "اكتب الذكر هنا (مثال: رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ)…",
   "tasbihSaveAndStart": "حفظ الذكر",
   "tasbihSaveChanges": "حفظ التعديل",
   "tasbihDeleteCustom": "حذف الذكر المخصص",
   "tasbihTargetSheetTitle": "هدف الجولة",
-  "tasbihCustomTargetHint": "أو اكتب هدفاً مخصصاً (مثل 70)...",
+  "tasbihCustomTargetHint": "أو اكتب هدفاً مخصصاً (مثل 70)…",
   "tasbihCompletedNext": "تم إتمام الذكر، ننتقل إلى: {phrase}",
   "@tasbihCompletedNext": {
     "placeholders": {
@@ -1301,7 +1299,7 @@
   },
   "editorTitle": "استوديو تحرير الصورة",
   "editorSave": "حفظ",
-  "editorSaving": "جاري الحفظ...",
+  "editorSaving": "جاري الحفظ…",
   "editorUndo": "تراجع",
   "editorRedo": "إعادة",
   "editorReset": "إعادة ضبط",
@@ -1326,7 +1324,7 @@
   "editorSavedDownscaled": "حُفظت النسخة بأبعاد أصغر من الأصل لأن الصورة أكبر من حد التحرير.",
   "editorSavedFormatChanged": "حُفظت النسخة بصيغة JPEG لأن صيغة الأصل لا تُحفظ هنا.",
   "editorSaveFailed": "تعذّر حفظ الصورة. حاول مرة أخرى.",
-  "editorSavingWait": "جاري الحفظ... انتظر لحظة",
+  "editorSavingWait": "جاري الحفظ… انتظر لحظة",
   "editorTabCrop": "قص وتدوير",
   "editorTabAdjust": "الإضاءة",
   "editorTabFilters": "فلاتر",
@@ -1467,8 +1465,8 @@
   "videoStudioOpenFailed": "تعذّر فتح هذا الفيديو للتحرير",
   "videoStudioNoEdits": "لا توجد تعديلات لحفظها",
   "videoStudioTooShort": "المدة المحددة قصيرة جدًا",
-  "videoStudioProcessing": "جاري معالجة الفيديو...",
-  "videoStudioExtractingAudio": "جاري استخراج الصوت...",
+  "videoStudioProcessing": "جاري معالجة الفيديو…",
+  "videoStudioExtractingAudio": "جاري استخراج الصوت…",
   "videoStudioSaved": "تم حفظ الفيديو المعدّل كنسخة جديدة في ألبوم Thalab ✓",
   "videoStudioSaveFailed": "تعذّر حفظ الفيديو",
   "videoStudioAudioSaved": "تم استخراج الصوت وحفظه في قسم الصوتيات ✓",
@@ -1481,7 +1479,7 @@
   "videoStudioDiscardBody": "لديك تعديلات غير محفوظة وستضيع لو خرجت الآن.",
   "videoStudioKeepEditing": "متابعة التعديل",
   "videoStudioDiscard": "تجاهل",
-  "videoStudioPreparing": "يتم التحضير...",
+  "videoStudioPreparing": "يتم التحضير…",
   "videoStudioPause": "إيقاف مؤقت",
   "videoStudioPlay": "تشغيل",
   "videoStudioRestartSelection": "إعادة من بداية التحديد",
@@ -2380,29 +2378,9 @@
   "mushafActionShare": "مشاركة",
   "mushafTafsirTitle": "التفسير الميسر",
   "mushafTafsirRights": "المصدر: التفسير الميسر لمجمع الملك فهد، عبر QUL/Tarteel، بلا تعديل.",
-  "quranAudioReciterLine": "القارئ: {name}",
-  "@quranAudioReciterLine": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioCachedTotal": "المحفوظ على الجهاز: {size}",
-  "@quranAudioCachedTotal": {
-    "placeholders": {
-      "size": {
-        "type": "String"
-      }
-    }
-  },
-  "quranAudioMegabyte": "ميجا",
-  "quranAudioKilobyte": "كيلو",
   "quranAudioPlay": "تشغيل",
   "quranAudioPause": "إيقاف مؤقت",
   "quranAudioPlayFailed": "تعذّر التشغيل، اتأكد من الاتصال أو نزّل السورة",
-  "quranAudioModeAyah": "آية بآية",
-  "quranAudioModeSurah": "السورة كاملة",
   "quranAudioAyahPrev": "الآية السابقة",
   "quranAudioAyahNext": "الآية اللي بعدها",
   "searchHint": "ابحث في رفيق…",
@@ -2532,7 +2510,7 @@
       }
     }
   },
-  "vaultVerifying": "جارٍ التحقق...",
+  "vaultVerifying": "جارٍ التحقق…",
   "vaultUnlockBiometric": "فتح بالبصمة",
   "vaultDeleteDigit": "حذف رقم",
   "vaultCancelPinChange": "إلغاء تغيير الرقم",
@@ -2729,7 +2707,6 @@
   "mushafOfflineBody": "هل ترغب في تنزيل صفحات المصحف الشريف المصور (604 صفحة) على جهازك الآن لتتمكن من القراءة في أي وقت بدون إنترنت؟",
   "mushafOfflineLater": "لاحقاً (قراءة بالإنترنت)",
   "mushafDownloadStartedBg": "بدأ تنزيل صفحات المصحف في الخلفية بنجاح",
-  "mushafDownloadNow": "تنزيل الآن",
   "mushafPageAppearance": "مظهر الصفحة",
   "mushafAppearanceLight": "فاتح",
   "mushafAppearanceDark": "ليلي",
@@ -3099,7 +3076,7 @@
   "adhkarSurahIkhlas": "الإخلاص",
   "adhkarSurahFalaq": "الفلق",
   "adhkarSurahNas": "الناس",
-  "adhkarSearchHint": "ابحث في الأذكار أو الأدعية أو الأبواب...",
+  "adhkarSearchHint": "ابحث في الأذكار أو الأدعية أو الأبواب…",
   "adhkarFavoritesEmpty": "لم تُضف أي أذكار للمفضلة بعد — اضغط على أيقونة القلب في أي ذكر لحفظه",
   "adhkarNameReference": "الاسم {number}",
   "@adhkarNameReference": {
@@ -3264,7 +3241,7 @@
       }
     }
   },
-  "gallerySharePreparing": "جاري تجهيز الملفات للمشاركة...",
+  "gallerySharePreparing": "جاري تجهيز الملفات للمشاركة…",
   "galleryPdfMaxImages": "الحد الأقصى {count} صورة في ملف PDF واحد، قلّل التحديد وأعد المحاولة",
   "@galleryPdfMaxImages": {
     "placeholders": {
@@ -3339,7 +3316,7 @@
   "galleryViewerDeleteFailed": "لم يتم حذف الملف",
   "galleryViewerSlideshowRunning": "عرض الشرائح يعمل — اضغط على الشاشة للإيقاف",
   "galleryViewerOpenWithFailed": "تعذّر فتح الملف",
-  "galleryViewerPdfCreating": "جاري إنشاء ملف PDF...",
+  "galleryViewerPdfCreating": "جاري إنشاء ملف PDF…",
   "galleryViewerPdfReadFailed": "تعذّر قراءة الصورة",
   "galleryViewerPdfSavedTo": "تم حفظ الـ PDF في: {path}",
   "@galleryViewerPdfSavedTo": {
@@ -3355,8 +3332,8 @@
   "galleryViewerNewAlbumName": "اسم الألبوم الجديد",
   "galleryViewerNewAlbumHint": "مثال: رحلة الصيف",
   "galleryViewerCreate": "إنشاء",
-  "galleryViewerMoving": "جاري النقل...",
-  "galleryViewerCopying": "جاري النسخ...",
+  "galleryViewerMoving": "جاري النقل…",
+  "galleryViewerCopying": "جاري النسخ…",
   "galleryViewerTransferFailed": "تعذّر إتمام العملية",
   "galleryViewerMovedTo": "تم النقل إلى \"{name}\"",
   "@galleryViewerMovedTo": {
@@ -3832,7 +3809,7 @@
   "musicRecorderTitle": "مسجل الصوت",
   "musicRecorderSub": "تسجيل وقص وتحرير",
   "musicRelaxMode": "وضع الاسترخاء",
-  "musicSearchInFolder": "ابحث داخل {folder}...",
+  "musicSearchInFolder": "ابحث داخل {folder}…",
   "@musicSearchInFolder": {
     "placeholders": {
       "folder": {
@@ -3840,7 +3817,7 @@
       }
     }
   },
-  "musicSearchHint": "ابحث بالاسم أو المجلد أو المؤدي...",
+  "musicSearchHint": "ابحث بالاسم أو المجلد أو المؤدي…",
   "musicClearSearch": "مسح البحث",
   "musicSummaryTracks": "{count} مقطع",
   "@musicSummaryTracks": {
@@ -5117,7 +5094,7 @@
   "mushafBookmarksFavoritesTitle": "علاماتي والمفضلة",
   "mushafSearchTitle": "بحث في المصحف",
   "mushafSearchScannedNote": "ابحث بالسورة أو الصفحة أو كلمة من الآية — القراءة من المصحف المصوّر، والضغط على نتيجة يفتح صفحتها المصوّرة مع بطاقة الآية.",
-  "mushafSearchFieldScanned": "ابحث بسورة أو صفحة أو كلمة من آية...",
+  "mushafSearchFieldScanned": "ابحث بسورة أو صفحة أو كلمة من آية…",
   "mushafSearchPageResult": "صفحة {page}",
   "@mushafSearchPageResult": {
     "placeholders": {
@@ -5738,13 +5715,6 @@
     }
   },
   "mushafCardCopyText": "نسخ النص",
-  "quranAudioSpeed": "سرعة التلاوة",
-  "quranAudioRepeat": "التكرار",
-  "quranAudioRepeatNone": "بلا تكرار",
-  "quranAudioRepeatAyah": "تكرار الآية",
-  "quranAudioRepeatSurah": "تكرار السورة",
-  "quranAudioBack": "تأخير ١٠ ثوانٍ",
-  "quranAudioForward": "تقديم ١٠ ثوانٍ",
   "mushafKhatmaActive": "نشطة",
   "mushafKhatmaCompletedSection": "مكتملة",
   "mushafKhatmaLate": "متأخرة",
@@ -5848,8 +5818,6 @@
   "mushafCardAddTafsirSub": "يظهر التفسير داخل الكارت كما في المعاينة",
   "mushafSharePageFailed": "تعذّرت مشاركة الصفحة، جرّب تاني",
   "quranAudioRangeVerse": "آية",
-  "quranAudioRangePage": "صفحة",
-  "quranAudioRangeSurah": "سورة",
   "quranAudioRangeJuz": "جزء",
   "moreToolAlarmTitle": "منبّه الثعلب",
   "moreToolAlarmSubtitle": "استيقاظ دقيق بأصوات قوية وتحدّيات",
@@ -5989,78 +5957,7 @@
   "alarmSourceNote": "نغمات المنبّه الخمس من Clipabay بترخيص CC0 (ملك عام): واحدة مدمجة وأربع تُنزّل مرة واحدة ثم تعمل دون اتصال.",
   "recitationsTitle": "التلاوات القرآنية",
   "recitationsBrand": "الثعلب رفيق",
-  "recitationsSearchHint": "ابحث عن قارئ أو سورة…",
-  "recitationsContinue": "استكمل الاستماع",
-  "recitationsReciters": "القرّاء",
-  "recitationsAllReciters": "كل القرّاء",
-  "recitationsExplore": "استكشف",
-  "recitationsFavorites": "مفضلتي",
-  "recitationsPlaylists": "قوائم التشغيل",
-  "recitationsDownloaded": "المُنزّلة",
-  "recitationsFeatured": "تلاوة مميزة",
-  "recitationsMurattalHafs": "مرتّل · حفص",
-  "recitationsAyahAndSurah": "آية بآية وسورة كاملة",
-  "recitationsAyahOnly": "آية بآية",
-  "recitationsLibrary": "مكتبة القرّاء",
-  "recitationsSortedNote": "مرتّبون أبجديًا · الرواية حفص",
-  "recitationsPendingNote": "ياسر الدوسري وناصر القطامي وأبو بكر الشاطري وسعد الغامدي من كتالوج MP3Quran الرسمي، وبيان حقوقه يسمح بنسخ مواده واستعمال روابطه؛ التسجيلات تبقى ملك قرّائها.",
-  "recitationsPlayAll": "تشغيل الكل",
-  "recitationsSurahsAvailable": "١١٤ سورة متاحة فعليًا",
-  "recitationsSurahs": "السور",
-  "recitationsSurahsNote": "من الفاتحة إلى الناس · اختر القارئ لكل سورة",
-  "recitationsSearchSurah": "ابحث عن سورة…",
-  "recitationsDownloadedMark": "مُنزّلة ✓",
-  "recitationsDownload": "تنزيل",
-  "recitationsStorageNote": "المحفوظ على الجهاز يُعرض بمساحته الحقيقية، والتنزيل كامل أو لا شيء مع حدّ تخزين واضح.",
-  "recitationsVersesCount": "{count} آية",
-  "@recitationsVersesCount": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "recitationsMakki": "مكية",
-  "recitationsMadani": "مدنية",
-  "recitationsRecitersCount": "٩ قرّاء",
-  "recitationsNoResults": "لا نتائج مطابقة",
-  "recitationsUpNext": "التالي",
-  "recitationsQueue": "قائمة الانتظار",
-  "recitationsRangeComfort": "النطاق والراحة",
-  "recitationsSleepTimer": "مؤقّت النوم",
-  "recitationsShuffle": "تشغيل عشوائي",
-  "recitationsMinutes": "{count} دقيقة",
-  "@recitationsMinutes": {
-    "placeholders": {
-      "count": {
-        "type": "String"
-      }
-    }
-  },
-  "recitationsOff": "إيقاف",
-  "recitationsAddToPlaylist": "أضف لقائمة تشغيل",
-  "recitationsNewPlaylist": "قائمة جديدة",
-  "recitationsPlaylistName": "اسم القائمة",
-  "recitationsEmptyPlaylists": "لا قوائم بعد، أنشئ أول قائمة",
-  "recitationsEmptyFavorites": "لا مفضلة بعد، اضغط القلب على قارئ أو تلاوة",
-  "recitationsEmptyDownloaded": "لا تنزيلات بعد",
-  "recitationsDeleteDownload": "حذف التنزيل",
   "recitationsDownloadFailed": "تعذّر تغيير التنزيل. حاول مرة أخرى.",
-  "recitationsImageMode": "وضع الصورة",
-  "recitationsTextMode": "وضع النص",
-  "recitationsFontSize": "حجم الخط",
-  "recitationsAutoScroll": "تمرير تلقائي مع التلاوة",
-  "recitationsPageJuz": "صفحة {page} · جزء {juz}",
-  "@recitationsPageJuz": {
-    "placeholders": {
-      "page": {
-        "type": "String"
-      },
-      "juz": {
-        "type": "String"
-      }
-    }
-  },
   "recitationsVerseOf": "الآية {verse} من {total}",
   "@recitationsVerseOf": {
     "placeholders": {
@@ -6073,7 +5970,6 @@
     }
   },
   "recitationsNotificationAyahProgress": "آية بآية — التقدّم للآية الحالية",
-  "recitationsPlayingBackground": "يعمل في الخلفية",
   "recitationsCardSub": "استكمل {surah} · {reciter}",
   "@recitationsCardSub": {
     "placeholders": {
@@ -6086,12 +5982,7 @@
     }
   },
   "recitationsCardSubEmpty": "تسعة قرّاء · سورة كاملة متصلة وآية بآية",
-  "recitationsSourceNote": "الصوت من AlQuran Cloud وMP3Quran ويُحفظ على جهازك، والتسجيلات ملك قرّائها. صور القرّاء من Wikimedia Commons بتراخيص حرة موثقة، ومن تعذّرت صورته يظهر بحرفه الأول.",
-  "recitationsMyLibrary": "مكتبتي",
-  "recitationsWirdToday": "ورد اليوم",
   "recitationsListen": "استمع",
-  "recitationsFilterAll": "الكل",
-  "recitationsAdhanNote": "عند الأذان تقف التلاوة مؤقتًا ثم تستكمل من موضعها",
   "rafiqSearchKeywordsRecitations": "تلاوات تلاوة قراء استماع recitations",
   "onboardingTourWelcomeTitle": "أهلاً بيك في الثعلب",
   "onboardingTourWelcomeSub": "أنا الثعلب، هوريك التطبيق في أربع خطوات صغيرة، وبعدها كل حاجة جاهزة على ذوقك.",
@@ -6113,7 +6004,6 @@
       }
     }
   },
-  "rafiqBannerNotifUpcoming": "الإشعارات — صلاة قادمة قريبًا",
   "onboardingFontAsil": "خط الأصيل",
   "onboardingFontWaraqa": "خط الورقة",
   "onboardingTourPermsBubble": "آخر خطوة قبل الدخول! دوس التالي وأنا أفتحهم معاك واحد واحد",

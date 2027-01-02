@@ -287,10 +287,12 @@ class _VoiceRecorderScreenState extends State<VoiceRecorderScreen>
       final dir = await getApplicationDocumentsDirectory();
       final recDir = Directory('${dir.path}/voice_recordings');
       if (await recDir.exists()) {
-        for (final f in recDir.listSync().whereType<File>()) {
+        await for (final entity in recDir.list()) {
+          if (entity is! File) continue;
+          final f = entity;
           final key = AudioStudioUtils.bookmarkKey(f.path);
           if (seenNames.contains(key)) continue;
-          final st = f.statSync();
+          final st = await f.stat();
           list.add(
             _Rec(
               id: f.path,

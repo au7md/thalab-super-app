@@ -2,6 +2,7 @@
 import 'package:flutter/material.dart';
 
 import '../../../core/design/thalab_design.dart';
+import '../../../l10n/app_localizations.dart';
 import '../more_corner_design.dart';
 
 /// كحلي هوية المنبّه: نفس لون بطاقته في «المزيد».
@@ -216,6 +217,8 @@ class AlarmPlusButton extends StatelessWidget {
       ),
       child: IconButton(
         onPressed: onPressed,
+        // بلا تسمية كان زر الإضافة بلا اسم لقارئ الشاشة (أيقونة فقط).
+        tooltip: AppLocalizations.of(context).alarmNew,
         icon: const Icon(Icons.add_rounded, color: Colors.white),
         iconSize: size * 0.52,
         constraints: BoxConstraints.tightFor(width: size, height: size),

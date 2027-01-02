@@ -212,7 +212,7 @@ extension _NotificationsHubReminders on _NotificationsHubScreenState {
             applyTime(h, m);
           });
           if (picked && await _gateAutoEnable(value)) {
-            setState(() => applyEnabled(true));
+            if (mounted) setState(() => applyEnabled(true));
             await _save(enabledKey, true);
           }
         },

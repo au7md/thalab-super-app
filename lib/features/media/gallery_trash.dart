@@ -69,8 +69,10 @@ const String galleryFavoriteIdsKey = 'gallery_favorite_ids';
 
 /// تنظيف ما بعد الحذف النهائي وحده — مشترك بين حذف المعرض المباشر
 /// وحذف شاشة السلة، فلا يبقى أثر لعنصر مات فعلًا: مصغّراته من
-/// الكاش، ووسومه، ومفضلته. النقل للسلة لا يناديه:
-/// الاستعادة يجب أن تعيد العنصر بتنظيمه كاملًا.
+/// الكاش، ووسومه، ومفضلته، وموضع استئناف فيديوه
+/// (`video_pos_<id>`: تركه كان يكدّس مفاتيح يتيمة بلا حد، وقد
+/// يرث فيديو جديد أُعيد استعمال معرّفه موضعًا لا يخصه).
+/// النقل للسلة لا يناديه: الاستعادة يجب أن تعيد العنصر بتنظيمه كاملًا.
 Future<void> cleanupDeletedForever(Iterable<String> ids) async {
   final done = ids.where((id) => id.isNotEmpty).toSet();
   if (done.isEmpty) return;
@@ -78,6 +80,9 @@ Future<void> cleanupDeletedForever(Iterable<String> ids) async {
     ThumbCache.instance.invalidate(id);
   }
   final prefs = await SharedPreferences.getInstance();
+  for (final id in done) {
+    await prefs.remove('video_pos_$id');
+  }
   final favs = (prefs.getStringList(galleryFavoriteIdsKey) ?? const [])
       .where((id) => !done.contains(id))
       .toList();
@@ -311,10 +316,15 @@ class GalleryTrashStore {
 
   Future<void> save(List<TrashRecord> records) async {
     final prefs = await SharedPreferences.getInstance();
-    if (records.isEmpty) {
-      await prefs.remove(galleryTrashKey);
-    } else {
-      await prefs.setString(galleryTrashKey, encodeTrashRecords(records));
+    // نتيجة الكتابة تُحترم: رفض التخزين (false) كان يمر
+    // صامتًا فيُنقل العنصر لسلة النظام بلا سجل معلّق، وهو
+    // عكس ضمان GAL-15 المعلن. الرمي يجعل addPending يفشل
+    // قبل طلب النظام، وباقي المستدعين يرون الفشل صراحة.
+    final ok = records.isEmpty
+        ? await prefs.remove(galleryTrashKey)
+        : await prefs.setString(galleryTrashKey, encodeTrashRecords(records));
+    if (!ok) {
+      throw StateError('gallery trash records save rejected');
     }
   }
 

@@ -64,8 +64,9 @@ extension _QiblaCalibrationSheet on _QiblaScreenState {
                         backgroundColor: ThalabPalette.accent(context),
                         child: Text(
                           '${i + 1}',
-                          style: const TextStyle(
-                            color: Colors.white,
+                          style: TextStyle(
+                            // الأبيض فوق برتقالي الثيم 3.23:1.
+                            color: ThalabPalette.onAccent(context),
                             fontSize: 12,
                             fontWeight: FontWeight.w900,
                           ),

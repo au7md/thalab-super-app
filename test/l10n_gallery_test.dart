@@ -64,7 +64,7 @@ void main() {
       expect(ar.galleryMenuRefresh, 'تحديث المعرض');
       expect(ar.galleryFavAddedCount(2), 'أُضيف 2 إلى المفضلة');
       expect(ar.galleryFavRemovedCount(2), 'أُزيل 2 من المفضلة');
-      expect(ar.gallerySharePreparing, 'جاري تجهيز الملفات للمشاركة...');
+      expect(ar.gallerySharePreparing, 'جاري تجهيز الملفات للمشاركة…');
       expect(
         ar.galleryPdfMaxImages(60),
         'الحد الأقصى 60 صورة في ملف PDF واحد، قلّل التحديد وأعد المحاولة',
@@ -85,7 +85,7 @@ void main() {
         'عرض الشرائح يعمل — اضغط على الشاشة للإيقاف',
       );
       expect(ar.galleryViewerOpenWithFailed, 'تعذّر فتح الملف');
-      expect(ar.galleryViewerPdfCreating, 'جاري إنشاء ملف PDF...');
+      expect(ar.galleryViewerPdfCreating, 'جاري إنشاء ملف PDF…');
       expect(ar.galleryViewerPdfReadFailed, 'تعذّر قراءة الصورة');
       expect(
         ar.galleryViewerPdfSavedTo('/x/a.pdf'),
@@ -100,8 +100,8 @@ void main() {
       expect(ar.galleryViewerNewAlbumName, 'اسم الألبوم الجديد');
       expect(ar.galleryViewerNewAlbumHint, 'مثال: رحلة الصيف');
       expect(ar.galleryViewerCreate, 'إنشاء');
-      expect(ar.galleryViewerMoving, 'جاري النقل...');
-      expect(ar.galleryViewerCopying, 'جاري النسخ...');
+      expect(ar.galleryViewerMoving, 'جاري النقل…');
+      expect(ar.galleryViewerCopying, 'جاري النسخ…');
       expect(ar.galleryViewerTransferFailed, 'تعذّر إتمام العملية');
       expect(ar.galleryViewerMovedTo('كاميرا'), 'تم النقل إلى "كاميرا"');
       expect(

@@ -70,7 +70,13 @@ class PrayerSettings {
 
   static Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
-    methodOverride = prefs.getString('prayer_method') ?? '';
+    // prayer_method_override مفتاح قديم ما زال يسافر في النسخة
+    // الاحتياطية: نسخة منه وحدها كانت تُزرع ميتة ولا تُقرأ أبدًا
+    // فتضيع طريقة الحساب المستعادة. يُقرأ احتياطيًا فقط.
+    methodOverride =
+        prefs.getString('prayer_method') ??
+        prefs.getString('prayer_method_override') ??
+        '';
     asrMadhab = prefs.getString('prayer_asr_madhab') == 'hanafi'
         ? 'hanafi'
         : 'shafi';
@@ -119,6 +125,7 @@ class PrayerSettings {
   static Future<void> resetAll() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('prayer_method');
+    await prefs.remove('prayer_method_override');
     await prefs.remove('prayer_asr_madhab');
     for (final k in offsetKeys) {
       await prefs.remove('prayer_offset_$k');

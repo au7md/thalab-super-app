@@ -472,7 +472,6 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
   Widget _splitDrawer(AppLocalizations l10n, Color accent) {
     final dark = ThalabPalette.isDark(context);
     final identity = ThalabPalette.identity(context, accent);
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget halfIcon(IconData icon) => Container(
       width: 30,
       height: 30,
@@ -546,9 +545,7 @@ extension _AppSettingsAppearancePart on _AppSettingsScreenState {
                             ),
                           ),
                           Icon(
-                            rtl
-                                ? Icons.chevron_left_rounded
-                                : Icons.chevron_right_rounded,
+                            Icons.chevron_right_rounded,
                             size: 20,
                             color: ThalabPalette.muted(context),
                           ),

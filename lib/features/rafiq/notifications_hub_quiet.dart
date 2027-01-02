@@ -248,7 +248,7 @@ extension _NotificationsHubQuiet on _NotificationsHubScreenState {
                 },
               );
               if (picked && await _gateAutoEnable(_fridayKahf)) {
-                setState(() => _fridayKahf = true);
+                if (mounted) setState(() => _fridayKahf = true);
                 await _save(
                   RafiqNotificationsService.fridayKahfEnabledKey,
                   true,

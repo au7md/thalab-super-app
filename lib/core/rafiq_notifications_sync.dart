@@ -60,7 +60,10 @@ extension RafiqNotificationsSync on RafiqNotificationsService {
         try {
           await _doSync(args.lat, args.lng, args.params);
         } catch (e) {
-          debugPrint('Sync error: $e');
+          // المزامنة تبدأ بـcancelAll ثم تعيد الجدولة: فشل في
+          // المنتصف قد يترك إشعارات ناقصة، فلا يُبتلع بـdebugPrint
+          // وحده بل يُسجَّل في notif_last_error للتشخيص.
+          await _logError('sync', e);
         }
       }
     } finally {

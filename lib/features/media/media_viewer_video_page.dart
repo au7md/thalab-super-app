@@ -356,24 +356,23 @@ class _CinematicVideoPageState extends State<_CinematicVideoPage>
         v.position.inMilliseconds >= total - 300 &&
         !v.isPlaying &&
         !_isLooping;
+    // لا setState مع كل نبضة: شريط التقدم والتشغيل يستمعان للمتحكم
+    // مباشرة، وهنا آثار جانبية وانتقالات حالة فقط. الشرط السابق
+    // كان يصدق في كل نبضة أثناء التشغيل فيعيد بناء الصفحة كلها.
     if (done && !_completed) {
       _completed = true;
       _persistPosition(clear: true);
+      setState(() {});
     } else if (!done &&
         _completed &&
         v.position.inMilliseconds < total - 1000) {
       _completed = false;
+      setState(() {});
     }
     if (v.hasError && !_failed) {
       _failed = true;
       _unsupportedFormat = true;
       setState(() {});
-    }
-    // لا setState مع كل نبضة: شريط التقدم والتشغيل يستمعان للمتحكم
-    // مباشرة، وهنا آثار جانبية وانتقالات حالة فقط.
-    if (done || (!done && _completed == false && v.isPlaying)) {
-      // اكتمال/استئناف يغيّران زر الإعادة المركزي.
-      if (mounted) setState(() {});
     }
     if (_reportedPlaying != v.isPlaying) {
       _reportedPlaying = v.isPlaying;

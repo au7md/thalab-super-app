@@ -57,6 +57,22 @@ abstract final class RecitationsPalette {
       Theme.of(context).brightness == Brightness.dark
       ? Colors.white.withValues(alpha: 0.08)
       : Colors.black.withValues(alpha: 0.05);
+
+  /// الزمردي كمقدمة (نص/أيقونة/مؤشر) فوق أسطح القسم: الخام
+  /// فوق البطاقة الداكنة 2.13:1 فقط، فليلًا درجته الفاتحة
+  /// المستعملة أصلًا في بطاقة البث (9.05:1 فوق البطاقة).
+  /// الملءات تبقى [emerald] لأن الأبيض فوقه 7.47:1.
+  static Color emeraldOn(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? const Color(0xFF8FD0C2)
+      : emerald;
+
+  /// الذهبي كمقدمة فوق الذهبي الخفيف: الخام فاتحًا 2.22:1،
+  /// ففاتحًا درجة أغمق (5.49:1) وليلًا الخام كما هو (5.83:1).
+  static Color goldOn(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark
+      ? gold
+      : const Color(0xFF7A5E24);
 }
 
 bool recitationsIsArabic(BuildContext context) =>
@@ -139,6 +155,10 @@ class CircleArtwork extends StatelessWidget {
                 width: size,
                 height: size,
                 fit: BoxFit.cover,
+                // الأصل ٣٨٤×٣٨٤ ويُعرض أصغر غالبًا: فكّ بحجم العرض.
+                cacheWidth: (size * MediaQuery.devicePixelRatioOf(context))
+                    .ceil()
+                    .clamp(1, 384),
                 errorBuilder: (_, _, _) => letter(),
               ),
       ),
@@ -275,9 +295,9 @@ class RecitationRow extends StatelessWidget {
                     shape: BoxShape.circle,
                   ),
                   alignment: Alignment.center,
-                  child: const Icon(
+                  child: Icon(
                     Icons.album_rounded,
-                    color: RecitationsPalette.gold,
+                    color: RecitationsPalette.goldOn(context),
                   ),
                 ),
               const SizedBox(width: 12),
@@ -313,10 +333,10 @@ class RecitationRow extends StatelessWidget {
                             ),
                             child: Text(
                               '★ $badge',
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 fontWeight: FontWeight.w800,
-                                color: RecitationsPalette.gold,
+                                color: RecitationsPalette.goldOn(context),
                               ),
                             ),
                           ),
@@ -361,7 +381,7 @@ class RecitationRow extends StatelessWidget {
                         : Icons.cloud_download_outlined,
                     size: 20,
                     color: downloaded
-                        ? RecitationsPalette.emerald
+                        ? RecitationsPalette.emeraldOn(context)
                         : RecitationsPalette.muted(context),
                   ),
                 ),
@@ -1016,9 +1036,9 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
                     ),
                   ),
                   child: ListTile(
-                    leading: const Icon(
+                    leading: Icon(
                       Icons.storage_rounded,
-                      color: RecitationsPalette.emerald,
+                      color: RecitationsPalette.emeraldOn(context),
                     ),
                     title: Text('${mb.toStringAsFixed(1)} / 200 MB'),
                     subtitle: Text(
@@ -1076,9 +1096,9 @@ class _RecitationsLibraryTabState extends State<RecitationsLibraryTab> {
                 border: Border.all(color: RecitationsPalette.border(context)),
               ),
               child: ListTile(
-                leading: const Icon(
+                leading: Icon(
                   Icons.info_outline_rounded,
-                  color: RecitationsPalette.emerald,
+                  color: RecitationsPalette.emeraldOn(context),
                 ),
                 title: Text(
                   arabic
@@ -1204,9 +1224,9 @@ class _LibraryEmpty extends StatelessWidget {
             borderRadius: BorderRadius.circular(24),
           ),
           alignment: Alignment.center,
-          child: const Icon(
+          child: Icon(
             Icons.favorite_border_rounded,
-            color: RecitationsPalette.emerald,
+            color: RecitationsPalette.emeraldOn(context),
             size: 27,
           ),
         ),

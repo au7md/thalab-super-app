@@ -1220,6 +1220,29 @@ class _TasbihScreenState extends State<TasbihScreen>
                                 size: 19,
                               ),
                               onPressed: () async {
+                                // حذف من القائمة بضغطة واحدة بلا
+                                // تراجع كان يفقد الذكر وعدّه فورًا؛
+                                // تأكيد صريح باسمه أولًا.
+                                final ok = await showDialog<bool>(
+                                  context: context,
+                                  builder: (dCtx) => AlertDialog(
+                                    title: Text(l10n.tasbihDeleteCustom),
+                                    content: Text(p.text),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () =>
+                                            Navigator.pop(dCtx, false),
+                                        child: Text(l10n.commonCancel),
+                                      ),
+                                      FilledButton(
+                                        onPressed: () =>
+                                            Navigator.pop(dCtx, true),
+                                        child: Text(l10n.commonDelete),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                                if (ok != true || !mounted) return;
                                 setState(() {
                                   // حذف ذكر قبل المحدد كان يزيح المؤشر
                                   // لذكر آخر بعدّ وهدف لا يخصانه؛ وحذف

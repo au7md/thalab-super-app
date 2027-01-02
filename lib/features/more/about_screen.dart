@@ -272,7 +272,6 @@ class _AboutRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rtl = Directionality.of(context) == TextDirection.rtl;
     final content = Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -310,9 +309,9 @@ class _AboutRow extends StatelessWidget {
               (onTap == null
                   ? const SizedBox.shrink()
                   : Icon(
-                      rtl
-                          ? Icons.chevron_left_rounded
-                          : Icons.chevron_right_rounded,
+                      // chevron_right ينعكس تلقائيًا في RTL (matchTextDirection)؛
+                      // التبديل اليدوي كان يقلبه مرتين فيشير للخلف في العربية.
+                      Icons.chevron_right_rounded,
                       size: 20,
                       color: ThalabPalette.muted(context),
                     )),

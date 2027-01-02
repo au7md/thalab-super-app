@@ -835,7 +835,19 @@ class AdhanBootReceiver : BroadcastReceiver() {
         // بعد الفك يعيد التجديد من موعده المحفوظ.
         if (AdhanScheduler.isUserUnlocked(context)) {
             try {
-                AdhanRenewal.armFromStored(context)
+                // تغيير الساعة/المنطقة: الأذان والمنبّه أعيد تفسيرهما
+                // حائطيًا أعلاه، لكن تنبيهات flutter_local_notifications
+                // (قبل/بعد والأذكار) مجدولة بمواعيد مطلقة ومستقبل
+                // الإضافة لا يستمع لهذين الحدثين أصلًا، فتبقى على
+                // الحائط القديم حتى فتح التطبيق أو التجديد الأسبوعي.
+                // تجديد قريب يعيد بناءها كلها بالحائط الجديد.
+                if (intent.action == Intent.ACTION_TIME_CHANGED ||
+                    intent.action == Intent.ACTION_TIMEZONE_CHANGED
+                ) {
+                    AdhanRenewal.armSoon(context)
+                } else {
+                    AdhanRenewal.armFromStored(context)
+                }
             } catch (e: Exception) {
                 Log.e(TAG, "renewal rearm failed", e)
             }
@@ -888,6 +900,10 @@ object AdhanRenewal {
      * تشغيل لهذا الإصدار بعد تحديث) بعد خمس دقائق حتى يُبنى
      * الأفق وتُثبَّت السلسلة بلا انتظار فتح التطبيق.
      */
+    /** تجديد قريب بعد تغيير ساعة/منطقة زمنية (دقيقة واحدة). */
+    fun armSoon(ctx: Context) =
+        armAt(ctx, System.currentTimeMillis() + OVERDUE_DELAY_MS)
+
     fun armFromStored(ctx: Context) {
         val stored = prefs(ctx).getLong(KEY_NEXT, 0L)
         val now = System.currentTimeMillis()

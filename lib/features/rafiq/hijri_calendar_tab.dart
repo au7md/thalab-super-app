@@ -167,18 +167,21 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
         ),
         const SizedBox(height: 13),
         Center(
-          child: Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(
-              color: _isDark ? _innerBg : const Color(0xFFF3E7D2),
-              borderRadius: BorderRadius.circular(999),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                segButton(false, l10n.calendarHijriMode),
-                segButton(true, l10n.calendarGregorianMode),
-              ],
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Container(
+              padding: const EdgeInsets.all(3),
+              decoration: BoxDecoration(
+                color: _isDark ? _innerBg : const Color(0xFFF3E7D2),
+                borderRadius: BorderRadius.circular(999),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  segButton(false, l10n.calendarHijriMode),
+                  segButton(true, l10n.calendarGregorianMode),
+                ],
+              ),
             ),
           ),
         ),
@@ -204,45 +207,53 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                       });
                     },
             ),
-            InkWell(
-              borderRadius: BorderRadius.circular(12),
-              onTap: () => _openJumpMonth(todayH),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                child: Column(
-                  children: [
-                    Text(
-                      _gregorianMode
-                          ? l10n.calendarGregorianMonthYear(
-                              LocaleFormat.monthName(
-                                l10n,
-                                firstDayGregorian.month,
-                              ),
-                              firstDayGregorian.year,
-                            )
-                          : l10n.hijriMonthYear(monthName, viewYear),
-                      key: const ValueKey('hijri_calendar_month_title'),
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w900,
-                      ),
+            Expanded(
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: () => _openJumpMonth(todayH),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
                     ),
-                    Text(
-                      _gregorianMode
-                          ? l10n.hijriMonthYear(monthName, viewYear)
-                          : l10n.hijriCorrespondsMonth(
-                              LocaleFormat.monthName(
-                                l10n,
-                                firstDayGregorian.month,
-                              ),
-                              firstDayGregorian.year,
-                            ),
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: thalabMuted(context),
-                      ),
+                    child: Column(
+                      children: [
+                        Text(
+                          _gregorianMode
+                              ? l10n.calendarGregorianMonthYear(
+                                  LocaleFormat.monthName(
+                                    l10n,
+                                    firstDayGregorian.month,
+                                  ),
+                                  firstDayGregorian.year,
+                                )
+                              : l10n.hijriMonthYear(monthName, viewYear),
+                          key: const ValueKey('hijri_calendar_month_title'),
+                          style: const TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          _gregorianMode
+                              ? l10n.hijriMonthYear(monthName, viewYear)
+                              : l10n.hijriCorrespondsMonth(
+                                  LocaleFormat.monthName(
+                                    l10n,
+                                    firstDayGregorian.month,
+                                  ),
+                                  firstDayGregorian.year,
+                                ),
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: thalabMuted(context),
+                          ),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -425,91 +436,96 @@ extension _HijriCalendarTab on _HijriEventsScreenState {
                             width: 2,
                           ),
                         ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text(
-                              _gregorianMode ? '${gDate.day}' : '$hDay',
-                              style: TextStyle(
-                                fontSize: 16,
-                                height: 1.1,
-                                fontWeight: FontWeight.w800,
-                                color: isToday
-                                    ? ThalabPalette.onAccent(context)
-                                    : _textColor,
-                              ),
-                            ),
-                            Text(
-                              _gregorianMode ? '$hDay' : '${gDate.day}',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: isToday
-                                    ? ThalabPalette.onAccent(context)
-                                          .withValues(alpha: 0.85)
-                                    : thalabMuted(context),
-                              ),
-                            ),
-                            // نقطة صغيرة متناسقة تحت الرقم:
-                            // لليوم نقطة بلون النص فوق خلفيته،
-                            // وللمناسبة خضراء وللبيض ذهبية كما
-                            // في الدليل أسفل الشبكة بالضبط،
-                            // ونقطتان إن اجتمعت مناسبة وبيض.
-                            SizedBox(
-                              height: 7,
-                              child: Center(
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    if (isToday)
-                                      Container(
-                                        key: ValueKey(
-                                          'hijri_day_marker_${viewYear}_'
-                                          '${viewMonth}_$hDay',
-                                        ),
-                                        width: 5,
-                                        height: 5,
-                                        decoration: BoxDecoration(
-                                          color: ThalabPalette.onAccent(
-                                            context,
-                                          ),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    if (!isToday && hasEvent)
-                                      Container(
-                                        key: ValueKey(
-                                          'hijri_day_marker_${viewYear}_'
-                                          '${viewMonth}_$hDay',
-                                        ),
-                                        width: 5,
-                                        height: 5,
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFF4C7A57),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                    if (!isToday && hasEvent && isWhite)
-                                      const SizedBox(width: 3),
-                                    if (!isToday && isWhite)
-                                      Container(
-                                        key: hasEvent
-                                            ? null
-                                            : ValueKey(
-                                                'hijri_day_marker_${viewYear}_'
-                                                '${viewMonth}_$hDay',
-                                              ),
-                                        width: 5,
-                                        height: 5,
-                                        decoration: const BoxDecoration(
-                                          color: Color(0xFFC9A24B),
-                                          shape: BoxShape.circle,
-                                        ),
-                                      ),
-                                  ],
+                        // خط نظام كبير (1.6) كان يفيض بالخلية 13px؛
+                        // التصغير عند الحاجة فقط، بلا تغيير بالمقاس العادي.
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              Text(
+                                _gregorianMode ? '${gDate.day}' : '$hDay',
+                                style: TextStyle(
+                                  fontSize: 16,
+                                  height: 1.1,
+                                  fontWeight: FontWeight.w800,
+                                  color: isToday
+                                      ? ThalabPalette.onAccent(context)
+                                      : _textColor,
                                 ),
                               ),
-                            ),
-                          ],
+                              Text(
+                                _gregorianMode ? '$hDay' : '${gDate.day}',
+                                style: TextStyle(
+                                  fontSize: 11,
+                                  color: isToday
+                                      ? ThalabPalette.onAccent(context)
+                                            .withValues(alpha: 0.85)
+                                      : thalabMuted(context),
+                                ),
+                              ),
+                              // نقطة صغيرة متناسقة تحت الرقم:
+                              // لليوم نقطة بلون النص فوق خلفيته،
+                              // وللمناسبة خضراء وللبيض ذهبية كما
+                              // في الدليل أسفل الشبكة بالضبط،
+                              // ونقطتان إن اجتمعت مناسبة وبيض.
+                              SizedBox(
+                                height: 7,
+                                child: Center(
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      if (isToday)
+                                        Container(
+                                          key: ValueKey(
+                                            'hijri_day_marker_${viewYear}_'
+                                            '${viewMonth}_$hDay',
+                                          ),
+                                          width: 5,
+                                          height: 5,
+                                          decoration: BoxDecoration(
+                                            color: ThalabPalette.onAccent(
+                                              context,
+                                            ),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      if (!isToday && hasEvent)
+                                        Container(
+                                          key: ValueKey(
+                                            'hijri_day_marker_${viewYear}_'
+                                            '${viewMonth}_$hDay',
+                                          ),
+                                          width: 5,
+                                          height: 5,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFF4C7A57),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                      if (!isToday && hasEvent && isWhite)
+                                        const SizedBox(width: 3),
+                                      if (!isToday && isWhite)
+                                        Container(
+                                          key: hasEvent
+                                              ? null
+                                              : ValueKey(
+                                                  'hijri_day_marker_${viewYear}_'
+                                                  '${viewMonth}_$hDay',
+                                                ),
+                                          width: 5,
+                                          height: 5,
+                                          decoration: const BoxDecoration(
+                                            color: Color(0xFFC9A24B),
+                                            shape: BoxShape.circle,
+                                          ),
+                                        ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
                       ),
                     ),

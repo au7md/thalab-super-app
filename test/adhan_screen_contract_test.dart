@@ -351,6 +351,59 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
+    testWidgets('أذكار بمعالج مالك: طلب واحد بلا استبدال جذر', (tester) async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      tester.view.physicalSize = const Size(375, 812);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      var adhkar = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          locale: const Locale('ar'),
+          supportedLocales: const [Locale('ar'), Locale('en')],
+          localizationsDelegates: const [
+            AppLocalizations.delegate,
+            // ignore: deprecated_member_use
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            // ignore: deprecated_member_use
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          home: AdhanScreen(
+            prayerKey: 'maghrib',
+            startedAt: DateTime.now(),
+            onAdhkar: () => adhkar++,
+          ),
+        ),
+      );
+      for (var i = 0; i < 20; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+        if (find.byKey(const Key('adhan-adhkar')).evaluate().isNotEmpty) {
+          break;
+        }
+      }
+      expect(find.byKey(const Key('adhan-adhkar')), findsOneWidget);
+      await tester.tap(find.byKey(const Key('adhan-adhkar')));
+      await tester.tap(find.byKey(const Key('adhan-adhkar')));
+      await tester.pump();
+      // المالك وحده يبني القشرة والأذكار فوقها؛ الشاشة نفسها
+      // لا تستبدل الجذر ولا تكرر الطلب بلمس مزدوج.
+      expect(adhkar, 1);
+      expect(find.byKey(const Key('adhan-adhkar')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+      // عقد الجذر: دخول صريح يطفئ فوق القفل ولا يرجع بالمهمة
+      // لما قبل الأذان (ذاك مسار X وحده)، والحمولة تفتح
+      // أذكار الصلاة فوق القشرة.
+      final root = main.substring(
+        main.indexOf('Future<void> _openRootAdhkar'),
+        main.indexOf('@override', main.indexOf('Future<void> _openRootAdhkar')),
+      );
+      expect(root, contains("'clearAdhanLock'"));
+      expect(root, isNot(contains("'closeAdhanScreen'")));
+      expect(root, contains("'adhkar:salah:\$prayerKey'"));
+      expect(root, contains('_enterShellDirectly = !firstLaunch'));
+    });
+
     test('أذان الفتح البارد مباشر بلا افتتاحية وفتح التطبيق سليم', () {
       expect(main, contains('initialAdhanPayload'));
       expect(main, contains('parseAdhanPayload(payload) != null'));
