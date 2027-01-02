@@ -22,7 +22,7 @@ test/<area>-<short>      اختبارات          test/more-vault-flow
 docs/<short>             توثيق             docs/workflow
 ci/<short>               بنية الـCI         ci/coverage-artifact
 chore/<short>            ترتيب وصيانة      chore/repo-setup
-release/<x.y.z>          إصدار             release/1.2.0
+release/<x.y.z>          إصدار             release/27.1.0
 ```
 
 `<area>` من القائمة دي بس: `rafiq` | `gallery` | `music` | `more` | `core` | `android` | `release`.
